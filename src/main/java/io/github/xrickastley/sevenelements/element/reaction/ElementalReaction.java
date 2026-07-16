@@ -98,42 +98,6 @@ public abstract class ElementalReaction {
 			.get();
 	}
 
-	/**
-	 * @deprecated Reaction DMG now varies across elemental reaction instances. Get an instance of
-	 * {@code ElementalReaction} and use {@link ElementalReaction#getReactionStrength} instead.
-	 */
-	@Deprecated
-	public static float getReactionDamage(Entity entity, double reactionMultiplier) {
-		return ElementalReaction.getReactionDamage(entity, (float) reactionMultiplier);
-	}
-
-	/**
-	 * @deprecated Reaction DMG now varies across elemental reaction instances. Get an instance of
-	 * {@code ElementalReaction} and use {@link ElementalReaction#getReactionStrength} instead.
-	 */
-	@Deprecated
-	public static float getReactionDamage(Entity entity, float reactionMultiplier) {
-		return ElementalReaction.getLevelMultiplier(entity) * reactionMultiplier;
-	}
-
-	/**
-	 * @deprecated Reaction DMG now varies across elemental reaction instances. Get an instance of
-	 * {@code ElementalReaction} and use {@link ElementalReaction#getReactionStrength} instead.
-	 */
-	@Deprecated
-	public static float getReactionDamage(World world, double reactionMultiplier) {
-		return ElementalReaction.getReactionDamage(world, (float) reactionMultiplier);
-	}
-
-	/**
-	 * @deprecated Reaction DMG now varies across elemental reaction instances. Get an instance of
-	 * {@code ElementalReaction} and use {@link ElementalReaction#getReactionStrength} instead.
-	 */
-	@Deprecated
-	public static float getReactionDamage(World world, float reactionMultiplier) {
-		return ElementalReaction.getLevelMultiplier(world) * reactionMultiplier;
-	}
-
 	public static List<LivingEntity> getEntitiesInAoE(LivingEntity target, double radius) {
 		return getEntitiesInAoE(target, radius, e -> true);
 	}
