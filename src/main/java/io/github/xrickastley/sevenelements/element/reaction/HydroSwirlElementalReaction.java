@@ -9,10 +9,10 @@ public final class HydroSwirlElementalReaction extends AbstractSwirlElementalRea
 	HydroSwirlElementalReaction() {
 		super(
 			new Settings("Swirl", SevenElements.identifier("swirl_hydro"), TextHelper.reaction("reaction.seven-elements.swirl", Colors.ANEMO))
-				.setReactionCoefficient(0.5)
-				.setAuraElement(Element.HYDRO, 2)
-				.setTriggeringElement(Element.ANEMO, 3)
-				.reversable(true),
+				.reactionCoefficient(0.5)
+				.auraElement(Element.HYDRO, 2)
+				.triggeringElement(Element.ANEMO, 3)
+				.reversible(),
 			true
 		);
 	}

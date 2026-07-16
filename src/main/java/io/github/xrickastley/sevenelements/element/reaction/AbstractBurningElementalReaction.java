@@ -41,14 +41,14 @@ public abstract sealed class AbstractBurningElementalReaction
 		() -> SevenElementsRegistries.ELEMENTAL_REACTION
 			.streamEntries()
 			.map(Reference::value)
-			.filter(r -> !(r instanceof AbstractDendroCoreElementalReaction) && !(r.getAuraElement() == Element.PYRO || (r.getTriggeringElement() == Element.PYRO && r.reversable)))
+			.filter(r -> !(r instanceof AbstractDendroCoreElementalReaction) && !(r.getAuraElement() == Element.PYRO || (r.getTriggeringElement() == Element.PYRO && r.reversible)))
 			.collect(Collectors.toSet())
 	);
 
 	AbstractBurningElementalReaction(Settings settings) {
 		super(
 			settings
-				.setReactionMultiplier(0.25)
+				.reactionMultiplier(0.25)
 		);
 	}
 
@@ -158,8 +158,8 @@ public abstract sealed class AbstractBurningElementalReaction
 					.getDamageSources()
 					.create(SevenElementsDamageTypes.BURNING, entity, component.getBurningOrigin()),
 				ElementalApplications.builder()
-					.setElement(Element.PYRO)
-					.setGaugeUnits(1),
+					.element(Element.PYRO)
+					.gaugeUnits(1),
 				target == entity
 					? InternalCooldownContext.ofNone()
 					: InternalCooldownContext.ofType(entity, "seven-elements:reactions/burning", BURNING_PYRO_ICD)
@@ -263,7 +263,7 @@ public abstract sealed class AbstractBurningElementalReaction
 		return SevenElementsRegistries.ELEMENTAL_REACTION
 			.streamEntries()
 			.map(Reference::value)
-			.filter(r -> r.isTriggerable(component.getOwner()) && (r.getAuraElement() == Element.PYRO || (r.getTriggeringElement() == Element.PYRO && r.reversable)))
+			.filter(r -> r.isTriggerable(component.getOwner()) && (r.getAuraElement() == Element.PYRO || (r.getTriggeringElement() == Element.PYRO && r.reversible)))
 			.min(Comparator.comparing(r -> r.getPriority(application)));
 	}
 }

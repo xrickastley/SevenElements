@@ -28,12 +28,12 @@ public class ElectroChargedElementalReaction extends ElementalReaction {
 	ElectroChargedElementalReaction() {
 		super(
 			new Settings("Electro-Charged", SevenElements.identifier("electro-charged"), TextHelper.reaction("reaction.seven-elements.electro-charged", "#d691fc"))
-				.setReactionCoefficient(0)
-				.setReactionMultiplier(2.0)
-				.setAuraElement(Element.ELECTRO, 5)
-				.setTriggeringElement(Element.HYDRO, 6)
-				.applyResultAsAura(true)
-				.reversable(true)
+				.reactionCoefficient(0)
+				.reactionMultiplier(2.0)
+				.auraElement(Element.ELECTRO, 5)
+				.triggeringElement(Element.HYDRO, 6)
+				.reversible()
+				.applyResultAsAura()
 		);
 	}
 
@@ -88,8 +88,8 @@ public class ElectroChargedElementalReaction extends ElementalReaction {
 					.getDamageSources()
 					.create(SevenElementsDamageTypes.ELECTRO_CHARGED, entity, origin),
 				ElementalApplications.builder()
-					.setElement(Element.ELECTRO)
-					.setGaugeUnits(0),
+					.element(Element.ELECTRO)
+					.gaugeUnits(0),
 				InternalCooldownContext.ofNone(origin)
 			).shouldApplyDMGBonus(false);
 

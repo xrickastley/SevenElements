@@ -20,10 +20,10 @@ public final class FrozenElementalReaction extends ElementalReaction {
 	FrozenElementalReaction() {
 		super(
 			new Settings("Frozen", SevenElements.identifier("frozen"), TextHelper.reaction("reaction.seven-elements.frozen", "#b4ffff"))
-				.setReactionCoefficient(0)
-				.setAuraElement(Element.CRYO, 4)
-				.setTriggeringElement(Element.HYDRO, 3)
-				.reversable(true)
+				.reactionCoefficient(0)
+				.auraElement(Element.CRYO, 4)
+				.triggeringElement(Element.HYDRO, 3)
+				.reversible()
 				.preventsReactionsAfter(SevenElements.identifier("shatter_geo"), SevenElements.identifier("shatter_heavy"))
 		);
 	}

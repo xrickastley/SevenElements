@@ -742,8 +742,8 @@ public final class ElementComponentImpl implements ElementComponent {
 				new ElementalDamageSource(
 					source,
 					ElementalApplications.builder()
-						.setElement(entry.getValue())
-						.setGaugeUnits(1.0),
+						.element(entry.getValue())
+						.gaugeUnits(1.0),
 					source.getAttacker() instanceof final LivingEntity attacker
 						? InternalCooldownContext.ofDefault(attacker, "seven-elements:damage_infusion")
 						: InternalCooldownContext.ofNone()
@@ -764,8 +764,8 @@ public final class ElementComponentImpl implements ElementComponent {
 				new ElementalDamageSource(
 					source,
 					ElementalApplications.builder()
-						.setElement(entry.getValue())
-						.setGaugeUnits(1.0),
+						.element(entry.getValue())
+						.gaugeUnits(1.0),
 					InternalCooldownContext.ofDefault(attacker, "seven-elements:mob_attack")
 				)
 			);

@@ -17,7 +17,7 @@ public abstract sealed class AbstractBloomElementalReaction
 	AbstractBloomElementalReaction(Settings settings) {
 		super(
 			settings
-				.setReactionMultiplier(2.0)
+				.reactionMultiplier(2.0)
 		);
 	}
 

@@ -34,13 +34,13 @@ public abstract sealed class AbstractCrystallizeElementalReaction
 	private final Element shieldElement;
 
 	AbstractCrystallizeElementalReaction(Settings settings) {
-		this(settings.setType(Type.SHIELD), settings.getAuraElement());
+		this(settings.type(Type.SHIELD), settings.getAuraElement());
 	}
 
 	AbstractCrystallizeElementalReaction(Settings settings, Element shieldElement) {
 		super(
 			settings
-				.setReactionMultiplier(1.0)
+				.reactionMultiplier(1.0)
 		);
 
 		this.shieldElement = shieldElement;

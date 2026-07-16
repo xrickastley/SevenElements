@@ -26,11 +26,11 @@ public class OverloadedElementalReaction extends ElementalReaction {
 	OverloadedElementalReaction() {
 		super(
 			new Settings("Overloaded", SevenElements.identifier("overloaded"), TextHelper.reaction("reaction.seven-elements.overloaded", "#fc7fa4"))
-				.setReactionCoefficient(1.0)
-				.setReactionMultiplier(2.75)
-				.setAuraElement(Element.PYRO, 2)
-				.setTriggeringElement(Element.ELECTRO, 3)
-				.reversable(true)
+				.reactionCoefficient(1.0)
+				.reactionMultiplier(2.75)
+				.auraElement(Element.PYRO, 2)
+				.triggeringElement(Element.ELECTRO, 3)
+				.reversible()
 		);
 	}
 
@@ -96,8 +96,8 @@ public class OverloadedElementalReaction extends ElementalReaction {
 				.getDamageSources()
 				.create(SevenElementsDamageTypes.OVERLOADED, origin),
 			ElementalApplications.builder()
-				.setElement(Element.PYRO)
-				.setGaugeUnits(0),
+				.element(Element.PYRO)
+				.gaugeUnits(0),
 			InternalCooldownContext.ofNone(entity)
 		).shouldApplyDMGBonus(false);
 

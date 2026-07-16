@@ -190,8 +190,20 @@ public final class InternalCooldownContext {
 
 		public static InternalCooldownContext.Builder ofNone() {
 			return new InternalCooldownContext.Builder()
-				.setTag(InternalCooldownTag.NONE)
-				.setType(InternalCooldownType.NONE);
+				.tag(InternalCooldownTag.NONE)
+				.type(InternalCooldownType.NONE);
+		}
+
+		public InternalCooldownContext.Builder tag(InternalCooldownTag tag) {
+			this.tag = tag;
+
+			return this;
+		}
+
+		public InternalCooldownContext.Builder type(InternalCooldownType type) {
+			this.type = type;
+
+			return this;
 		}
 
 		public static InternalCooldownTag getTag(Builder builder) {
@@ -204,18 +216,6 @@ public final class InternalCooldownContext {
 
 		public static Text getText(Builder builder) {
 			return Text.translatable("formats.seven-elements.icd_context", builder.tag.getText(), builder.type.getText());
-		}
-
-		public InternalCooldownContext.Builder setTag(InternalCooldownTag tag) {
-			this.tag = tag;
-
-			return this;
-		}
-
-		public InternalCooldownContext.Builder setType(InternalCooldownType type) {
-			this.type = type;
-
-			return this;
 		}
 
 		public InternalCooldownContext build(@Nullable LivingEntity origin) {

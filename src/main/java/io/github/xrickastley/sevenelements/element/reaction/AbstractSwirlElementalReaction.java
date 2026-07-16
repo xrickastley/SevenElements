@@ -78,7 +78,7 @@ public abstract sealed class AbstractSwirlElementalReaction
 	private AbstractSwirlElementalReaction(Settings settings, Element swirlElement, boolean elementalAbsorptionOnly) {
 		super(
 			settings
-				.setReactionMultiplier(0.6)
+				.reactionMultiplier(0.6)
 		);
 
 		this.swirlElement = swirlElement;
@@ -112,9 +112,9 @@ public abstract sealed class AbstractSwirlElementalReaction
 					.getDamageSources()
 					.create(SevenElementsDamageTypes.SWIRL, origin),
 				ElementalApplications.builder()
-					.setElement(swirlElement)
-					.setGaugeUnits(target == entity ? 0f : gaugeSwirlAttack)
-					.setAsAura(true),
+					.element(swirlElement)
+					.gaugeUnits(target == entity ? 0f : gaugeSwirlAttack)
+					.isAura(true),
 				InternalCooldownContext.ofNone(origin)
 			).shouldApplyDMGBonus(false);
 

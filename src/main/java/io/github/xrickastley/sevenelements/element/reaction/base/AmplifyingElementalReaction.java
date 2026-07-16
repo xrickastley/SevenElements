@@ -16,7 +16,7 @@ public non-sealed abstract class AmplifyingElementalReaction
 	protected AmplifyingElementalReaction(Settings settings) {
 		super(
 			settings
-				.setType(Type.AMPLIFYING)
+				.type(Type.AMPLIFYING)
 		);
 	}
 

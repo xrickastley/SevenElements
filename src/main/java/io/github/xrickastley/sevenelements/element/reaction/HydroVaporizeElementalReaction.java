@@ -9,10 +9,10 @@ public final class HydroVaporizeElementalReaction extends AmplifyingElementalRea
 	HydroVaporizeElementalReaction() {
 		super(
 			new Settings("Vaporize", SevenElements.identifier("vaporize_hydro"), TextHelper.reaction("reaction.seven-elements.vaporize", "#f2be87"))
-				.setReactionCoefficient(2.0)
-				.setReactionMultiplier(2.0)
-				.setAuraElement(Element.PYRO)
-				.setTriggeringElement(Element.HYDRO, 1)
+				.reactionCoefficient(2.0)
+				.reactionMultiplier(2.0)
+				.auraElement(Element.PYRO)
+				.triggeringElement(Element.HYDRO, 1)
 		);
 	}
 }

@@ -57,12 +57,12 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 		ElementalInfusionComponent.applyInfusion(
 			stack,
 			ElementalApplications.builder()
-				.setType(Type.GAUGE_UNIT)
-				.setElement(element)
-				.setGaugeUnits(gaugeUnits),
+				.type(Type.GAUGE_UNIT)
+				.element(element)
+				.gaugeUnits(gaugeUnits),
 			InternalCooldownContext.builder()
-				.setTag(InternalCooldownTag.of("seven-elements:elemental_infusion"))
-				.setType(InternalCooldownType.DEFAULT)
+				.tag(InternalCooldownTag.of("seven-elements:elemental_infusion"))
+				.type(InternalCooldownType.DEFAULT)
 		);
 
 		return new Pair<>(element, gaugeUnits);

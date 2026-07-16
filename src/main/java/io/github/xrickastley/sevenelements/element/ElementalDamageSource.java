@@ -111,8 +111,8 @@ public final class ElementalDamageSource
 		return new ElementalDamageSource(
 			source,
 			ElementalApplications.builder()
-				.setElement(Element.PHYSICAL)
-				.setGaugeUnits(0.0),
+				.element(Element.PHYSICAL)
+				.gaugeUnits(0.0),
 			InternalCooldownContext.ofNone()
 		);
 	}

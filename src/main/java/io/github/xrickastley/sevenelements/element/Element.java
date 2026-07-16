@@ -43,16 +43,16 @@ public enum Element {
 		SevenElements.identifier("physical"),
 		ElementSettings
 			.create()
-			.setDamageColor(Color.fromRGBAHex("#ffffff"))
+			.damageColor(Color.fromRGBAHex("#ffffff"))
 			.canBeAura(false)
 	),
 	PYRO(
 		SevenElements.identifier("pyro"),
 		ElementSettings
 			.create()
-			.setTexture(SevenElements.identifier("textures/element/pyro.png"))
-			.setDamageColor(Colors.PYRO)
-			.setPriority(2)
+			.texture(SevenElements.identifier("textures/element/pyro.png"))
+			.damageColor(Colors.PYRO)
+			.priority(2)
 			.decayInheritance(false)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.FLAME, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.025, 2))
 	),
@@ -60,72 +60,72 @@ public enum Element {
 		SevenElements.identifier("hydro"),
 		ElementSettings
 			.create()
-			.setTexture(SevenElements.identifier("textures/element/hydro.png"))
-			.setDamageColor(Colors.HYDRO)
-			.setPriority(2)
+			.texture(SevenElements.identifier("textures/element/hydro.png"))
+			.damageColor(Colors.HYDRO)
+			.priority(2)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.FALLING_WATER, new Vec3d(0, 0.75, 0), new Vec3d(0.25, 0.25, 0.25), 0.025, 2))
 	),
 	ANEMO(
 		SevenElements.identifier("anemo"),
 		ElementSettings
 			.create()
-			.setTexture(SevenElements.identifier("textures/element/anemo.png"))
-			.setDamageColor(Colors.ANEMO)
-			.setPriority(2)
+			.texture(SevenElements.identifier("textures/element/anemo.png"))
+			.damageColor(Colors.ANEMO)
+			.priority(2)
 			.canBeAura(false)
 	),
 	ELECTRO(
 		SevenElements.identifier("electro"),
 		ElementSettings
 			.create()
-			.setTexture(SevenElements.identifier("textures/element/electro.png"))
-			.setDamageColor(Colors.ELECTRO)
-			.setPriority(2)
+			.texture(SevenElements.identifier("textures/element/electro.png"))
+			.damageColor(Colors.ELECTRO)
+			.priority(2)
 	),
 	DENDRO(
 		SevenElements.identifier("dendro"),
 		ElementSettings
 			.create()
-			.setTexture(SevenElements.identifier("textures/element/dendro.png"))
-			.setDamageColor(Colors.DENDRO)
-			.setPriority(2)
-			.setDecayRate(Decays.DENDRO_DECAY_RATE)
+			.texture(SevenElements.identifier("textures/element/dendro.png"))
+			.damageColor(Colors.DENDRO)
+			.priority(2)
+			.decayRate(Decays.DENDRO_DECAY_RATE)
 			.particleRenderer(new ParticleRenderer(SevenElementsParticleTypes.TINTED_LEAVES, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.01, 2, "{color: [0, 1, 0, 1]}"))
 	),
 	CRYO(
 		SevenElements.identifier("cryo"),
 		ElementSettings
 			.create()
-			.setTexture(SevenElements.identifier("textures/element/cryo.png"))
-			.setDamageColor(Colors.CRYO)
-			.setPriority(2)
+			.texture(SevenElements.identifier("textures/element/cryo.png"))
+			.damageColor(Colors.CRYO)
+			.priority(2)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.SNOWFLAKE, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.01, 2))
 	),
 	GEO(
 		SevenElements.identifier("geo"),
 		ElementSettings
 			.create()
-			.setTexture(SevenElements.identifier("textures/element/geo.png"))
-			.setDamageColor(Colors.GEO)
-			.setPriority(2)
+			.texture(SevenElements.identifier("textures/element/geo.png"))
+			.damageColor(Colors.GEO)
+			.priority(2)
 			.canBeAura(false)
 	),
 	FREEZE(
 		SevenElements.identifier("freeze"),
 		ElementSettings.create()
-			.setTexture(SevenElements.identifier("textures/element/cryo.png"))
-			.setDamageColor(Color.fromRGBAHex("#b4ffff"))
-			.setPriority(2)
+			.texture(SevenElements.identifier("textures/element/cryo.png"))
+			.damageColor(Color.fromRGBAHex("#b4ffff"))
+			.priority(2)
 			.bypassesCooldown(true)
 			.linkToElement(Element.CRYO)
 	),
 	BURNING(
 		SevenElements.identifier("burning"),
 		ElementSettings.create()
-			.setTexture(SevenElements.identifier("textures/element/pyro.png"))
-			.setDamageColor(Colors.PYRO)
-			.setPriority(1)
-			.setDecayRate(Decays.NO_DECAY_RATE)
+			.texture(SevenElements.identifier("textures/element/pyro.png"))
+			.damageColor(Colors.PYRO)
+			.priority(1)
+			.decayRate(Decays.NO_DECAY_RATE)
 			.bypassesCooldown(true)
 			.hasAuraTax(false)
 			.linkToElement(Element.PYRO)
@@ -133,9 +133,9 @@ public enum Element {
 	QUICKEN(
 		SevenElements.identifier("quicken"),
 		ElementSettings.create()
-			.setTexture(SevenElements.identifier("textures/element/dendro.png"))
-			.setDamageColor(Color.fromRGBAHex("#01e858"))
-			.setPriority(2)
+			.texture(SevenElements.identifier("textures/element/dendro.png"))
+			.damageColor(Color.fromRGBAHex("#01e858"))
+			.priority(2)
 			.bypassesCooldown(true)
 			.linkToElement(Element.DENDRO)
 			.linkGaugeDecayIf(application -> ElementComponent.KEY.get(application.getEntity()).hasElementalApplication(Element.BURNING))
@@ -283,7 +283,7 @@ public enum Element {
 		 * Sets the texture of the element.
 		 * @param texture The texture of the element.
 		 */
-		public ElementSettings setTexture(Identifier texture) {
+		public ElementSettings texture(Identifier texture) {
 			this.texture = texture;
 
 			return this;
@@ -293,7 +293,7 @@ public enum Element {
 		 * Sets the damage color of the element.
 		 * @param damageColor The damage color of the element.
 		 */
-		public ElementSettings setDamageColor(Color damageColor) {
+		public ElementSettings damageColor(Color damageColor) {
 			this.damageColor = damageColor;
 
 			return this;
@@ -313,7 +313,7 @@ public enum Element {
 		 * @see ElementComponentImpl#triggerReactions(ElementalApplication, net.minecraft.entity.LivingEntity) ElementComponentImpl#triggerReactions
 		 * @see ElementComponentImpl#attemptReapply(ElementalApplication) ElementComponentImpl#attemptReapply
 		 */
-		public ElementSettings setPriority(int priority) {
+		public ElementSettings priority(int priority) {
 			this.priority = priority;
 
 			return this;
@@ -327,7 +327,7 @@ public enum Element {
 		 *
 		 * @param decayRate The damage color of the element.
 		 */
-		public ElementSettings setDecayRate(@NotNull Function<ElementalApplication, Number> decayRate) {
+		public ElementSettings decayRate(@NotNull Function<ElementalApplication, Number> decayRate) {
 			this.decayRate = decayRate;
 
 			return this;

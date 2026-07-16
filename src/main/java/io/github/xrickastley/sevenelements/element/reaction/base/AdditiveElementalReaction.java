@@ -16,7 +16,7 @@ public non-sealed abstract class AdditiveElementalReaction
 	protected AdditiveElementalReaction(Settings settings) {
 		super(
 			settings
-				.setType(Type.ADDITIVE)
+				.type(Type.ADDITIVE)
 		);
 	}
 

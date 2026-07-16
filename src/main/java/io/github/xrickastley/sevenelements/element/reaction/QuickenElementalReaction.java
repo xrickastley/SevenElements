@@ -18,13 +18,13 @@ public final class QuickenElementalReaction extends ElementalReaction {
 	QuickenElementalReaction() {
 		super(
 			new Settings("Quicken", SevenElements.identifier("quicken"), TextHelper.reaction("reaction.seven-elements.quicken", "#01e858"))
-				.setReactionCoefficient(1.0)
-				.setAuraElement(Element.DENDRO, 2)
-				.setTriggeringElement(Element.ELECTRO, 8)
-				.reversable(true)
-				.preventsPriorityUpgrade(true)
+				.reactionCoefficient(1.0)
+				.auraElement(Element.DENDRO, 2)
+				.triggeringElement(Element.ELECTRO, 8)
+				.reversible()
+				.preventsPriorityUpgrade()
 				.preventsReactionsAfter(SevenElements.identifier("spread"), SevenElements.identifier("aggravate"))
-	);
+		);
 	}
 
 	@Override

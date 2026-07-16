@@ -55,7 +55,7 @@ public abstract class ElementalReaction {
 	protected final double reactionMultiplier;
 	protected final Pair<Element, Integer> auraElement;
 	protected final Pair<Element, Integer> triggeringElement;
-	protected final boolean reversable;
+	protected final boolean reversible;
 	protected final boolean applyResultAsAura;
 	protected final boolean endsReactionTrigger;
 	protected final boolean preventsPriorityUpgrade;
@@ -72,7 +72,7 @@ public abstract class ElementalReaction {
 		this.reactionMultiplier = settings.reactionMultiplier;
 		this.auraElement = settings.auraElement;
 		this.triggeringElement = settings.triggeringElement;
-		this.reversable = settings.reversable;
+		this.reversible = settings.reversible;
 		this.applyResultAsAura = settings.applyResultAsAura;
 		this.endsReactionTrigger = settings.endsReactionTrigger;
 		this.preventsPriorityUpgrade = settings.preventsPriorityUpgrade;
@@ -211,7 +211,7 @@ public abstract class ElementalReaction {
 	public int getPriority(Element triggeringElement) {
 		return triggeringElement.equals(this.triggeringElement.getLeft())
 			? this.triggeringElement.getRight()
-			: triggeringElement.equals(this.auraElement.getLeft()) && this.reversable
+			: triggeringElement.equals(this.auraElement.getLeft()) && this.reversible
 				? this.auraElement.getRight()
 				: Integer.MAX_VALUE;
 	}
@@ -240,7 +240,7 @@ public abstract class ElementalReaction {
 		final ElementalApplication auraElement = component.getElementalApplication(this.auraElement.getLeft());
 		final ElementalApplication trigElement = component.getElementalApplication(this.triggeringElement.getLeft());
 
-		return reversable
+		return reversible
 			// Any of the elements can be an Aura element.
 			? auraElement != null && trigElement != null && !auraElement.isEmpty() && !trigElement.isEmpty()
 			// The aura element must STRICTLY be an Aura element.
@@ -334,7 +334,7 @@ public abstract class ElementalReaction {
 		private double reactionMultiplier = 1.0;
 		private Pair<Element, Integer> auraElement;
 		private Pair<Element, Integer> triggeringElement;
-		private boolean reversable = false;
+		private boolean reversible = false;
 		private boolean applyResultAsAura = false;
 		private boolean endsReactionTrigger = false;
 		private boolean preventsPriorityUpgrade = false;
@@ -355,7 +355,7 @@ public abstract class ElementalReaction {
 		 *
 		 * @param type The type of the Elemental Reaction.
 		 */
-		public Settings setType(ElementalReaction.Type type) {
+		public Settings type(ElementalReaction.Type type) {
 			this.type = type;
 
 			return this;
@@ -369,7 +369,7 @@ public abstract class ElementalReaction {
 		 *
 		 * @param reactionCoefficient The reaction coefficient of the Elemental Reaction.
 		 */
-		public Settings setReactionCoefficient(double reactionCoefficient) {
+		public Settings reactionCoefficient(double reactionCoefficient) {
 			this.reactionCoefficient = reactionCoefficient;
 
 			return this;
@@ -382,14 +382,14 @@ public abstract class ElementalReaction {
 		 *
 		 * @param reactionMultiplier The reaction multiplier of the Elemental Reaction.
 		 */
-		public Settings setReactionMultiplier(double reactionMultiplier) {
+		public Settings reactionMultiplier(double reactionMultiplier) {
 			this.reactionMultiplier = reactionMultiplier;
 
 			return this;
 		}
 
-		public Settings setAuraElement(Element element) {
-			return setAuraElement(element, -1);
+		public Settings auraElement(Element element) {
+			return auraElement(element, -1);
 		}
 
 		/**
@@ -398,25 +398,25 @@ public abstract class ElementalReaction {
 		 * This is the element that <b>must</b> be applied onto the entity in order for the reaction to
 		 * be triggered by applying the Triggering Element onto the entity. <br> <br>
 		 *
-		 * However, when the Elemental Reaction is considered "reversable" through
-		 * {@link Settings#reversable(boolean) Settings#reversable()},
+		 * However, when the Elemental Reaction is considered "reversible" through
+		 * {@link Settings#reversible(boolean) Settings#reversible()},
 		 * the Aura Element may be considered as the Triggering Element, and the Triggering Element
 		 * may be considered as the Aura Element.
 		 *
 		 * @param element The Aura Element of the Elemental Reaction.
 		 * @param priority The priority of this reaction triggering when {@code auraElement} is currently
-		 * the triggering element. {@code priority} will only be applied when {@code reversable} is
+		 * the triggering element. {@code priority} will only be applied when {@code reversible} is
 		 * {@code true}, as that is the only instance the {@code auraElement} can be considered a
 		 * triggering element.
 		 */
-		public Settings setAuraElement(Element element, int priority) {
+		public Settings auraElement(Element element, int priority) {
 			this.auraElement = new Pair<>(element, priority);
 
 			return this;
 		}
 
-		public Settings setTriggeringElement(Element element) {
-			return setTriggeringElement(element, -1);
+		public Settings triggeringElement(Element element) {
+			return triggeringElement(element, -1);
 		}
 
 		/**
@@ -425,15 +425,15 @@ public abstract class ElementalReaction {
 		 * This is the element that <b>must</b> be applied onto the entity with the specified Aura
 		 * Element in order for the reaction to be triggered. <br> <br>
 		 *
-		 * However, when the Elemental Reaction is considered "reversable" through
-		 * {@link Settings#reversable(boolean) Settings#reversable()},
+		 * However, when the Elemental Reaction is considered "reversible" through
+		 * {@link Settings#reversible(boolean) Settings#reversible()},
 		 * the Triggering Element may be considered as the Aura Element, and the Aura Element may be
 		 * considered as the Triggering Element.
 		 *
 		 * @param element The Triggering Element of the Elemental Reaction.
 		 * @param priority The priority of this reaction triggering when {@code triggeringElement} is the triggering element.
 		 */
-		public Settings setTriggeringElement(Element element, int priority) {
+		public Settings triggeringElement(Element element, int priority) {
 			this.triggeringElement = new Pair<>(element, priority);
 
 			return this;
@@ -446,47 +446,78 @@ public abstract class ElementalReaction {
 		 * {@code IllegalArgumentException} will be thrown when a different unexpected {@code Element}
 		 * is added instead.
 		 *
-		 * @param elementOrder The order of the elements when this reaction is displayed.
+		 * @param displayOrder The order of the elements when this reaction is displayed.
 		 */
-		public Settings setReactionDisplayOrder(Element... elementOrder) {
-			this.reactionDisplayOrder = List.of(elementOrder);
+		public Settings reactionDisplayOrder(Element... displayOrder) {
+			this.reactionDisplayOrder = List.of(displayOrder);
 
 			final Set<Element> onlyElements = Set.of(this.auraElement.getLeft(), this.triggeringElement.getLeft());
-			final List<Element> invalidElements = this.reactionDisplayOrder
+			final String invalidElements = this.reactionDisplayOrder
 				.stream()
 				.filter(Predicate.not(onlyElements::contains))
-				.toList();
+				.map(Element::toString)
+				.collect(Collectors.joining(", "));
 
-			if (this.reactionDisplayOrder.stream().anyMatch(Predicate.not(onlyElements::contains)))
+			if (!invalidElements.isBlank())
 				throw new IllegalArgumentException("The elements: " + invalidElements + " are not permitted as part of the reaction display order!");
 
 			return this;
 		}
 
 		/**
-		 * Sets the Elemental Reaction as reversable. <br> <br>
+		 * Sets the Elemental Reaction as reversible. <br> <br>
+		 *
+		 * For reversible reactions, the <b>Triggering Element</b> can be considered as an <b>Aura
+		 * Element</b>.
+		 */
+		public Settings reversible() {
+			return this.reversible(true);
+		}
+
+		/**
+		 * Sets whether or not the Elemental Reaction is reversible. <br> <br>
 		 *
 		 * When this is {@code true}, the <b>Triggering Element</b> can be considered as an <b>Aura
 		 * Element</b>.
 		 *
-		 * @param reversable Whether the Elemental Reaction is reversable.
+		 * @param reversible Whether the Elemental Reaction is reversible.
 		 */
-		public Settings reversable(boolean reversable) {
-			this.reversable = reversable;
+		public Settings reversible(boolean reversible) {
+			this.reversible = reversible;
 
 			return this;
 		}
 
 		/**
-		 * Whether the triggering Element is applied as an aura. <br> <br>
+		 * Sets that the triggering element can be applied as an aura after all reactions have been
+		 * triggered. <br> <br>
 		 *
-		 * Once all possible Elemental Reactions have been triggered, the triggering element
-		 * may have some Gauge Units left. This setting allows for the remaining Gauge Units
-		 * to be applied as an Elemental Aura. <br> <br>
+		 * Once all possible Elemental Reactions have been triggered, the triggering element may
+		 * have some Gauge Units left. This setting allows for the remaining Gauge Units to be 
+		 * applied as an Elemental Aura. <br> <br>
 		 *
-		 * If multiple Elemental Reactions are triggered, all triggered Elemental Reactions
-		 * must have this setting set to {@code true} for the Gauge Units from the triggering
-		 * element to be applied as an Elemental Aura. <br> <br>
+		 * If multiple Elemental Reactions are triggered, all triggered Elemental Reactions must
+		 * have this setting set to {@code true} for the Gauge Units from the triggering element to
+		 * be applied as an Elemental Aura. <br> <br>
+		 *
+		 * Do note that this setting will not affect Elemental Applications with {@link Type#DURATION},
+		 * as those are always applied as an Aura Element after possible reactions.
+		 */
+		public Settings applyResultAsAura() {
+			return this.applyResultAsAura(true);
+		}
+
+		/**
+		 * Sets whether the triggering element can be applied as an aura after all reactions have
+		 * been triggered. <br> <br>
+		 *
+		 * Once all possible Elemental Reactions have been triggered, the triggering element may
+		 * have some Gauge Units left. This setting allows for the remaining Gauge Units to be 
+		 * applied as an Elemental Aura. <br> <br>
+		 *
+		 * If multiple Elemental Reactions are triggered, all triggered Elemental Reactions must
+		 * have this setting set to {@code true} for the Gauge Units from the triggering element to
+		 * be applied as an Elemental Aura. <br> <br>
 		 *
 		 * Do note that this setting will not affect Elemental Applications with {@link Type#DURATION},
 		 * as those are always applied as an Aura Element after possible reactions.
@@ -501,10 +532,22 @@ public abstract class ElementalReaction {
 		}
 
 		/**
-		 * Whether this reaction ends all future reactions from triggering. <br> <br>
+		 * Sets that triggering this reaction should prevent other reactions from triggering 
+		 * after. <br> <br>
 		 *
-		 * Once a reaction is triggered, an attempt to trigger another is made. This setting denies
-		 * other reactions to be triggered after triggering this reaction.
+		 * Once a reaction is triggered, an attempt to trigger another is made. This will 
+		 * prevent any other reaction to be triggered after triggering this reaction.
+		 */
+		public Settings endsReactionTrigger() {
+			return this.endsReactionTrigger(true);
+		}
+
+		/**
+		 * Sets whether triggering this reaction should prevent other reactions from triggering
+		 * after. <br> <br>
+		 *
+		 * Once a reaction is triggered, an attempt to trigger another is made. This setting 
+		 * controls whether other reactions are to be triggered after triggering this reaction.
 		 *
 		 * @param endsReactionTrigger Whether reactions can be triggered after this reaction.
 		 */
@@ -515,7 +558,22 @@ public abstract class ElementalReaction {
 		}
 
 		/**
-		 * Whether this reaction prevents the priority upgrade. <br> <br>
+		 * Sets that this reaction prevents the element priority upgrade. <br> <br>
+		 *
+		 * Once a reaction is triggered, an attempt to trigger another is made. If no reactions were
+		 * found, an attempt to upgrade the "element priority" is done. This setting denies that
+		 * attempt after triggering this reaction. <br> <br>
+		 *
+		 * However, the attempt to upgrade the priority will only be denied <b>once</b> after this
+		 * reaction. Succeeding reactions <b>must</b> also have this property enabled in order for the
+		 * upgrade to be <i>fully</i> denied.
+		 */
+		public Settings preventsPriorityUpgrade() {
+			return this.preventsPriorityUpgrade(true);
+		}
+
+		/**
+		 * Sets whether this reaction prevents the element priority upgrade. <br> <br>
 		 *
 		 * Once a reaction is triggered, an attempt to trigger another is made. If no reactions were
 		 * found, an attempt to upgrade the "element priority" is done. This setting denies that
@@ -535,7 +593,7 @@ public abstract class ElementalReaction {
 		}
 
 		/**
-		 * Whether this reaction prevents other reactions from triggering after it. <br> <br>
+		 * Sets the other reactions that cannot be triggered <b>directly after</b> this reaction. <br> <br>
 		 *
 		 * This setting denies the specified reactions from triggering <b>directly after</b> this
 		 * reaction.

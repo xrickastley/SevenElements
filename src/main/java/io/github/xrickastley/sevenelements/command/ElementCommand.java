@@ -346,14 +346,14 @@ public class ElementCommand {
 			return CommandUtils.sendError(context, Text.translatable("commands.enchant.failed.itemless", entity.getDisplayName()));
 
 		final ElementalApplication.Builder infusionBuilder = ElementalApplications.builder()
-			.setType(ElementalApplication.Type.GAUGE_UNIT)
-			.setElement(element)
-			.setGaugeUnits(gaugeUnits)
-			.setAsAura(false);
+			.type(ElementalApplication.Type.GAUGE_UNIT)
+			.element(element)
+			.gaugeUnits(gaugeUnits)
+			.isAura(false);
 
 		final InternalCooldownContext.Builder icdBuilder = InternalCooldownContext.builder()
-			.setTag(tag)
-			.setType(type);
+			.tag(tag)
+			.type(type);
 
 		return ElementalInfusionComponent.applyInfusion(stack, infusionBuilder, icdBuilder)
 			? CommandUtils.sendFeedback(context, Text.translatable("commands.element.infuse.apply.success", ElementalApplication.Builder.getText(infusionBuilder), InternalCooldownContext.Builder.getText(icdBuilder), entity.getDisplayName()), true)
@@ -383,14 +383,14 @@ public class ElementCommand {
 			return CommandUtils.sendError(context, Text.translatable("commands.enchant.failed.itemless", entity.getDisplayName()));
 
 		final ElementalApplication.Builder infusionBuilder = ElementalApplications.builder()
-			.setType(ElementalApplication.Type.DURATION)
-			.setElement(element)
-			.setGaugeUnits(gaugeUnits)
-			.setDuration(duration);
+			.type(ElementalApplication.Type.DURATION)
+			.element(element)
+			.gaugeUnits(gaugeUnits)
+			.duration(duration);
 
 		final InternalCooldownContext.Builder icdBuilder = InternalCooldownContext.builder()
-			.setTag(tag)
-			.setType(type);
+			.tag(tag)
+			.type(type);
 
 		return ElementalInfusionComponent.applyInfusion(stack, infusionBuilder, icdBuilder)
 			? CommandUtils.sendFeedback(context, Text.translatable("commands.element.infuse.apply.success", ElementalApplication.Builder.getText(infusionBuilder), InternalCooldownContext.Builder.getText(icdBuilder), entity.getDisplayName()), true)

@@ -20,7 +20,7 @@ public abstract sealed class AbstractSuperconductElementalReaction
 	AbstractSuperconductElementalReaction(Settings settings) {
 		super(
 			settings
-				.setReactionMultiplier(1.5)
+				.reactionMultiplier(1.5)
 		);
 	}
 
@@ -33,8 +33,8 @@ public abstract sealed class AbstractSuperconductElementalReaction
 					.getDamageSources()
 					.create(SevenElementsDamageTypes.SUPERCONDUCT, origin),
 				ElementalApplications.builder()
-					.setElement(Element.CRYO)
-					.setGaugeUnits(0),
+					.element(Element.CRYO)
+					.gaugeUnits(0),
 				InternalCooldownContext.ofNone(origin)
 			).shouldApplyDMGBonus(false);
 

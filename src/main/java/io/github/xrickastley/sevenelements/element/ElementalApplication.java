@@ -301,31 +301,35 @@ public abstract sealed class ElementalApplication permits DurationElementalAppli
 			return this.gaugeUnits;
 		}
 
-		public Builder setType(Type type) {
+		public Builder type(Type type) {
 			this.type = type;
 
 			return this;
 		}
 
-		public Builder setElement(Element element) {
+		public Builder element(Element element) {
 			this.element = element;
 
 			return this;
 		}
 
-		public Builder setAsAura(boolean isAura) {
+		public Builder isAura() {
+			return this.isAura(true);
+		}
+
+		public Builder isAura(boolean isAura) {
 			this.isAura = isAura;
 
 			return this;
 		}
 
-		public Builder setGaugeUnits(double gaugeUnits) {
+		public Builder gaugeUnits(double gaugeUnits) {
 			this.gaugeUnits = gaugeUnits;
 
 			return this;
 		}
 
-		public Builder setDuration(double duration) {
+		public Builder duration(double duration) {
 			this.duration = duration;
 
 			return this;
@@ -369,23 +373,23 @@ public abstract sealed class ElementalApplication permits DurationElementalAppli
 			super(builder.type, builder.element, builder.isAura, builder.gaugeUnits, builder.duration);
 		}
 
-		public final Builder setType(Type type) {
+		public final Builder type(Type type) {
 			throw new UnsupportedOperationException();
 		}
 
-		public final Builder setElement(Element element) {
+		public final Builder element(Element element) {
 			throw new UnsupportedOperationException();
 		}
 
-		public final Builder setAsAura(boolean isAura) {
+		public final Builder isAura(boolean isAura) {
 			throw new UnsupportedOperationException();
 		}
 
-		public final Builder setGaugeUnits(double gaugeUnits) {
+		public final Builder gaugeUnits(double gaugeUnits) {
 			throw new UnsupportedOperationException();
 		}
 
-		public final Builder setDuration(double duration) {
+		public final Builder duration(double duration) {
 			throw new UnsupportedOperationException();
 		}
 	}

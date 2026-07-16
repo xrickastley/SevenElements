@@ -8,9 +8,9 @@ public final class QuickenBloomElementalReaction extends AbstractBloomElementalR
 	QuickenBloomElementalReaction() {
 		super(
 			new Settings("Bloom", SevenElements.identifier("bloom_quicken"), TextHelper.reaction("reaction.seven-elements.bloom", "#01e858"))
-				.setReactionCoefficient(2.0)
-				.setAuraElement(Element.QUICKEN)
-				.setTriggeringElement(Element.HYDRO, 4)
+				.reactionCoefficient(2.0)
+				.auraElement(Element.QUICKEN)
+				.triggeringElement(Element.HYDRO, 4)
 		);
 	}
 }

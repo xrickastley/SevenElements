@@ -9,11 +9,11 @@ public final class SpreadElementalReaction extends AdditiveElementalReaction {
 	SpreadElementalReaction() {
 		super(
 			new Settings("Spread", SevenElements.identifier("spread"), TextHelper.reaction("reaction.seven-elements.spread", "#01e858"))
-				.setReactionCoefficient(0)
-				.setReactionMultiplier(1.25)
-				.setAuraElement(Element.QUICKEN)
-				.setTriggeringElement(Element.DENDRO, 1)
-				.applyResultAsAura(true)
+				.reactionCoefficient(0)
+				.reactionMultiplier(1.25)
+				.auraElement(Element.QUICKEN)
+				.triggeringElement(Element.DENDRO, 1)
+				.applyResultAsAura()
 		);
 	}
 }

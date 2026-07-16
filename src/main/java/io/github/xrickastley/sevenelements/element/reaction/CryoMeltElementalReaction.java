@@ -9,10 +9,10 @@ public final class CryoMeltElementalReaction extends AmplifyingElementalReaction
 	CryoMeltElementalReaction() {
 		super(
 			new Settings("Melt", SevenElements.identifier("melt_cryo"), TextHelper.reaction("reaction.seven-elements.melt", "#f2be87"))
-				.setReactionCoefficient(0.5)
-				.setReactionMultiplier(1.5)
-				.setAuraElement(Element.PYRO)
-				.setTriggeringElement(Element.CRYO, 2)
+				.reactionCoefficient(0.5)
+				.reactionMultiplier(1.5)
+				.auraElement(Element.PYRO)
+				.triggeringElement(Element.CRYO, 2)
 		);
 	}
 }

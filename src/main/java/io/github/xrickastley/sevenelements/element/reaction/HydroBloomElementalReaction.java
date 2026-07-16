@@ -8,9 +8,9 @@ public final class HydroBloomElementalReaction extends AbstractBloomElementalRea
 	HydroBloomElementalReaction() {
 		super(
 			new Settings("Bloom", SevenElements.identifier("bloom_hydro"), TextHelper.reaction("reaction.seven-elements.bloom", "#01e858"))
-				.setReactionCoefficient(0.5)
-				.setAuraElement(Element.DENDRO)
-				.setTriggeringElement(Element.HYDRO, 4)
+				.reactionCoefficient(0.5)
+				.auraElement(Element.DENDRO)
+				.triggeringElement(Element.HYDRO, 4)
 				.preventsReactionsAfter(SevenElements.identifier("spread"), SevenElements.identifier("bloom_quicken"))
 		);
 	}

@@ -8,9 +8,9 @@ public final class GeoShatterElementalReaction extends AbstractShatterElementalR
 	GeoShatterElementalReaction() {
 		super(
 			new Settings("Shatter", SevenElements.identifier("shatter_geo"), TextHelper.reaction("reaction.seven-elements.shatter", "#cfffff"))
-				.setReactionCoefficient(0)
-				.setAuraElement(Element.FREEZE)
-				.setTriggeringElement(Element.GEO, 1)
+				.reactionCoefficient(0)
+				.auraElement(Element.FREEZE)
+				.triggeringElement(Element.GEO, 1)
 		);
 	}
 }

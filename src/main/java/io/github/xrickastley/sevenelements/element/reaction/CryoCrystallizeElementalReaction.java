@@ -8,9 +8,9 @@ public final class CryoCrystallizeElementalReaction extends AbstractCrystallizeE
 	CryoCrystallizeElementalReaction() {
 		super(
 			new Settings("Crystallize", SevenElements.identifier("crystallize_cryo"), TextHelper.reaction("reaction.seven-elements.crystallize", "#f79c00"))
-				.setReactionCoefficient(0.5)
-				.setAuraElement(Element.CRYO)
-				.setTriggeringElement(Element.GEO, 5)
+				.reactionCoefficient(0.5)
+				.auraElement(Element.CRYO)
+				.triggeringElement(Element.GEO, 5)
 		);
 	}
 }

@@ -8,10 +8,10 @@ public final class SuperconductElementalReaction extends AbstractSuperconductEle
 	SuperconductElementalReaction() {
 		super(
 			new Settings("Superconduct", SevenElements.identifier("superconduct"), TextHelper.reaction("reaction.seven-elements.superconduct", "#bcb0ff"))
-				.setReactionCoefficient(1.0)
-				.setAuraElement(Element.CRYO, 1)
-				.setTriggeringElement(Element.ELECTRO, 6)
-				.reversable(true)
+				.reactionCoefficient(1.0)
+				.auraElement(Element.CRYO, 1)
+				.triggeringElement(Element.ELECTRO, 6)
+				.reversible()
 				.preventsReactionsAfter(SevenElements.identifier("superconduct_frozen"))
 		);
 	}

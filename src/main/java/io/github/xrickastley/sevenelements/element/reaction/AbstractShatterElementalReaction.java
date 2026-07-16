@@ -28,7 +28,7 @@ public abstract sealed class AbstractShatterElementalReaction
 	AbstractShatterElementalReaction(Settings settings) {
 		super(
 			settings
-				.setReactionMultiplier(3.0)
+				.reactionMultiplier(3.0)
 		);
 	}
 
@@ -55,9 +55,9 @@ public abstract sealed class AbstractShatterElementalReaction
 				.getDamageSources()
 				.create(SevenElementsDamageTypes.SHATTER, origin),
 			ElementalApplications.builder()
-				.setElement(Element.PHYSICAL)
-				.setGaugeUnits(0)
-				.setAsAura(false),
+				.element(Element.PHYSICAL)
+				.gaugeUnits(0)
+				.isAura(false),
 			InternalCooldownContext.ofNone(entity)
 		).shouldApplyDMGBonus(false).shouldInfuse(false);
 

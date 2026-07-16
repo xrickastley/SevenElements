@@ -71,8 +71,8 @@ public abstract class EntityMixin implements IEntity {
 		return new ElementalDamageSource(
 			source,
 			ElementalApplications.builder()
-				.setElement(Element.ELECTRO)
-				.setGaugeUnits(this.getWorld().getGameRules().getBoolean(SevenElementsGameRules.ELECTRO_FROM_LIGHTNING) ? 2.0 : 0),
+				.element(Element.ELECTRO)
+				.gaugeUnits(this.getWorld().getGameRules().getBoolean(SevenElementsGameRules.ELECTRO_FROM_LIGHTNING) ? 2.0 : 0),
 			InternalCooldownContext.ofType(null, "seven-elements:natural_environment", InternalCooldownType.INTERVAL_ONLY).forced()
 		);
 	}
