@@ -24,8 +24,7 @@ public final class ElementalDamageSource
 
 	/**
 	 * Creates an {@link ElementalDamageSource} from an already existing {@link DamageSource}.
-	 * @param source The {@code DamageSource} to turn into an {@code ElementalDamageSource}, using
-	 * its source and attacker values. For positions, use {@link #ElementalDamageSource(RegistryEntry, Vec3d, ElementalApplication, InternalCooldownContext)} instead.
+	 * @param source The {@code DamageSource} to turn into an {@code ElementalDamageSource}.
 	 * @param application The Elemental Application of this {@code ElementalDamageSource}. This is
 	 * the Elemental Application that will be applied to the target entity, if possible.
 	 * @param icdContext The {@code InternalCooldownContext} of this {@code ElementalDamageSource}.
@@ -33,7 +32,7 @@ public final class ElementalDamageSource
 	 * between contexts.
 	 */
 	public ElementalDamageSource(final DamageSource source, final ElementalApplication application, final InternalCooldownContext icdContext) {
-		super(source.getTypeRegistryEntry(), source.getSource(), source.getAttacker());
+		super(source.getTypeRegistryEntry(), source.getSource(), source.getAttacker(), source.getPosition());
 
 		this.original = source;
 		this.application = application;
