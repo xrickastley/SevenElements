@@ -87,7 +87,9 @@ public class ElectroChargedElementalReaction extends ElementalReaction {
 				entity
 					.getDamageSources()
 					.create(SevenElementsDamageTypes.ELECTRO_CHARGED, entity, origin),
-				ElementalApplications.gaugeUnits(target, Element.ELECTRO, 0),
+				ElementalApplications.builder()
+					.setElement(Element.ELECTRO)
+					.setGaugeUnits(0),
 				InternalCooldownContext.ofNone(origin)
 			).shouldApplyDMGBonus(false);
 

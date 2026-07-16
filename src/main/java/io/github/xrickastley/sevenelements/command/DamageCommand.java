@@ -86,7 +86,10 @@ public class DamageCommand {
 
 		final ElementalDamageSource eds = new ElementalDamageSource(
 			damageSource,
-			ElementalApplications.gaugeUnits(livingTarget, element, gaugeUnits, false),
+			ElementalApplications.builder()
+				.setElement(element)
+				.setGaugeUnits(gaugeUnits)
+				.setAsAura(false),
 			InternalCooldownContext.ofType(damageSource.getAttacker(), tag, type)
 		).shouldInfuse(false);
 

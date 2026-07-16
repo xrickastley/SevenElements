@@ -3,7 +3,7 @@ package io.github.xrickastley.sevenelements.component;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import org.jetbrains.annotations.Nullable;
 import org.ladysnake.cca.api.v3.component.ComponentKey;
@@ -46,7 +46,7 @@ public sealed interface ElementComponent
 		ElementComponentImpl.DENIED_ENTITIES.add(ClassInstanceUtil.cast(entityClass));
 	}
 
-	public static void addElementalInfusionMethod(BiFunction<DamageSource, LivingEntity, Optional<ElementalDamageSource>> infusionFn, int priority) {
+	public static void addElementalInfusionMethod(Function<DamageSource, Optional<ElementalDamageSource>> infusionFn, int priority) {
 		if (ElementComponentImpl.INFUSION_FUNCTIONS.containsKey(priority))
 			throw new IllegalStateException("The priority: " + priority + " already exists!");
 
@@ -60,9 +60,9 @@ public sealed interface ElementComponent
 			.entrySet()
 			.stream()
 			.sorted(Comparator.comparingInt(entry -> entry.getKey()))
-			.<ElementalDamageSource>mapMulti((entry, mapper) -> entry.getValue().get(source, target).ifPresent(mapper))
+			.<ElementalDamageSource>mapMulti((entry, mapper) -> entry.getValue().apply(source).ifPresent(mapper))
 			.findFirst()
-			.orElse(ElementalDamageSource.of(source, target));
+			.orElse(ElementalDamageSource.of(source));
 	}
 
 	public LivingEntity getOwner();

@@ -25,7 +25,6 @@ import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 
 import net.minecraft.component.ComponentMap;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.Item.TooltipContext;
@@ -69,35 +68,33 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 		return new Pair<>(element, gaugeUnits);
 	}
 
-	public static Optional<ElementalDamageSource> applyToDamageSource(DamageSource source, Entity target) {
-		try {
-			if (!source.isDirect() || !(target instanceof final LivingEntity livingTarget) || !(source.getAttacker() instanceof final LivingEntity attacker)) return Optional.empty();
-
-			final @Nullable ElementalInfusionComponent component = attacker.getWeaponStack().get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT);
-
-			if (component == null || !component.hasElementalInfusion()) return Optional.empty();
-
-			return Optional.of(
-				new ElementalDamageSource(
-					source,
-					component.getElementalInfusion(livingTarget),
-					component.internalCooldown().build(attacker)
-				)
-			);
-		} catch (Exception e) {
+	public static Optional<ElementalDamageSource> applyToDamageSource(DamageSource source) {
+		if (!source.isDirect() || !(source.getAttacker() instanceof final LivingEntity attacker)) 
 			return Optional.empty();
-		}
+	
+		final @Nullable ElementalInfusionComponent component = attacker.getWeaponStack().get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT);
+		
+		if (component == null || !component.hasElementalInfusion()) 
+			return Optional.empty();
+	
+		return Optional.of(
+			new ElementalDamageSource(
+				source,
+				component.elementalInfusion(),
+				component.internalCooldown().build(attacker)
+			)
+		);
 	}
 
-	public static boolean applyInfusion(ItemStack stack, ElementalApplication.Builder applicationBuilder, InternalCooldownContext.Builder icdBuilder) {
+	public static boolean applyInfusion(ItemStack stack, ElementalApplication.Builder elementalInfusion, InternalCooldownContext.Builder internalCooldown) {
 		if (
 			stack.contains(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT)
-			&& stack.get(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT).element() != applicationBuilder.getElement()
+			&& stack.get(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT).element() != elementalInfusion.getElement()
 		) return false;
 
 		stack.set(
 			SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT,
-			new ElementalInfusionComponent(applicationBuilder, icdBuilder)
+			new ElementalInfusionComponent(elementalInfusion, internalCooldown)
 		);
 
 		return true;
@@ -128,6 +125,7 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 		return this.elementalInfusion != null;
 	}
 
+	@Deprecated
 	public @Nullable ElementalApplication getElementalInfusion(LivingEntity target) {
 		return this.hasElementalInfusion()
 			? elementalInfusion.build(target)
@@ -146,14 +144,14 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 			: 0;
 	}
 
-	public Optional<ElementalDamageSource> apply(DamageSource source, Entity target) {
-		if (!(target instanceof final LivingEntity livingTarget) || !(source.getAttacker() instanceof final LivingEntity attacker) || !this.hasElementalInfusion())
+	public Optional<ElementalDamageSource> apply(DamageSource source) {
+		if (!(source.getAttacker() instanceof final LivingEntity attacker) || !this.hasElementalInfusion())
 			return Optional.empty();
 
 		return Optional.of(
 			new ElementalDamageSource(
 				source,
-				this.getElementalInfusion(livingTarget),
+				this.elementalInfusion(),
 				this.internalCooldown().build(attacker)
 			)
 		);

@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -151,7 +151,7 @@ public final class ElementComponentImpl implements ElementComponent {
 
 		final ElementalDamageSource eds = JavaScriptUtil.nullishCoalesing(
 			ClassInstanceUtil.castOrNull(source, ElementalDamageSource.class),
-			ElementalDamageSource.of(source, this.owner)
+			ElementalDamageSource.of(source)
 		);
 
 		final float reduced = this.crystallizeShield.reduce(eds, amount);
@@ -238,7 +238,7 @@ public final class ElementComponentImpl implements ElementComponent {
 
 	@Override
 	public List<ElementalReaction> applyFromDamageSource(ElementalDamageSource source) {
-		return addElementalApplication(source.getElementalApplication(), source.getIcdContext());
+		return this.addElementalApplication(source.getElementalApplication().build(this.owner), source.getInternalCooldown());
 	}
 
 	@Override
@@ -690,22 +690,18 @@ public final class ElementComponentImpl implements ElementComponent {
 		}
 	}
 
-	static class InfusionFunction implements BiFunction<DamageSource, LivingEntity, Optional<ElementalDamageSource>> {
-		private final BiFunction<DamageSource, LivingEntity, Optional<ElementalDamageSource>> infusionFn;
+	static class InfusionFunction implements Function<DamageSource, Optional<ElementalDamageSource>> {
+		private final Function<DamageSource, Optional<ElementalDamageSource>> infusionFn;
 		private final int priority;
 
-		InfusionFunction(BiFunction<DamageSource, LivingEntity, Optional<ElementalDamageSource>> infusionFn, int priority) {
+		InfusionFunction(Function<DamageSource, Optional<ElementalDamageSource>> infusionFn, int priority) {
 			this.infusionFn = infusionFn;
 			this.priority = priority;
 		}
 
 		@Override
-		public Optional<ElementalDamageSource> apply(DamageSource t, LivingEntity u) {
-			return this.infusionFn.apply(t, u);
-		}
-
-		public Optional<ElementalDamageSource> get(DamageSource t, LivingEntity u) {
-			return this.infusionFn.apply(t, u);
+		public Optional<ElementalDamageSource> apply(DamageSource t) {
+			return this.infusionFn.apply(t);
 		}
 
 		public int getPriority() {
@@ -738,15 +734,19 @@ public final class ElementComponentImpl implements ElementComponent {
 		ElementComponent.addElementalInfusionMethod(ElementComponentImpl::attemptProjectileInfusions, 250);
 	}
 
-	private static Optional<ElementalDamageSource> attemptDamageTypeInfusions(DamageSource source, LivingEntity target) {
+	private static Optional<ElementalDamageSource> attemptDamageTypeInfusions(DamageSource source) {
 		for (final var entry : ElementComponentImpl.DAMAGE_TYPE_ELEMENT_MAP.entrySet()) {
 			if (!source.isIn(entry.getKey())) continue;
 
 			return Optional.of(
 				new ElementalDamageSource(
 					source,
-					ElementalApplications.gaugeUnits(target, entry.getValue(), 1.0),
-					InternalCooldownContext.ofDefault(target, "seven-elements:damage_infusion")
+					ElementalApplications.builder()
+						.setElement(entry.getValue())
+						.setGaugeUnits(1.0),
+					source.getAttacker() instanceof final LivingEntity attacker
+						? InternalCooldownContext.ofDefault(attacker, "seven-elements:damage_infusion")
+						: InternalCooldownContext.ofNone()
 				)
 			);
 		}
@@ -754,7 +754,7 @@ public final class ElementComponentImpl implements ElementComponent {
 		return Optional.empty();
 	}
 
-	private static Optional<ElementalDamageSource> attemptEntityDamageInfusions(DamageSource source, LivingEntity target) {
+	private static Optional<ElementalDamageSource> attemptEntityDamageInfusions(DamageSource source) {
 		if (!(source.getAttacker() instanceof final LivingEntity attacker)) return Optional.empty();
 
 		for (final var entry : ElementComponentImpl.ENTITY_TYPE_ELEMENT_MAP.entrySet()) {
@@ -763,7 +763,9 @@ public final class ElementComponentImpl implements ElementComponent {
 			return Optional.of(
 				new ElementalDamageSource(
 					source,
-					ElementalApplications.gaugeUnits(target, entry.getValue(), 1.0),
+					ElementalApplications.builder()
+						.setElement(entry.getValue())
+						.setGaugeUnits(1.0),
 					InternalCooldownContext.ofDefault(attacker, "seven-elements:mob_attack")
 				)
 			);
@@ -772,12 +774,12 @@ public final class ElementComponentImpl implements ElementComponent {
 		return Optional.empty();
 	}
 
-	private static Optional<ElementalDamageSource> attemptProjectileInfusions(DamageSource source, LivingEntity target) {
+	private static Optional<ElementalDamageSource> attemptProjectileInfusions(DamageSource source) {
 		// Projectiles are indirect DMG sources.
 		if (source.isDirect()) return Optional.empty();
 
 		return source.getSource() instanceof final ProjectileEntity projectile
-			? projectile.sevenelements$attemptInfusion(source, target)
+			? projectile.sevenelements$attemptInfusion(source)
 			: Optional.empty();
 	}
 }

@@ -7,15 +7,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
-import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.entity.DendroCoreEntity;
 import io.github.xrickastley.sevenelements.interfaces.ILivingEntity;
 import io.github.xrickastley.sevenelements.interfaces.IPlayerEntity;
 import io.github.xrickastley.sevenelements.networking.ShowElementalDamageS2CPayload;
 import io.github.xrickastley.sevenelements.util.BoxUtil;
-import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -65,9 +62,7 @@ public abstract class LivingEntityAndPlayerEntityMixin
 	private void elementDamageHandler(final DamageSource source, float amount, CallbackInfo ci) {
 		if (this.getWorld().isClient || !source.sevenelements$displayDamage() || (this.sevenelements$subdamage += amount) < 1) return;
 
-		final ElementalDamageSource eds = source instanceof final ElementalDamageSource eds2
-			? eds2
-			: new ElementalDamageSource(source, ElementalApplications.gaugeUnits(ClassInstanceUtil.cast(this), Element.PHYSICAL, 0), InternalCooldownContext.ofNone(source.getAttacker()));
+		final ElementalDamageSource eds = ElementalDamageSource.create(source);
 
 		final float wholeDamage = (float) Math.floor(this.sevenelements$subdamage);
 

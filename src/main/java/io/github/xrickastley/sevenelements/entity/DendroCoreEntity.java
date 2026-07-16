@@ -319,7 +319,9 @@ public final class DendroCoreEntity extends SevenElementsEntity {
 			this.getWorld()
 				.getDamageSources()
 				.create(SevenElementsDamageTypes.DENDRO_CORE, this, recentOwner),
-			ElementalApplications.gaugeUnits(target, Element.DENDRO, 0.0),
+			ElementalApplications.builder()
+				.setElement(Element.DENDRO)
+				.setGaugeUnits(0.0),
 			InternalCooldownContext.ofNone(recentOwner)
 		).shouldApplyDMGBonus(false);
 	}

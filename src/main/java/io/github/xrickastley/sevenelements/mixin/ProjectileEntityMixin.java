@@ -1,7 +1,7 @@
 package io.github.xrickastley.sevenelements.mixin;
 
 import java.util.Optional;
-import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,7 +21,6 @@ import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.Ownable;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -111,20 +110,20 @@ public abstract class ProjectileEntityMixin
 
 	@Unique
 	@Override
-	public Optional<ElementalDamageSource> sevenelements$attemptInfusion(DamageSource source, Entity target) {
+	public Optional<ElementalDamageSource> sevenelements$attemptInfusion(DamageSource source) {
 		return Optional.ofNullable(
 			JavaScriptUtil.nullishCoalesingFn(
-				Functions.supplier(this.sevenelements$getInfusion(this.sevenelements$originStack), source, target),
-				Functions.supplier(this.sevenelements$getInfusion(this.sevenelements$projectileStack), source, target)
+				Functions.supplier(this.sevenelements$getInfusion(this.sevenelements$originStack), source),
+				Functions.supplier(this.sevenelements$getInfusion(this.sevenelements$projectileStack), source)
 			)
 		);
 	}
 
 	@Unique
-	private BiFunction<DamageSource, Entity, @Nullable ElementalDamageSource> sevenelements$getInfusion(ItemStack stack) {
-		return (source, target) -> Optional.ofNullable(stack)
+	private Function<DamageSource, @Nullable ElementalDamageSource> sevenelements$getInfusion(ItemStack stack) {
+		return source -> Optional.ofNullable(stack)
 			.map(stack2 -> stack2.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT))
-			.flatMap(Functions.withArgument(ElementalInfusionComponent::apply, source, target))
+			.flatMap(Functions.withArgument(ElementalInfusionComponent::apply, source))
 			.orElse(null);
 	}
 

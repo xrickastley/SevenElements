@@ -54,7 +54,10 @@ public abstract sealed class AbstractShatterElementalReaction
 			entity
 				.getDamageSources()
 				.create(SevenElementsDamageTypes.SHATTER, origin),
-			ElementalApplications.gaugeUnits(entity, Element.PHYSICAL, 0.0, false),
+			ElementalApplications.builder()
+				.setElement(Element.PHYSICAL)
+				.setGaugeUnits(0)
+				.setAsAura(false),
 			InternalCooldownContext.ofNone(entity)
 		).shouldApplyDMGBonus(false).shouldInfuse(false);
 

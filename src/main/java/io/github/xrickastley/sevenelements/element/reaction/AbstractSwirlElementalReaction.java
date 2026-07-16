@@ -111,7 +111,10 @@ public abstract sealed class AbstractSwirlElementalReaction
 				entity
 					.getDamageSources()
 					.create(SevenElementsDamageTypes.SWIRL, origin),
-				ElementalApplications.gaugeUnits(target, swirlElement, target == entity ? 0f : gaugeSwirlAttack, true),
+				ElementalApplications.builder()
+					.setElement(swirlElement)
+					.setGaugeUnits(target == entity ? 0f : gaugeSwirlAttack)
+					.setAsAura(true),
 				InternalCooldownContext.ofNone(origin)
 			).shouldApplyDMGBonus(false);
 

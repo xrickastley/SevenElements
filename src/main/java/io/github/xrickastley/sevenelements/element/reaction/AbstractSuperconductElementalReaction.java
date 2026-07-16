@@ -32,7 +32,9 @@ public abstract sealed class AbstractSuperconductElementalReaction
 				entity
 					.getDamageSources()
 					.create(SevenElementsDamageTypes.SUPERCONDUCT, origin),
-				ElementalApplications.gaugeUnits(target, Element.CRYO, 0),
+				ElementalApplications.builder()
+					.setElement(Element.CRYO)
+					.setGaugeUnits(0),
 				InternalCooldownContext.ofNone(origin)
 			).shouldApplyDMGBonus(false);
 

@@ -91,14 +91,13 @@ public class OverloadedElementalReaction extends ElementalReaction {
 	}
 
 	private void damage(Entity entity, @Nullable Entity origin) {
-		if (!(entity instanceof final LivingEntity living)) return;
-
-		final ElementalApplication application = ElementalApplications.gaugeUnits(living, Element.PYRO, 0);
 		final ElementalDamageSource source = new ElementalDamageSource(
 			entity
 				.getDamageSources()
 				.create(SevenElementsDamageTypes.OVERLOADED, origin),
-			application,
+			ElementalApplications.builder()
+				.setElement(Element.PYRO)
+				.setGaugeUnits(0),
 			InternalCooldownContext.ofNone(entity)
 		).shouldApplyDMGBonus(false);
 

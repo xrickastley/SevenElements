@@ -234,7 +234,7 @@ public abstract sealed class ElementalApplication permits DurationElementalAppli
 		public static final Codec<Type> CODEC = Codecs.NON_EMPTY_STRING.xmap(Type::valueOf, Type::toString);
 	}
 
-	public static final class Builder {
+	public static sealed class Builder permits UnmodifiableBuilder {
 		public static final Codec<ElementalApplication.Builder> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Type.CODEC.optionalFieldOf("type", ElementalApplication.Type.GAUGE_UNIT).forGetter(i -> i.type),
 			Element.CODEC.fieldOf("element").forGetter(i -> i.element),
@@ -243,11 +243,19 @@ public abstract sealed class ElementalApplication permits DurationElementalAppli
 			Codec.DOUBLE.optionalFieldOf("duration", -1.0).forGetter(i -> i.duration)
 		).apply(instance, ElementalApplication.Builder::new));
 
-		private Type type;
+		private Type type = Type.GAUGE_UNIT;
 		private Element element;
 		private boolean isAura;
 		private double gaugeUnits;
 		private double duration;
+
+		private Builder(Type type, Element element, boolean isAura, double gaugeUnits, double duration) {
+			this.type = type;
+			this.element = element;
+			this.isAura = isAura;
+			this.gaugeUnits = gaugeUnits;
+			this.duration = duration;
+		}
 
 		Builder() {
 			this.isAura = true;
@@ -283,14 +291,6 @@ public abstract sealed class ElementalApplication permits DurationElementalAppli
 					: Text.translatable("formats.seven-elements.elemental_application.duration", gaugeFormat.format(builder.gaugeUnits), builder.element.getString(), durationFormat.format(builder.duration / 20.0)),
 				builder.element.getDamageColor()
 			);
-		}
-
-		private Builder(Type type, Element element, boolean isAura, double gaugeUnits, double duration) {
-			this.type = type;
-			this.element = element;
-			this.isAura = isAura;
-			this.gaugeUnits = gaugeUnits;
-			this.duration = duration;
 		}
 
 		public Element getElement() {
@@ -331,9 +331,13 @@ public abstract sealed class ElementalApplication permits DurationElementalAppli
 			return this;
 		}
 
+		public Builder unmodifiable() {
+			return new UnmodifiableBuilder(this);
+		}
+
 		public ElementalApplication build(final LivingEntity entity) {
-			Objects.requireNonNull(type);
-			Objects.requireNonNull(element);
+			Objects.requireNonNull(type, "The builder field \"type\" is required!");
+			Objects.requireNonNull(element, "The builder field \"element\" is required!");
 
 			if (type == Type.DURATION) {
 				return ElementalApplications.duration(entity, element, gaugeUnits, duration);
@@ -357,6 +361,32 @@ public abstract sealed class ElementalApplication permits DurationElementalAppli
 		@Override
 		public int hashCode() {
 			return Objects.hash(this.type, this.element, this.isAura, this.gaugeUnits, this.duration);
+		}
+	}
+
+	private static final class UnmodifiableBuilder extends Builder {
+		private UnmodifiableBuilder(final ElementalApplication.Builder builder) {
+			super(builder.type, builder.element, builder.isAura, builder.gaugeUnits, builder.duration);
+		}
+
+		public final Builder setType(Type type) {
+			throw new UnsupportedOperationException();
+		}
+
+		public final Builder setElement(Element element) {
+			throw new UnsupportedOperationException();
+		}
+
+		public final Builder setAsAura(boolean isAura) {
+			throw new UnsupportedOperationException();
+		}
+
+		public final Builder setGaugeUnits(double gaugeUnits) {
+			throw new UnsupportedOperationException();
+		}
+
+		public final Builder setDuration(double duration) {
+			throw new UnsupportedOperationException();
 		}
 	}
 }

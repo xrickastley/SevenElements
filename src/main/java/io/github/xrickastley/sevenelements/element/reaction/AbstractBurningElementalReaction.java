@@ -157,9 +157,9 @@ public abstract sealed class AbstractBurningElementalReaction
 				entity
 					.getDamageSources()
 					.create(SevenElementsDamageTypes.BURNING, entity, component.getBurningOrigin()),
-				target == entity
-					? ElementalApplications.gaugeUnits(target, Element.PYRO, 0)
-					: ElementalApplications.gaugeUnits(target, Element.PYRO, 1),
+				ElementalApplications.builder()
+					.setElement(Element.PYRO)
+					.setGaugeUnits(1),
 				target == entity
 					? InternalCooldownContext.ofNone()
 					: InternalCooldownContext.ofType(entity, "seven-elements:reactions/burning", BURNING_PYRO_ICD)
@@ -170,17 +170,6 @@ public abstract sealed class AbstractBurningElementalReaction
 			target.setFireTicks(5);
 
 			final ElementComponent targetComponent = ElementComponent.KEY.get(target);
-			final ElementHolder holder = targetComponent.getElementHolder(Element.PYRO);
-
-			if (target == entity && holder.canApplyElement(Element.PYRO, InternalCooldownContext.ofType(entity, "seven-elements:reactions/burning", BURNING_PYRO_ICD), true)) {
-				final ElementalApplication application = holder.getElementalApplication();
-
-				if (application == null) {
-					holder.setElementalApplication(ElementalApplications.gaugeUnits(target, Element.PYRO, 1));
-				} else {
-					application.reapply(Element.PYRO, 1);
-				}
-			}
 
 			targetComponent.resetBurningCD();
 		}

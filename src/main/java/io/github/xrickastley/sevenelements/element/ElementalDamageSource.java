@@ -5,7 +5,6 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.interfaces.DamageSourceWrapper;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageType;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -16,8 +15,8 @@ public final class ElementalDamageSource
 	implements DamageSourceWrapper
 {
 	private final @Nullable DamageSource original;
-	private final ElementalApplication application;
-	private final InternalCooldownContext icdContext;
+	private final ElementalApplication.Builder application;
+	private final InternalCooldownContext internalCooldown;
 	private boolean applyDMGBonus = true;
 	private boolean applyRES = true;
 	private boolean shouldInfuse = true;
@@ -25,57 +24,48 @@ public final class ElementalDamageSource
 	/**
 	 * Creates an {@link ElementalDamageSource} from an already existing {@link DamageSource}.
 	 * @param source The {@code DamageSource} to turn into an {@code ElementalDamageSource}.
-	 * @param application The Elemental Application of this {@code ElementalDamageSource}. This is
-	 * the Elemental Application that will be applied to the target entity, if possible.
-	 * @param icdContext The {@code InternalCooldownContext} of this {@code ElementalDamageSource}.
-	 * This controls the Internal Cooldown of specific attacks, as Internal Cooldowns are different
-	 * between contexts.
+	 * @param application The Elemental Application that will be applied to the target entity, if possible.
+	 * @param internalCooldown The Internal Cooldown of this {@code ElementalDamageSource}.
 	 */
-	public ElementalDamageSource(final DamageSource source, final ElementalApplication application, final InternalCooldownContext icdContext) {
+	public ElementalDamageSource(final DamageSource source, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
 		super(source.getTypeRegistryEntry(), source.getSource(), source.getAttacker(), source.getPosition());
 
 		this.original = source;
-		this.application = application;
-		this.icdContext = icdContext;
+		this.application = application.unmodifiable();
+		this.internalCooldown = internalCooldown;
 	}
 
 	/**
 	 * Creates an {@link ElementalDamageSource}.
 	 * @param type The damage type of this {@code DamageSource}.
 	 * @param source The source entity of this {@code DamageSource}. This is the entity that dealt
-	 * the DMG. (ex. arrow, fireball)
+	 * the DMG. (e.g. arrow, fireball)
 	 * @param attacker The attacker this {@code DamageSource} originated from. This is the entity
-	 * that attacked. (ex. Skeleton, Ghast)
-	 * @param application The Elemental Application of this {@code ElementalDamageSource}. This is
-	 * the Elemental Application that will be applied to the target entity, if possible.
-	 * @param icdContext The {@code InternalCooldownContext} of this {@code ElementalDamageSource}.
-	 * This controls the Internal Cooldown of specific attacks, as Internal Cooldowns are different
-	 * between contexts.
+	 * that attacked. (e.g. Skeleton, Ghast)
+	 * @param application The Elemental Application that will be applied to the target entity, if possible.
+	 * @param internalCooldown The Internal Cooldown of this {@code ElementalDamageSource}.
 	 */
-	public ElementalDamageSource(final RegistryEntry<DamageType> type, @Nullable final Entity source, @Nullable final Entity attacker, final ElementalApplication application, final InternalCooldownContext icdContext) {
+	public ElementalDamageSource(final RegistryEntry<DamageType> type, @Nullable final Entity source, @Nullable final Entity attacker, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
 		super(type, source, attacker);
 
 		this.original = null;
-		this.application = application;
-		this.icdContext = icdContext;
+		this.application = application.unmodifiable();
+		this.internalCooldown = internalCooldown;
 	}
 
 	/**
 	 * Creates an {@link ElementalDamageSource}.
 	 * @param type The damage type of this {@code DamageSource}.
 	 * @param position The position this {@code DamageSource} originated from.
-	 * @param application The Elemental Application of this {@code ElementalDamageSource}. This is
-	 * the Elemental Application that will be applied to the target entity, if possible.
-	 * @param icdContext The {@code InternalCooldownContext} of this {@code ElementalDamageSource}.
-	 * This controls the Internal Cooldown of specific attacks, as Internal Cooldowns are different
-	 * between contexts.
+	 * @param application The Elemental Application that will be applied to the target entity, if possible.
+	 * @param internalCooldown The Internal Cooldown of this {@code ElementalDamageSource}.
 	 */
-	public ElementalDamageSource(final RegistryEntry<DamageType> type, final Vec3d position, final ElementalApplication application, final InternalCooldownContext icdContext) {
+	public ElementalDamageSource(final RegistryEntry<DamageType> type, final Vec3d position, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
 		super(type, position);
 
 		this.original = null;
-		this.application = application;
-		this.icdContext = icdContext;
+		this.application = application.unmodifiable();
+		this.internalCooldown = internalCooldown;
 	}
 
 	/**
@@ -83,53 +73,79 @@ public final class ElementalDamageSource
 	 * @param type The damage type of this {@code DamageSource}.
 	 * @param attacker The attacker this {@code DamageSource} originated from. This is the entity
 	 * that attacked. (ex. Zombie, Creeper)
-	 * @param application The Elemental Application of this {@code ElementalDamageSource}. This is
-	 * the Elemental Application that will be applied to the target entity, if possible.
-	 * @param icdContext The {@code InternalCooldownContext} of this {@code ElementalDamageSource}.
-	 * This controls the Internal Cooldown of specific attacks, as Internal Cooldowns are different
-	 * between contexts.
+	 * @param application The Elemental Application that will be applied to the target entity, if possible.
+	 * @param internalCooldown The Internal Cooldown of this {@code ElementalDamageSource}.
 	 */
-	public ElementalDamageSource(final RegistryEntry<DamageType> type, @Nullable final Entity attacker, final ElementalApplication application, final InternalCooldownContext icdContext) {
+	public ElementalDamageSource(final RegistryEntry<DamageType> type, @Nullable final Entity attacker, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
 		super(type, attacker, attacker);
 
 		this.original = null;
-		this.application = application;
-		this.icdContext = icdContext;
+		this.application = application.unmodifiable();
+		this.internalCooldown = internalCooldown;
 	}
 
 	/**
 	 * Creates an {@link ElementalDamageSource}.
 	 * @param type The damage type of this {@code DamageSource}.
-	 * @param application The Elemental Application of this {@code ElementalDamageSource}. This is
-	 * the Elemental Application that will be applied to the target entity, if possible.
-	 * @param icdContext The {@code InternalCooldownContext} of this {@code ElementalDamageSource}.
-	 * This controls the Internal Cooldown of specific attacks, as Internal Cooldowns are different
-	 * between contexts.
+	 * @param application The Elemental Application that will be applied to the target entity, if possible.
+	 * @param internalCooldown The Internal Cooldown of this {@code ElementalDamageSource}.
 	 */
-	public ElementalDamageSource(final RegistryEntry<DamageType> type, final ElementalApplication application, final InternalCooldownContext icdContext) {
+	public ElementalDamageSource(final RegistryEntry<DamageType> type, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
 		super(type);
 
 		this.original = null;
-		this.application = application;
-		this.icdContext = icdContext;
+		this.application = application.unmodifiable();
+		this.internalCooldown = internalCooldown;
 	}
 
 	/**
-	 * Creates a standard {@code ElementalDamageSource} from the provided {@code DamageSource}. <br> <br>
+	 * Creates a standard {@code ElementalDamageSource} from the provided {@code DamageSource}.
 	 *
-	 * The provided {@code ElementalDamageSource} will be of the {@link Element#PHYSICAL} element
+	 * <p>The provided {@code ElementalDamageSource} will be of the {@link Element#PHYSICAL} element
 	 * with {@code 0.0} gauge units with an Internal Cooldown tag and type of
 	 * {@link InternalCooldownTag#NONE} and {@link InternalCooldownType#NONE}, respectively.
 	 *
 	 * @param source The {@code DamageSource} to create a standard {@code ElementalDamageSource} out of.
-	 * @param target The target of the {@code DamageSource}.
 	 */
-	public static ElementalDamageSource of(final DamageSource source, final @Nullable LivingEntity target) {
+	public static ElementalDamageSource of(final DamageSource source) {
 		return new ElementalDamageSource(
 			source,
-			ElementalApplications.gaugeUnits(target, Element.PHYSICAL, 0.0),
+			ElementalApplications.builder()
+				.setElement(Element.PHYSICAL)
+				.setGaugeUnits(0.0),
 			InternalCooldownContext.ofNone()
 		);
+	}
+
+	/**
+	 * Creates a standard {@code ElementalDamageSource} from the provided {@code DamageSource}.
+	 *
+	 * <p>If the provided {@code source} is already an {@code ElementalDamageSource}, it is returned.
+	 * Otherwise, the returned {@code ElementalDamageSource} will be of the {@link Element#PHYSICAL}
+	 * element with {@code 0.0} gauge units with an Internal Cooldown tag and type of 
+	 * {@link InternalCooldownTag#NONE} and {@link InternalCooldownType#NONE}, respectively.
+	 *
+	 * @param source The {@code DamageSource} to create a standard {@code ElementalDamageSource} out of.
+	 */
+	public static ElementalDamageSource create(final DamageSource source) {
+		return source instanceof ElementalDamageSource eds
+			? eds
+			: ElementalDamageSource.of(source);
+	}
+
+	/**
+	 * Creates a standard {@code ElementalDamageSource} from the provided {@code DamageSource}.
+	 *
+	 * <p>If the provided {@code source} is already an {@code ElementalDamageSource}, it is 
+	 * returned. Otherwise, a new {@code ElementalDamageSource} is created with the provided 
+	 * {@code application} and {@code internalCooldown} and returned.
+	 *
+	 * @param source The {@code DamageSource} to create a standard {@code ElementalDamageSource} out of.
+	 */
+	public static ElementalDamageSource create(final DamageSource source, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
+		return source instanceof ElementalDamageSource eds
+			? eds
+			: new ElementalDamageSource(source, application, internalCooldown);
 	}
 
 	/**
@@ -162,12 +178,12 @@ public final class ElementalDamageSource
 		return this;
 	}
 
-	public ElementalApplication getElementalApplication() {
+	public ElementalApplication.Builder getElementalApplication() {
 		return this.application;
 	}
 
-	public InternalCooldownContext getIcdContext() {
-		return this.icdContext;
+	public InternalCooldownContext getInternalCooldown() {
+		return this.internalCooldown;
 	}
 
 	/**

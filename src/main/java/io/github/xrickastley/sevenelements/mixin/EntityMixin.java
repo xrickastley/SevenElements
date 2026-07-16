@@ -26,7 +26,6 @@ import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LightningEntity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
@@ -69,14 +68,13 @@ public abstract class EntityMixin implements IEntity {
 		)
 	)
 	private DamageSource applyElectroOnLightning(DamageSource source) {
-		return (Entity)(Object) this instanceof final LivingEntity entity
-			? new ElementalDamageSource(
-				source,
-				ElementalApplications
-					.gaugeUnits(entity, Element.ELECTRO, this.getWorld().getGameRules().getBoolean(SevenElementsGameRules.ELECTRO_FROM_LIGHTNING) ? 2.0 : 0),
-				InternalCooldownContext.ofType(null, "seven-elements:natural_environment", InternalCooldownType.INTERVAL_ONLY).forced()
-			)
-			: source;
+		return new ElementalDamageSource(
+			source,
+			ElementalApplications.builder()
+				.setElement(Element.ELECTRO)
+				.setGaugeUnits(this.getWorld().getGameRules().getBoolean(SevenElementsGameRules.ELECTRO_FROM_LIGHTNING) ? 2.0 : 0),
+			InternalCooldownContext.ofType(null, "seven-elements:natural_environment", InternalCooldownType.INTERVAL_ONLY).forced()
+		);
 	}
 
 	@Inject(
