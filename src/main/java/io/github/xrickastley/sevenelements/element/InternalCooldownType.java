@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistryKeys;
@@ -45,9 +46,9 @@ import net.minecraft.util.dynamic.Codecs;
  * registered against the registry, there may be instances where two seperate {@code InternalCooldownType}
  * instances have the same {@code id}. <br> <br>
  *
- * Though harmless in practice, it may be confusing to have two {@code InternalCooldownType} instances at
- * the same time. The {@link InternalCooldownType} class provides two methods you may use to create
- * hardcoded instances of it.
+ * Though harmless in practice, it may be confusing to have two {@code InternalCooldownType} instances 
+ * with the same id at the same time. The {@link InternalCooldownType} class provides two methods you may
+ * use to create hardcoded instances of it.
  *
  * <ul>
  * 	<li>{@link InternalCooldownType#of(Identifier, int, int) InternalCooldownType.of()} creates a <i>purely</i> hardcoded instance of {@code InternalCooldownType}.</li>
@@ -132,11 +133,15 @@ public final class InternalCooldownType {
 	public boolean equals(Object obj) {
 		if (this == obj) return true;
 
-		if (!(obj instanceof final InternalCooldownType type)) return false;
-
-		return this.id.equals(type.id)
+		return obj instanceof final InternalCooldownType type
+			&& this.id.equals(type.id)
 			&& this.gaugeSequence == type.gaugeSequence
 			&& this.resetInterval == type.resetInterval;
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.id, this.gaugeSequence, this.resetInterval);
 	}
 
 	public MutableText getText() {

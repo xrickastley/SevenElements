@@ -229,10 +229,14 @@ public final class InternalCooldownContext {
 		public boolean equals(Object obj) {
 			if (this == obj) return true;
 
-			if (!(obj instanceof final Builder builder)) return false;
-
-			return Objects.equals(this.type, builder.type)
+			return obj instanceof final Builder builder
+				&& Objects.equals(this.type, builder.type)
 				&& Objects.equals(this.tag, builder.tag);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(this.type, this.tag);
 		}
 	}
 }

@@ -99,9 +99,13 @@ public final class InternalCooldownTag {
 	public boolean equals(Object obj) {
 		if (this == obj) return true;
 
-		if (!(obj instanceof final InternalCooldownTag tag)) return false;
+		return obj instanceof final InternalCooldownTag tag
+			&& this.tag.equals(tag.tag);
+	}
 
-		return this.tag.equals(tag.tag);
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.tag);
 	}
 
 	public Text getText() {

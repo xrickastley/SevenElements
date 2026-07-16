@@ -346,13 +346,17 @@ public abstract sealed class ElementalApplication permits DurationElementalAppli
 		public boolean equals(Object obj) {
 			if (this == obj) return true;
 
-			if (!(obj instanceof final Builder builder)) return false;
-
-			return this.type == builder.type
+			return obj instanceof final Builder builder
+				&& this.type == builder.type
 				&& this.element == builder.element
 				&& this.isAura == builder.isAura
 				&& this.gaugeUnits == builder.gaugeUnits
 				&& this.duration == builder.duration;
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(this.type, this.element, this.isAura, this.gaugeUnits, this.duration);
 		}
 	}
 }

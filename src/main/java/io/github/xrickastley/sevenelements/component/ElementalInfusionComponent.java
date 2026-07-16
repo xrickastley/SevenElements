@@ -163,10 +163,14 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 	public boolean equals(Object obj) {
 		if (this == obj) return true;
 
-		if (!(obj instanceof final ElementalInfusionComponent component)) return false;
-
-		return Objects.equals(this.elementalInfusion, component.elementalInfusion)
+		return obj instanceof final ElementalInfusionComponent component
+			&& Objects.equals(this.elementalInfusion, component.elementalInfusion)
 			&& Objects.equals(this.internalCooldown, component.internalCooldown);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.elementalInfusion, this.internalCooldown);
 	}
 
 	@Override
