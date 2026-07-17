@@ -144,7 +144,7 @@ public abstract class ElementalReaction {
 		return Math.min(this.auraElement.getLeft().getPriority(), this.triggeringElement.getLeft().getPriority());
 	}
 
-	public @Nullable Text getText() {
+	public final @Nullable Text getText() {
 		return text;
 	}
 
@@ -170,27 +170,27 @@ public abstract class ElementalReaction {
 			* this.getBonusReactionMultiplier(origin));
 	}
 
-	public List<Element> getReactionDisplayOrder() {
+	public final List<Element> getReactionDisplayOrder() {
 		return this.reactionDisplayOrder;
 	}
 
-	public boolean shouldApplyResultAsAura() {
+	public final boolean shouldApplyResultAsAura() {
 		return this.applyResultAsAura;
 	}
 
-	public boolean shouldEndReactionTrigger() {
+	public final boolean shouldEndReactionTrigger() {
 		return this.endsReactionTrigger;
 	}
 
-	public boolean shouldPreventPriorityUpgrade() {
+	public final boolean shouldPreventPriorityUpgrade() {
 		return this.preventsPriorityUpgrade;
 	}
 
-	public boolean preventsReaction(ElementalReaction reaction) {
+	public final boolean preventsReaction(ElementalReaction reaction) {
 		return this.preventsReaction(reaction.getId());
 	}
 
-	public boolean preventsReaction(Identifier reactionId) {
+	public final boolean preventsReaction(Identifier reactionId) {
 		return this.preventsReactionsAfter.contains(reactionId);
 	}
 
@@ -216,18 +216,23 @@ public abstract class ElementalReaction {
 				: Integer.MAX_VALUE;
 	}
 
-	/**
-	 * The function to execute after the Elemental Reaction has been triggered. This function is executed after both elements have reacted and have been reduced.
-	 * @param entity The {@code LivingEntity} this Elemental Reaction was triggered on.
-	 * @param auraElement The aura element that triggered this reaction.
-	 * @param triggeringElement The triggering element that reacted with the aura element.
-	 * @param reducedGauge The gauge units reduced from both Elements. This will always be {@code Math.min(auraElementGU, triggeringElementGU * reactionCoefficient)}
-	 * @param origin The {@code LivingEntity} that triggered this Elemental Reaction.
-	 */
-	protected abstract void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin);
-
-	public Identifier getId() {
+	public final Identifier getId() {
 		return id;
+	}
+
+	public final boolean idEquals(ElementalReaction reaction) {
+		return this.id.equals(reaction.getId());
+	}
+
+	/**
+	 * {@return whether this elemental reaction is in {@code tag}}
+	 */
+	public final boolean isIn(TagKey<ElementalReaction> tag) {
+		return this.registryEntry.isIn(tag);
+	}
+
+	public final boolean isIn(RegistryEntryList<ElementalReaction> registryEntryList) {
+		return registryEntryList.contains(this.registryEntry);
 	}
 
 	public boolean isTriggerable(Entity entity) {
@@ -247,29 +252,60 @@ public abstract class ElementalReaction {
 			: auraElement != null && trigElement != null && auraElement.isAuraElement() && !auraElement.isEmpty() && !trigElement.isEmpty();
 	}
 
-	public boolean trigger(LivingEntity entity) {
+	public final boolean trigger(LivingEntity entity) {
 		return this.trigger(entity, null);
 	}
 
-	public boolean trigger(LivingEntity entity, @Nullable LivingEntity origin) {
+	public final boolean trigger(LivingEntity entity, @Nullable LivingEntity origin) {
 		if (!this.isTriggerable(entity)) return false;
+		
+		final Pair<ElementalApplication, ElementalApplication> applications = this.getElementalApplications(ElementComponent.KEY.get(entity));
 
-		final ElementComponent component = ElementComponent.KEY.get(entity);
-		ElementalApplication applicationAE = component.getElementalApplication(auraElement.getLeft());
-		ElementalApplication applicationTE = component.getElementalApplication(triggeringElement.getLeft());
+		final ElementalApplication auraElement = applications.getLeft();
+		final ElementalApplication triggeringElement = applications.getRight();
 
-		if (applicationTE.isAuraElement() && !applicationAE.isAuraElement()) {
-			ElementalApplication a = applicationTE;
-			applicationTE = applicationAE;
-			applicationAE = a;
-		}
+		final double reducedGauge = this.reduceElementalGauges(auraElement, triggeringElement);
 
-		final double reducedGauge = applicationAE.reduceGauge(reactionCoefficient * applicationTE.getCurrentGauge());
-		applicationTE.reduceGauge(reducedGauge);
-
-		this.onTrigger(entity, applicationAE, applicationTE, reducedGauge, origin);
+		this.onTrigger(entity, auraElement, triggeringElement, reducedGauge, origin);
 
 		return true;
+	}
+
+	/**
+	 * {@return a pair containing elemental application instances representing the aura element and
+	 * triggering element, respectively}
+	 * 
+	 * <p>The implementation <b>must</b> guarantee that the right-hand side of the pair: the 
+	 * triggering element, is not {@code null}, as it is used for the 
+	 * {@link SevenElementsCriteria#REACTION_TRIGGERED} advancement criterion.
+	 * 
+	 * @param component The element component of the target.
+	 */
+	protected Pair<ElementalApplication, ElementalApplication> getElementalApplications(final ElementComponent component) {
+		ElementalApplication auraElement = component.getElementalApplication(this.auraElement.getLeft());
+		ElementalApplication triggeringElement = component.getElementalApplication(this.triggeringElement.getLeft());
+
+		if (triggeringElement.isAuraElement() && !auraElement.isAuraElement()) {
+			ElementalApplication a = triggeringElement;
+			triggeringElement = auraElement;
+			auraElement = a;
+		}
+
+		return new Pair<>(auraElement, triggeringElement);
+	}
+
+	/**
+	 * {@return the highest amount of elemental gauge units reduced from both elemental 
+	 * applications.}
+	 * 
+	 * @param auraElement The aura element.
+	 * @param triggeringElement The triggering element.
+	 */
+	protected double reduceElementalGauges(final ElementalApplication auraElement, final ElementalApplication triggeringElement) {
+		final double reducedGauge = auraElement.reduceGauge(reactionCoefficient * triggeringElement.getCurrentGauge());
+		triggeringElement.reduceGauge(reducedGauge);
+
+		return reducedGauge;
 	}
 
 	protected final void onTrigger(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
@@ -288,20 +324,17 @@ public abstract class ElementalReaction {
 			.playSound(null, entity.getBlockPos(), SevenElementsSoundEvents.REACTION, SoundCategory.PLAYERS, 1.0f, 1.0f);
 	}
 
-	public boolean idEquals(ElementalReaction reaction) {
-		return this.getId().equals(reaction.getId());
-	}
-
 	/**
-	 * {@return whether this elemental reaction is in {@code tag}}
+	 * The function to execute after the Elemental Reaction has been triggered, executed after both
+	 * elements have reacted and have been reduced.
+	 * 
+	 * @param entity The {@code LivingEntity} this Elemental Reaction was triggered on.
+	 * @param auraElement The aura element that triggered this reaction.
+	 * @param triggeringElement The triggering element that reacted with the aura element.
+	 * @param reducedGauge The gauge units reduced from both Elements.
+	 * @param origin The {@code LivingEntity} that triggered this Elemental Reaction.
 	 */
-	public final boolean isIn(TagKey<ElementalReaction> tag) {
-		return this.registryEntry.isIn(tag);
-	}
-
-	public final boolean isIn(RegistryEntryList<ElementalReaction> registryEntryList) {
-		return registryEntryList.contains(this.registryEntry);
-	}
+	protected abstract void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin);
 
 	protected final void displayReaction(LivingEntity target) {
 		if (target.getWorld().isClient) return;

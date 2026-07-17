@@ -19,6 +19,7 @@ import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Pair;
 
 public class ElectroChargedElementalReaction extends ElementalReaction {
 	ElectroChargedElementalReaction() {
@@ -48,19 +49,19 @@ public class ElectroChargedElementalReaction extends ElementalReaction {
 	}
 
 	@Override
-	public boolean trigger(LivingEntity entity, @Nullable LivingEntity origin) {
-		if (!isTriggerable(entity) || entity.getWorld().isClient) return false;
+	protected Pair<ElementalApplication, ElementalApplication> getElementalApplications(ElementComponent component) {
+		return new Pair<>(
+			component.getElementalApplication(this.auraElement.getLeft()),
+			component.getElementalApplication(this.triggeringElement.getLeft())
+		);
+	}
 
-		final ElementComponent component = ElementComponent.KEY.get(entity);
-		final ElementalApplication auraElement = component.getElementalApplication(this.auraElement.getLeft());
-		final ElementalApplication triggeringElement = component.getElementalApplication(this.triggeringElement.getLeft());
-
-		final double reducedGauge = auraElement.reduceGauge(0.4);
-		triggeringElement.reduceGauge(reducedGauge);
-
-		this.onTrigger(entity, auraElement, triggeringElement, reducedGauge, origin);
-
-		return true;
+	@Override
+	protected double reduceElementalGauges(ElementalApplication auraElement, ElementalApplication triggeringElement) {
+		return Math.max(
+			auraElement.reduceGauge(0.4),
+			triggeringElement.reduceGauge(0.4)
+		);
 	}
 
 	@Override

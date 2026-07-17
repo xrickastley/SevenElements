@@ -3,6 +3,7 @@ package io.github.xrickastley.sevenelements.element.reaction;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
+import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.entity.DendroCoreEntity;
 import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.TextHelper;
@@ -14,6 +15,7 @@ public final class HyperbloomElementalReaction extends AbstractDendroCoreElement
 		super(
 			new Settings("Hyperbloom", SevenElements.identifier("hyperbloom"), TextHelper.reaction("reaction.seven-elements.hyperbloom", Colors.ELECTRO))
 				.reactionMultiplier(3.0)
+				.triggeringElement(Element.ELECTRO)
 		);
 	}
 

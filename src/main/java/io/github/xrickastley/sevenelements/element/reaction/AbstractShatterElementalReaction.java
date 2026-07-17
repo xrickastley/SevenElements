@@ -12,6 +12,7 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.Pair;
 
 /*
  * DEV NOTE: No concept of "Poise" exists within Seven Elements, therefore the implementation of
@@ -32,18 +33,16 @@ public abstract sealed class AbstractShatterElementalReaction
 	}
 
 	@Override
-	public boolean trigger(LivingEntity entity, @Nullable LivingEntity origin) {
-		if (!isTriggerable(entity)) return false;
+	protected Pair<ElementalApplication, ElementalApplication> getElementalApplications(ElementComponent component) {
+		return new Pair<>(
+			component.getElementalApplication(this.auraElement.getLeft()),
+			JavaScriptUtil.nullishCoalesing(component.getElementalApplication(this.triggeringElement.getLeft()), ElementalApplication.create(component.getOwner(), Element.PHYSICAL, 0.0))
+		);
+	}
 
-		final ElementComponent component = ElementComponent.KEY.get(entity);
-		final ElementalApplication auraElement = component.getElementalApplication(this.auraElement.getLeft());
-		final ElementalApplication triggeringElement = JavaScriptUtil.nullishCoalesing(component.getElementalApplication(this.triggeringElement.getLeft()), ElementalApplication.create(entity, Element.PHYSICAL, 0.0));
-
-		final double reducedGauge = auraElement.reduceGauge(Double.MAX_VALUE);
-
-		this.onTrigger(entity, auraElement, triggeringElement, reducedGauge, origin);
-
-		return true;
+	@Override
+	protected double reduceElementalGauges(ElementalApplication auraElement, ElementalApplication triggeringElement) {
+		return auraElement.reduceGauge(Double.MAX_VALUE);
 	}
 
 	@Override
