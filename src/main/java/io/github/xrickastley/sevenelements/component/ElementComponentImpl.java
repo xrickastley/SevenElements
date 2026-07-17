@@ -382,19 +382,19 @@ public final class ElementComponentImpl implements ElementComponent {
 	}
 
 	/**
-	 * Attempts to reapply an {@link ElementalApplication Elemental Application}. <br> <br>
+	 * Attempts to reapply an {@link ElementalApplication Elemental Application}.
 	 *
-	 * This method returns whether the provided Elemental Application was "reapplied" in some way,
-	 * where {@code true} means that the element has been "reapplied" and cannot be used in an
+	 * <p>This method returns whether the provided Elemental Application was "reapplied" in some 
+	 * way, where {@code true} means that the element has been "reapplied" and cannot be used in an
 	 * Elemental Reaction and {@code false} means that the element has not been "reapplied" and can
-	 * be used in an Elemental Reaction. <br> <br>
+	 * be used in an Elemental Reaction.
 	 *
-	 * This method also does <b>not</b> guarantee that all Elemental Applications provided are
+	 * <p>This method also does <b>not</b> guarantee that all Elemental Applications provided are
 	 * indeed reapplied to their respective Elements, as they can be discarded due to the current
-	 * Element priority. <br> <br>
+	 * Element priority.
 	 *
-	 * Elements will <b>only</b> be reapplied if the Element in question has the same priority as
-	 * the current "highest element priority".
+	 * <p>Elements will <b>only</b> be reapplied if the Element in question has the same priority
+	 * as the current "highest element priority".
 	 *
 	 * @param application The {@code ElementalApplication} to reapply.
 	 *
@@ -419,21 +419,21 @@ public final class ElementComponentImpl implements ElementComponent {
 	}
 
 	/**
-	 * Triggers all possible Elemental Reactions. <br> <br>
+	 * Triggers all possible Elemental Reactions.
 	 *
-	 * Elemental Reactions adhere to the rules of Element priority, where only triggerable
-	 * reactions containing elements with the highest priority are considered. <br> <br>
+	 * <p>Elemental Reactions adhere to the rules of Element priority, where only triggerable
+	 * reactions containing elements with the highest priority are considered.
 	 *
-	 * <h3>Triggering a Reaction</h3>
+	 * <p><h3>Triggering a Reaction</h3>
 	 *
 	 * When an element is already applied to this entity and another element is applied, an
-	 * Elemental Reaction may be triggered. <br> <br>
+	 * Elemental Reaction may be triggered.
 	 *
-	 * Each registered Elemental Reaction is filtered based on the priorities of the elements
+	 * <p>Each registered Elemental Reaction is filtered based on the priorities of the elements
 	 * participating in that reaction, where reactions only containing elements with the same
-	 * priority are considered. <br> <br>
+	 * priority are considered.
 	 *
-	 * After that, the candidate reactions are once again sorted based on the currently applied
+	 * <p>After that, the candidate reactions are once again sorted based on the currently applied
 	 * element's priority. The reaction with the highest priority for the currently applied
 	 * element will be the triggered reaction.
 	 *
@@ -441,16 +441,16 @@ public final class ElementComponentImpl implements ElementComponent {
 	 *
 	 * After a reaction is triggered, so long as the currently applied element still contains
 	 * leftover Gauge Units, an attempt to find another reaction that can be triggered is made.
-	 * If a reaction is found, it is then triggered and the cycle repeats. <br> <br>
+	 * If a reaction is found, it is then triggered and the cycle repeats.
 	 *
-	 * <h3>Priority Upgrade</h3>
+	 * <p><h3>Priority Upgrade</h3>
 	 *
 	 * If no reactions can be triggered, an attempt to upgrade the priority is made first, so
 	 * long as the previous reaction allows it, where the newer priority must be greater than the
-	 * previous one. <br> <br>
+	 * previous one.
 	 *
-	 * Once the priority upgrade succeeds, an attempt is made again to find a triggerable reaction.
-	 * If a reaction is found, it is then triggered and the cycle repeats with the higher
+	 * <p>Once the priority upgrade succeeds, an attempt is made again to find a triggerable 
+	 * reaction. If a reaction is found, it is then triggered and the cycle repeats with the higher
 	 * priority. Otherwise, no more attempts are made to trigger reactions afterward.
 	 *
 	 * <h3>Applying as an Aura Element</h3>
@@ -458,9 +458,9 @@ public final class ElementComponentImpl implements ElementComponent {
 	 * Normally, the triggering element is removed when at least one reaction has been triggered.
 	 * However, the triggering element can be applied as an aura element afterward if all
 	 * participating reactions have {@link ElementalReaction#shouldApplyResultAsAura() ElementalReaction#shouldApplyResultAsAura}
-	 * enabled. <br> <br>
+	 * enabled.
 	 *
-	 * Do note that only {@code GAUGE_UNIT} Elemental Applications are subject to removal.
+	 * <p>Do note that only {@code GAUGE_UNIT} Elemental Applications are subject to removal.
 	 * {@code DURATION} Elemental Applications are not removed or accounted for by this method.
 	 *
 	 * @param application The {@link ElementalApplication} to apply to this entity.

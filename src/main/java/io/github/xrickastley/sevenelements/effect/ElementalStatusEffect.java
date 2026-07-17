@@ -25,10 +25,10 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 /**
- * A special subclass of {@link StatusEffect} that is tied to an {@link Element}. <br> <br>
+ * A special subclass of {@link StatusEffect} that is tied to an {@link Element}.
  *
- * This subclass of {@link StatusEffect} will persist on the entity it is inflicted on so long as
- * its corresponding element is applied onto the entity.
+ * <p>This subclass of {@link StatusEffect} will persist on the entity it is inflicted on so long
+ * as its corresponding element is applied onto the entity.
  */
 public abstract sealed class ElementalStatusEffect
 	extends StatusEffect

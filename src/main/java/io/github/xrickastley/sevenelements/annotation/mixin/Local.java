@@ -8,11 +8,11 @@ import java.lang.annotation.Target;
 
 /**
  * Applied to declare that the annotated parameter is a local value originating from
- * the method. <br> <br>
+ * the method.
  *
- * No validations are held for these "mixin injectors", and are only annotated to indicate that the
- * method is a "pseudo-mixin injector". These injectors are also applied directly into the source
- * code and can be seen in the compiled source, not at runtime like a normal Mixin injector.
+ * <p>No validations are held for these "mixin injectors", and are only annotated to indicate that
+ * the method is a "pseudo-mixin injector". These injectors are also applied directly into the 
+ * source code and can be seen in the compiled source, not at runtime like a normal Mixin injector.
  *
  * @see com.llamalad7.mixinextras.sugar.Local
  */

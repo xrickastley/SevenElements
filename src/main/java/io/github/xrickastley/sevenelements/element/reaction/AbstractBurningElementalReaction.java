@@ -175,13 +175,13 @@ public abstract sealed class AbstractBurningElementalReaction
 	}
 
 	/**
-	 * Reapplies the Dendro element when the only "highest priority" element is Burning. <br> <br>
+	 * Reapplies the Dendro element when the only "highest priority" element is Burning.
 	 *
-	 * This method will <b>overwrite</b> the current Dendro aura with the provided Elemental
+	 * <p>This method will <b>overwrite</b> the current Dendro aura with the provided Elemental
 	 * Application, as specified by the "Burning Refresh" mechanic by <a href="https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory/Advanced_Mechanics#Burning">
-	 * Elemental Gauge Theory > Advanced Mechanics > Burning</a>. <br> <br>
+	 * Elemental Gauge Theory > Advanced Mechanics > Burning</a>.
 	 *
-	 * If the provided application is <i>not</i> the Dendro element, it is ignored.
+	 * <p>If the provided application is <i>not</i> the Dendro element, it is ignored.
 	 *
 	 * @param application The {@code ElementalApplication} to reapply.
 	 */

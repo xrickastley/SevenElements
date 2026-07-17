@@ -60,12 +60,12 @@ public class ElementalApplications {
 	}
 
 	/**
-	 * Creates a new Elemental Application Builder. <br> <br>
+	 * Creates a new Elemental Application Builder.
 	 *
-	 * A builder is used for creating an Elemental Application without a {@code LivingEntity} to
-	 * "own" the Elemental Application as of the moment. <br> <br>
+	 * <p>A builder is used for creating an Elemental Application without a {@code LivingEntity} to
+	 * "own" the Elemental Application as of the moment.
 	 *
-	 * Once an entity exists, an instance of {@code ElementalApplication} may be created through
+	 * <p>Once an entity exists, an instance of {@code ElementalApplication} may be created through
 	 * {@link ElementalApplication.Builder#build(LivingEntity) Builder#build()}.
 	 * 
 	 * @deprecated Use {@link ElementalApplication#builder()} instead!

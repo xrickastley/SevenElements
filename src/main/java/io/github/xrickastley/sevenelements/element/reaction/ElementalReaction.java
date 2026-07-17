@@ -348,9 +348,9 @@ public abstract class ElementalReaction {
 		}
 
 		/**
-		 * Sets the type of the Elemental Reaction. <br> <br>
+		 * Sets the type of the Elemental Reaction.
 		 *
-		 * This is an enum that dictates how the Elemental Mastery attribute will affect the
+		 * <p>This is an enum that dictates how the Elemental Mastery attribute will affect the
 		 * reaction.
 		 *
 		 * @param type The type of the Elemental Reaction.
@@ -362,10 +362,10 @@ public abstract class ElementalReaction {
 		}
 
 		/**
-		 * Sets the reaction coefficient of the Elemental Reaction. <br> <br>
+		 * Sets the reaction coefficient of the Elemental Reaction.
 		 *
-		 * This is a multiplier that dictates how many gauge units are consumed from both the aura
-		 * and triggering elements.
+		 * <p>This is a multiplier that dictates how many gauge units are consumed from both the
+		 * aura and triggering elements.
 		 *
 		 * @param reactionCoefficient The reaction coefficient of the Elemental Reaction.
 		 */
@@ -376,9 +376,9 @@ public abstract class ElementalReaction {
 		}
 
 		/**
-		 * Sets the reaction multiplier of the Elemental Reaction. <br> <br>
+		 * Sets the reaction multiplier of the Elemental Reaction.
 		 *
-		 * This is a multiplier that dictates how <i>strong</i> the effects of a reaction are.
+		 * <p>This is a multiplier that dictates how <i>strong</i> the effects of a reaction are.
 		 *
 		 * @param reactionMultiplier The reaction multiplier of the Elemental Reaction.
 		 */
@@ -393,12 +393,12 @@ public abstract class ElementalReaction {
 		}
 
 		/**
-		 * Sets the Aura Element of the Elemental Reaction. <br> <br>
+		 * Sets the Aura Element of the Elemental Reaction.
 		 *
-		 * This is the element that <b>must</b> be applied onto the entity in order for the reaction to
-		 * be triggered by applying the Triggering Element onto the entity. <br> <br>
+		 * <p>This is the element that <b>must</b> be applied onto the entity in order for the 
+		 * reaction to be triggered by applying the Triggering Element onto the entity.
 		 *
-		 * However, when the Elemental Reaction is considered "reversible" through
+		 * <p>However, when the Elemental Reaction is considered "reversible" through
 		 * {@link Settings#reversible(boolean) Settings#reversible()},
 		 * the Aura Element may be considered as the Triggering Element, and the Triggering Element
 		 * may be considered as the Aura Element.
@@ -420,12 +420,12 @@ public abstract class ElementalReaction {
 		}
 
 		/**
-		 * Sets the Triggering Element of the Elemental Reaction. <br> <br>
+		 * Sets the Triggering Element of the Elemental Reaction.
 		 *
-		 * This is the element that <b>must</b> be applied onto the entity with the specified Aura
-		 * Element in order for the reaction to be triggered. <br> <br>
+		 * <p>This is the element that <b>must</b> be applied onto the entity with the specified 
+		 * Aura Element in order for the reaction to be triggered.
 		 *
-		 * However, when the Elemental Reaction is considered "reversible" through
+		 * <p>However, when the Elemental Reaction is considered "reversible" through
 		 * {@link Settings#reversible(boolean) Settings#reversible()},
 		 * the Triggering Element may be considered as the Aura Element, and the Aura Element may be
 		 * considered as the Triggering Element.
@@ -440,11 +440,11 @@ public abstract class ElementalReaction {
 		}
 
 		/**
-		 * Sets the display order when this reaction is displayed. <br> <br>
+		 * Sets the display order when this reaction is displayed.
 		 *
-		 * This <b>must</b> contain <b>only</b> the Aura and Triggering element, as an
-		 * {@code IllegalArgumentException} will be thrown when a different unexpected {@code Element}
-		 * is added instead.
+		 * <p>This <b>must</b> contain <b>only</b> the Aura and Triggering element, as an
+		 * {@code IllegalArgumentException} will be thrown when a different unexpected 
+		 * {@code Element} is added instead.
 		 *
 		 * @param displayOrder The order of the elements when this reaction is displayed.
 		 */
@@ -465,20 +465,20 @@ public abstract class ElementalReaction {
 		}
 
 		/**
-		 * Sets the Elemental Reaction as reversible. <br> <br>
+		 * Sets the Elemental Reaction as reversible.
 		 *
-		 * For reversible reactions, the <b>Triggering Element</b> can be considered as an <b>Aura
-		 * Element</b>.
+		 * <p>For reversible reactions, the <b>Triggering Element</b> can be considered as an 
+		 * <b>Aura Element</b>.
 		 */
 		public Settings reversible() {
 			return this.reversible(true);
 		}
 
 		/**
-		 * Sets whether or not the Elemental Reaction is reversible. <br> <br>
+		 * Sets whether or not the Elemental Reaction is reversible.
 		 *
-		 * When this is {@code true}, the <b>Triggering Element</b> can be considered as an <b>Aura
-		 * Element</b>.
+		 * <p>When this is {@code true}, the <b>Triggering Element</b> can be considered as an 
+		 * <b>Aura Element</b>.
 		 *
 		 * @param reversible Whether the Elemental Reaction is reversible.
 		 */
@@ -490,17 +490,17 @@ public abstract class ElementalReaction {
 
 		/**
 		 * Sets that the triggering element can be applied as an aura after all reactions have been
-		 * triggered. <br> <br>
+		 * triggered.
 		 *
-		 * Once all possible Elemental Reactions have been triggered, the triggering element may
+		 * <p>Once all possible Elemental Reactions have been triggered, the triggering element may
 		 * have some Gauge Units left. This setting allows for the remaining Gauge Units to be 
-		 * applied as an Elemental Aura. <br> <br>
+		 * applied as an Elemental Aura.
 		 *
-		 * If multiple Elemental Reactions are triggered, all triggered Elemental Reactions must
+		 * <p>If multiple Elemental Reactions are triggered, all triggered Elemental Reactions must
 		 * have this setting set to {@code true} for the Gauge Units from the triggering element to
-		 * be applied as an Elemental Aura. <br> <br>
+		 * be applied as an Elemental Aura.
 		 *
-		 * Do note that this setting will not affect Elemental Applications with {@link Type#DURATION},
+		 * <p>Do note that this setting will not affect Elemental Applications with {@link Type#DURATION},
 		 * as those are always applied as an Aura Element after possible reactions.
 		 */
 		public Settings applyResultAsAura() {
@@ -509,17 +509,17 @@ public abstract class ElementalReaction {
 
 		/**
 		 * Sets whether the triggering element can be applied as an aura after all reactions have
-		 * been triggered. <br> <br>
+		 * been triggered.
 		 *
-		 * Once all possible Elemental Reactions have been triggered, the triggering element may
+		 * <p>Once all possible Elemental Reactions have been triggered, the triggering element may
 		 * have some Gauge Units left. This setting allows for the remaining Gauge Units to be 
-		 * applied as an Elemental Aura. <br> <br>
+		 * applied as an Elemental Aura.
 		 *
-		 * If multiple Elemental Reactions are triggered, all triggered Elemental Reactions must
+		 * <p>If multiple Elemental Reactions are triggered, all triggered Elemental Reactions must
 		 * have this setting set to {@code true} for the Gauge Units from the triggering element to
-		 * be applied as an Elemental Aura. <br> <br>
+		 * be applied as an Elemental Aura.
 		 *
-		 * Do note that this setting will not affect Elemental Applications with {@link Type#DURATION},
+		 * <p>Do note that this setting will not affect Elemental Applications with {@link Type#DURATION},
 		 * as those are always applied as an Aura Element after possible reactions.
 		 *
 		 * @param applyResultAsAura Whether the remaining Gauge Units from the triggering
@@ -533,9 +533,9 @@ public abstract class ElementalReaction {
 
 		/**
 		 * Sets that triggering this reaction should prevent other reactions from triggering 
-		 * after. <br> <br>
+		 * after.
 		 *
-		 * Once a reaction is triggered, an attempt to trigger another is made. This will 
+		 * <p>Once a reaction is triggered, an attempt to trigger another is made. This will 
 		 * prevent any other reaction to be triggered after triggering this reaction.
 		 */
 		public Settings endsReactionTrigger() {
@@ -544,9 +544,9 @@ public abstract class ElementalReaction {
 
 		/**
 		 * Sets whether triggering this reaction should prevent other reactions from triggering
-		 * after. <br> <br>
+		 * after.
 		 *
-		 * Once a reaction is triggered, an attempt to trigger another is made. This setting 
+		 * <p>Once a reaction is triggered, an attempt to trigger another is made. This setting 
 		 * controls whether other reactions are to be triggered after triggering this reaction.
 		 *
 		 * @param endsReactionTrigger Whether reactions can be triggered after this reaction.
@@ -558,30 +558,30 @@ public abstract class ElementalReaction {
 		}
 
 		/**
-		 * Sets that this reaction prevents the element priority upgrade. <br> <br>
+		 * Sets that this reaction prevents the element priority upgrade.
 		 *
-		 * Once a reaction is triggered, an attempt to trigger another is made. If no reactions were
-		 * found, an attempt to upgrade the "element priority" is done. This setting denies that
-		 * attempt after triggering this reaction. <br> <br>
+		 * <p>Once a reaction is triggered, an attempt to trigger another is made. If no reactions 
+		 * were found, an attempt to upgrade the "element priority" is done. This setting denies 
+		 * that attempt after triggering this reaction.
 		 *
-		 * However, the attempt to upgrade the priority will only be denied <b>once</b> after this
-		 * reaction. Succeeding reactions <b>must</b> also have this property enabled in order for the
-		 * upgrade to be <i>fully</i> denied.
+		 * <p>However, the attempt to upgrade the priority will only be denied <b>once</b> after 
+		 * this reaction. Succeeding reactions <b>must</b> also have this property enabled in order
+		 * for the upgrade to be <i>fully</i> denied.
 		 */
 		public Settings preventsPriorityUpgrade() {
 			return this.preventsPriorityUpgrade(true);
 		}
 
 		/**
-		 * Sets whether this reaction prevents the element priority upgrade. <br> <br>
+		 * Sets whether this reaction prevents the element priority upgrade.
 		 *
-		 * Once a reaction is triggered, an attempt to trigger another is made. If no reactions were
-		 * found, an attempt to upgrade the "element priority" is done. This setting denies that
-		 * attempt after triggering this reaction. <br> <br>
+		 * <p>Once a reaction is triggered, an attempt to trigger another is made. If no reactions 
+		 * were found, an attempt to upgrade the "element priority" is done. This setting denies 
+		 * that attempt after triggering this reaction.
 		 *
-		 * However, the attempt to upgrade the priority will only be denied <b>once</b> after this
-		 * reaction. Succeeding reactions <b>must</b> also have this property enabled in order for the
-		 * upgrade to be <i>fully</i> denied.
+		 * <p>However, the attempt to upgrade the priority will only be denied <b>once</b> after 
+		 * this reaction. Succeeding reactions <b>must</b> also have this property enabled in order
+		 * for the upgrade to be <i>fully</i> denied.
 		 *
 		 * @param preventsPriorityUpgrade Whether the element priority can be upgraded after
 		 * this reaction.
@@ -593,10 +593,10 @@ public abstract class ElementalReaction {
 		}
 
 		/**
-		 * Sets the other reactions that cannot be triggered <b>directly after</b> this reaction. <br> <br>
+		 * Sets the other reactions that cannot be triggered <b>directly after</b> this reaction.
 		 *
-		 * This setting denies the specified reactions from triggering <b>directly after</b> this
-		 * reaction.
+		 * <p>This setting denies the specified reactions from triggering <b>directly after</b>
+		 * this reaction.
 		 *
 		 * @param reactions The reactions to prevent from triggering <b>directly after</b> this reaction.
 		 */

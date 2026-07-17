@@ -9,13 +9,13 @@ import java.lang.annotation.Target;
 import net.fabricmc.api.EnvType;
 
 /**
- * Applied to declare that the annotated element only works as intended in the specified environment. <br> <br>
+ * Applied to declare that the annotated element only works as intended in the specified environment.
  *
- * This indicates that the annotated element, while present in both environments, should as much as
- * possible, only be used in the specified environment, as its usage in different environments may
- * yield to unexpected behavior different from the documented behavior. <br> <br>
+ * <p>This indicates that the annotated element, while present in both environments, should as much
+ * as possible, only be used in the specified environment, as its usage in different environments
+ * may yield to unexpected behavior different from the documented behavior.
  *
- * This annotation only <i>discourages</i> usage in non-specified environments due to possible
+ * <p>This annotation only <i>discourages</i> usage in non-specified environments due to possible
  * unexpected behaviors present in the non-specified environment, as the annotated element stil
  * exists in both environments.
  */

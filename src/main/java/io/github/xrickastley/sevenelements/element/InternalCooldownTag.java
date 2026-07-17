@@ -16,9 +16,9 @@ import net.minecraft.util.Formatting;
 
 /**
  * An {@code InternalCooldownTag} is a class used for holding unique instances of Internal Cooldown
- * Tags per session. <br> <br>
+ * Tags per session.
  *
- * This is a simple class that wraps a {@code String} around itself that creates new
+ * <p>This is a simple class that wraps a {@code String} around itself that creates new
  * {@code InternalCooldownTag} instances for new "tags" and returns already existing
  * {@code InternalCooldownTag} instances for cached "tags".
  */
@@ -36,9 +36,9 @@ public final class InternalCooldownTag {
 	}
 
 	/**
-	 * Gets an {@code InternalCooldownTag} instance based on a possible tag. <br> <br>
+	 * Gets an {@code InternalCooldownTag} instance based on a possible tag.
 	 *
-	 * If the tag is {@code null}, {@link InternalCooldownTag#NONE} is returned. Otherwise, a
+	 * <p>If the tag is {@code null}, {@link InternalCooldownTag#NONE} is returned. Otherwise, a
 	 * cached or new instance of {@code InternalCooldownTag} is returned depending on the given
 	 * {@code String} tag.
 	 *
@@ -51,18 +51,18 @@ public final class InternalCooldownTag {
 	}
 
 	/**
-	 * Gets a "null" {@code InternalCooldownTag} instance. <br> <br>
+	 * Gets a "null" {@code InternalCooldownTag} instance.
 	 *
-	 * This is equivalent to {@link InternalCooldownTag#NONE}.
+	 * <p>This is equivalent to {@link InternalCooldownTag#NONE}.
 	 */
 	public static InternalCooldownTag none() {
 		return InternalCooldownTag.NONE;
 	}
 
 	/**
-	 * Gets an {@code InternalCooldownTag} instance based on a given tag. <br> <br>
+	 * Gets an {@code InternalCooldownTag} instance based on a given tag.
 	 *
-	 * A cached or new instance of {@code InternalCooldownTag} is returned depending on the given
+	 * <p>A cached or new instance of {@code InternalCooldownTag} is returned depending on the given
 	 * {@code String} tag.
 	 *
 	 * @param tag The tag to get an {@code InternalCooldownTag} instance of.
@@ -84,7 +84,7 @@ public final class InternalCooldownTag {
 	}
 
 	/**
-	 * Gets the tag of this {@code InternalCooldownTag}
+	 * {@return the tag of this {@code InternalCooldownTag} instance}
 	 */
 	public String getTag() {
 		return this.tag;

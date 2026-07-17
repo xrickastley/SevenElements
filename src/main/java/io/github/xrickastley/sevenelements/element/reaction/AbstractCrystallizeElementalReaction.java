@@ -95,9 +95,9 @@ public abstract sealed class AbstractCrystallizeElementalReaction
 	/**
 	 * Starting from the specified {@code initialBlockPos}, continuously scan by shfiting the
 	 * {@code initialBlockPos} by {@code shift} until the {@code Block} at the shifted pos
-	 * fulfills the {@code blockPredicate} or until {@code posPredicate} returns {@code false}. <br> <br>
+	 * fulfills the {@code blockPredicate} or until {@code posPredicate} returns {@code false}.
 	 *
-	 * Returns either an {@code Optional} containing the {@code BlockPos} such that
+	 * <p>Returns either an {@code Optional} containing the {@code BlockPos} such that
 	 * {@code blockPredicate.test(world.getBlockState(blockPos))} returns {@code false} or an empty
 	 * {@code Optional} when {@code posPredicate.test(blockPos)} prematurely returns {@code false}.
 	 *

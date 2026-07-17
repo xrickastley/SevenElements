@@ -95,12 +95,12 @@ public final class CrystallizeShardEntity extends SevenElementsEntity {
 	}
 
 	/**
-	 * Gets the element of this {@code CrystallizeShardEntity}. <br> <br>
+	 * Gets the element of this {@code CrystallizeShardEntity}.
 	 *
-	 * This is guaranteed to only be nullable <b>if</b> the world is on the client, as the element
-	 * is considered {@code null} until the sync packet is received from the server. <br> <br>
+	 * <p>This is guaranteed to only be nullable <b>if</b> the world is on the client, as the 
+	 * element is considered {@code null} until the sync packet is received from the server.
 	 *
-	 * While the element is considered {@code null}, the Crystallize Shard is not rendered. <br> <br>
+	 * <p>While the element is considered {@code null}, the Crystallize Shard is not rendered.
 	 */
 	@ExpectedEnvironment(EnvType.SERVER)
 	public @Nullable Element getElement() {

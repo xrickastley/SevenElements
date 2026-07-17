@@ -10,9 +10,9 @@ public interface ILivingEntity {
 	/**
 	 * Gets the "planned" attacker. This is updated at the <i>very</i> start of the damage method,
 	 * meaning that the attacker may not be able to attack after all succeeding conditions are
-	 * checked. <br> <br>
+	 * checked.
 	 *
-	 * This is the attacker of the <i>most recent</i> {@code DamageSource} passed through
+	 * <p>This is the attacker of the <i>most recent</i> {@code DamageSource} passed through
 	 * {@link LivingEntity#damage LivingEntity#damage}.
 	 *
 	 * @see LivingEntity#getAttacker()
@@ -24,9 +24,9 @@ public interface ILivingEntity {
 	/**
 	 * Gets the "planned" damage source. This is updated at the <i>very</i> start of the damage
 	 * method, meaning that the damage source may not be applied after all succeeding conditions
-	 * are checked. <br> <br>
+	 * are checked.
 	 *
-	 * This is the <i>most recent</i> {@code DamageSource} passed through
+	 * <p>This is the <i>most recent</i> {@code DamageSource} passed through
 	 * {@link LivingEntity#damage LivingEntity#damage}.
 	 */
 	default @Nullable DamageSource sevenelements$getPlannedDamageSource() {
@@ -34,9 +34,9 @@ public interface ILivingEntity {
 	}
 
 	/**
-	 * Sets whether the damage was blocked by the Crystallize Shield. <br> <br>
+	 * Sets whether the damage was blocked by the Crystallize Shield.
 	 *
-	 * To <b>only</b> be used by subclasses of {@code LivingEntity} that don't call upon
+	 * <p>To <b>only</b> be used by subclasses of {@code LivingEntity} that don't call upon
 	 * {@link LivingEntity#applyDamage LivingEntity#applyDamage}.
 	 */
 	default void sevenelements$setBlockedByCrystallizeShield(boolean blocked) {}

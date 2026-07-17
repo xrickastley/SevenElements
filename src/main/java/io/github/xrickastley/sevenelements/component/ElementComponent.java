@@ -34,9 +34,9 @@ public sealed interface ElementComponent
 	public static final ComponentKey<ElementComponent> KEY = ComponentRegistry.getOrCreate(SevenElements.identifier("elements"), ElementComponent.class);
 
 	/**
-	 * Denies Elemental Applications for the specific entity class. <br> <br>
+	 * Denies Elemental Applications for the specific entity class.
 	 *
-	 * The provided entity class, and all its subclasses, cannot have elements applied to them,
+	 * <p>The provided entity class, and all its subclasses, cannot have elements applied to them,
 	 * either by force or naturally.
 	 *
 	 * @param entityClass The entity to deny Elemental Applications for.
@@ -95,9 +95,9 @@ public sealed interface ElementComponent
 	public @Nullable LivingEntity getBurningOrigin();
 
 	/**
-	 * Gets the current decay time modifier for the Freeze aura. <br> <br>
+	 * Gets the current decay time modifier for the Freeze aura.
 	 *
-	 * Freeze is a special element: its decay is unique when done consectutively.
+	 * <p>Freeze is a special element: its decay is unique when done consectutively.
 	 * <ul>
 	 * 	<li>Freeze's gauge decay starts with its base rate: 0.4 GU/s</li>
 	 * 	<li>For every second the entity is frozen, the gauge decay increases by 0.1 GU/s, hence 0.1 GU/s² acceleration</li>
@@ -105,15 +105,15 @@ public sealed interface ElementComponent
 	 * </ul>
 	 *
 	 * By extending the Freeze formula, we get a generalized Freeze duration formula for consecutive
-	 * Frozen reactions. <br> <br>
+	 * Frozen reactions.
 	 *
-	 * {@code sum(max(0, t_frozen_i - 2 t_unfrozen_i))} <br> <br>
+	 * <p>{@code sum(max(0, t_frozen_i - 2 t_unfrozen_i))}
 	 *
-	 * {@code i} is a Frozen and unfrozen instance, and since we reset only when it is 0 due to
+	 * <p>{@code i} is a Frozen and unfrozen instance, and since we reset only when it is 0 due to
 	 * being negative, we could drop the {@code sum()} function, as this behaves exactly like the
-	 * mathematical model, given that we update the frozenTime and unfrozenTime accordingly. <br> <br>
+	 * mathematical model, given that we update the frozenTime and unfrozenTime accordingly.
 	 *
-	 * Retrieved from: <a href="https://library.keqingmains.com/combat-mechanics/elemental-effects/transformative-reactions#frozen">https://library.keqingmains.com/combat-mechanics/elemental-effects/transformative-reactions#frozen</a>.
+	 * <p>Retrieved from: <a href="https://library.keqingmains.com/combat-mechanics/elemental-effects/transformative-reactions#frozen">https://library.keqingmains.com/combat-mechanics/elemental-effects/transformative-reactions#frozen</a>.
 	 */
 	public double getFreezeDecayTimeModifier();
 
@@ -229,20 +229,20 @@ public sealed interface ElementComponent
 
 	/**
 	 * Gets the lowest {@code priority} value from the currently applied Elements
-	 * as an {@link Optional}. <br> <br>
+	 * as an {@link Optional}.
 	 *
-	 * If the {@code Optional} has no value, this means that there are no Elements
+	 * <p>If the {@code Optional} has no value, this means that there are no Elements
 	 * currently applied.
 	 */
 	public Optional<Integer> getHighestElementPriority();
 
 	/**
-	 * Gets all currently prioritized applied elements as an {@link Array}. <br> <br>
+	 * Gets all currently prioritized applied elements as an {@link Array}.
 	 *
-	 * If there are applied Elements with multiple priority values, the most
-	 * prioritized one has to be consumed first before the others can be consumed. <br> <br>
+	 * <p>If there are applied Elements with multiple priority values, the most
+	 * prioritized one has to be consumed first before the others can be consumed.
 	 *
-	 * Say that Element A has a priority of {@code 1}, while Element B has a priority
+	 * <p>Say that Element A has a priority of {@code 1}, while Element B has a priority
 	 * of {@code 2}. Element A's application must be consumed entirely before Element B
 	 * could be reacted with or reapplied.
 	 */

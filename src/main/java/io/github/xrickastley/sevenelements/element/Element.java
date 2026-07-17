@@ -295,13 +295,13 @@ public enum Element {
 		}
 
 		/**
-		 * Controls the priority of this element over the others. <br> <br>
+		 * Controls the priority of this element over the others.
 		 *
-		 * An element's <b>priority</b> dictates when it can be applied, reapplied, reacted
+		 * <p>An element's <b>priority</b> dictates when it can be applied, reapplied, reacted
 		 * with or when it is rendered on top of the entity. Element priority uses natural
-		 * ordering, also known as ascending order or "least to greatest". <br> <br>
+		 * ordering, also known as ascending order or "least to greatest".
 		 *
-		 * For more information, you may refer to the methods that use Element priority.
+		 * <p>For more information, you may refer to the methods that use Element priority.
 		 *
 		 * @param priority The priority of this element.
 		 * 
@@ -316,9 +316,9 @@ public enum Element {
 		}
 
 		/**
-		 * Sets the function controlling the duration of this element. <br> <br>
+		 * Sets the function controlling the duration of this element.
 		 *
-		 * This function must output a number {@code x} such that {@code x} is the duration of this
+		 * <p>This function must output a number {@code x} such that {@code x} is the duration of this
 		 * element in seconds, to be used in calculating the per-tick gauge decay.
 		 *
 		 * @param decayRate The duration of the element.
@@ -330,9 +330,9 @@ public enum Element {
 		}
 
 		/**
-		 * Sets the function controlling the decay rate of this element. <br> <br>
+		 * Sets the function controlling the decay rate of this element.
 		 *
-		 * This function must output a number {@code x} such that {@code x} is the amount of Gauge
+		 * <p>This function must output a number {@code x} such that {@code x} is the amount of Gauge
 		 * Units deducted per tick.
 		 *
 		 * @param decayRate The decay rate of the element.
@@ -389,9 +389,9 @@ public enum Element {
 		}
 
 		/**
-		 * Sets the particle renderer for this Element. <br> <br>
+		 * Sets the particle renderer for this Element.
 		 *
-		 * This renders particles on the entity per tick while the element is applied.
+		 * <p>This renders particles on the entity per tick while the element is applied.
 		 *
 		 * @param particleRenderer The particle renderer to use.
 		 */
@@ -402,17 +402,17 @@ public enum Element {
 		}
 
 		/**
-		 * Links this element using the provided {@code elementLink}. <br> <br>
+		 * Links this element using the provided {@code elementLink}.
 		 *
-		 * Upon linking, if the element provided has its elemental gauge reduced and it does not
+		 * <p>Upon linking, if the element provided has its elemental gauge reduced and it does not
 		 * originate from the gauge decay, the reduction will be <i>synced</i> to the elemental 
-		 * gauge units of this element, if it exists. <br> <br>
+		 * gauge units of this element, if it exists.
 		 *
-		 * Do note that linking isn't a <i>recursive</i> operation, i.e. Element A linked to 
+		 * <p>Do note that linking isn't a <i>recursive</i> operation, i.e. Element A linked to 
 		 * Element B and Element B linked to Element C will not sync the gauge reduction on Element
-		 * A, B and C, only Element A and B. <br> <br>
+		 * A, B and C, only Element A and B.
 		 *
-		 * In addition, the elemental gauge reduction caused by gauge decay may be optionally
+		 * <p>In addition, the elemental gauge reduction caused by gauge decay may be optionally
 		 * linked. Using the second overload of {@link ElementLink} will automatically link it.
 		 *
 		 * @param elementLink The {@link ElementLink} to use in linking this element.

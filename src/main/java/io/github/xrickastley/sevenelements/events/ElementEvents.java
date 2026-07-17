@@ -11,10 +11,10 @@ import net.fabricmc.fabric.api.event.EventFactory;
 @ExpectedEnvironment(EnvType.SERVER)
 public final class ElementEvents {
 	/**
-	 * Called when an element is applied. <br> <br>
+	 * Called when an element is applied.
 	 *
-	 * An element is "applied" when its corresponding Elemental Application is first applied to the
-	 * entity.
+	 * <p>An element is "applied" when its corresponding Elemental Application is first applied to
+	 * the entity.
 	 */
 	public static final Event<ElementApplied> APPLIED = EventFactory.createArrayBacked(ElementApplied.class,
 		listeners -> (element, application) -> {
@@ -23,10 +23,10 @@ public final class ElementEvents {
 	);
 
 	/**
-	 * Called when an element is reapplied. Not to be confused with {@link ElementEvents#REFRESHED}. <br> <br>
+	 * Called when an element is reapplied. Not to be confused with {@link ElementEvents#REFRESHED}.
 	 *
-	 * An element is "reapplied" when its corresponding Elemental Application is reapplied through
-	 * the {@link io.github.xrickastley.sevenelements.element.ElementalApplication#reapply(Element, double) ElementalApplication#reapply()}
+	 * <p>An element is "reapplied" when its corresponding Elemental Application is reapplied 
+	 * through the {@link ElementalApplication#reapply(Element, double) ElementalApplication#reapply()}
 	 * method.
 	 */
 	public static final Event<ElementReapplied> REAPPLIED = EventFactory.createArrayBacked(ElementReapplied.class,
@@ -36,9 +36,9 @@ public final class ElementEvents {
 	);
 
 	/**
-	 * Called when an element is refreshed. Not to be confused with {@link ElementEvents#REAPPLIED}. <br> <br>
+	 * Called when an element is refreshed. Not to be confused with {@link ElementEvents#REAPPLIED}.
 	 *
-	 * An element is "refreshed" when its corresponding Elemental Application is replaced with a
+	 * <p>An element is "refreshed" when its corresponding Elemental Application is replaced with a
 	 * new Elemental Application.
 	 */
 	public static final Event<ElementRefreshed> REFRESHED = EventFactory.createArrayBacked(ElementRefreshed.class,
@@ -48,9 +48,10 @@ public final class ElementEvents {
 	);
 
 	/**
-	 * Called when an element is removed. <br> <br>
+	 * Called when an element is removed.
 	 *
-	 * An element is "removed" when its corresponding Elemental Application expires or is removed.
+	 * <p>An element is "removed" when its corresponding Elemental Application expires or is 
+	 * removed.
 	 */
 	public static final Event<ElementRemoved> REMOVED = EventFactory.createArrayBacked(ElementRemoved.class,
 		listeners -> (element, application) -> {

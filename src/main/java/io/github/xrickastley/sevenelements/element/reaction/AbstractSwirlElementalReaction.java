@@ -18,14 +18,14 @@ public abstract sealed class AbstractSwirlElementalReaction
 	private final boolean elementalAbsorptionOnly;
 
 	/**
-	 * Creates a Swirl reaction with the specified settings. <br> <br>
+	 * Creates a Swirl reaction with the specified settings.
 	 *
-	 * The specified <b>aura element</b> will serve as the "swirlable" element. <br> <br>
+	 * <p>The specified <b>aura element</b> will serve as the "swirlable" element.
 	 *
-	 * For example, if the Aura Element is {@link Element#PYRO}, then the Pyro element is swirled
-	 * and spread to nearby targets (r=3m). <br> <br>
+	 * <p>For example, if the Aura Element is {@link Element#PYRO}, then the Pyro element is 
+	 * swirled and spread to nearby targets (r=3m).
 	 *
-	 * For the Gauge Units applied by the Swirl reaction, as well as its duration, you may refer
+	 * <p>For the Gauge Units applied by the Swirl reaction, as well as its duration, you may refer
 	 * here: <a href=https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory/Advanced_Mechanics#Swirl_Elemental_Application">
 	 * Swirl Elemental Application</a>
 	 *
@@ -36,14 +36,14 @@ public abstract sealed class AbstractSwirlElementalReaction
 	}
 
 	/**
-	 * Creates a Swirl reaction with the specified settings. <br> <br>
+	 * Creates a Swirl reaction with the specified settings.
 	 *
-	 * The "swirlable" element is the spread element upon triggering the swirl reaction. <br> <br>
+	 * <p>The "swirlable" element is the spread element upon triggering the swirl reaction.
 	 *
-	 * For example, if the swirlable Element is {@link Element#PYRO}, then the Pyro element is
-	 * swirled and spread to nearby targets (r=3m). <br> <br>
+	 * <p>For example, if the swirlable Element is {@link Element#PYRO}, then the Pyro element is
+	 * swirled and spread to nearby targets (r=3m).
 	 *
-	 * For the Gauge Units applied by the Swirl reaction, as well as its duration, you may refer
+	 * <p>For the Gauge Units applied by the Swirl reaction, as well as its duration, you may refer
 	 * here: <a href=https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory/Advanced_Mechanics#Swirl_Elemental_Application">
 	 * Swirl Elemental Application</a>
 	 *
@@ -56,14 +56,14 @@ public abstract sealed class AbstractSwirlElementalReaction
 	}
 
 	/**
-	 * Creates a Swirl reaction with the specified settings. <br> <br>
+	 * Creates a Swirl reaction with the specified settings.
 	 *
-	 * The "swirlable" element is the spread element upon triggering the swirl reaction. <br> <br>
+	 * <p>The "swirlable" element is the spread element upon triggering the swirl reaction.
 	 *
-	 * For example, if the swirlable Element is {@link Element#PYRO}, then the Pyro element is
-	 * swirled and spread to nearby targets (r=3m). <br> <br>
+	 * <p>For example, if the swirlable Element is {@link Element#PYRO}, then the Pyro element is
+	 * swirled and spread to nearby targets (r=3m).
 	 *
-	 * For the Gauge Units applied by the Swirl reaction, as well as its duration, you may refer
+	 * <p>For the Gauge Units applied by the Swirl reaction, as well as its duration, you may refer
 	 * here: <a href=https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory/Advanced_Mechanics#Swirl_Elemental_Application">
 	 * Swirl Elemental Application</a>
 	 *

@@ -220,9 +220,9 @@ public final class SevenElementsRegistryLoader {
 	}
 
 	/**
-	 * A dynamic registry entry. <br> <br>
+	 * A dynamic registry entry.
 	 *
-	 * Here, {@code C} must equal {@code T}.
+	 * <p>Here, {@code C} must equal {@code T}.
 	 */
 	public static class Entry<T, C> {
 		private final Class<T> entryClass;
@@ -243,18 +243,18 @@ public final class SevenElementsRegistryLoader {
 		}
 
 		/**
-		 * Whether the namespace should be used in the data pack entry path. <br> <br>
+		 * Whether the namespace should be used in the data pack entry path.
 		 *
-		 * This avoids conflict with other mods that may use the same folder path.
+		 * <p>This avoids conflict with other mods that may use the same folder path.
 		 */
 		public void shouldUseNamespace(boolean useNamespace) {
 			this.useNamespace = useNamespace;
 		}
 
 		/**
-		 * The expected path of data pack entries. <br> <br>
+		 * The expected path of data pack entries.
 		 *
-		 * When using an {@code SevenElementsRegistryLoader.Entry}, <b>always</b> prefer this
+		 * <p>When using an {@code SevenElementsRegistryLoader.Entry}, <b>always</b> prefer this
 		 * method over {@link RegistryKeys#getPath(RegistryKey)}.
 		 *
 		 * @return The expected path of data pack entries.
@@ -307,9 +307,10 @@ public final class SevenElementsRegistryLoader {
 
 	/**
 	 * Variant of Entry that creates a "builder" object, then passes an Identifier to create the
-	 * target object. <br> <br>
+	 * target object.
 	 *
-	 * Here, {@code T} is the "builder" for the serialized data and {@code T} is the result object of the builder.
+	 * <p>Here, {@code T} is the "builder" for the serialized data and {@code T} is the result 
+	 * object of the builder.
 	 */
 	public static class IdentifiedEntry<T, R> extends Entry<T, R> {
 		private final BiFunction<R, Identifier, T> resultFn;

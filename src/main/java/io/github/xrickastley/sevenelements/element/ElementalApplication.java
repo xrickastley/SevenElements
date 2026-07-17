@@ -82,12 +82,12 @@ public final class ElementalApplication {
 	}
 
 	/**
-	 * Creates a new elemental application builder. <br> <br>
+	 * Creates a new elemental application builder.
 	 *
-	 * A builder is used for creating an elemental application without a {@code LivingEntity} to
-	 * "own" the elemental application as of the moment. <br> <br>
+	 * <p>A builder is used for creating an elemental application without a {@code LivingEntity} to
+	 * "own" the elemental application as of the moment.
 	 *
-	 * Once an entity exists, an instance of {@code ElementalApplication} may be created through
+	 * <p>Once an entity exists, an instance of {@code ElementalApplication} may be created through
 	 * {@link ElementalApplication.Builder#build(LivingEntity) Builder#build()}.
 	 */
 	public static Builder builder() {
