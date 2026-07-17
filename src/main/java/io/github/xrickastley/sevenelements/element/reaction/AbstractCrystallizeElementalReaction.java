@@ -3,6 +3,7 @@ package io.github.xrickastley.sevenelements.element.reaction;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -108,22 +109,13 @@ public abstract sealed class AbstractCrystallizeElementalReaction
 	 * @param posPredicate The condition that must be fulfilled for a next iteration to execute.
 	 */
 	private Optional<BlockPos> scan(final World world, final BlockPos originPos, final Vec3i shift, final Predicate<BlockState> blockPredicate, final Predicate<BlockPos> posPredicate) {
-		BlockPos blockPos = originPos;
-		BlockState blockState = world.getBlockState(blockPos);
-
-		while (posPredicate.test(blockPos)) {
-			if (blockPredicate.test(blockState)) {
-				blockPos = blockPos.add(shift);
-				blockState = world.getBlockState(blockPos);
-
-				continue;
-			}
-
-			final int diff = originPos.getY() - blockPos.getY();
-
-			return Optional.of(originPos.add(0, -diff, 0));
-		}
-
-		return Optional.empty();
+		return Stream
+			.iterate(
+				originPos,
+				posPredicate,
+				blockPos -> blockPos.add(shift)
+			)
+			.filter(Predicate.not(Functions.composePredicate(world::getBlockState, blockPredicate)))
+			.findFirst();
 	}
 }
