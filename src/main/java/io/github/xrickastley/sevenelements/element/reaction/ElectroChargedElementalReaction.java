@@ -12,7 +12,6 @@ import io.github.xrickastley.sevenelements.annotation.mixin.Local;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.networking.ShowElectroChargeS2CPayload;
@@ -87,7 +86,7 @@ public class ElectroChargedElementalReaction extends ElementalReaction {
 				entity
 					.getDamageSources()
 					.create(SevenElementsDamageTypes.ELECTRO_CHARGED, entity, origin),
-				ElementalApplications.builder()
+				ElementalApplication.builder()
 					.element(Element.ELECTRO)
 					.gaugeUnits(0),
 				InternalCooldownContext.ofNone(origin)

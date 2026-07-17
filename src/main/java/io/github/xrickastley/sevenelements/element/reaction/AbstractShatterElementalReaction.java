@@ -6,7 +6,6 @@ import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
@@ -38,7 +37,7 @@ public abstract sealed class AbstractShatterElementalReaction
 
 		final ElementComponent component = ElementComponent.KEY.get(entity);
 		final ElementalApplication auraElement = component.getElementalApplication(this.auraElement.getLeft());
-		final ElementalApplication triggeringElement = JavaScriptUtil.nullishCoalesing(component.getElementalApplication(this.triggeringElement.getLeft()), ElementalApplications.gaugeUnits(entity, Element.PHYSICAL, 0.0));
+		final ElementalApplication triggeringElement = JavaScriptUtil.nullishCoalesing(component.getElementalApplication(this.triggeringElement.getLeft()), ElementalApplication.create(entity, Element.PHYSICAL, 0.0));
 
 		final double reducedGauge = auraElement.reduceGauge(Double.MAX_VALUE);
 
@@ -54,10 +53,10 @@ public abstract sealed class AbstractShatterElementalReaction
 			entity
 				.getDamageSources()
 				.create(SevenElementsDamageTypes.SHATTER, origin),
-			ElementalApplications.builder()
+			ElementalApplication.builder()
 				.element(Element.PHYSICAL)
 				.gaugeUnits(0)
-				.isAura(false),
+				.isFromAttack(false),
 			InternalCooldownContext.ofNone(entity)
 		).shouldApplyDMGBonus(false).shouldInfuse(false);
 

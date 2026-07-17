@@ -5,7 +5,6 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
@@ -95,7 +94,7 @@ public class OverloadedElementalReaction extends ElementalReaction {
 			entity
 				.getDamageSources()
 				.create(SevenElementsDamageTypes.OVERLOADED, origin),
-			ElementalApplications.builder()
+			ElementalApplication.builder()
 				.element(Element.PYRO)
 				.gaugeUnits(0),
 			InternalCooldownContext.ofNone(entity)

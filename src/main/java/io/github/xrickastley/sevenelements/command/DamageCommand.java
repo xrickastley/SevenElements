@@ -9,7 +9,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.tree.CommandNode;
 
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
+import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.InternalCooldownTag;
@@ -81,15 +81,15 @@ public class DamageCommand {
 		final InternalCooldownTag tag = InternalCooldownTagType.getTag(context, "tag");
 		final InternalCooldownType type = RegistryEntryReferenceArgumentType.getRegistryEntry(context, "type", SevenElementsRegistryKeys.INTERNAL_COOLDOWN_TYPE).value();
 
-		if (!(target instanceof final LivingEntity livingTarget))
+		if (!(target instanceof LivingEntity))
 			return CommandUtils.sendError(context, Text.translatable("commands.element.failed.entity", target.getDisplayName()));
 
 		final ElementalDamageSource eds = new ElementalDamageSource(
 			damageSource,
-			ElementalApplications.builder()
+			ElementalApplication.builder()
 				.element(element)
 				.gaugeUnits(gaugeUnits)
-				.isAura(false),
+				.isFromAttack(true),
 			InternalCooldownContext.ofType(damageSource.getAttacker(), tag, type)
 		).shouldInfuse(false);
 
@@ -101,7 +101,7 @@ public class DamageCommand {
 		if (target.damage(eds, amount)) {
 			context
 				.getSource()
-				.sendFeedback(() -> Text.translatable("commands.seven-elements.damage.success", amount, ElementalApplications.gaugeUnits(livingTarget, element, gaugeUnits, false).getText(), icdText, target.getDisplayName()), true);
+				.sendFeedback(() -> Text.translatable("commands.seven-elements.damage.success", amount, ElementalApplication.Builder.getText(eds.getElementalApplication()), icdText, target.getDisplayName()), true);
 
 			return 1;
 		} else {

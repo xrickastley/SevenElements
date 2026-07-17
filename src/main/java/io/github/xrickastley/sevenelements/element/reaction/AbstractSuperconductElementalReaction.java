@@ -5,7 +5,6 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
@@ -32,7 +31,7 @@ public abstract sealed class AbstractSuperconductElementalReaction
 				entity
 					.getDamageSources()
 					.create(SevenElementsDamageTypes.SUPERCONDUCT, origin),
-				ElementalApplications.builder()
+				ElementalApplication.builder()
 					.element(Element.CRYO)
 					.gaugeUnits(0),
 				InternalCooldownContext.ofNone(origin)

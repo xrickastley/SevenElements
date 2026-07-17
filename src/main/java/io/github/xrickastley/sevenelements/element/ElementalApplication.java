@@ -7,9 +7,11 @@ import java.text.DecimalFormat;
 import java.util.Objects;
 import java.util.UUID;
 
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
-import io.github.xrickastley.sevenelements.element.reaction.AbstractBurningElementalReaction;
+import io.github.xrickastley.sevenelements.component.ElementComponent;
+import io.github.xrickastley.sevenelements.events.ElementEvents;
 import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException.Operation;
 import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
@@ -18,190 +20,311 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.text.Text;
 import net.minecraft.util.dynamic.Codecs;
+import net.minecraft.util.math.MathHelper;
 
 /**
  * A class representing an Elemental Application for an entity.
  */
-public abstract sealed class ElementalApplication permits DurationElementalApplication, GaugeUnitElementalApplication {
-	protected static final DecimalFormat GAUGE_UNIT_FORMAT = new DecimalFormat("0.0");
-	protected static final DecimalFormat DURATION_FORMAT = new DecimalFormat("0.00");
+public final class ElementalApplication {
+	private static final DecimalFormat GAUGE_UNIT_FORMAT = new DecimalFormat("0.0");
 
-	protected final Type type;
-	protected final Element element;
-	protected final LivingEntity entity;
-	protected final boolean isAura;
+	private final Element element;
+	private final LivingEntity owner;
+	private final boolean isFromAttack;
+	private final boolean isAura;
 	// Used in uniquely identifying Elemental Applications.
-	protected final UUID uuid;
-	protected double gaugeUnits;
-	protected double currentGauge;
-	protected long appliedAt;
+	private final UUID uuid;
+	private double gaugeUnits;
+	private double currentGauge;
+	private final double initialDecayRate;
+	private long appliedAt;
 
-	ElementalApplication(Type type, LivingEntity entity, Element element, UUID uuid, double gaugeUnits, boolean isAura) {
-		this.type = type;
-		this.entity = entity;
+	ElementalApplication(LivingEntity owner, Element element, UUID uuid, double gaugeUnits, boolean isFromAttack) {
+		this(owner, element, uuid, gaugeUnits, isFromAttack, false);
+	}
+
+	ElementalApplication(LivingEntity owner, Element element, UUID uuid, double gaugeUnits, boolean isFromAttack, boolean isAura) {
+		this.owner = owner;
 		this.element = element;
 		this.isAura = isAura;
+		this.isFromAttack = isFromAttack;
 		this.uuid = uuid;
 
 		this.gaugeUnits = gaugeUnits;
-		this.currentGauge = gaugeUnits;
-		this.appliedAt = entity.getWorld().getTime();
+		this.currentGauge = this.getInitialGauge();
+		this.initialDecayRate = this.element.getDurationFunction().getDecayRate(this);
+		this.appliedAt = owner.getWorld().getTime();
 	}
 
 	/**
-	 * Gets the Type of this Elemental Application.
+	 * Creates an elemental application.
+	 * 
+	 * @param owner The owner of the provided elemental application.
+	 * @param element The element of this elemental application.
+	 * @param gaugeUnits The amount of elemental gauge units this elemental application has.
 	 */
-	public Type getType() {
-		return this.type;
+	public static ElementalApplication create(LivingEntity owner, Element element, double gaugeUnits) {
+		return ElementalApplication.create(owner, element, gaugeUnits, false);
 	}
 
 	/**
-	 * Gets the {@code Element} of to this Elemental Application.
+	 * Creates an elemental application.
+	 * 
+	 * @param owner The owner of the provided elemental application.
+	 * @param element The element of this elemental application.
+	 * @param gaugeUnits The amount of elemental gauge units this elemental application has.
+	 * @param isFromAttack Whether this elemental application is from an elemental attack.
 	 */
-	public Element getElement() {
+	public static ElementalApplication create(LivingEntity owner, Element element, double gaugeUnits, boolean isFromAttack) {
+		return new ElementalApplication(owner, element, UUID.randomUUID(), gaugeUnits, false);
+	}
+
+	/**
+	 * Creates a new elemental application builder. <br> <br>
+	 *
+	 * A builder is used for creating an elemental application without a {@code LivingEntity} to
+	 * "own" the elemental application as of the moment. <br> <br>
+	 *
+	 * Once an entity exists, an instance of {@code ElementalApplication} may be created through
+	 * {@link ElementalApplication.Builder#build(LivingEntity) Builder#build()}.
+	 */
+	public static Builder builder() {
+		return new ElementalApplication.Builder();
+	}
+
+	/**
+	 * {@return an elemental application created from the provided nbt}
+	 * 
+	 * @param entity The entity to create an Elemental Application for.
+	 * @param nbt The NBT to create the Elemental Application from.
+	 * @param syncedAt The world time this Elemental Application was last synced at.
+	 */
+	public static ElementalApplication readData(LivingEntity entity, NbtCompound nbt) {
+		return ElementalApplication.readData(entity, nbt, entity.getWorld().getTime());
+	}
+
+	/**
+	 * {@return an elemental application created from the provided nbt}
+	 * 
+	 * @param entity The entity to create an Elemental Application for.
+	 * @param nbt The NBT to create the Elemental Application from.
+	 * @param syncedAt The world time this Elemental Application was last synced at.
+	 */
+	public static ElementalApplication readData(LivingEntity entity, NbtCompound nbt, long syncedAt) {
+		final Element element = Element.valueOf(nbt.getString("Element"));
+		final UUID uuid = nbt.getUuid("UUID");
+		final double gaugeUnits = nbt.getDouble("GaugeUnits");
+		final double currentGauge = nbt.getDouble("CurrentGauge");
+		final boolean isAura = nbt.getBoolean("IsAura");
+
+		final ElementalApplication application = new ElementalApplication(entity, element, uuid, gaugeUnits, isAura);
+
+		final double syncedGaugeDeduction = Math.max(entity.getWorld().getTime() - syncedAt, 0) * application.getDecayRate();
+		application.currentGauge = MathHelper.clamp(currentGauge - syncedGaugeDeduction, 0, application.gaugeUnits);
+		application.appliedAt = nbt.getLong("AppliedAt");
+
+		return application;
+	}
+
+	/**
+	 * {@return the {@code Element} of this elemental application}.
+	 */
+	public final Element getElement() {
 		return this.element;
 	}
 
-	public LivingEntity getEntity() {
-		return this.entity;
+	public final LivingEntity getOwner() {
+		return this.owner;
 	}
 
-	public UUID getUuid() {
+	public final UUID getUuid() {
 		return this.uuid;
 	}
 
-	public double getGaugeUnits() {
+	public final double getGaugeUnits() {
 		return this.gaugeUnits;
 	}
 
-	public double getCurrentGauge() {
+	public final double getCurrentGauge() {
 		return this.currentGauge;
 	}
 
-	public long getAppliedAt() {
+	/**
+	 * {@return the initial gauge of this elemental application}
+	 */
+	public final double getInitialGauge() {
+		return this.gaugeUnits * (this.isAura && this.isFromAttack && this.element.hasAuraTax() ? 0.8 : 1);
+	}
+
+	/**
+	 * Gets the element's default decay rate in {@code Gauge Units/tick}.
+	 */
+	public final double getDefaultDecayRate() {
+		final double decayRate = this.element.hasDecayInheritance()
+			? this.initialDecayRate
+			: this.element.getDurationFunction().getDecayRate(this);
+
+		// s/GU -> ticks/GU -> GU/tick
+		return 1.0 / (decayRate * 20);
+	}
+
+	/**
+	 * Gets the current decay rate in {@code Gauge Units/tick}.
+	 */
+	public final double getDecayRate() {
+		final Element.ElementDecay customDecayRate = this.element.getDecayFunction();
+
+		return customDecayRate == null
+			? this.getDefaultDecayRate()
+			: customDecayRate.getCustomDecayRate(this);
+	}
+
+	/**
+	 * {@return the time this elemental application has been applied for, in world time}
+	 */
+	public final long getAppliedAt() {
 		return this.appliedAt;
 	}
 
 	/**
-	 * Gets the number of ticks this Elemental Application has been applied for.
+	 * {@return the number of ticks this elemental application has been applied for}
 	 */
-	public long getAppliedTicks() {
-		return this.entity.getWorld().getTime() - this.appliedAt;
+	public final int getAppliedForTicks() {
+		return (int) (this.owner.getWorld().getTime() - this.appliedAt);
 	}
 
 	/**
-	 * Gets the default decay rate of this Elemental Application.
-	 * @return The default decay rate of this Elemental Application in {@code GU/tick}.
+	 * {@return the number of remaining ticks this elemental application will be applied for}
 	 */
-	protected abstract double getDefaultDecayRate();
+	public final int getRemainingTicks() {
+		// GU/tick -> ticks/GU
+		final double decayRate = 1 / this.getDecayRate();
 
-	public abstract int getRemainingTicks();
-
-	public Text getText() {
-		return this.getText(GAUGE_UNIT_FORMAT, DURATION_FORMAT);
+		return (int) (decayRate * this.currentGauge);
 	}
 
-	public Text getText(@Nullable String gaugeFormat) {
-		return this.getText(
-			ClassInstanceUtil.mapOrNull(gaugeFormat, DecimalFormat::new),
-			DURATION_FORMAT
+	public final Text getText() {
+		return this.getText(GAUGE_UNIT_FORMAT);
+	}
+
+	public final Text getText(@Nullable String gaugeFormat) {
+		return this.getText(ClassInstanceUtil.mapOrNull(gaugeFormat, DecimalFormat::new));
+	}
+
+	public final Text getText(@Nullable DecimalFormat gaugeFormat) {
+		gaugeFormat = JavaScriptUtil.nullishCoalesing(gaugeFormat, GAUGE_UNIT_FORMAT);
+
+		return TextHelper.color(
+			Text.translatable("formats.seven-elements.elemental_application.gauge_unit", gaugeFormat.format(this.currentGauge), this.element.getString()),
+			this.element.getDamageColor()
 		);
 	}
 
-	public Text getText(@Nullable DecimalFormat gaugeFormat) {
-		return this.getText(gaugeFormat, DURATION_FORMAT);
-	}
-
-	public Text getText(@Nullable String gaugeFormat, @Nullable String durationFormat) {
-		return this.getText(
-			ClassInstanceUtil.<String, DecimalFormat>mapOrNull(gaugeFormat, DecimalFormat::new),
-			ClassInstanceUtil.<String, DecimalFormat>mapOrNull(durationFormat, DecimalFormat::new)
-		);
-	}
-
-	public abstract Text getText(@Nullable DecimalFormat gaugeFormat, @Nullable DecimalFormat durationFormat);
-
 	/**
-	 * Returns whether this Elemental Application is using Gauge Units.
+	 * Checks if the element in this elemental application is of the given {@code element}.
+	 * @param element The {@code Element} to compare with this elemental application.
 	 */
-	public boolean isGaugeUnits() {
-		return this.type == Type.GAUGE_UNIT;
-	}
-
-	/**
-	 * Returns whether this Elemental Application is using a specified duration.
-	 */
-	public boolean isDuration() {
-		return this.type == Type.DURATION;
-	}
-
-	/**
-	 * Checks if the element in this Elemental Application is of the given {@code element}.
-	 * @param element The {@code Element} to compare with this Elemental Application.
-	 */
-	public boolean isOfElement(Element element) {
+	public final boolean isOfElement(Element element) {
 		return this.element == element;
 	}
 
 	/**
-	 * Returns whether this Elemental Application is an aura element.
+	 * Returns whether this elemental application is an aura element.
 	 */
-	public boolean isAuraElement() {
+	public final boolean isAuraElement() {
 		return this.isAura;
 	}
 
 	/**
-	 * Returns whether this Elemental Application is empty.
+	 * Returns whether this elemental application is empty, usually when the current gauge is 0.
 	 */
-	public abstract boolean isEmpty();
+	public final boolean isEmpty() {
+		return this.currentGauge <= 0;
+	}
 
 	/**
-	 * Reduces the amount of gauge units in this Elemental Application, then returns the eventual amount of gauge units reduced.
+	 * Reduces the amount of gauge units in this elemental application, then returns the final 
+	 * amount of gauge units reduced.
+	 * 
 	 * @param gaugeUnits The amount of gauge units to reduce.
-	 * @return The eventual amount of gauge units reduced.
+	 * 
+	 * @return The final amount of gauge units reduced.
 	 */
-	public double reduceGauge(double gaugeUnits) {
+	public final double reduceGauge(double gaugeUnits) {
+		return this.reduceGauge(gaugeUnits, true);
+	}
+
+	@ApiStatus.Internal
+	final double reduceGauge(double gaugeUnits, boolean isGaugeDecay) {
 		final double previousValue = this.currentGauge;
 
 		this.currentGauge = Math.max(this.currentGauge - gaugeUnits, 0);
-		this.element.reduceLinkedElements(previousValue - this.currentGauge, this, false);
+		this.element.reduceLinkedElements(previousValue - this.currentGauge, this, isGaugeDecay);
 
 		return previousValue - this.currentGauge;
 	}
 
-	public void tick() {
-		AbstractBurningElementalReaction.mixin$reduceQuickenGauge(this);
+	public final void tick() {
+		this.reduceGauge(this.getDecayRate(), true);
 	}
 
 	/**
-	 * Reapplies this Elemental Application, given that {@code element} is the same element as this {@code ElementalApplication}.
+	 * Reapplies this elemental application, given that {@code element} is the same element as this
+	 * {@code ElementalApplication}.
+	 * 
 	 * @param element The element to reapply for this application.
 	 * @param gaugeUnits The amount of Elemental Gauge Units to reapply.
 	 */
-	public void reapply(Element element, double gaugeUnits) {
-		reapply(ElementalApplications.gaugeUnits(this.entity, element, gaugeUnits));
+	public final void reapply(Element element, double gaugeUnits) {
+		reapply(ElementalApplication.create(this.owner, element, gaugeUnits));
 	}
 
 	/**
-	 * Reapplies this Elemental Application, given that {@code application} has the same element as this one.
-	 * @param application The Elemental Application to reapply using this application.
+	 * Reapplies this elemental application, given that {@code application} has the same element as this one.
+	 * @param application The elemental application to reapply using this application.
 	 */
-	public abstract void reapply(ElementalApplication application);
+	public final void reapply(ElementalApplication application) {
+		if (application.element != this.element) throw new ElementalApplicationOperationException(Operation.REAPPLICATION_INVALID_ELEMENT, this, application);
 
-	public abstract ElementalApplication asAura();
+		// The current gauge, handled by currentGauge, is always the most of both applications.
+		this.gaugeUnits = Math.max(this.gaugeUnits, application.gaugeUnits);
+		this.currentGauge = this.getInitialGauge();
 
-	public abstract ElementalApplication asNonAura();
+		ElementEvents.REAPPLIED.invoker().onElementReapplied(this.element, this);
 
-	public NbtCompound asNbt() {
+		ElementComponent.sync(this.owner);
+	}
+
+	/**
+	 * {@return a new instance of this elemental application as an aura element}
+	 */
+	@ApiStatus.Internal
+	public final ElementalApplication asAuraElement() {
+		if (this.isAura)
+			return this;
+
+		final ElementalApplication auraApp = new ElementalApplication(owner, element, UUID.randomUUID(), gaugeUnits, true, true);
+
+		final double possibleAuraTax = auraApp.gaugeUnits - auraApp.getInitialGauge();
+
+		auraApp.currentGauge = Math.max(0, this.currentGauge - possibleAuraTax);
+		auraApp.appliedAt = this.appliedAt;		
+
+		return auraApp;
+	}
+
+	/**
+	 * {@return an nbt compound containing the data of this elemental application}
+	 */
+	public final NbtCompound writeData() {
 		final NbtCompound nbt = new NbtCompound();
 
-		nbt.putString("Type", this.type.toString());
 		nbt.putString("Element", this.element.toString());
 		nbt.putUuid("UUID", uuid);
 		nbt.putBoolean("IsAura", this.isAura);
+		nbt.putBoolean("IsFromAttack", this.isFromAttack);
 		nbt.putDouble("GaugeUnits", this.gaugeUnits);
 		nbt.putDouble("CurrentGauge", this.currentGauge);
 		nbt.putLong("AppliedAt", this.appliedAt);
@@ -209,14 +332,10 @@ public abstract sealed class ElementalApplication permits DurationElementalAppli
 		return nbt;
 	}
 
-	public void updateFromNbt(NbtElement nbt, long syncedAt) {
-		if (!(nbt instanceof final NbtCompound compound)) throw new ElementalApplicationOperationException(Operation.INVALID_NBT_DATA, null, null);
-
-		final ElementalApplication application = ElementalApplications.fromNbt(entity, compound, syncedAt);
+	public final void updateData(NbtCompound compound, long syncedAt) {
+		final ElementalApplication application = ElementalApplication.readData(owner, compound, syncedAt);
 
 		if (!application.uuid.equals(this.uuid)) throw new ElementalApplicationOperationException(Operation.INVALID_UUID_VALUES, this, application);
-
-		if (application.type != this.type) throw new ElementalApplicationOperationException(Operation.REAPPLICATION_INVALID_TYPES, this, application);
 
 		if (application.element != this.element) throw new ElementalApplicationOperationException(Operation.REAPPLICATION_INVALID_ELEMENT, this, application);
 
@@ -234,61 +353,38 @@ public abstract sealed class ElementalApplication permits DurationElementalAppli
 		public static final Codec<Type> CODEC = Codecs.NON_EMPTY_STRING.xmap(Type::valueOf, Type::toString);
 	}
 
-	public static sealed class Builder permits UnmodifiableBuilder {
+	public static sealed class Builder permits ImmutableBuilder {
 		public static final Codec<ElementalApplication.Builder> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			Type.CODEC.optionalFieldOf("type", ElementalApplication.Type.GAUGE_UNIT).forGetter(i -> i.type),
 			Element.CODEC.fieldOf("element").forGetter(i -> i.element),
-			Codec.BOOL.optionalFieldOf("aura", true).forGetter(i -> i.isAura),
 			Codec.DOUBLE.fieldOf("gauge_units").forGetter(i -> i.gaugeUnits),
-			Codec.DOUBLE.optionalFieldOf("duration", -1.0).forGetter(i -> i.duration)
+			Codec.BOOL.optionalFieldOf("from_attack", true).forGetter(i -> i.isFromAttack)
 		).apply(instance, ElementalApplication.Builder::new));
 
-		private Type type = Type.GAUGE_UNIT;
 		private Element element;
-		private boolean isAura;
 		private double gaugeUnits;
-		private double duration;
+		private boolean isFromAttack;
 
-		private Builder(Type type, Element element, boolean isAura, double gaugeUnits, double duration) {
-			this.type = type;
+		private Builder() {}
+
+		private Builder(Element element, double gaugeUnits, boolean isFromAttack) {
 			this.element = element;
-			this.isAura = isAura;
 			this.gaugeUnits = gaugeUnits;
-			this.duration = duration;
-		}
-
-		Builder() {
-			this.isAura = true;
+			this.isFromAttack = isFromAttack;
 		}
 
 		public static Text getText(Builder builder) {
-			return getText(builder, GAUGE_UNIT_FORMAT, DURATION_FORMAT);
+			return getText(builder, GAUGE_UNIT_FORMAT);
 		}
 
 		public static Text getText(Builder builder, @Nullable String gaugeFormat) {
-			return getText(builder, ClassInstanceUtil.mapOrNull(gaugeFormat, DecimalFormat::new), DURATION_FORMAT);
+			return getText(builder, ClassInstanceUtil.mapOrNull(gaugeFormat, DecimalFormat::new));
 		}
 
 		public static Text getText(Builder builder, @Nullable DecimalFormat gaugeFormat) {
-			return getText(builder, gaugeFormat, DURATION_FORMAT);
-		}
-
-		public static Text getText(Builder builder, @Nullable String gaugeFormat, @Nullable String durationFormat) {
-			return getText(
-				builder,
-				ClassInstanceUtil.<String, DecimalFormat>mapOrNull(gaugeFormat, DecimalFormat::new),
-				ClassInstanceUtil.<String, DecimalFormat>mapOrNull(durationFormat, DecimalFormat::new)
-			);
-		}
-
-		public static Text getText(Builder builder, @Nullable DecimalFormat gaugeFormat, @Nullable DecimalFormat durationFormat) {
 			gaugeFormat = JavaScriptUtil.nullishCoalesing(gaugeFormat, GAUGE_UNIT_FORMAT);
-			durationFormat = JavaScriptUtil.nullishCoalesing(durationFormat, DURATION_FORMAT);
 
 			return TextHelper.color(
-				builder.type == Type.GAUGE_UNIT
-					? Text.translatable("formats.seven-elements.elemental_application.gauge_unit", gaugeFormat.format(builder.gaugeUnits), builder.element.getString())
-					: Text.translatable("formats.seven-elements.elemental_application.duration", gaugeFormat.format(builder.gaugeUnits), builder.element.getString(), durationFormat.format(builder.duration / 20.0)),
+				Text.translatable("formats.seven-elements.elemental_application.gauge_unit", gaugeFormat.format(builder.gaugeUnits), builder.element.getString()),
 				builder.element.getDamageColor()
 			);
 		}
@@ -301,24 +397,18 @@ public abstract sealed class ElementalApplication permits DurationElementalAppli
 			return this.gaugeUnits;
 		}
 
-		public Builder type(Type type) {
-			this.type = type;
-
-			return this;
-		}
-
 		public Builder element(Element element) {
 			this.element = element;
 
 			return this;
 		}
 
-		public Builder isAura() {
-			return this.isAura(true);
+		public Builder isFromAttack() {
+			return this.isFromAttack(true);
 		}
 
-		public Builder isAura(boolean isAura) {
-			this.isAura = isAura;
+		public Builder isFromAttack(boolean isFromAttack) {
+			this.isFromAttack = isFromAttack;
 
 			return this;
 		}
@@ -329,25 +419,26 @@ public abstract sealed class ElementalApplication permits DurationElementalAppli
 			return this;
 		}
 
-		public Builder duration(double duration) {
-			this.duration = duration;
-
-			return this;
+		public Builder copy() {
+			return new Builder(this.element, this.gaugeUnits, this.isFromAttack);
 		}
 
-		public Builder unmodifiable() {
-			return new UnmodifiableBuilder(this);
+		public Builder toImmutable() {
+			return new ImmutableBuilder(this);
 		}
 
-		public ElementalApplication build(final LivingEntity entity) {
-			Objects.requireNonNull(type, "The builder field \"type\" is required!");
-			Objects.requireNonNull(element, "The builder field \"element\" is required!");
+		public Builder fillImmutable(final @Nullable Element element, final @Nullable Double gaugeUnits, final @Nullable Boolean isFromAttack) {
+			return new ImmutableBuilder(
+				JavaScriptUtil.nullishCoalesing(element, this.element),
+				JavaScriptUtil.nullishCoalesing(gaugeUnits, this.gaugeUnits),
+				JavaScriptUtil.nullishCoalesing(isFromAttack, this.isFromAttack)
+			);
+		}
 
-			if (type == Type.DURATION) {
-				return ElementalApplications.duration(entity, element, gaugeUnits, duration);
-			} else {
-				return ElementalApplications.gaugeUnits(entity, element, gaugeUnits, isAura);
-			}
+		public ElementalApplication build(final LivingEntity owner) {
+			Objects.requireNonNull(this.element, "The builder field \"element\" is required!");
+
+			return new ElementalApplication(owner, this.element, UUID.randomUUID(), this.gaugeUnits, this.isFromAttack);
 		}
 
 		@Override
@@ -355,41 +446,38 @@ public abstract sealed class ElementalApplication permits DurationElementalAppli
 			if (this == obj) return true;
 
 			return obj instanceof final Builder builder
-				&& this.type == builder.type
 				&& this.element == builder.element
-				&& this.isAura == builder.isAura
-				&& this.gaugeUnits == builder.gaugeUnits
-				&& this.duration == builder.duration;
+				&& this.isFromAttack == builder.isFromAttack
+				&& this.gaugeUnits == builder.gaugeUnits;
 		}
 
 		@Override
 		public int hashCode() {
-			return Objects.hash(this.type, this.element, this.isAura, this.gaugeUnits, this.duration);
+			return Objects.hash(this.element, this.isFromAttack, this.gaugeUnits);
 		}
 	}
 
-	private static final class UnmodifiableBuilder extends Builder {
-		private UnmodifiableBuilder(final ElementalApplication.Builder builder) {
-			super(builder.type, builder.element, builder.isAura, builder.gaugeUnits, builder.duration);
+	private static final class ImmutableBuilder extends Builder {
+		private ImmutableBuilder(Element element, double gaugeUnits, boolean isFromAttack) {
+			super(element, gaugeUnits, isFromAttack);
 		}
 
-		public final Builder type(Type type) {
-			throw new UnsupportedOperationException();
+		private ImmutableBuilder(final ElementalApplication.Builder builder) {
+			super(builder.element, builder.gaugeUnits, builder.isFromAttack);
 		}
 
+		@Override
 		public final Builder element(Element element) {
 			throw new UnsupportedOperationException();
 		}
 
-		public final Builder isAura(boolean isAura) {
+		@Override
+		public final Builder isFromAttack(boolean isAura) {
 			throw new UnsupportedOperationException();
 		}
 
+		@Override
 		public final Builder gaugeUnits(double gaugeUnits) {
-			throw new UnsupportedOperationException();
-		}
-
-		public final Builder duration(double duration) {
 			throw new UnsupportedOperationException();
 		}
 	}

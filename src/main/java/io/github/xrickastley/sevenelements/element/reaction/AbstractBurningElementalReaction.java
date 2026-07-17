@@ -20,7 +20,6 @@ import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementHolder;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.InternalCooldownType;
@@ -65,7 +64,7 @@ public abstract sealed class AbstractBurningElementalReaction
 		final ElementHolder holder = component.getElementHolder(Element.PYRO);
 
 		if (context.hasOrigin() && context.getInternalCooldown(holder).handleInternalCooldown()) {
-			final ElementalApplication application = ElementalApplications.gaugeUnits(entity, Element.PYRO, 1.0f, true);
+			final ElementalApplication application = ElementalApplication.create(entity, Element.PYRO, 1.0f, true);
 
 			if (!holder.hasElementalApplication() || holder.getElementalApplication().isEmpty()) {
 				holder.setElementalApplication(application);
@@ -77,7 +76,7 @@ public abstract sealed class AbstractBurningElementalReaction
 		component
 			.getElementHolder(Element.BURNING)
 			.setElementalApplication(
-				ElementalApplications.gaugeUnits(entity, Element.BURNING, 2.0f, true)
+				ElementalApplication.create(entity, Element.BURNING, 2.0, true)
 			);
 
 		component.resetBurningCD();
@@ -88,9 +87,9 @@ public abstract sealed class AbstractBurningElementalReaction
 
 	static {
 		ElementEvents.APPLIED.register((element, application) -> {
-			if (application.getEntity().getWorld().isClient || element != Element.BURNING) return;
+			if (application.getOwner().getWorld().isClient || element != Element.BURNING) return;
 
-			final ElementComponent component = ElementComponent.KEY.get(application.getEntity());
+			final ElementComponent component = ElementComponent.KEY.get(application.getOwner());
 
 			if (component.hasElementalApplication(Element.DENDRO) || component.hasElementalApplication(Element.QUICKEN)) return;
 
@@ -98,21 +97,21 @@ public abstract sealed class AbstractBurningElementalReaction
 				.getElementHolder(Element.BURNING)
 				.setElementalApplication(null);
 
-			ElementComponent.sync(application.getEntity());
+			ElementComponent.sync(application.getOwner());
 		});
 
 		ElementEvents.REMOVED.register((element, application) -> {
-			if (element == Element.BURNING) ElementComponent.sync(application.getEntity());
+			if (element == Element.BURNING) ElementComponent.sync(application.getOwner());
 
 			if (element != Element.DENDRO && element != Element.QUICKEN) return;
 
-			final ElementComponent component = ElementComponent.KEY.get(application.getEntity());
+			final ElementComponent component = ElementComponent.KEY.get(application.getOwner());
 
 			component
 				.getElementHolder(Element.BURNING)
 				.setElementalApplication(null);
 
-			ElementComponent.sync(application.getEntity());
+			ElementComponent.sync(application.getOwner());
 		});
 
 		ReactionTriggered.EVENT.register((reaction, reducedGauge, target, origin) -> {
@@ -157,7 +156,7 @@ public abstract sealed class AbstractBurningElementalReaction
 				entity
 					.getDamageSources()
 					.create(SevenElementsDamageTypes.BURNING, entity, component.getBurningOrigin()),
-				ElementalApplications.builder()
+				ElementalApplication.builder()
 					.element(Element.PYRO)
 					.gaugeUnits(1),
 				target == entity
@@ -207,7 +206,7 @@ public abstract sealed class AbstractBurningElementalReaction
 
 		component
 			.getElementHolder(Element.DENDRO)
-			.setElementalApplication(application.asAura());
+			.setElementalApplication(application.asAuraElement());
 
 		ElementComponent.sync(component.getOwner());
 	}
@@ -235,18 +234,6 @@ public abstract sealed class AbstractBurningElementalReaction
 	public static boolean mixin$allowDendroPassthrough(final boolean original, final @Local ElementComponent component, @Local ElementalApplication application) {
 		return original
 			&& !(component.hasElementalApplication(Element.BURNING) && (application.getElement() == Element.DENDRO || application.getElement() == Element.PYRO));
-	}
-
-	@Inject(
-		method = "Lio/github/xrickastley/sevenelements/element/ElementalApplication;tick()V",
-		at = @At("HEAD")
-	)
-	public static void mixin$reduceQuickenGauge(final @Local(argsOnly = true) ElementalApplication application) {
-		final ElementComponent component = ElementComponent.KEY.get(application.getEntity());
-
-		if (!component.hasElementalApplication(Element.BURNING) || component.hasElementalApplication(Element.DENDRO) || application.getElement() != Element.QUICKEN) return;
-
-		application.reduceGauge(Element.DENDRO.getCustomDecayRate().apply(application).doubleValue());
 	}
 
 	@ModifyVariable(

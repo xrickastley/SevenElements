@@ -24,7 +24,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.component.FrozenEffectComponent;
-import io.github.xrickastley.sevenelements.element.DurationElementalApplication;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
@@ -171,9 +170,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		matrixStack.scale(GAUGE_SCALE, GAUGE_SCALE * 0.5f, GAUGE_SCALE);
 
 		final float xOffset = (float) (entity.getBoundingBox().getLengthX() * 1.5f) / GAUGE_SCALE;
-		final float gaugeWidth = application.isGaugeUnits()
-			? (float) Math.min(SCALE_PER_GU * application.getGaugeUnits(), SCALE_PER_GU * 4)
-			: 2 * SCALE_PER_GU;
+		final float gaugeWidth = (float) Math.min(SCALE_PER_GU * application.getGaugeUnits(), SCALE_PER_GU * 4);
 
 		final Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
 
@@ -188,9 +185,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 
 		final float progress = this.sevenelements$getProgress(application, tickDelta);
 		final Color elementColor = application.getElement().getDamageColor();
-		final int color = application.isGaugeUnits()
-			? elementColor.asARGB()
-			: elementColor.multiply(1, 1, 1, 0.5).asARGB();
+		final int color = elementColor.asARGB();
 
 		buffer = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
 		buffer.vertex(positionMatrix, xOffset, 0 - yOffset, 0.0001f).color(color);
@@ -199,18 +194,6 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		buffer.vertex(positionMatrix, xOffset, 1 - yOffset, 0.0001f).color(color);
 
 		BufferRenderer.drawWithGlobalProgram(buffer.end());
-
-		if (application.isDuration()) {
-			final float gaugeProgress = (float) (application.getCurrentGauge() / application.getGaugeUnits());
-
-			buffer = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-			buffer.vertex(positionMatrix, xOffset, 0 - yOffset, 0.0001f).color(color);
-			buffer.vertex(positionMatrix, (gaugeWidth * gaugeProgress) + xOffset, 0 - yOffset, 0.0001f).color(color);
-			buffer.vertex(positionMatrix, (gaugeWidth * gaugeProgress) + xOffset, 1 - yOffset, 0.0001f).color(color);
-			buffer.vertex(positionMatrix, xOffset, 1 - yOffset, 0.0001f).color(color);
-
-			BufferRenderer.drawWithGlobalProgram(buffer.end());
-		}
 
 		RenderSystem.setShader(GameRenderer::getRenderTypeLinesProgram);
 		RenderSystem.disableCull();
@@ -255,9 +238,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 
 	@Unique
 	private float sevenelements$getProgress(ElementalApplication application, float tickDelta) {
-		return application instanceof final DurationElementalApplication durationApp
-			? (float) ((application.getRemainingTicks() - tickDelta) / durationApp.getDuration())
-			: (float) (application.getCurrentGauge() / application.getGaugeUnits());
+		return (float) (application.getCurrentGauge() / application.getGaugeUnits());
 	}
 
 	@Unique

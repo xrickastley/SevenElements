@@ -16,7 +16,6 @@ import io.github.xrickastley.sevenelements.component.ElementComponentImpl.Infusi
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementHolder;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
@@ -98,9 +97,9 @@ public sealed interface ElementComponent
 	/**
 	 * Gets the current decay time modifier for the Freeze aura. <br> <br>
 	 *
-	 * Freeze is a special element: its decay is unique.
+	 * Freeze is a special element: its decay is unique when done consectutively.
 	 * <ul>
-	 * 	<li>Freeze's gauge decay starts with the standard rate: 0.4 GU/s</li>
+	 * 	<li>Freeze's gauge decay starts with its base rate: 0.4 GU/s</li>
 	 * 	<li>For every second the entity is frozen, the gauge decay increases by 0.1 GU/s, hence 0.1 GU/s² acceleration</li>
 	 * 	<li>When the entity is unfrozen, the gauge decay decreases by 0.2 GU/s until it is back at 0.4 GU/s, hence 0.2 GU/s² deceleration</li>
 	 * </ul>
@@ -171,11 +170,7 @@ public sealed interface ElementComponent
 	default List<ElementalReaction> addElementalApplication(Element element, InternalCooldownContext icdContext, double gaugeUnits) {
 		final boolean isAura = this.getAppliedElements().isEmpty();
 
-		return this.addElementalApplication(ElementalApplications.gaugeUnits(this.getOwner(), element, gaugeUnits, isAura), icdContext);
-	}
-
-	default List<ElementalReaction> addElementalApplication(Element element, InternalCooldownContext icdContext, double gaugeUnits, double duration) {
-		return this.addElementalApplication(ElementalApplications.duration(this.getOwner(), element, gaugeUnits, duration), icdContext);
+		return this.addElementalApplication(ElementalApplication.create(this.getOwner(), element, gaugeUnits, isAura), icdContext);
 	}
 
 	public List<ElementalReaction> addElementalApplication(ElementalApplication application, InternalCooldownContext icdContext);

@@ -31,7 +31,7 @@ public final class ElementalDamageSource
 		super(source.getTypeRegistryEntry(), source.getSource(), source.getAttacker(), source.getPosition());
 
 		this.original = source;
-		this.application = application.unmodifiable();
+		this.application = application.fillImmutable(null, null, true);
 		this.internalCooldown = internalCooldown;
 	}
 
@@ -46,11 +46,7 @@ public final class ElementalDamageSource
 	 * @param internalCooldown The Internal Cooldown of this {@code ElementalDamageSource}.
 	 */
 	public ElementalDamageSource(final RegistryEntry<DamageType> type, @Nullable final Entity source, @Nullable final Entity attacker, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
-		super(type, source, attacker);
-
-		this.original = null;
-		this.application = application.unmodifiable();
-		this.internalCooldown = internalCooldown;
+		this(type, source, attacker, null, application, internalCooldown);
 	}
 
 	/**
@@ -61,11 +57,7 @@ public final class ElementalDamageSource
 	 * @param internalCooldown The Internal Cooldown of this {@code ElementalDamageSource}.
 	 */
 	public ElementalDamageSource(final RegistryEntry<DamageType> type, final Vec3d position, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
-		super(type, position);
-
-		this.original = null;
-		this.application = application.unmodifiable();
-		this.internalCooldown = internalCooldown;
+		this(type, null, null, position, application, internalCooldown);
 	}
 
 	/**
@@ -77,11 +69,7 @@ public final class ElementalDamageSource
 	 * @param internalCooldown The Internal Cooldown of this {@code ElementalDamageSource}.
 	 */
 	public ElementalDamageSource(final RegistryEntry<DamageType> type, @Nullable final Entity attacker, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
-		super(type, attacker, attacker);
-
-		this.original = null;
-		this.application = application.unmodifiable();
-		this.internalCooldown = internalCooldown;
+		this(type, attacker, attacker, application, internalCooldown);
 	}
 
 	/**
@@ -91,10 +79,14 @@ public final class ElementalDamageSource
 	 * @param internalCooldown The Internal Cooldown of this {@code ElementalDamageSource}.
 	 */
 	public ElementalDamageSource(final RegistryEntry<DamageType> type, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
-		super(type);
+		this(type, null, null, null, application, internalCooldown);
+	}
+
+	private ElementalDamageSource(final RegistryEntry<DamageType> type, @Nullable final Entity source, @Nullable final Entity attacker, @Nullable final Vec3d position, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
+		super(type, source, attacker, position);
 
 		this.original = null;
-		this.application = application.unmodifiable();
+		this.application = application.fillImmutable(null, null, true);
 		this.internalCooldown = internalCooldown;
 	}
 
@@ -110,7 +102,7 @@ public final class ElementalDamageSource
 	public static ElementalDamageSource of(final DamageSource source) {
 		return new ElementalDamageSource(
 			source,
-			ElementalApplications.builder()
+			ElementalApplication.builder()
 				.element(Element.PHYSICAL)
 				.gaugeUnits(0.0),
 			InternalCooldownContext.ofNone()

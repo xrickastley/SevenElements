@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
+import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
@@ -319,7 +319,7 @@ public final class DendroCoreEntity extends SevenElementsEntity {
 			this.getWorld()
 				.getDamageSources()
 				.create(SevenElementsDamageTypes.DENDRO_CORE, this, recentOwner),
-			ElementalApplications.builder()
+			ElementalApplication.builder()
 				.element(Element.DENDRO)
 				.gaugeUnits(0.0),
 			InternalCooldownContext.ofNone(recentOwner)

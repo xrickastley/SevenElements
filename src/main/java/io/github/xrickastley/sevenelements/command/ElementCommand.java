@@ -3,7 +3,6 @@ package io.github.xrickastley.sevenelements.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
@@ -18,7 +17,6 @@ import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementHolder;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.InternalCooldownTag;
 import io.github.xrickastley.sevenelements.element.InternalCooldownType;
@@ -60,20 +58,13 @@ public class ElementCommand {
 							argument("element", ElementArgumentType.element())
 							.then(
 								argument("gaugeUnits", DoubleArgumentType.doubleArg(0))
-								.executes(ElementCommand::applyGaugeUnit)
+								.executes(ElementCommand::apply)
 								.then(
 									literal("gaugeUnit")
-									.executes(ElementCommand::applyGaugeUnit)
+									.executes(ElementCommand::apply)
 									.then(
-										argument("isAura", BoolArgumentType.bool())
-										.executes(ElementCommand::applyGaugeUnit)
-									)
-								)
-								.then(
-									literal("duration")
-									.then(
-										argument("duration", IntegerArgumentType.integer(0))
-										.executes(ElementCommand::applyDuration)
+										argument("isFromAttack", BoolArgumentType.bool())
+										.executes(ElementCommand::apply)
 									)
 								)
 							)
@@ -125,31 +116,16 @@ public class ElementCommand {
 								argument("element", ElementArgumentType.element())
 								.then(
 									argument("gaugeUnits", DoubleArgumentType.doubleArg(0))
-									.executes(ElementCommand::infuseGaugeUnit)
+									.executes(ElementCommand::infuse)
 									.then(
 										literal("gaugeUnit")
-										.executes(ElementCommand::infuseGaugeUnit)
+										.executes(ElementCommand::infuse)
 										.then(
 											argument("tag", InternalCooldownTagType.tag())
-											.executes(ElementCommand::infuseGaugeUnit)
+											.executes(ElementCommand::infuse)
 											.then(
 												argument("type", RegistryEntryReferenceArgumentType.registryEntry(registryAccess, SevenElementsRegistryKeys.INTERNAL_COOLDOWN_TYPE))
-												.executes(ElementCommand::infuseGaugeUnit)
-											)
-										)
-									)
-									.then(
-										literal("duration")
-										.then(
-											argument("duration", IntegerArgumentType.integer(0))
-											.executes(ElementCommand::infuseDuration)
-											.then(
-												argument("tag", InternalCooldownTagType.tag())
-												.executes(ElementCommand::infuseDuration)
-												.then(
-													argument("type", RegistryEntryReferenceArgumentType.registryEntry(registryAccess, SevenElementsRegistryKeys.INTERNAL_COOLDOWN_TYPE))
-													.executes(ElementCommand::infuseDuration)
-												)
+												.executes(ElementCommand::infuse)
 											)
 										)
 									)
@@ -192,40 +168,22 @@ public class ElementCommand {
 		);
 	}
 
-	private static int applyGaugeUnit(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+	private static int apply(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
 		final Entity entity = EntityArgumentType.getEntity(context, "target");
 		final Element element = ElementArgumentType.getElement(context, "element");
 		final double gaugeUnits = DoubleArgumentType.getDouble(context, "gaugeUnits");
-		final boolean aura = CommandUtils.getOrDefault(context, "isAura", Boolean.class, true);
+		final boolean fromAttack = CommandUtils.getOrDefault(context, "isFromAttack", Boolean.class, true);
 
 		if (!(entity instanceof final LivingEntity target))
 			return CommandUtils.sendError(context, Text.translatable("commands.element.failed.entity", entity.getDisplayName()));
 
 		final ElementComponent component = ElementComponent.KEY.get(target);
-		final ElementalApplication application = ElementalApplications.gaugeUnits(target, element, gaugeUnits, aura);
+		final ElementalApplication application = ElementalApplication.create(target, element, gaugeUnits, fromAttack);
 		final List<ElementalReaction> reactions = component.addElementalApplication(application, InternalCooldownContext.ofNone());
 
 		return reactions.isEmpty()
 			? CommandUtils.sendFeedback(context, Text.translatable("commands.element.apply", application.getText(), entity.getDisplayName()), true)
 			: CommandUtils.sendFeedback(context, Text.translatable("commands.element.apply.reactions", application.getText(), entity.getDisplayName(), Texts.join(reactions, Functions.compose(ElementalReaction::getId, Identifier::toString, Text::literal))), true);
-	}
-
-	private static int applyDuration(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-		final Entity entity = EntityArgumentType.getEntity(context, "target");
-		final Element element = ElementArgumentType.getElement(context, "element");
-		final double gaugeUnits = DoubleArgumentType.getDouble(context, "gaugeUnits");
-		final int duration = IntegerArgumentType.getInteger(context, "duration");
-
-		if (!(entity instanceof final LivingEntity target))
-			return CommandUtils.sendError(context, Text.translatable("commands.element.failed.entity", entity.getDisplayName()));
-
-		final ElementComponent component = ElementComponent.KEY.get(target);
-		final ElementalApplication application = ElementalApplications.duration(target, element, gaugeUnits, duration);
-		final List<ElementalReaction> reactions = component.addElementalApplication(application, InternalCooldownContext.ofNone());
-
-		return reactions.isEmpty()
-			? CommandUtils.sendFeedback(context, Text.translatable("commands.element.apply", element.getText(true), entity.getDisplayName()), true)
-			: CommandUtils.sendFeedback(context, Text.translatable("commands.element.apply.reactions", element.getText(true), entity.getDisplayName(), Texts.join(reactions, Functions.compose(ElementalReaction::getId, Identifier::toString, Text::literal))), true);
 	}
 
 	private static int removeAllElements(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
@@ -305,7 +263,7 @@ public class ElementCommand {
 		if (appliedElements.isEmpty())
 			return CommandUtils.sendError(context, Text.translatable("commands.element.query.multiple.none", entity.getDisplayName()));
 
-		return CommandUtils.sendFeedback(context, Text.translatable("commands.element.query.multiple.success", entity.getDisplayName(), Texts.join(appliedElements, ElementalApplications::getTimerText)), true);
+		return CommandUtils.sendFeedback(context, Text.translatable("commands.element.query.multiple.success", entity.getDisplayName(), Texts.join(appliedElements, ElementalApplication::getText)), true);
 	}
 
 	private static int queryElement(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
@@ -321,10 +279,10 @@ public class ElementCommand {
 		if (application == null)
 			return CommandUtils.sendError(context, Text.translatable("commands.element.query.single.none", entity.getDisplayName(), element.getText()));
 
-		return CommandUtils.sendFeedback(context, Text.translatable("commands.element.query.single.success", entity.getDisplayName(), ElementalApplications.getTimerText(application)), true);
+		return CommandUtils.sendFeedback(context, Text.translatable("commands.element.query.single.success", entity.getDisplayName(), application.getText()), true);
 	}
 
-	private static int infuseGaugeUnit(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+	private static int infuse(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
 		final Element element = ElementArgumentType.getElement(context, "element");
 		final double gaugeUnits = DoubleArgumentType.getDouble(context, "gaugeUnits");
 		final InternalCooldownTag tag = InternalCooldownTagType.getTagOrDefault(context, "tag", InternalCooldownTag.NONE);
@@ -345,48 +303,9 @@ public class ElementCommand {
 		if (stack.isEmpty())
 			return CommandUtils.sendError(context, Text.translatable("commands.enchant.failed.itemless", entity.getDisplayName()));
 
-		final ElementalApplication.Builder infusionBuilder = ElementalApplications.builder()
-			.type(ElementalApplication.Type.GAUGE_UNIT)
+		final ElementalApplication.Builder infusionBuilder = ElementalApplication.builder()
 			.element(element)
-			.gaugeUnits(gaugeUnits)
-			.isAura(false);
-
-		final InternalCooldownContext.Builder icdBuilder = InternalCooldownContext.builder()
-			.tag(tag)
-			.type(type);
-
-		return ElementalInfusionComponent.applyInfusion(stack, infusionBuilder, icdBuilder)
-			? CommandUtils.sendFeedback(context, Text.translatable("commands.element.infuse.apply.success", ElementalApplication.Builder.getText(infusionBuilder), InternalCooldownContext.Builder.getText(icdBuilder), entity.getDisplayName()), true)
-			: CommandUtils.sendError(context, Text.translatable("commands.element.infuse.failed.incompatible", entity.getDisplayName(), element.getText()));
-	}
-
-	private static int infuseDuration(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-		final Element element = ElementArgumentType.getElement(context, "element");
-		final double gaugeUnits = DoubleArgumentType.getDouble(context, "gaugeUnits");
-		final int duration = IntegerArgumentType.getInteger(context, "duration");
-		final InternalCooldownTag tag = InternalCooldownTagType.getTagOrDefault(context, "tag", InternalCooldownTag.NONE);
-
-		final @Nullable Reference<InternalCooldownType> typeRef = ClassInstanceUtil.cast(CommandUtils.getOrDefault(context, "type", Reference.class, null));
-		final InternalCooldownType type = JavaScriptUtil.nullishCoalesing(
-			ClassInstanceUtil.mapOrNull(typeRef, Reference::value),
-			InternalCooldownType.DEFAULT
-		);
-
-		final Entity entity = EntityArgumentType.getEntity(context, "entity");
-
-		if (!(entity instanceof final LivingEntity livingEntity))
-			return CommandUtils.sendError(context, Text.translatable("commands.enchant.failed.entity", entity.getDisplayName()));
-
-		final ItemStack stack = livingEntity.getMainHandStack();
-
-		if (stack.isEmpty())
-			return CommandUtils.sendError(context, Text.translatable("commands.enchant.failed.itemless", entity.getDisplayName()));
-
-		final ElementalApplication.Builder infusionBuilder = ElementalApplications.builder()
-			.type(ElementalApplication.Type.DURATION)
-			.element(element)
-			.gaugeUnits(gaugeUnits)
-			.duration(duration);
+			.gaugeUnits(gaugeUnits);
 
 		final InternalCooldownContext.Builder icdBuilder = InternalCooldownContext.builder()
 			.tag(tag)

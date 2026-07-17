@@ -91,7 +91,7 @@ public abstract sealed class ElementalStatusEffect
 	public void applyStatusEffect(ElementalApplication application) {
 		if (application.getElement() != this.element) return;
 
-		application.getEntity().addStatusEffect(
+		application.getOwner().addStatusEffect(
 			new StatusEffectInstance(
 				Registries.STATUS_EFFECT.getEntry(this),
 				application.getRemainingTicks(),
@@ -115,30 +115,30 @@ public abstract sealed class ElementalStatusEffect
 
 		@Override
 		public void onElementApplied(Element element, ElementalApplication application) {
-			if (application.getEntity() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
+			if (application.getOwner() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
 
 			ClassInstanceUtil.ifPresentMapped(element, ElementalStatusEffect::getEffectForElement, Functions.withArgument(ElementalStatusEffect::applyStatusEffect, application));
 		}
 
 		@Override
 		public void onElementReapplied(Element element, ElementalApplication result) {
-			if (result.getEntity() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
+			if (result.getOwner() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
 
 			ClassInstanceUtil.ifPresentMapped(element, ElementalStatusEffect::getEffectForElement, Functions.withArgument(ElementalStatusEffect::applyStatusEffect, result));
 		}
 
 		@Override
 		public void onElementRefreshed(Element element, ElementalApplication current, ElementalApplication previous) {
-			if (current.getEntity() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
+			if (current.getOwner() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
 
 			ClassInstanceUtil.ifPresentMapped(element, ElementalStatusEffect::getEffectForElement, Functions.withArgument(ElementalStatusEffect::applyStatusEffect, current));
 		}
 
 		@Override
 		public void onElementRemoved(Element element, ElementalApplication application) {
-			if (application.getEntity() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
+			if (application.getOwner() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
 
-			ClassInstanceUtil.ifPresentMapped(element, ElementalStatusEffect::getEffectForElement, Functions.composeConsumer(Registries.STATUS_EFFECT::getEntry, application.getEntity()::removeStatusEffect));
+			ClassInstanceUtil.ifPresentMapped(element, ElementalStatusEffect::getEffectForElement, Functions.composeConsumer(Registries.STATUS_EFFECT::getEntry, application.getOwner()::removeStatusEffect));
 		}
 	}
 }

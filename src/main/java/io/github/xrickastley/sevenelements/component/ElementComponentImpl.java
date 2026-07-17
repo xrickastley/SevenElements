@@ -21,7 +21,6 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementHolder;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.reaction.AbstractBurningElementalReaction;
@@ -75,16 +74,16 @@ public final class ElementComponentImpl implements ElementComponent {
 	private CrystallizeShield crystallizeShield = null;
 	private int crystallizeShieldReducedAt = -1;
 
-	@ApiStatus.Internal
-	public static <T extends LivingEntity> boolean canApplyElement(Class<T> entityClass) {
-		return !ElementComponentImpl.DENIED_ENTITIES.contains(entityClass);
-	}
-
 	public ElementComponentImpl(LivingEntity owner) {
 		this.owner = owner;
 		this.freezeDecayHandler = new FreezeDecayHandler();
 
 		for (final Element element : Element.values()) elementHolders.put(element, ElementHolder.of(owner, element));
+	}
+
+	@ApiStatus.Internal
+	public static <T extends LivingEntity> boolean canApplyElement(Class<T> entityClass) {
+		return !ElementComponentImpl.DENIED_ENTITIES.contains(entityClass);
 	}
 
 	@Override
@@ -202,13 +201,7 @@ public final class ElementComponentImpl implements ElementComponent {
 	@Override
 	public List<ElementalReaction> addElementalApplication(ElementalApplication application, InternalCooldownContext icdContext) {
 		// Only do this on the server || Only do this when doElements is true.
-		if (application.getEntity().getWorld().isClient || !application.getEntity().getWorld().getGameRules().getBoolean(SevenElementsGameRules.DO_ELEMENTS)) return Collections.emptyList();
-
-		if (application.isGaugeUnits() && !application.isAuraElement() && this.getAppliedElements().isEmpty())
-			application = application.asAura();
-
-		if (application.isGaugeUnits() && application.isAuraElement() && !this.getAppliedElements().isEmpty())
-			application = application.asNonAura();
+		if (application.getOwner().getWorld().isClient || !application.getOwner().getWorld().getGameRules().getBoolean(SevenElementsGameRules.DO_ELEMENTS)) return Collections.emptyList();
 
 		// The elemental application is empty.
 		if (application.isEmpty()) return Collections.emptyList();
@@ -246,7 +239,7 @@ public final class ElementComponentImpl implements ElementComponent {
 		final NbtList list = new NbtList();
 
 		this.getAppliedElements()
-			.forEach(application -> list.add(application.asNbt()));
+			.forEach(application -> list.add(application.writeData()));
 
 		tag.put("AppliedElements", list);
 		tag.putLong("SyncedAt", owner.getWorld().getTime());
@@ -307,7 +300,7 @@ public final class ElementComponentImpl implements ElementComponent {
 		for (final NbtElement nbt : list) {
 			if (!(nbt instanceof final NbtCompound compound)) return;
 
-			final ElementalApplication application = ElementalApplications.fromNbt(owner, compound, syncedAt);
+			final ElementalApplication application = ElementalApplication.readData(owner, compound, syncedAt);
 
 			this.getElementHolder(application.getElement())
 				.setElementalApplication(application);
@@ -351,7 +344,7 @@ public final class ElementComponentImpl implements ElementComponent {
 		final boolean hasRemovedElements = elementHolders
 			.values().stream()
 			.filter(ElementHolder::hasElementalApplication)
-			.anyMatch(ec -> ec.getElementalApplication().isEmpty());
+			.anyMatch(holder -> holder.getElementalApplication().isEmpty());
 
 		if (hasRemovedElements) ElementComponent.sync(owner);
 	}
@@ -475,16 +468,19 @@ public final class ElementComponentImpl implements ElementComponent {
 	 */
 	private Set<ElementalReaction> triggerReactions(ElementalApplication application, @Nullable LivingEntity origin) {
 		final Optional<Integer> optionalPriority = this.getHighestElementPriority();
-		final ElementHolder context = this.getElementHolder(application.getElement());
-
-		context.setElementalApplication(application);
+		final ElementHolder holder = this.getElementHolder(application.getElement());
 
 		// At least one element must be applied for a priority to exist; no priority, no applied element.
 		if (optionalPriority.isEmpty()) {
-			if (!context.getElement().canBeAura()) context.setElementalApplication(null);
+			if (!holder.getElement().canBeAura()) 
+				holder.setElementalApplication(null);
+			else
+				holder.setElementalApplication(application.asAuraElement());
 
 			return Collections.emptySet();
 		}
+
+		holder.setElementalApplication(application);
 
 		int priority = Math.min(optionalPriority.get(), application.getElement().getPriority());
 
@@ -531,15 +527,14 @@ public final class ElementComponentImpl implements ElementComponent {
 
 		firstReaction.ifPresent(elementalReaction -> this.lastReaction = new Pair<>(elementalReaction, this.owner.getWorld().getTime()));
 
-		final boolean cantBeAura = !context.getElement().canBeAura();
+		final boolean cantBeAura = !holder.getElement().canBeAura();
 		final boolean hasTriggeredReactions = !triggeredReactions.isEmpty();
-		final boolean isGaugeUnits = application.isGaugeUnits();
 		final boolean hasHigherPriority = this.getHighestElementPriority().orElse(Integer.MIN_VALUE) < application.getElement().getPriority();
 
-		if (cantBeAura || (hasTriggeredReactions && !applyElementAsAura && isGaugeUnits) || AbstractBurningElementalReaction.mixin$allowDendroPassthrough(hasHigherPriority, this, application)) {
-			context.setElementalApplication(null);
-		} else if (isGaugeUnits) {
-			context.setElementalApplication(application.asAura());
+		if (cantBeAura || (hasTriggeredReactions && !applyElementAsAura) || AbstractBurningElementalReaction.mixin$allowDendroPassthrough(hasHigherPriority, this, application)) {
+			holder.setElementalApplication(null);
+		} else {
+			holder.setElementalApplication(application.asAuraElement());
 		}
 
 		return triggeredReactions;
@@ -682,7 +677,7 @@ public final class ElementComponentImpl implements ElementComponent {
 			ElementEvents.REAPPLIED.register((element, result) -> {
 				if (element != Element.FREEZE) return;
 
-				final ElementComponentImpl component = (ElementComponentImpl) ElementComponent.KEY.get(result.getEntity());
+				final ElementComponentImpl component = (ElementComponentImpl) ElementComponent.KEY.get(result.getOwner());
 
 				component.freezeDecayHandler.freezeReappliedAt = component.owner.getWorld().getTime();
 				component.freezeDecayHandler.isFreezeReapplied = true;
@@ -741,7 +736,7 @@ public final class ElementComponentImpl implements ElementComponent {
 			return Optional.of(
 				new ElementalDamageSource(
 					source,
-					ElementalApplications.builder()
+					ElementalApplication.builder()
 						.element(entry.getValue())
 						.gaugeUnits(1.0),
 					source.getAttacker() instanceof final LivingEntity attacker
@@ -763,7 +758,7 @@ public final class ElementComponentImpl implements ElementComponent {
 			return Optional.of(
 				new ElementalDamageSource(
 					source,
-					ElementalApplications.builder()
+					ElementalApplication.builder()
 						.element(entry.getValue())
 						.gaugeUnits(1.0),
 					InternalCooldownContext.ofDefault(attacker, "seven-elements:mob_attack")

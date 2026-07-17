@@ -4,7 +4,6 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
@@ -111,10 +110,10 @@ public abstract sealed class AbstractSwirlElementalReaction
 				entity
 					.getDamageSources()
 					.create(SevenElementsDamageTypes.SWIRL, origin),
-				ElementalApplications.builder()
+				ElementalApplication.builder()
 					.element(swirlElement)
 					.gaugeUnits(target == entity ? 0f : gaugeSwirlAttack)
-					.isAura(true),
+					.isFromAttack(true),
 				InternalCooldownContext.ofNone(origin)
 			).shouldApplyDMGBonus(false);
 

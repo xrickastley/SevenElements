@@ -9,7 +9,6 @@ import io.github.xrickastley.sevenelements.annotation.mixin.Local;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
 import net.minecraft.entity.LivingEntity;
@@ -30,13 +29,12 @@ public final class QuickenElementalReaction extends ElementalReaction {
 	@Override
 	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
 		final double quickenAuraGauge = Math.min(auraElement.getCurrentGauge() + reducedGauge, triggeringElement.getCurrentGauge() + reducedGauge);
-		final double tickDuration = (quickenAuraGauge * 5 + 6) * 20;
 
 		ElementComponent.KEY
 			.get(entity)
 			.getElementHolder(Element.QUICKEN)
 			.setElementalApplication(
-				ElementalApplications.duration(entity, Element.QUICKEN, quickenAuraGauge, tickDuration)
+				ElementalApplication.create(entity, Element.QUICKEN, quickenAuraGauge)
 			);
 	}
 

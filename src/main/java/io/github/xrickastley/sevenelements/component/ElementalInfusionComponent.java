@@ -12,9 +12,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.element.ElementalApplication.Type;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext.Builder;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
@@ -56,8 +54,7 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 
 		ElementalInfusionComponent.applyInfusion(
 			stack,
-			ElementalApplications.builder()
-				.type(Type.GAUGE_UNIT)
+			ElementalApplication.builder()
 				.element(element)
 				.gaugeUnits(gaugeUnits),
 			InternalCooldownContext.builder()

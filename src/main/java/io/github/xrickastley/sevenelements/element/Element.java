@@ -1,11 +1,11 @@
 package io.github.xrickastley.sevenelements.element;
 
+import com.google.common.base.Predicates;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 import java.util.function.Predicate;
 
 import org.jetbrains.annotations.NotNull;
@@ -30,7 +30,6 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Pair;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -41,15 +40,13 @@ public enum Element {
 	// Only here for Attribute Identification. Other than that, this serves no use, since Physical isn't really an Element.
 	PHYSICAL(
 		SevenElements.identifier("physical"),
-		ElementSettings
-			.create()
+		ElementSettings.create()
 			.damageColor(Color.fromRGBAHex("#ffffff"))
 			.canBeAura(false)
 	),
 	PYRO(
 		SevenElements.identifier("pyro"),
-		ElementSettings
-			.create()
+		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/pyro.png"))
 			.damageColor(Colors.PYRO)
 			.priority(2)
@@ -58,8 +55,7 @@ public enum Element {
 	),
 	HYDRO(
 		SevenElements.identifier("hydro"),
-		ElementSettings
-			.create()
+		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/hydro.png"))
 			.damageColor(Colors.HYDRO)
 			.priority(2)
@@ -67,8 +63,7 @@ public enum Element {
 	),
 	ANEMO(
 		SevenElements.identifier("anemo"),
-		ElementSettings
-			.create()
+		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/anemo.png"))
 			.damageColor(Colors.ANEMO)
 			.priority(2)
@@ -76,26 +71,23 @@ public enum Element {
 	),
 	ELECTRO(
 		SevenElements.identifier("electro"),
-		ElementSettings
-			.create()
+		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/electro.png"))
 			.damageColor(Colors.ELECTRO)
 			.priority(2)
 	),
 	DENDRO(
 		SevenElements.identifier("dendro"),
-		ElementSettings
-			.create()
+		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/dendro.png"))
 			.damageColor(Colors.DENDRO)
 			.priority(2)
-			.decayRate(Decays.DENDRO_DECAY_RATE)
+			.decayRate(ElementDecay.CONSUMED_BY_BURNING)
 			.particleRenderer(new ParticleRenderer(SevenElementsParticleTypes.TINTED_LEAVES, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.01, 2, "{color: [0, 1, 0, 1]}"))
 	),
 	CRYO(
 		SevenElements.identifier("cryo"),
-		ElementSettings
-			.create()
+		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/cryo.png"))
 			.damageColor(Colors.CRYO)
 			.priority(2)
@@ -103,8 +95,7 @@ public enum Element {
 	),
 	GEO(
 		SevenElements.identifier("geo"),
-		ElementSettings
-			.create()
+		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/geo.png"))
 			.damageColor(Colors.GEO)
 			.priority(2)
@@ -116,8 +107,10 @@ public enum Element {
 			.texture(SevenElements.identifier("textures/element/cryo.png"))
 			.damageColor(Color.fromRGBAHex("#b4ffff"))
 			.priority(2)
+			.duration(ElementDuration.FREEZE)
 			.bypassesCooldown(true)
-			.linkToElement(Element.CRYO)
+			.decayInheritance(false)
+			.link(new ElementLink(Element.CRYO))
 	),
 	BURNING(
 		SevenElements.identifier("burning"),
@@ -125,10 +118,10 @@ public enum Element {
 			.texture(SevenElements.identifier("textures/element/pyro.png"))
 			.damageColor(Colors.PYRO)
 			.priority(1)
-			.decayRate(Decays.NO_DECAY_RATE)
+			.decayRate(ElementDecay.NONE)
 			.bypassesCooldown(true)
 			.hasAuraTax(false)
-			.linkToElement(Element.PYRO)
+			.link(new ElementLink(Element.PYRO))
 	),
 	QUICKEN(
 		SevenElements.identifier("quicken"),
@@ -136,16 +129,17 @@ public enum Element {
 			.texture(SevenElements.identifier("textures/element/dendro.png"))
 			.damageColor(Color.fromRGBAHex("#01e858"))
 			.priority(2)
+			.duration(ElementDuration.QUICKEN)
+			.decayRate(ElementDecay.CONSUMED_BY_BURNING)
 			.bypassesCooldown(true)
-			.linkToElement(Element.DENDRO)
-			.linkGaugeDecayIf(application -> ElementComponent.KEY.get(application.getEntity()).hasElementalApplication(Element.BURNING))
+			.link(new ElementLink(Element.DENDRO, Predicates.alwaysFalse()))
 	);
 
 	public static final Codec<Element> CODEC = Codecs.NON_EMPTY_STRING.comapFlatMap(Element::validate, Element::toString);
 
 	private final Identifier id;
 	private final ElementSettings settings;
-	private final List<Pair<Element, Predicate<ElementalApplication>>> linkedElements;
+	private final List<ElementLink> linkedElements;
 
 	private static DataResult<Element> validate(String element) {
 		try {
@@ -160,17 +154,15 @@ public enum Element {
 		this.settings = settings;
 		this.linkedElements = new ArrayList<>();
 
-		if (settings.linkedElement == null) return;
+		if (settings.elementLink == null) return;
 
-		if (settings.reverseLinkedElement) {
-			this.linkedElements.add(new Pair<>(settings.linkedElement, settings.linkDecayOnlyIf));
-		} else {
-			settings.linkedElement.linkedElements.add(new Pair<>(this, settings.linkDecayOnlyIf));
-		}
+		settings.elementLink.linkToElement.linkedElements.add(
+			new ElementLink(this, settings.elementLink.linkDecay)
+		);
 	}
 
-	public boolean hasDecayInheritance() {
-		return settings.decayInheritance;
+	public Identifier getId() {
+		return this.id;
 	}
 
 	public boolean hasTexture() {
@@ -189,20 +181,24 @@ public enum Element {
 		return settings.damageColor;
 	}
 
-	public Identifier getId() {
-		return this.id;
+	public int getPriority() {
+		return this.settings.priority;
 	}
 
 	public boolean canBeAura() {
 		return settings.canBeAura;
 	}
 
-	public int getPriority() {
-		return this.settings.priority;
+	public ElementDuration getDurationFunction() {
+		return settings.duration;
 	}
 
-	public @Nullable Function<ElementalApplication, Number> getCustomDecayRate() {
+	public @Nullable ElementDecay getDecayFunction() {
 		return settings.decayRate;
+	}
+
+	public boolean hasDecayInheritance() {
+		return settings.decayInheritance;
 	}
 
 	public boolean bypassesInternalCooldown() {
@@ -238,39 +234,36 @@ public enum Element {
 	}
 
 	void reduceLinkedElements(double reduction, ElementalApplication application, boolean isGaugeDecay) {
-		final ElementComponent component = ElementComponent.KEY.get(application.getEntity());
+		final ElementComponent component = ElementComponent.KEY.get(application.getOwner());
 
 		if (component == null) return;
 
-		for (final Pair<Element, Predicate<ElementalApplication>> pair : application.getElement().linkedElements) {
-			if (!component.hasElementalApplication(pair.getLeft())) continue;
+		for (final ElementLink link : application.getElement().linkedElements) {
+			if (!component.hasElementalApplication(link.linkToElement)) continue;
 
-			if (isGaugeDecay && !pair.getRight().test(application)) continue;
+			if (isGaugeDecay && !link.linkDecay.test(application)) continue;
 
-			component.getElementalApplication(pair.getLeft()).currentGauge -= reduction;
+			component.getElementalApplication(link.linkToElement).reduceGauge(reduction, false);
 		}
-
-		ElementComponent.sync(application.getEntity());
 	}
 
 	/**
 	 * A class used in creating data for Elements, instead of multiple overloaded constructors.
 	 */
 	private static class ElementSettings {
-		private ElementSettings() {}
-
 		private Identifier texture;
 		private Color damageColor;
 		private int priority;
-		private @Nullable Function<ElementalApplication, Number> decayRate = null;
+		private ElementDuration duration = ElementDuration.BASE;
+		private @Nullable ElementDecay decayRate = null;
 		private boolean canBeAura = true;
 		private boolean decayInheritance = true;
 		private boolean bypassesCooldown = false;
 		private boolean hasAuraTax = true;
-		private @Nullable Element linkedElement = null;
-		private boolean reverseLinkedElement = false;
-		private Predicate<ElementalApplication> linkDecayOnlyIf = entity -> true;
+		private @Nullable ElementLink elementLink = null;
 		private @Nullable ParticleRenderer particleRenderer = null;
+
+		private ElementSettings() {}
 
 		/**
 		 * Creates a new, empty instance of {@code ElementSettings}.
@@ -281,6 +274,7 @@ public enum Element {
 
 		/**
 		 * Sets the texture of the element.
+		 * 
 		 * @param texture The texture of the element.
 		 */
 		public ElementSettings texture(Identifier texture) {
@@ -291,6 +285,7 @@ public enum Element {
 
 		/**
 		 * Sets the damage color of the element.
+		 * 
 		 * @param damageColor The damage color of the element.
 		 */
 		public ElementSettings damageColor(Color damageColor) {
@@ -309,6 +304,7 @@ public enum Element {
 		 * For more information, you may refer to the methods that use Element priority.
 		 *
 		 * @param priority The priority of this element.
+		 * 
 		 * @see ElementComponent#getPrioritizedElements() ElementComponent#getPrioritizedElements
 		 * @see ElementComponentImpl#triggerReactions(ElementalApplication, net.minecraft.entity.LivingEntity) ElementComponentImpl#triggerReactions
 		 * @see ElementComponentImpl#attemptReapply(ElementalApplication) ElementComponentImpl#attemptReapply
@@ -320,14 +316,28 @@ public enum Element {
 		}
 
 		/**
+		 * Sets the function controlling the duration of this element. <br> <br>
+		 *
+		 * This function must output a number {@code x} such that {@code x} is the duration of this
+		 * element in seconds, to be used in calculating the per-tick gauge decay.
+		 *
+		 * @param decayRate The duration of the element.
+		 */
+		public ElementSettings duration(@NotNull ElementDuration duration) {
+			this.duration = duration;
+
+			return this;
+		}
+
+		/**
 		 * Sets the function controlling the decay rate of this element. <br> <br>
 		 *
 		 * This function must output a number {@code x} such that {@code x} is the amount of Gauge
 		 * Units deducted per tick.
 		 *
-		 * @param decayRate The damage color of the element.
+		 * @param decayRate The decay rate of the element.
 		 */
-		public ElementSettings decayRate(@NotNull Function<ElementalApplication, Number> decayRate) {
+		public ElementSettings decayRate(@NotNull ElementDecay decayRate) {
 			this.decayRate = decayRate;
 
 			return this;
@@ -335,6 +345,7 @@ public enum Element {
 
 		/**
 		 * Sets if the element can be an Aura Element.
+		 * 
 		 * @param aura If the element can be an Aura Element.
 		 */
 		public ElementSettings canBeAura(boolean aura) {
@@ -346,6 +357,7 @@ public enum Element {
 		/**
 		 * Sets if the element, when applied as an Aura Element, would have its Gauge Units
 		 * deducted by the <a href="https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory#Aura_Tax">Aura Tax</a>.
+		 * 
 		 * @param auraTax If the element's Gauge Units should be deducted by the Aura Tax.
 		 */
 		public ElementSettings hasAuraTax(boolean auraTax) {
@@ -356,6 +368,7 @@ public enum Element {
 
 		/**
 		 * Sets if the Elemental Application tied to this element is tied to can bypass <a href="https://genshin-impact.fandom.com/wiki/Internal_Cooldown">Internal Cooldown</a>.
+		 * 
 		 * @param bypassesCooldown If the Elemental Application tied to this element can bypass Internal Cooldown.
 		 */
 		public ElementSettings bypassesCooldown(boolean bypassesCooldown) {
@@ -366,6 +379,7 @@ public enum Element {
 
 		/**
 		 * Sets if the element has <a href="https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory#Decay_Rate_Inheritance">decay rate inheritance</a>.
+		 * 
 		 * @param decayInheritance If the element has decay rate inheritance.
 		 */
 		public ElementSettings decayInheritance(boolean decayInheritance) {
@@ -388,91 +402,76 @@ public enum Element {
 		}
 
 		/**
-		 * Links this element to the provided {@code element}. <br> <br>
+		 * Links this element using the provided {@code elementLink}. <br> <br>
 		 *
-		 * Upon linking, <i>gauge reduction</i> not originating from the gauge decay will be
-		 * "synced" to the gauge units of this element, if it exists. <br> <br>
+		 * Upon linking, if the element provided has its elemental gauge reduced and it does not
+		 * originate from the gauge decay, the reduction will be <i>synced</i> to the elemental 
+		 * gauge units of this element, if it exists. <br> <br>
 		 *
-		 * Do note that linking isn't a "recursive" operation, i.e. Element A linked to Element B,
-		 * Element B linked to Element C, reduction on Element A, B and C. <br> <br>
+		 * Do note that linking isn't a <i>recursive</i> operation, i.e. Element A linked to 
+		 * Element B and Element B linked to Element C will not sync the gauge reduction on Element
+		 * A, B and C, only Element A and B. <br> <br>
 		 *
-		 * You may also choose to sync the gauge decay permanently or with a {@code Predicate}.
+		 * In addition, the elemental gauge reduction caused by gauge decay may be optionally
+		 * linked. Using the second overload of {@link ElementLink} will automatically link it.
 		 *
-		 * @param element The {@link Element} to link this element to.
-		 * @see ElementSettings#linkElement(Element) ElementSettings#linkElement — For linking the specified {@code element} to <b>this</b> element.
-		 * @see ElementSettings#linkGaugeDecay(boolean) ElementSettings#linkGaugeDecay — For permanent gauge decay linking.
-		 * @see ElementSettings#linkGaugeDecayIf(Predicate) ElementSettings#linkGaugeDecayIf — For conditional gauge decay linking.
+		 * @param elementLink The {@link ElementLink} to use in linking this element.
 		 */
-		public ElementSettings linkToElement(Element element) {
-			this.linkedElement = element;
-
-			return this;
-		}
-
-		/**
-		 * Links the provided {@code element} to this element. <br> <br>
-		 *
-		 * Upon linking, <i>gauge reduction</i> not originating from the gauge decay will be
-		 * "synced" to the gauge units of the provided {@code element}, if it exists. <br> <br>
-		 *
-		 * Do note that linking isn't a "recursive" operation, i.e. Element A linked to Element B,
-		 * Element B linked to Element C, reduction on Element A, B and C. <br> <br>
-		 *
-		 * You may also choose to sync the gauge decay permanently or with a {@code Predicate}.
-		 *
-		 * @param element The {@link Element} to link to this element.
-		 * @see ElementSettings#linkToElement(Element) ElementSettings#linkToElement — For linking <b>this</b> element to the specified {@code element}.
-		 * @see ElementSettings#linkGaugeDecay(boolean) ElementSettings#linkGaugeDecay — For permanent gauge decay linking.
-		 * @see ElementSettings#linkGaugeDecayIf(Predicate) ElementSettings#linkGaugeDecayIf — For conditional gauge decay linking.
-		 */
-		@SuppressWarnings("unused")
-		public ElementSettings linkElement(Element element) {
-			this.linkedElement = element;
-			this.reverseLinkedElement = true;
-
-			return this;
-		}
-
-		/**
-		 * Sets whether the gauge decay is linked to the gauge of this element, or the gauge of the
-		 * corresponding element, if {@code reverse} was {@code true} for
-		 * {@link ElementSettings#linkElement(Element) ElementSettings#linkedElement}.
-		 *
-		 * @param link Whether the gauge decay is also linked.
-		 */
-		@SuppressWarnings("unused")
-		public ElementSettings linkGaugeDecay(boolean link) {
-			return this.linkGaugeDecayIf(a -> link);
-		}
-
-		/**
-		 * Sets whether, at this instance in time, the gauge decay is linked to the gauge of this
-		 * element, or the gauge of the corresponding element, if {@code reverse} was {@code true}
-		 * for {@link ElementSettings#linkElement(Element, boolean) ElementSettings#linkedElement}.
-		 *
-		 * @param predicate A {@code Predicate} indicating whether the gauge decay is also linked at this instance in time. The passed {@code ElementalApplication} is the one belonging to the linked element, or more formally, the element this element is linked to.
-		 */
-		public ElementSettings linkGaugeDecayIf(Predicate<ElementalApplication> predicate) {
-			this.linkDecayOnlyIf = predicate;
+		public ElementSettings link(ElementLink elementLink) {
+			this.elementLink = elementLink;
 
 			return this;
 		}
 	}
 
-	private static class Decays {
-		private static final Function<ElementalApplication, Number> NO_DECAY_RATE = a -> {
-			return 0;
+	@FunctionalInterface
+	public static interface ElementDuration {
+		public static final ElementDuration BASE = application -> 2.5 * application.getGaugeUnits() + 7;
+		public static final ElementDuration QUICKEN = application -> 5 * application.getGaugeUnits() + 6;
+		public static final ElementDuration FREEZE = application -> {
+			final ElementComponent component = ElementComponent.KEY.get(application.getOwner());
+			final double decayTimeModifier = component.getFreezeDecayTimeModifier();
+
+			return decayTimeModifier <= 0
+				// = 2√(5 * freezeAuraGauge) + 4) - 4
+				? 2.0 * Math.sqrt((5 * application.getGaugeUnits()) + 4) - 4
+				: Math.sqrt(20 * application.getGaugeUnits() + Math.pow(decayTimeModifier + 4, 2)) - decayTimeModifier - 4;
 		};
 
-		private static final Function<ElementalApplication, Number> DENDRO_DECAY_RATE = application -> {
-			final ElementComponent component = ElementComponent.KEY.get(application.getEntity());
+		public double getTotalDuration(ElementalApplication application);
 
-			return component.hasElementalApplication(Element.valueOf("BURNING"))
+		/**
+		 * {@return the decay rate of the provided {@code application}, in seconds/GU}
+		 * 
+		 * @param application The elemental application to get the decay rate of.
+		 */
+		default double getDecayRate(ElementalApplication application) {
+			// SevenElements.sublogger().info("Element ({}) - Total Duration: {} | Initial Gauge: {}", application.getElement(), this.getTotalDuration(application), application.getInitialGauge());
+
+			return this.getTotalDuration(application) / application.getInitialGauge();
+		}
+	}
+
+	@FunctionalInterface
+	public static interface ElementDecay {
+		public static final ElementDecay NONE = a -> 0;
+		public static final ElementDecay CONSUMED_BY_BURNING = application -> {
+			final ElementComponent component = ElementComponent.KEY.get(application.getOwner());
+
+			return component.hasElementalApplication(Element.BURNING)
 				// max(0.4, Natural Decay Rate_Dendro Aura × 2)
 				// 0.4 is in GU/s, convert to GU/tick
 				? Math.max(0.02, application.getDefaultDecayRate() * 2)
 				: application.getDefaultDecayRate();
 		};
+
+		public double getCustomDecayRate(ElementalApplication application);
+	}
+
+	private static record ElementLink(Element linkToElement, Predicate<ElementalApplication> linkDecay) {
+		ElementLink(Element linkToElement) {
+			this(linkToElement, Predicates.alwaysTrue());
+		}
 	}
 
 	private static record ParticleRenderer(ParticleType<? extends ParticleEffect> particle, Vec3d relativePos, Vec3d delta, double speed, int count, NbtCompound compound) {
