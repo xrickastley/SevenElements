@@ -6,9 +6,6 @@ import java.util.function.Predicate;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
-import io.github.xrickastley.sevenelements.annotation.mixin.At;
-import io.github.xrickastley.sevenelements.annotation.mixin.Inject;
-import io.github.xrickastley.sevenelements.annotation.mixin.Local;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
@@ -114,18 +111,5 @@ public class ElectroChargedElementalReaction extends ElementalReaction {
 
 			ServerPlayNetworking.send(otherPlayer, packet);
 		}
-	}
-
-	// These "mixins" are injected pieces of code that allow Electro-Charged to work properly, and allow code readers to easily see the way it was hardcoded.
-	@Inject(
-		method = "Lio/github/xrickastley/sevenelements/component/ElementComponentImpl;tick()V",
-		at = @At("HEAD")
-	)
-	public static void mixin$tick(@Local(field = "owner:Lnet/minecraft/entity/LivingEntity;") LivingEntity entity, @Local(self = true) ElementComponent component) {
-		if (!ElementalReactions.ELECTRO_CHARGED.isTriggerable(entity) || entity.getWorld().isClient || entity.isDead()) return;
-
-		ElementalReactions.ELECTRO_CHARGED.trigger(entity, component.getElectroChargedOrigin());
-
-		ElementComponent.sync(entity);
 	}
 }

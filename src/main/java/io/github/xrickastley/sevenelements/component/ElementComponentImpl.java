@@ -24,7 +24,6 @@ import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.reaction.AbstractBurningElementalReaction;
-import io.github.xrickastley.sevenelements.element.reaction.ElectroChargedElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.FrozenElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.QuickenElementalReaction;
@@ -323,9 +322,6 @@ public final class ElementComponentImpl implements ElementComponent {
 
 	@Override
 	public void tick() {
-		ElectroChargedElementalReaction.mixin$tick(this.owner, this);
-		AbstractBurningElementalReaction.mixin$tick(this.owner, this);
-
 		final Array<ElementalApplication> appliedElements = this.getAppliedElements();
 
 		final int tickedElements = appliedElements

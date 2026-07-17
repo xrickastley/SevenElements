@@ -14,7 +14,11 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.component.ElementComponentImpl;
+import io.github.xrickastley.sevenelements.element.reaction.AbstractBurningElementalReaction;
+import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
+import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
 import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
+import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.util.Color;
 import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
@@ -59,6 +63,7 @@ public enum Element {
 			.texture(SevenElements.identifier("textures/element/hydro.png"))
 			.damageColor(Colors.HYDRO)
 			.priority(2)
+			.tick(TickFunction.ELECTRO_CHARGED)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.FALLING_WATER, new Vec3d(0, 0.75, 0), new Vec3d(0.25, 0.25, 0.25), 0.025, 2))
 	),
 	ANEMO(
@@ -75,6 +80,7 @@ public enum Element {
 			.texture(SevenElements.identifier("textures/element/electro.png"))
 			.damageColor(Colors.ELECTRO)
 			.priority(2)
+			.tick(TickFunction.ELECTRO_CHARGED)
 	),
 	DENDRO(
 		SevenElements.identifier("dendro"),
@@ -82,7 +88,7 @@ public enum Element {
 			.texture(SevenElements.identifier("textures/element/dendro.png"))
 			.damageColor(Colors.DENDRO)
 			.priority(2)
-			.decayRate(ElementDecay.CONSUMED_BY_BURNING)
+			.decayRate(DecayFunction.CONSUMED_BY_BURNING)
 			.particleRenderer(new ParticleRenderer(SevenElementsParticleTypes.TINTED_LEAVES, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.01, 2, "{color: [0, 1, 0, 1]}"))
 	),
 	CRYO(
@@ -107,10 +113,10 @@ public enum Element {
 			.texture(SevenElements.identifier("textures/element/cryo.png"))
 			.damageColor(Color.fromRGBAHex("#b4ffff"))
 			.priority(2)
-			.duration(ElementDuration.FREEZE)
+			.duration(DurationFunction.FREEZE)
 			.bypassesCooldown(true)
 			.decayInheritance(false)
-			.link(new ElementLink(Element.CRYO))
+			.link(new Link(Element.CRYO))
 	),
 	BURNING(
 		SevenElements.identifier("burning"),
@@ -118,10 +124,11 @@ public enum Element {
 			.texture(SevenElements.identifier("textures/element/pyro.png"))
 			.damageColor(Colors.PYRO)
 			.priority(1)
-			.decayRate(ElementDecay.NONE)
+			.decayRate(DecayFunction.NONE)
 			.bypassesCooldown(true)
 			.hasAuraTax(false)
-			.link(new ElementLink(Element.PYRO))
+			.tick(TickFunction.BURNING)
+			.link(new Link(Element.PYRO))
 	),
 	QUICKEN(
 		SevenElements.identifier("quicken"),
@@ -129,17 +136,17 @@ public enum Element {
 			.texture(SevenElements.identifier("textures/element/dendro.png"))
 			.damageColor(Color.fromRGBAHex("#01e858"))
 			.priority(2)
-			.duration(ElementDuration.QUICKEN)
-			.decayRate(ElementDecay.CONSUMED_BY_BURNING)
+			.duration(DurationFunction.QUICKEN)
+			.decayRate(DecayFunction.CONSUMED_BY_BURNING)
 			.bypassesCooldown(true)
-			.link(new ElementLink(Element.DENDRO, Predicates.alwaysFalse()))
+			.link(new Link(Element.DENDRO))
 	);
 
 	public static final Codec<Element> CODEC = Codecs.NON_EMPTY_STRING.comapFlatMap(Element::validate, Element::toString);
 
 	private final Identifier id;
 	private final ElementSettings settings;
-	private final List<ElementLink> linkedElements;
+	private final List<Link> linkedElements;
 
 	private static DataResult<Element> validate(String element) {
 		try {
@@ -154,10 +161,10 @@ public enum Element {
 		this.settings = settings;
 		this.linkedElements = new ArrayList<>();
 
-		if (settings.elementLink == null) return;
+		if (settings.link == null) return;
 
-		settings.elementLink.linkToElement.linkedElements.add(
-			new ElementLink(this, settings.elementLink.linkDecay)
+		settings.link.linkToElement.linkedElements.add(
+			new Link(this, settings.link.linkDecay)
 		);
 	}
 
@@ -189,12 +196,16 @@ public enum Element {
 		return settings.canBeAura;
 	}
 
-	public ElementDuration getDurationFunction() {
+	public DurationFunction getDurationFunction() {
 		return settings.duration;
 	}
 
-	public @Nullable ElementDecay getDecayFunction() {
+	public @Nullable DecayFunction getDecayFunction() {
 		return settings.decayRate;
+	}
+
+	public TickFunction getTickFunction() {
+		return this.settings.tickFunction;
 	}
 
 	public boolean hasDecayInheritance() {
@@ -238,7 +249,7 @@ public enum Element {
 
 		if (component == null) return;
 
-		for (final ElementLink link : application.getElement().linkedElements) {
+		for (final Link link : application.getElement().linkedElements) {
 			if (!component.hasElementalApplication(link.linkToElement)) continue;
 
 			if (isGaugeDecay && !link.linkDecay.test(application)) continue;
@@ -254,13 +265,14 @@ public enum Element {
 		private Identifier texture;
 		private Color damageColor;
 		private int priority;
-		private ElementDuration duration = ElementDuration.BASE;
-		private @Nullable ElementDecay decayRate = null;
+		private DurationFunction duration = DurationFunction.BASE;
+		private @Nullable DecayFunction decayRate = null;
 		private boolean canBeAura = true;
 		private boolean decayInheritance = true;
 		private boolean bypassesCooldown = false;
 		private boolean hasAuraTax = true;
-		private @Nullable ElementLink elementLink = null;
+		private TickFunction tickFunction = TickFunction.NONE;
+		private @Nullable Link link = null;
 		private @Nullable ParticleRenderer particleRenderer = null;
 
 		private ElementSettings() {}
@@ -321,10 +333,10 @@ public enum Element {
 		 * <p>This function must output a number {@code x} such that {@code x} is the duration of this
 		 * element in seconds, to be used in calculating the per-tick gauge decay.
 		 *
-		 * @param decayRate The duration of the element.
+		 * @param durationFunction The duration function of the element.
 		 */
-		public ElementSettings duration(@NotNull ElementDuration duration) {
-			this.duration = duration;
+		public ElementSettings duration(@NotNull DurationFunction durationFunction) {
+			this.duration = durationFunction;
 
 			return this;
 		}
@@ -335,10 +347,10 @@ public enum Element {
 		 * <p>This function must output a number {@code x} such that {@code x} is the amount of Gauge
 		 * Units deducted per tick.
 		 *
-		 * @param decayRate The decay rate of the element.
+		 * @param decayFunction The decay function of the element.
 		 */
-		public ElementSettings decayRate(@NotNull ElementDecay decayRate) {
-			this.decayRate = decayRate;
+		public ElementSettings decayRate(@NotNull DecayFunction decayFunction) {
+			this.decayRate = decayFunction;
 
 			return this;
 		}
@@ -350,6 +362,28 @@ public enum Element {
 		 */
 		public ElementSettings canBeAura(boolean aura) {
 			this.canBeAura = aura;
+
+			return this;
+		}
+
+		/**
+		 * Sets if the element has <a href="https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory#Decay_Rate_Inheritance">decay rate inheritance</a>.
+		 * 
+		 * @param decayInheritance If the element has decay rate inheritance.
+		 */
+		public ElementSettings decayInheritance(boolean decayInheritance) {
+			this.decayInheritance = decayInheritance;
+
+			return this;
+		}
+
+		/**
+		 * Sets if the Elemental Application tied to this element is tied to can bypass <a href="https://genshin-impact.fandom.com/wiki/Internal_Cooldown">Internal Cooldown</a>.
+		 * 
+		 * @param bypassesCooldown If the Elemental Application tied to this element can bypass Internal Cooldown.
+		 */
+		public ElementSettings bypassesCooldown(boolean bypassesCooldown) {
+			this.bypassesCooldown = bypassesCooldown;
 
 			return this;
 		}
@@ -367,36 +401,12 @@ public enum Element {
 		}
 
 		/**
-		 * Sets if the Elemental Application tied to this element is tied to can bypass <a href="https://genshin-impact.fandom.com/wiki/Internal_Cooldown">Internal Cooldown</a>.
-		 * 
-		 * @param bypassesCooldown If the Elemental Application tied to this element can bypass Internal Cooldown.
-		 */
-		public ElementSettings bypassesCooldown(boolean bypassesCooldown) {
-			this.bypassesCooldown = bypassesCooldown;
-
-			return this;
-		}
-
-		/**
-		 * Sets if the element has <a href="https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory#Decay_Rate_Inheritance">decay rate inheritance</a>.
-		 * 
-		 * @param decayInheritance If the element has decay rate inheritance.
-		 */
-		public ElementSettings decayInheritance(boolean decayInheritance) {
-			this.decayInheritance = decayInheritance;
-
-			return this;
-		}
-
-		/**
-		 * Sets the particle renderer for this Element.
+		 * Sets the function that runs per tick when this element is applied.
 		 *
-		 * <p>This renders particles on the entity per tick while the element is applied.
-		 *
-		 * @param particleRenderer The particle renderer to use.
+		 * @param tickFunction The tick function of the element.
 		 */
-		public ElementSettings particleRenderer(ParticleRenderer particleRenderer) {
-			this.particleRenderer = particleRenderer;
+		public ElementSettings tick(@NotNull TickFunction tickFunction) {
+			this.tickFunction = tickFunction;
 
 			return this;
 		}
@@ -413,22 +423,35 @@ public enum Element {
 		 * A, B and C, only Element A and B.
 		 *
 		 * <p>In addition, the elemental gauge reduction caused by gauge decay may be optionally
-		 * linked. Using the second overload of {@link ElementLink} will automatically link it.
+		 * linked. Using the second overload of {@link Link} will automatically link it.
 		 *
-		 * @param elementLink The {@link ElementLink} to use in linking this element.
+		 * @param elementLink The {@link Link} to use in linking this element.
 		 */
-		public ElementSettings link(ElementLink elementLink) {
-			this.elementLink = elementLink;
+		public ElementSettings link(Link elementLink) {
+			this.link = elementLink;
+
+			return this;
+		}
+
+		/**
+		 * Sets the particle renderer for this Element.
+		 *
+		 * <p>This renders particles on the entity per tick while the element is applied.
+		 *
+		 * @param particleRenderer The particle renderer to use.
+		 */
+		public ElementSettings particleRenderer(ParticleRenderer particleRenderer) {
+			this.particleRenderer = particleRenderer;
 
 			return this;
 		}
 	}
 
 	@FunctionalInterface
-	public static interface ElementDuration {
-		public static final ElementDuration BASE = application -> 2.5 * application.getGaugeUnits() + 7;
-		public static final ElementDuration QUICKEN = application -> 5 * application.getGaugeUnits() + 6;
-		public static final ElementDuration FREEZE = application -> {
+	public static interface DurationFunction {
+		public static final DurationFunction BASE = application -> 2.5 * application.getGaugeUnits() + 7;
+		public static final DurationFunction QUICKEN = application -> 5 * application.getGaugeUnits() + 6;
+		public static final DurationFunction FREEZE = application -> {
 			final ElementComponent component = ElementComponent.KEY.get(application.getOwner());
 			final double decayTimeModifier = component.getFreezeDecayTimeModifier();
 
@@ -453,9 +476,9 @@ public enum Element {
 	}
 
 	@FunctionalInterface
-	public static interface ElementDecay {
-		public static final ElementDecay NONE = a -> 0;
-		public static final ElementDecay CONSUMED_BY_BURNING = application -> {
+	public static interface DecayFunction {
+		public static final DecayFunction NONE = a -> 0;
+		public static final DecayFunction CONSUMED_BY_BURNING = application -> {
 			final ElementComponent component = ElementComponent.KEY.get(application.getOwner());
 
 			return component.hasElementalApplication(Element.BURNING)
@@ -468,9 +491,65 @@ public enum Element {
 		public double getCustomDecayRate(ElementalApplication application);
 	}
 
-	private static record ElementLink(Element linkToElement, Predicate<ElementalApplication> linkDecay) {
-		ElementLink(Element linkToElement) {
-			this(linkToElement, Predicates.alwaysTrue());
+	@FunctionalInterface
+	public static interface TickFunction {
+		public static final TickFunction NONE = application -> {};
+
+		public static final TickFunction ELECTRO_CHARGED = application -> {
+			final LivingEntity owner = application.getOwner();
+			final ElementComponent component = ElementComponent.KEY.get(owner);
+
+			if (owner.getWorld().isClient || owner.isDead() || !ElementalReactions.ELECTRO_CHARGED.isTriggerable(owner))
+				return;
+
+			ElementalReactions.ELECTRO_CHARGED.trigger(owner, component.getElectroChargedOrigin());
+
+			ElementComponent.sync(owner);
+		};
+
+		public static final TickFunction BURNING = application -> {
+			final LivingEntity owner = application.getOwner();
+			final ElementComponent component = ElementComponent.KEY.get(owner);
+
+			if (owner.getWorld().isClient || !component.hasElementalApplication(Element.BURNING) || component.isBurningOnCD())
+				return;
+
+			if (!component.hasElementalApplication(Element.DENDRO) && !component.hasElementalApplication(Element.QUICKEN)) {
+				component
+					.getElementHolder(Element.BURNING)
+					.setElementalApplication(null);
+
+				return;
+			}
+
+			for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(owner, 1, t -> !ElementComponent.KEY.get(t).isBurningOnCD())) {
+				final float damage = ElementalReactions.BURNING.getReactionStrength(component.getBurningOrigin(), owner.getWorld());
+				final ElementalDamageSource source = new ElementalDamageSource(
+					owner
+						.getDamageSources()
+						.create(SevenElementsDamageTypes.BURNING, owner, component.getBurningOrigin()),
+					ElementalApplication.builder()
+						.element(Element.PYRO)
+						.gaugeUnits(1),
+					target == owner
+						? InternalCooldownContext.ofNone()
+						: InternalCooldownContext.ofType(owner, "seven-elements:reactions/burning", AbstractBurningElementalReaction.BURNING_PYRO_ICD)
+				).shouldApplyDMGBonus(false);
+
+				target.damage(source, damage);
+				target.setOnFire(true);
+				target.setFireTicks(target.getFireTicks() + 5);
+
+				ElementComponent.KEY.get(target).resetBurningCD();
+			}
+		};
+
+		public void tick(ElementalApplication application);
+	}
+
+	private static record Link(Element linkToElement, Predicate<ElementalApplication> linkDecay) {
+		Link(Element linkToElement) {
+			this(linkToElement, Predicates.alwaysFalse());
 		}
 	}
 

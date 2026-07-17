@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
@@ -20,12 +21,10 @@ import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementHolder;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.InternalCooldownType;
 import io.github.xrickastley.sevenelements.events.ElementEvents;
 import io.github.xrickastley.sevenelements.events.ReactionTriggered;
-import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 
 import net.minecraft.entity.LivingEntity;
@@ -35,7 +34,9 @@ public abstract sealed class AbstractBurningElementalReaction
 	extends ElementalReaction
 	permits BurningElementalReaction, QuickenBurningElementalReaction
 {
-	private static final InternalCooldownType BURNING_PYRO_ICD = InternalCooldownType.registered(SevenElements.identifier("reactions/burning/pyro_icd"), 40, Integer.MAX_VALUE);
+	@ApiStatus.Internal
+	public static final InternalCooldownType BURNING_PYRO_ICD = InternalCooldownType.registered(SevenElements.identifier("reactions/burning/pyro_icd"), 40, Integer.MAX_VALUE);
+
 	private static final Supplier<Set<ElementalReaction>> REACTIONS = Suppliers.memoize(
 		() -> SevenElementsRegistries.ELEMENTAL_REACTION
 			.streamEntries()
@@ -135,45 +136,6 @@ public abstract sealed class AbstractBurningElementalReaction
 	}
 
 	// These "mixins" are injected pieces of code that allow Burning to work properly, and allow code readers to easily see the way it was hardcoded.
-	@Inject(
-		method = "Lio/github/xrickastley/sevenelements/component/ElementComponentImpl;tick()V",
-		at = @At("HEAD")
-	)
-	public static void mixin$tick(@Local(field = "owner:Lnet/minecraft/entity/LivingEntity;") LivingEntity entity, @Local(self = true) ElementComponent component) {
-		if (!component.hasElementalApplication(Element.BURNING) || component.isBurningOnCD() || entity.getWorld().isClient) return;
-
-		if (!component.hasElementalApplication(Element.DENDRO) && !component.hasElementalApplication(Element.QUICKEN)) {
-			component
-				.getElementHolder(Element.BURNING)
-				.setElementalApplication(null);
-
-			return;
-		}
-
-		for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(entity, 1, t -> !ElementComponent.KEY.get(t).isBurningOnCD())) {
-			final float damage = ElementalReactions.BURNING.getReactionStrength(component.getBurningOrigin(), entity.getWorld());
-			final ElementalDamageSource source = new ElementalDamageSource(
-				entity
-					.getDamageSources()
-					.create(SevenElementsDamageTypes.BURNING, entity, component.getBurningOrigin()),
-				ElementalApplication.builder()
-					.element(Element.PYRO)
-					.gaugeUnits(1),
-				target == entity
-					? InternalCooldownContext.ofNone()
-					: InternalCooldownContext.ofType(entity, "seven-elements:reactions/burning", BURNING_PYRO_ICD)
-			).shouldApplyDMGBonus(false);
-
-			target.damage(source, damage);
-			target.setOnFire(true);
-			target.setFireTicks(5);
-
-			final ElementComponent targetComponent = ElementComponent.KEY.get(target);
-
-			targetComponent.resetBurningCD();
-		}
-	}
-
 	/**
 	 * Reapplies the Dendro element when the only "highest priority" element is Burning.
 	 *

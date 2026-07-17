@@ -174,11 +174,11 @@ public final class ElementalApplication {
 	 * Gets the current decay rate in {@code Gauge Units/tick}.
 	 */
 	public final double getDecayRate() {
-		final Element.ElementDecay customDecayRate = this.element.getDecayFunction();
+		final Element.DecayFunction customDecay = this.element.getDecayFunction();
 
-		return customDecayRate == null
+		return customDecay == null
 			? this.getDefaultDecayRate()
-			: customDecayRate.getCustomDecayRate(this);
+			: customDecay.getCustomDecayRate(this);
 	}
 
 	/**
@@ -210,7 +210,7 @@ public final class ElementalApplication {
 	}
 
 	public final Text getText(@Nullable String gaugeFormat) {
-		return this.getText(ClassInstanceUtil.mapOrNull(gaugeFormat, DecimalFormat::new));
+		return this.getText(ClassInstanceUtil.<String, DecimalFormat>mapOrNull(gaugeFormat, DecimalFormat::new));
 	}
 
 	public final Text getText(@Nullable DecimalFormat gaugeFormat) {
@@ -267,6 +267,7 @@ public final class ElementalApplication {
 	}
 
 	public final void tick() {
+		this.element.getTickFunction().tick(this);
 		this.reduceGauge(this.getDecayRate(), true);
 	}
 
@@ -377,7 +378,7 @@ public final class ElementalApplication {
 		}
 
 		public static Text getText(Builder builder, @Nullable String gaugeFormat) {
-			return getText(builder, ClassInstanceUtil.mapOrNull(gaugeFormat, DecimalFormat::new));
+			return getText(builder, ClassInstanceUtil.<String, DecimalFormat>mapOrNull(gaugeFormat, DecimalFormat::new));
 		}
 
 		public static Text getText(Builder builder, @Nullable DecimalFormat gaugeFormat) {
