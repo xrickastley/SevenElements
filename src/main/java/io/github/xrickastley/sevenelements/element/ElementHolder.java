@@ -4,7 +4,10 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
+
+import com.google.common.annotations.VisibleForTesting;
 
 import io.github.xrickastley.sevenelements.component.ElementComponentImpl;
 import io.github.xrickastley.sevenelements.events.ElementEvents;
@@ -19,14 +22,9 @@ public final class ElementHolder {
 	private final Element element;
 	private @Nullable ElementalApplication application;
 
+	@ApiStatus.Internal
 	public static ElementHolder of(final LivingEntity owner, final Element element) {
 		return new ElementHolder(owner, element);
-	}
-
-	public static ElementHolder ofApplication(final LivingEntity owner, final Element element, ElementalApplication application) {
-		if (application.getElement() != element) throw new IllegalArgumentException("The provided ElementalApplication's element must match that of the provided element argument!");
-
-		return new ElementHolder(owner, element, application);
 	}
 
 	private ElementHolder(final LivingEntity owner, final Element element) {
@@ -61,6 +59,7 @@ public final class ElementHolder {
 		return this.application;
 	}
 
+	@VisibleForTesting
 	public void setElementalApplication(@Nullable ElementalApplication application) {
 		if (!this.shouldDoElements() || !ElementComponentImpl.canApplyElement(this.owner.getClass()))
 			return;

@@ -20,6 +20,7 @@ import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.reaction.base.AdditiveElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.base.AmplifyingElementalReaction;
+import io.github.xrickastley.sevenelements.events.ReactionTriggerContext;
 import io.github.xrickastley.sevenelements.events.ReactionTriggered;
 import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
@@ -132,16 +133,13 @@ public abstract class ElementalReaction {
 		return triggeringElement.getLeft();
 	}
 
-	public int getAuraElementPriority() {
-		return auraElement.getRight();
-	}
+	public int getHighestElementPriority(final LivingEntity target) {
+		final ElementComponent component = ElementComponent.KEY.get(target);
 
-	public int getTriggeringElementPriority() {
-		return triggeringElement.getRight();
-	}
-
-	public int getHighestElementPriority() {
-		return Math.min(this.auraElement.getLeft().getPriority(), this.triggeringElement.getLeft().getPriority());
+		return Math.max(
+			this.auraElement != null ? this.auraElement.getLeft().getPriorityFunction().getPriority(component.getElementalApplication(this.auraElement.getLeft())) : Integer.MAX_VALUE,
+			this.triggeringElement != null ? this.triggeringElement.getLeft().getPriorityFunction().getPriority(component.getElementalApplication(this.triggeringElement.getLeft())) : Integer.MAX_VALUE
+		);
 	}
 
 	public final @Nullable Text getText() {
@@ -281,7 +279,7 @@ public abstract class ElementalReaction {
 	 * 
 	 * @param component The element component of the target.
 	 */
-	protected Pair<ElementalApplication, ElementalApplication> getElementalApplications(final ElementComponent component) {
+	protected Pair<ElementalApplication, @NotNull ElementalApplication> getElementalApplications(final ElementComponent component) {
 		ElementalApplication auraElement = component.getElementalApplication(this.auraElement.getLeft());
 		ElementalApplication triggeringElement = component.getElementalApplication(this.triggeringElement.getLeft());
 
@@ -296,19 +294,19 @@ public abstract class ElementalReaction {
 
 	/**
 	 * {@return the highest amount of elemental gauge units reduced from both elemental 
-	 * applications.}
+	 * applications}
 	 * 
 	 * @param auraElement The aura element.
 	 * @param triggeringElement The triggering element.
 	 */
-	protected double reduceElementalGauges(final ElementalApplication auraElement, final ElementalApplication triggeringElement) {
+	protected double reduceElementalGauges(final ElementalApplication auraElement, final @NotNull ElementalApplication triggeringElement) {
 		final double reducedGauge = auraElement.reduceGauge(reactionCoefficient * triggeringElement.getCurrentGauge());
 		triggeringElement.reduceGauge(reducedGauge);
 
 		return reducedGauge;
 	}
 
-	protected final void onTrigger(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+	protected final void onTrigger(LivingEntity entity, ElementalApplication auraElement, @NotNull ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
 		this.onReaction(entity, auraElement, triggeringElement, reducedGauge, origin);
 		this.displayReaction(entity);
 
@@ -317,7 +315,7 @@ public abstract class ElementalReaction {
 
 		ReactionTriggered.EVENT
 			.invoker()
-			.onReactionTriggered(this, reducedGauge, entity, origin);
+			.onReactionTriggered(new ReactionTriggerContext(this, auraElement, triggeringElement, reducedGauge, entity, origin));
 
 		entity
 			.getWorld()

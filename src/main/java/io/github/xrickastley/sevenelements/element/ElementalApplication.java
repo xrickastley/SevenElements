@@ -78,7 +78,7 @@ public final class ElementalApplication {
 	 * @param isFromAttack Whether this elemental application is from an elemental attack.
 	 */
 	public static ElementalApplication create(LivingEntity owner, Element element, double gaugeUnits, boolean isFromAttack) {
-		return new ElementalApplication(owner, element, UUID.randomUUID(), gaugeUnits, false);
+		return new ElementalApplication(owner, element, UUID.randomUUID(), gaugeUnits, isFromAttack);
 	}
 
 	/**
@@ -129,24 +129,43 @@ public final class ElementalApplication {
 	}
 
 	/**
-	 * {@return the {@code Element} of this elemental application}.
+	 * {@return the {@code Element} of this elemental application}
 	 */
 	public final Element getElement() {
 		return this.element;
 	}
 
+	/**
+	 * {@return the priority of the {@code Element} held by this elemental application}
+	 */
+	public final int getElementPriority() {
+		return this.element.getPriorityFunction().getPriority(this);
+	}
+
+	/**
+	 * {@return the owner of this elemental application}
+	 */
 	public final LivingEntity getOwner() {
 		return this.owner;
 	}
 
+	/**
+	 * {@return the UUID of this elemental application}
+	 */
 	public final UUID getUuid() {
 		return this.uuid;
 	}
 
+	/**
+	 * {@return the maximum gauge units of this elemental application}
+	 */
 	public final double getGaugeUnits() {
 		return this.gaugeUnits;
 	}
 
+	/**
+	 * {@return the current gauge units of this elemental application}
+	 */
 	public final double getCurrentGauge() {
 		return this.currentGauge;
 	}
@@ -253,7 +272,7 @@ public final class ElementalApplication {
 	 * @return The final amount of gauge units reduced.
 	 */
 	public final double reduceGauge(double gaugeUnits) {
-		return this.reduceGauge(gaugeUnits, true);
+		return this.reduceGauge(gaugeUnits, false);
 	}
 
 	@ApiStatus.Internal
@@ -306,7 +325,7 @@ public final class ElementalApplication {
 		if (this.isAura)
 			return this;
 
-		final ElementalApplication auraApp = new ElementalApplication(owner, element, UUID.randomUUID(), gaugeUnits, true, true);
+		final ElementalApplication auraApp = new ElementalApplication(this.owner, this.element, UUID.randomUUID(), this.gaugeUnits, this.isFromAttack, true);
 
 		final double possibleAuraTax = auraApp.gaugeUnits - auraApp.getInitialGauge();
 
@@ -314,6 +333,18 @@ public final class ElementalApplication {
 		auraApp.appliedAt = this.appliedAt;		
 
 		return auraApp;
+	}
+
+	/**
+	 * {@return a copy of this elemental application with a different UUID}
+	 */
+	public final ElementalApplication copy() {
+		final ElementalApplication copy = new ElementalApplication(this.owner, this.element, UUID.randomUUID(), this.gaugeUnits, this.isFromAttack, this.isAura);
+
+		copy.currentGauge = this.currentGauge;
+		copy.appliedAt = this.appliedAt;	
+
+		return copy;
 	}
 
 	/**

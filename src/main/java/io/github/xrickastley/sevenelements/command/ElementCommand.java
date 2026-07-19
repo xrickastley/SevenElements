@@ -179,7 +179,7 @@ public class ElementCommand {
 
 		final ElementComponent component = ElementComponent.KEY.get(target);
 		final ElementalApplication application = ElementalApplication.create(target, element, gaugeUnits, fromAttack);
-		final List<ElementalReaction> reactions = component.addElementalApplication(application, InternalCooldownContext.ofNone());
+		final List<ElementalReaction> reactions = component.addElementalApplication(application.copy(), InternalCooldownContext.ofNone());
 
 		return reactions.isEmpty()
 			? CommandUtils.sendFeedback(context, Text.translatable("commands.element.apply", application.getText(), entity.getDisplayName()), true)
@@ -196,8 +196,7 @@ public class ElementCommand {
 		final int removedElements = component
 			.getAppliedElements()
 			.stream()
-			.map(Functions.compose(ElementalApplication::getElement, component::getElementHolder))
-			.peek(Functions.withArgument(ElementHolder::setElementalApplication, null))
+			.peek(Functions.composeConsumer(ElementalApplication::getElement, component::clearElementalApplication))
 			// Apparently Stream#count can choose to NOT traverse the Stream elements.
 			.collect(Collectors.summingInt(h -> 1));
 

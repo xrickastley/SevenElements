@@ -12,7 +12,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import org.jetbrains.annotations.ApiStatus;
@@ -23,10 +22,7 @@ import io.github.xrickastley.sevenelements.element.ElementHolder;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
-import io.github.xrickastley.sevenelements.element.reaction.AbstractBurningElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
-import io.github.xrickastley.sevenelements.element.reaction.FrozenElementalReaction;
-import io.github.xrickastley.sevenelements.element.reaction.QuickenElementalReaction;
 import io.github.xrickastley.sevenelements.events.ElementEvents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
@@ -38,7 +34,6 @@ import io.github.xrickastley.sevenelements.util.Array;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.ImmutablePair;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
-
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -77,7 +72,8 @@ public final class ElementComponentImpl implements ElementComponent {
 		this.owner = owner;
 		this.freezeDecayHandler = new FreezeDecayHandler();
 
-		for (final Element element : Element.values()) elementHolders.put(element, ElementHolder.of(owner, element));
+		for (final Element element : Element.values()) 
+			elementHolders.put(element, ElementHolder.of(owner, element));
 	}
 
 	@ApiStatus.Internal
@@ -120,6 +116,7 @@ public final class ElementComponentImpl implements ElementComponent {
 		return this.electroChargedOrigin;
 	}
 
+	@Override
 	public @Nullable LivingEntity getBurningOrigin() {
 		return this.burningOrigin;
 	}
@@ -219,10 +216,31 @@ public final class ElementComponentImpl implements ElementComponent {
 	}
 
 	@Override
+	public boolean addElementalApplicationDirect(ElementalApplication application) {
+		application = application.asAuraElement();
+
+		if (
+			application.getOwner().getWorld().isClient 
+			|| !application.getOwner().getWorld().getGameRules().getBoolean(SevenElementsGameRules.DO_ELEMENTS)
+			|| application.isEmpty()
+		) return false;
+
+		final ElementHolder holder = this.getElementHolder(application.getElement());
+
+		if (holder.hasElementalApplication())
+			holder.getElementalApplication().reapply(application);
+		else
+			holder.setElementalApplication(application);
+		
+		return true;
+	}
+
+	@Override
 	public Array<ElementalApplication> getAppliedElements() {
 		return new Array<>(
 			elementHolders
-				.values().stream()
+				.values()
+				.stream()
 				.map(ElementHolder::getElementalApplication)
 				.filter(application -> application != null && !application.isEmpty())
 		);
@@ -349,32 +367,38 @@ public final class ElementComponentImpl implements ElementComponent {
 	public Optional<Integer> getHighestElementPriority() {
 		return this
 			.getAppliedElements()
-			.sortElements((a, b) -> a.getElement().getPriority() - b.getElement().getPriority())
-			.findFirst()
-			.map(application -> application.getElement().getPriority());
+			.stream()
+			.max(Element.PriorityFunction.createComparator())
+			.map(ElementalApplication::getElementPriority);
 	}
 
+	@Override
 	public Array<ElementalApplication> getPrioritizedElements() {
 		final Optional<Integer> priority = this.getHighestElementPriority();
 
 		return priority
 			.map(integer -> new Array<>(
 				this.getAppliedElements()
-					.filter(application -> !application.isEmpty() && application.getElement().getPriority() == integer)
+					.filter(application -> !application.isEmpty() && application.getElementPriority() == integer)
 			))
 			.orElseGet(Array::new);
 	}
 
-	private Stream<ElementalReaction> getTriggerableReactions(int priority, ElementalApplication triggeringElement) {
-		final Array<Element> validElements = this.getAppliedElements()
-			.filter(application -> application.getElement().getPriority() == priority)
+	private Stream<ElementalReaction> getTriggerableReactions(ElementalApplication triggeringElement) {
+		final Optional<Integer> optionalPriority = this.getHighestElementPriority();
+
+		if (optionalPriority.isEmpty()) 
+			return Stream.empty();
+
+		final int priority = optionalPriority.get();
+		final Array<Element> validElements = this.getPrioritizedElements()
 			.map(ElementalApplication::getElement);
 
 		return SevenElementsRegistries.ELEMENTAL_REACTION
 			.streamEntries()
 			.map(Reference::value)
-			.filter(reaction -> reaction.isTriggerable(owner) && reaction.hasAnyElement(validElements) && reaction.getHighestElementPriority() == priority)
-			.sorted(Comparator.comparing(reaction -> reaction.getPriority(triggeringElement)));
+			.filter(reaction -> reaction.isTriggerable(owner) && reaction.hasAnyElement(validElements) && reaction.getHighestElementPriority(this.owner) == priority)
+			.sorted(Comparator.comparingInt(reaction -> reaction.getPriority(triggeringElement)));
 	}
 
 	/**
@@ -399,16 +423,8 @@ public final class ElementComponentImpl implements ElementComponent {
 	private boolean attemptReapply(ElementalApplication application) {
 		final ElementalApplication currentApplication = this.getElementalApplication(application.getElement());
 
-		if (QuickenElementalReaction.mixin$preventReapplication(application, this)) return false;
-
 		if (currentApplication != null && !currentApplication.isEmpty() && application.getElement().canBeAura()) {
-			Optional<Integer> priority = this.getHighestElementPriority();
-
-			if (priority.isEmpty() || priority.get() == currentApplication.getElement().getPriority()) {
-				currentApplication.reapply(application);
-			} else {
-				AbstractBurningElementalReaction.mixin$forceReapplyDendroWhenBurning(this, application);
-			}
+			currentApplication.reapply(application);
 
 			return true;
 		} else return false;
@@ -463,14 +479,12 @@ public final class ElementComponentImpl implements ElementComponent {
 	 * @param origin The origin of the {@link ElementalApplication}.
 	 */
 	private Set<ElementalReaction> triggerReactions(ElementalApplication application, @Nullable LivingEntity origin) {
-		final Optional<Integer> optionalPriority = this.getHighestElementPriority();
+		// final Optional<Integer> optionalPriority = this.getHighestElementPriority();
 		final ElementHolder holder = this.getElementHolder(application.getElement());
 
-		// At least one element must be applied for a priority to exist; no priority, no applied element.
-		if (optionalPriority.isEmpty()) {
-			if (!holder.getElement().canBeAura()) 
-				holder.setElementalApplication(null);
-			else
+		// No element? Apply it as an Elemental Aura.
+		if (this.getAppliedElements().isEmpty()) {
+			if (holder.getElement().canBeAura())
 				holder.setElementalApplication(application.asAuraElement());
 
 			return Collections.emptySet();
@@ -478,14 +492,9 @@ public final class ElementComponentImpl implements ElementComponent {
 
 		holder.setElementalApplication(application);
 
-		int priority = Math.min(optionalPriority.get(), application.getElement().getPriority());
-
 		Optional<ElementalReaction> optional = this
-			.getTriggerableReactions(priority, application)
-			.filter(reaction -> reaction.hasElement(application.getElement()))
+			.getTriggerableReactions(application)
 			.findFirst();
-
-		optional = AbstractBurningElementalReaction.mixin$changeReaction(optional, this, application);
 
 		boolean applyElementAsAura = true;
 		final Set<ElementalReaction> triggeredReactions = new LinkedHashSet<>();
@@ -494,6 +503,7 @@ public final class ElementComponentImpl implements ElementComponent {
 			final ElementalReaction reaction = optional.get();
 
 			reaction.trigger(owner, origin);
+
 			applyElementAsAura = applyElementAsAura && reaction.shouldApplyResultAsAura();
 
 			triggeredReactions.add(reaction);
@@ -501,36 +511,22 @@ public final class ElementComponentImpl implements ElementComponent {
 			if (reaction.shouldEndReactionTrigger()) break;
 
 			optional = this
-				.getTriggerableReactions(priority, application)
-				.filter(r -> FrozenElementalReaction.mixin$modifySwirlReactions(AbstractBurningElementalReaction.mixin$onlyAllowPyroReactions(triggeredReactions.stream().noneMatch(r2 -> r2.idEquals(r)), this, r), this, r))
-				.filter(Predicate.not(reaction::preventsReaction))
+				.getTriggerableReactions(application)
+				.filter(r -> !triggeredReactions.contains(r) && !reaction.preventsReaction(r))
 				.findFirst();
-
-			if (optional.isEmpty() && !reaction.shouldPreventPriorityUpgrade()) {
-				final int newPriority = this.getHighestElementPriority().orElse(-1);
-
-				if (newPriority == -1 || newPriority >= priority) break;
-
-				priority = newPriority;
-				optional = this
-					.getTriggerableReactions(priority, application)
-					.filter(r -> FrozenElementalReaction.mixin$modifySwirlReactions(AbstractBurningElementalReaction.mixin$onlyAllowPyroReactions(triggeredReactions.stream().noneMatch(r2 -> r2.idEquals(r)), this, r), this, r))
-					.findFirst();
-			}
 		}
 
 		final Optional<ElementalReaction> firstReaction = triggeredReactions.stream().findFirst();
 
 		firstReaction.ifPresent(elementalReaction -> this.lastReaction = new Pair<>(elementalReaction, this.owner.getWorld().getTime()));
 
-		final boolean cantBeAura = !holder.getElement().canBeAura();
+		final boolean canBeAura = holder.getElement().canBeAura();
 		final boolean hasTriggeredReactions = !triggeredReactions.isEmpty();
-		final boolean hasHigherPriority = this.getHighestElementPriority().orElse(Integer.MIN_VALUE) < application.getElement().getPriority();
 
-		if (cantBeAura || (hasTriggeredReactions && !applyElementAsAura) || AbstractBurningElementalReaction.mixin$allowDendroPassthrough(hasHigherPriority, this, application)) {
-			holder.setElementalApplication(null);
-		} else {
+		if (canBeAura && (!hasTriggeredReactions || applyElementAsAura)) {
 			holder.setElementalApplication(application.asAuraElement());
+		} else {
+			holder.setElementalApplication(null);
 		}
 
 		return triggeredReactions;

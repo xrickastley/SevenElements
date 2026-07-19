@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import org.ladysnake.cca.api.v3.component.ComponentKey;
 import org.ladysnake.cca.api.v3.component.ComponentRegistry;
@@ -66,6 +67,7 @@ public sealed interface ElementComponent
 
 	public LivingEntity getOwner();
 
+	@ApiStatus.Internal
 	public ElementHolder getElementHolder(Element element);
 
 	public Pair<ElementalReaction, Long> getLastReaction();
@@ -153,27 +155,40 @@ public sealed interface ElementComponent
 	/**
 	 * Checks if the element can be applied.
 	 * @param element The element to check.
-	 * @param icdContext The {@link InternalCooldownContext} of the Element to be applied.
+	 * @param internalCooldown The {@link InternalCooldownContext} of the Element to be applied.
 	 */
-	default boolean canApplyElement(Element element, InternalCooldownContext icdContext) {
-		return this.canApplyElement(element, icdContext, false);
+	default boolean canApplyElement(Element element, InternalCooldownContext internalCooldown) {
+		return this.canApplyElement(element, internalCooldown, false);
 	}
 
 	/**
 	 * Checks if the element can be applied.
 	 * @param element The element to check.
-	 * @param icdContext The {@link InternalCooldownContext} of the Element to be applied.
+	 * @param internalCooldown The {@link InternalCooldownContext} of the Element to be applied.
 	 * @param handleICD Whether the ICD should be handled. This will register a "hit" to the gauge sequence.
 	 */
-	public boolean canApplyElement(Element element, InternalCooldownContext icdContext, boolean handleICD);
+	public boolean canApplyElement(Element element, InternalCooldownContext internalCooldown, boolean handleICD);
 
-	default List<ElementalReaction> addElementalApplication(Element element, InternalCooldownContext icdContext, double gaugeUnits) {
-		final boolean isAura = this.getAppliedElements().isEmpty();
-
-		return this.addElementalApplication(ElementalApplication.create(this.getOwner(), element, gaugeUnits, isAura), icdContext);
+	default List<ElementalReaction> addElementalApplication(Element element, InternalCooldownContext internalCooldown, double gaugeUnits) {
+		return this.addElementalApplication(ElementalApplication.create(this.getOwner(), element, gaugeUnits, true), internalCooldown);
 	}
 
-	public List<ElementalReaction> addElementalApplication(ElementalApplication application, InternalCooldownContext icdContext);
+	public List<ElementalReaction> addElementalApplication(ElementalApplication application, InternalCooldownContext internalCooldown);
+
+	/**
+	 * Adds an elemental application, directly.
+	 * 
+	 * <p>This will <b>not</b> attempt to trigger reactions. Instead, it will create an aura
+	 * element from the provided {@code application} and apply it. If an existing elemental 
+	 * application exists, it will be reapplied instead.
+	 * 
+	 * <p>Use this method over {@link #addElementalApplication} <b>if</b> the elemental application
+	 * in question is being applied as a result of an elemental reaction.
+	 * 
+	 * @param application The elemental application to add.
+	 * @return Whether the elemental application was applied.
+	 */
+	public boolean addElementalApplicationDirect(ElementalApplication application);
 
 	/**
 	 * Checks if this entity has a specified Elemental Application with the provided {@code element}.
@@ -214,6 +229,20 @@ public sealed interface ElementComponent
 	}
 
 	/**
+	 * Clears an element  from the entity.
+	 * @param element The element of the elemental application to clear from the entity.
+	 * @return Whether an existing elemental application was cleared.
+	 */
+	default boolean clearElementalApplication(Element element) {
+		final boolean hadElement = this.hasElementalApplication(element);
+
+		this.getElementHolder(element)
+			.setElementalApplication(null);
+
+		return hadElement;
+	}
+
+	/**
 	 * Gets all currently applied elements as a {@link Array}.
 	 */
 	public Array<ElementalApplication> getAppliedElements();
@@ -228,7 +257,7 @@ public sealed interface ElementComponent
 	public List<ElementalReaction> applyFromDamageSource(final ElementalDamageSource source);
 
 	/**
-	 * Gets the lowest {@code priority} value from the currently applied Elements
+	 * Gets the highest {@code priority} value from the currently applied Elements
 	 * as an {@link Optional}.
 	 *
 	 * <p>If the {@code Optional} has no value, this means that there are no Elements

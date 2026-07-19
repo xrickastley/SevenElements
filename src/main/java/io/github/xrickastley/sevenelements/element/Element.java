@@ -5,7 +5,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 import org.jetbrains.annotations.NotNull;
@@ -53,7 +55,7 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/pyro.png"))
 			.damageColor(Colors.PYRO)
-			.priority(2)
+			.priority(PriorityFunction.BASE)
 			.decayInheritance(false)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.FLAME, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.025, 2))
 	),
@@ -62,7 +64,7 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/hydro.png"))
 			.damageColor(Colors.HYDRO)
-			.priority(2)
+			.priority(PriorityFunction.HYDRO)
 			.tick(TickFunction.ELECTRO_CHARGED)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.FALLING_WATER, new Vec3d(0, 0.75, 0), new Vec3d(0.25, 0.25, 0.25), 0.025, 2))
 	),
@@ -71,7 +73,7 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/anemo.png"))
 			.damageColor(Colors.ANEMO)
-			.priority(2)
+			.priority(PriorityFunction.BASE)
 			.canBeAura(false)
 	),
 	ELECTRO(
@@ -79,7 +81,7 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/electro.png"))
 			.damageColor(Colors.ELECTRO)
-			.priority(2)
+			.priority(PriorityFunction.BASE)
 			.tick(TickFunction.ELECTRO_CHARGED)
 	),
 	DENDRO(
@@ -87,7 +89,7 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/dendro.png"))
 			.damageColor(Colors.DENDRO)
-			.priority(2)
+			.priority(PriorityFunction.BASE)
 			.decayRate(DecayFunction.CONSUMED_BY_BURNING)
 			.particleRenderer(new ParticleRenderer(SevenElementsParticleTypes.TINTED_LEAVES, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.01, 2, "{color: [0, 1, 0, 1]}"))
 	),
@@ -96,7 +98,7 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/cryo.png"))
 			.damageColor(Colors.CRYO)
-			.priority(2)
+			.priority(PriorityFunction.BASE)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.SNOWFLAKE, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.01, 2))
 	),
 	GEO(
@@ -104,7 +106,7 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/geo.png"))
 			.damageColor(Colors.GEO)
-			.priority(2)
+			.priority(PriorityFunction.BASE)
 			.canBeAura(false)
 	),
 	FREEZE(
@@ -112,7 +114,7 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/cryo.png"))
 			.damageColor(Color.fromRGBAHex("#b4ffff"))
-			.priority(2)
+			.priority(PriorityFunction.FREEZE)
 			.duration(DurationFunction.FREEZE)
 			.bypassesCooldown(true)
 			.decayInheritance(false)
@@ -123,7 +125,7 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/pyro.png"))
 			.damageColor(Colors.PYRO)
-			.priority(1)
+			.priority(PriorityFunction.SPECIAL_AURA)
 			.decayRate(DecayFunction.NONE)
 			.bypassesCooldown(true)
 			.hasAuraTax(false)
@@ -135,7 +137,7 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/dendro.png"))
 			.damageColor(Color.fromRGBAHex("#01e858"))
-			.priority(2)
+			.priority(PriorityFunction.SPECIAL_AURA)
 			.duration(DurationFunction.QUICKEN)
 			.decayRate(DecayFunction.CONSUMED_BY_BURNING)
 			.bypassesCooldown(true)
@@ -188,7 +190,7 @@ public enum Element {
 		return settings.damageColor;
 	}
 
-	public int getPriority() {
+	public PriorityFunction getPriorityFunction() {
 		return this.settings.priority;
 	}
 
@@ -264,7 +266,7 @@ public enum Element {
 	private static class ElementSettings {
 		private Identifier texture;
 		private Color damageColor;
-		private int priority;
+		private PriorityFunction priority = PriorityFunction.NONE;
 		private DurationFunction duration = DurationFunction.BASE;
 		private @Nullable DecayFunction decayRate = null;
 		private boolean canBeAura = true;
@@ -307,22 +309,22 @@ public enum Element {
 		}
 
 		/**
-		 * Controls the priority of this element over the others.
+		 * Sets the priority function of this element.
 		 *
-		 * <p>An element's <b>priority</b> dictates when it can be applied, reapplied, reacted
-		 * with or when it is rendered on top of the entity. Element priority uses natural
-		 * ordering, also known as ascending order or "least to greatest".
+		 * <p>An element's <b>priority</b> dictates when it can be reacted with or when it is 
+		 * rendered on top of the entity. Element priority uses reverse ordering, also known as 
+		 * descending order or "greatest to least".
 		 *
 		 * <p>For more information, you may refer to the methods that use Element priority.
 		 *
-		 * @param priority The priority of this element.
+		 * @param priorityFunction The priority of this element.
 		 * 
 		 * @see ElementComponent#getPrioritizedElements() ElementComponent#getPrioritizedElements
 		 * @see ElementComponentImpl#triggerReactions(ElementalApplication, net.minecraft.entity.LivingEntity) ElementComponentImpl#triggerReactions
 		 * @see ElementComponentImpl#attemptReapply(ElementalApplication) ElementComponentImpl#attemptReapply
 		 */
-		public ElementSettings priority(int priority) {
-			this.priority = priority;
+		public ElementSettings priority(@NotNull PriorityFunction priorityFunction) {
+			this.priority = priorityFunction;
 
 			return this;
 		}
@@ -447,6 +449,74 @@ public enum Element {
 		}
 	}
 
+	public static final class PriorityFunction {
+		public static final PriorityFunction NONE = PriorityFunction.constant(0);
+		public static final PriorityFunction BASE = PriorityFunction.constant(1);
+		public static final PriorityFunction HYDRO = PriorityFunction.mapped(application ->
+			application != null && ElementComponent.KEY.get(application.getOwner()).hasElementalApplication(Element.FREEZE)
+				? PriorityFunction.FREEZE
+				: PriorityFunction.BASE
+		);
+		public static final PriorityFunction FREEZE = PriorityFunction.constant(2);
+		public static final PriorityFunction SPECIAL_AURA = PriorityFunction.renderOnly(PriorityFunction.BASE, 2);
+
+		private final Function<@Nullable ElementalApplication, Integer> priorityFn;
+		private final Function<@Nullable ElementalApplication, Integer> renderPriorityFn;
+		
+		private PriorityFunction(Function<@Nullable ElementalApplication, Integer> priorityFn) {
+			this(priorityFn, priorityFn);
+		}
+
+		private PriorityFunction(Function<@Nullable ElementalApplication, Integer> priorityFn, Function<@Nullable ElementalApplication, Integer> renderPriorityFn) {
+			this.priorityFn = priorityFn;
+			this.renderPriorityFn = renderPriorityFn;
+		}
+
+		private static PriorityFunction constant(final int value) {
+			return new PriorityFunction(a -> value);
+		}
+
+		private static PriorityFunction mapped(final Function<@Nullable ElementalApplication, PriorityFunction> mapper) {
+			return new PriorityFunction(a -> mapper.apply(a).getPriority(a), a -> mapper.apply(a).getRenderPriority(a));
+		}
+
+		private static PriorityFunction renderOnly(final PriorityFunction base, final int value) {
+			return PriorityFunction.renderOnly(base, a -> value);
+		}
+
+		private static PriorityFunction renderOnly(final PriorityFunction base, Function<@Nullable ElementalApplication, Integer> renderPriorityFn) {
+			return new PriorityFunction(base.priorityFn, renderPriorityFn);
+		}
+
+		/**
+		 * Creates a comparator for {@code Element} instances, comparing them in <b>reverse
+		 * order</b>, the natural ordering for element priority.
+		 * 
+		 * @param component The element component to use in creating the comparator.
+		 */
+		public static Comparator<ElementalApplication> createComparator() {
+			return Comparator.comparingInt(ElementalApplication::getElementPriority).reversed();
+		}
+
+		/**
+		 * Creates a comparator for {@code Element} instances, comparing them in <b>reverse
+		 * order</b>, the natural ordering for element priority.
+		 * 
+		 * @param component The element component to use in creating the comparator.
+		 */
+		public static Comparator<Element> createComparator(final ElementComponent component) {
+			return (a, b) -> b.getPriorityFunction().getPriority(component.getElementalApplication(b)) - a.getPriorityFunction().getPriority(component.getElementalApplication(a));
+		}
+
+		public final int getPriority(ElementalApplication application) {
+			return priorityFn.apply(application);
+		}
+
+		public final int getRenderPriority(ElementalApplication application) {
+			return renderPriorityFn.apply(application);
+		}
+	}
+
 	@FunctionalInterface
 	public static interface DurationFunction {
 		public static final DurationFunction BASE = application -> 2.5 * application.getGaugeUnits() + 7;
@@ -469,8 +539,6 @@ public enum Element {
 		 * @param application The elemental application to get the decay rate of.
 		 */
 		default double getDecayRate(ElementalApplication application) {
-			// SevenElements.sublogger().info("Element ({}) - Total Duration: {} | Initial Gauge: {}", application.getElement(), this.getTotalDuration(application), application.getInitialGauge());
-
 			return this.getTotalDuration(application) / application.getInitialGauge();
 		}
 	}
@@ -511,16 +579,11 @@ public enum Element {
 			final LivingEntity owner = application.getOwner();
 			final ElementComponent component = ElementComponent.KEY.get(owner);
 
+			if (!component.hasElementalApplication(Element.DENDRO) && !component.hasElementalApplication(Element.QUICKEN))
+				component.clearElementalApplication(Element.BURNING);
+
 			if (owner.getWorld().isClient || !component.hasElementalApplication(Element.BURNING) || component.isBurningOnCD())
 				return;
-
-			if (!component.hasElementalApplication(Element.DENDRO) && !component.hasElementalApplication(Element.QUICKEN)) {
-				component
-					.getElementHolder(Element.BURNING)
-					.setElementalApplication(null);
-
-				return;
-			}
 
 			for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(owner, 1, t -> !ElementComponent.KEY.get(t).isBurningOnCD())) {
 				final float damage = ElementalReactions.BURNING.getReactionStrength(component.getBurningOrigin(), owner.getWorld());

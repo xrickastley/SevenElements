@@ -96,7 +96,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 			elementArray.addAll(
 				component
 					.getAppliedElements()
-					.filter(application -> application.getElement().getPriority() == priority.get())
+					.filter(a -> a.getElement().getPriorityFunction().getRenderPriority(a) == priority.get())
 					.map(a -> ElementEntry.of(a, tickDelta))
 			);
 		}
@@ -140,9 +140,9 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		if (!entity.isAlive()) return;
 
 		final ElementComponent component = ElementComponent.KEY.get(entity);
-		final ArrayList<ElementalApplication> appliedElements = new ArrayList<>(component
-			.getAppliedElements()
-			.sortElements((a, b) -> a.getElement().getPriority() - b.getElement().getPriority()));
+		final List<ElementalApplication> appliedElements = new ArrayList<>(component.getAppliedElements());
+
+		appliedElements.sort((a, b) -> b.getElement().getPriorityFunction().getRenderPriority(b) - a.getElement().getPriorityFunction().getRenderPriority(a));
 
 		final int elementCount = appliedElements.size();
 		final Iterator<ElementalApplication> aeIterator = appliedElements.iterator();
