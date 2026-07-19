@@ -107,6 +107,9 @@ public final class SpecialEffectsRenderer implements PayloadHandler<ShowElectroC
 	}
 
 	public void tick(ClientWorld world) {
+		if (!world.getTickManager().shouldTick())
+			return;
+
 		this.entries.removeIf(Entry::shouldRemove);
 		this.entries.forEach(Entry::tick);
 
