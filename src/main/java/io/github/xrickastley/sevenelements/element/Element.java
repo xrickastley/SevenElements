@@ -10,7 +10,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -141,6 +143,7 @@ public enum Element {
 			.priority(PriorityFunction.SPECIAL_AURA)
 			.duration(DurationFunction.QUICKEN)
 			.decayRate(DecayFunction.CONSUMED_BY_BURNING)
+			.refreshMode(RefreshMode.GREATER)
 			.bypassesCooldown(true)
 			.link(new Link(Element.DENDRO))
 	);
@@ -157,6 +160,14 @@ public enum Element {
 		} catch (IllegalArgumentException e) {
 			return DataResult.error(() -> "Not a valid Element: " + element + " " + e.getMessage());
 		}
+	}
+
+	@ApiStatus.Internal
+	static Stream<Element> getLinkedElementsFor(ElementalApplication application, boolean isGaugeDecay) {
+		return application.getElement().linkedElements
+			.stream()
+			.filter(link -> !isGaugeDecay || link.linkDecay.test(application))
+			.map(link -> link.linkToElement);
 	}
 
 	private Element(Identifier id, ElementSettings settings) {
@@ -211,6 +222,10 @@ public enum Element {
 		return this.settings.tickFunction;
 	}
 
+	public RefreshMode getRefreshMode() {
+		return settings.refreshMode;
+	}
+
 	public boolean hasDecayInheritance() {
 		return settings.decayInheritance;
 	}
@@ -247,20 +262,6 @@ public enum Element {
 		this.settings.particleRenderer.render(entity);
 	}
 
-	void reduceLinkedElements(double reduction, ElementalApplication application, boolean isGaugeDecay) {
-		final ElementComponent component = ElementComponent.KEY.get(application.getOwner());
-
-		if (component == null) return;
-
-		for (final Link link : application.getElement().linkedElements) {
-			if (!component.hasElementalApplication(link.linkToElement)) continue;
-
-			if (isGaugeDecay && !link.linkDecay.test(application)) continue;
-
-			component.getElementalApplication(link.linkToElement).reduceGauge(reduction, false);
-		}
-	}
-
 	/**
 	 * A class used in creating data for Elements, instead of multiple overloaded constructors.
 	 */
@@ -270,6 +271,7 @@ public enum Element {
 		private PriorityFunction priority = PriorityFunction.NONE;
 		private DurationFunction duration = DurationFunction.BASE;
 		private @Nullable DecayFunction decayRate = null;
+		private RefreshMode refreshMode = RefreshMode.STANDARD;
 		private boolean canBeAura = true;
 		private boolean decayInheritance = true;
 		private boolean bypassesCooldown = false;
@@ -354,6 +356,17 @@ public enum Element {
 		 */
 		public ElementSettings decayRate(@NotNull DecayFunction decayFunction) {
 			this.decayRate = decayFunction;
+
+			return this;
+		}
+
+		/**
+		 * Sets the mode controlling how this element is refreshed.
+		 *
+		 * @param refreshMode The refresh mode of the element.
+		 */
+		public ElementSettings refreshMode(@NotNull RefreshMode refreshMode) {
+			this.refreshMode = refreshMode;
 
 			return this;
 		}
@@ -609,6 +622,48 @@ public enum Element {
 		};
 
 		public void tick(ElementalApplication application);
+	}
+
+	public static enum RefreshMode {
+		STANDARD {
+			@Override
+			public double refreshGaugeUnits(double current, double reapplied) {
+				return Math.max(current, reapplied);
+			}
+
+			@Override
+			public double refreshCurrentGauge(ElementalApplication current, ElementalApplication reapplied) {
+				return current.getInitialGauge();
+			}
+		},
+		GREATER {
+			@Override
+			public double refreshGaugeUnits(double current, double reapplied) {
+				return Math.max(current, reapplied);
+			}
+
+			@Override
+			public double refreshCurrentGauge(ElementalApplication current, ElementalApplication reapplied) {
+				return current.getGaugeUnits() >= reapplied.getGaugeUnits()
+					? current.getInitialGauge()
+					: current.getCurrentGauge();
+			}
+		},
+		OVERRIDE {
+			@Override
+			public double refreshGaugeUnits(double current, double reapplied) {
+				return reapplied;
+			}
+
+			@Override
+			public double refreshCurrentGauge(ElementalApplication current, ElementalApplication reapplied) {
+				return reapplied.getCurrentGauge();
+			}
+		};
+
+		public abstract double refreshGaugeUnits(double current, double reapplied);
+
+		public abstract double refreshCurrentGauge(ElementalApplication current, ElementalApplication reapplied);
 	}
 
 	private static record Link(Element linkToElement, Predicate<ElementalApplication> linkDecay) {

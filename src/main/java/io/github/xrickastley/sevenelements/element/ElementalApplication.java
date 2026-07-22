@@ -21,7 +21,6 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
-import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.MathHelper;
 
 /**
@@ -275,14 +274,20 @@ public final class ElementalApplication {
 		return this.reduceGauge(gaugeUnits, false);
 	}
 
-	@ApiStatus.Internal
-	final double reduceGauge(double gaugeUnits, boolean isGaugeDecay) {
+	private final double reduceGauge(double gaugeUnits, boolean isGaugeDecay) {
 		final double previousValue = this.currentGauge;
 
 		this.currentGauge = Math.max(this.currentGauge - gaugeUnits, 0);
-		this.element.reduceLinkedElements(previousValue - this.currentGauge, this, isGaugeDecay);
 
-		return previousValue - this.currentGauge;
+		final double diff = previousValue - this.currentGauge;
+		final ElementComponent component = ElementComponent.KEY.get(this.owner);
+
+		Element.getLinkedElementsFor(this, isGaugeDecay)
+			.map(component::getElementalApplication)
+			.filter(Objects::nonNull)
+			.forEach(application -> application.currentGauge = Math.max(application.currentGauge - diff, 0));
+
+		return diff;
 	}
 
 	public final void tick() {
@@ -298,7 +303,7 @@ public final class ElementalApplication {
 	 * @param gaugeUnits The amount of Elemental Gauge Units to reapply.
 	 */
 	public final void reapply(Element element, double gaugeUnits) {
-		reapply(ElementalApplication.create(this.owner, element, gaugeUnits));
+		this.reapply(ElementalApplication.create(this.owner, element, gaugeUnits));
 	}
 
 	/**
@@ -306,11 +311,13 @@ public final class ElementalApplication {
 	 * @param application The elemental application to reapply using this application.
 	 */
 	public final void reapply(ElementalApplication application) {
-		if (application.element != this.element) throw new ElementalApplicationOperationException(Operation.REAPPLICATION_INVALID_ELEMENT, this, application);
+		if (application.element != this.element) 
+			throw new ElementalApplicationOperationException(Operation.REAPPLICATION_INVALID_ELEMENT, this, application);
 
-		// The current gauge, handled by currentGauge, is always the most of both applications.
-		this.gaugeUnits = Math.max(this.gaugeUnits, application.gaugeUnits);
-		this.currentGauge = this.getInitialGauge();
+		final Element.RefreshMode refreshMode = this.element.getRefreshMode();
+
+		this.gaugeUnits = refreshMode.refreshGaugeUnits(this.gaugeUnits, application.gaugeUnits);
+		this.currentGauge = refreshMode.refreshCurrentGauge(this, application);
 
 		ElementEvents.REAPPLIED.invoker().onElementReapplied(this.element, this);
 
@@ -367,22 +374,15 @@ public final class ElementalApplication {
 	public final void updateData(NbtCompound compound, long syncedAt) {
 		final ElementalApplication application = ElementalApplication.readData(owner, compound, syncedAt);
 
-		if (!application.uuid.equals(this.uuid)) throw new ElementalApplicationOperationException(Operation.INVALID_UUID_VALUES, this, application);
+		if (!application.uuid.equals(this.uuid))
+			throw new ElementalApplicationOperationException(Operation.INVALID_UUID_VALUES, this, application);
 
-		if (application.element != this.element) throw new ElementalApplicationOperationException(Operation.REAPPLICATION_INVALID_ELEMENT, this, application);
+		if (application.element != this.element)
+			throw new ElementalApplicationOperationException(Operation.REAPPLICATION_INVALID_ELEMENT, this, application);
 
 		this.currentGauge = application.currentGauge;
 		this.gaugeUnits = application.gaugeUnits;
 		this.appliedAt = application.appliedAt;
-	}
-
-	public static enum Type {
-		// Has a specified amount of Gauge Units that decay over time.
-		GAUGE_UNIT,
-		// Has a specified amount of Gauge Units that are removed after DURATION.
-		DURATION;
-
-		public static final Codec<Type> CODEC = Codecs.NON_EMPTY_STRING.xmap(Type::valueOf, Type::toString);
 	}
 
 	public static sealed class Builder permits ImmutableBuilder {
