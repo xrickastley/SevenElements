@@ -41,6 +41,14 @@ loom {
 	accessWidenerPath = file("src/main/resources/seven-elements.accesswidener")
 }
 
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "${archivesBaseName}-test"
+		eula = true
+	}
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
