@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -89,7 +90,11 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		} else {
 			if (component.getAppliedElements().isEmpty()) return;
 
-			final Optional<Integer> priority = component.getHighestElementPriority();
+			final Optional<Integer> priority = component
+				.getAppliedElements()
+				.stream()
+				.map(a -> a.getElement().getPriorityFunction().getRenderPriority(a))
+				.max(Comparator.naturalOrder());
 
 			if (priority.isEmpty()) return;
 
