@@ -7,6 +7,7 @@ import com.mojang.serialization.DataResult;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -452,11 +453,11 @@ public enum Element {
 	public static final class PriorityFunction {
 		public static final PriorityFunction NONE = PriorityFunction.constant(0);
 		public static final PriorityFunction BASE = PriorityFunction.constant(1);
-		public static final PriorityFunction HYDRO = PriorityFunction.mapped(application ->
-			application != null && ElementComponent.KEY.get(application.getOwner()).hasElementalApplication(Element.FREEZE)
+		public static final PriorityFunction HYDRO = PriorityFunction.mapped(application -> {
+			return application != null && Optional.ofNullable(ElementComponent.KEY.get(application.getOwner()).getElementalApplication(Element.FREEZE)).map(ElementalApplication::getAppliedAt).orElse(-1L) <= application.getAppliedAt()
 				? PriorityFunction.FREEZE
-				: PriorityFunction.BASE
-		);
+				: PriorityFunction.BASE;
+		});
 		public static final PriorityFunction FREEZE = PriorityFunction.constant(2);
 		public static final PriorityFunction SPECIAL_AURA = PriorityFunction.renderOnly(PriorityFunction.BASE, 2);
 
