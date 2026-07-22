@@ -384,20 +384,14 @@ public final class ElementComponentImpl implements ElementComponent {
 			.orElseGet(Array::new);
 	}
 
-	private Stream<ElementalReaction> getTriggerableReactions(ElementalApplication triggeringElement) {
-		final Optional<Integer> optionalPriority = this.getHighestElementPriority();
-
-		if (optionalPriority.isEmpty()) 
-			return Stream.empty();
-
-		final int priority = optionalPriority.get();
+	private Stream<ElementalReaction> getTriggerableReactions(int priority, ElementalApplication triggeringElement) {
 		final Array<Element> validElements = this.getPrioritizedElements()
 			.map(ElementalApplication::getElement);
 
 		return SevenElementsRegistries.ELEMENTAL_REACTION
 			.streamEntries()
 			.map(Reference::value)
-			.filter(reaction -> reaction.isTriggerable(owner) && reaction.hasAnyElement(validElements) && reaction.getHighestElementPriority(this.owner) == priority)
+			.filter(reaction -> reaction.isTriggerable(owner) && reaction.hasAnyElement(validElements) && reaction.getHighestElementPriority(this.owner) >= priority)
 			.sorted(Comparator.comparingInt(reaction -> reaction.getPriority(triggeringElement)));
 	}
 
@@ -436,7 +430,7 @@ public final class ElementComponentImpl implements ElementComponent {
 	 * <p>Elemental Reactions adhere to the rules of Element priority, where only triggerable
 	 * reactions containing elements with the highest priority are considered.
 	 *
-	 * <p><h3>Triggering a Reaction</h3>
+	 * <h3>Triggering a Reaction</h3>
 	 *
 	 * When an element is already applied to this entity and another element is applied, an
 	 * Elemental Reaction may be triggered.
@@ -451,19 +445,15 @@ public final class ElementComponentImpl implements ElementComponent {
 	 *
 	 * <h3>Triggering Multiple Reactions</h3>
 	 *
-	 * After a reaction is triggered, so long as the currently applied element still contains
-	 * leftover Gauge Units, an attempt to find another reaction that can be triggered is made.
-	 * If a reaction is found, it is then triggered and the cycle repeats.
+	 * After a reaction is triggered, an attempt to find another reaction that can be triggered is
+	 * made. If a triggerable reaction is found, it is then triggered and the cycle repeats.
 	 *
-	 * <p><h3>Priority Upgrade</h3>
+	 * <h3>Priority Upgrade</h3>
 	 *
-	 * If no reactions can be triggered, an attempt to upgrade the priority is made first, so
-	 * long as the previous reaction allows it, where the newer priority must be greater than the
-	 * previous one.
+	 * After a reaction is triggered, an attempt to upgrade the priority is made, so long as the 
+	 * previous reaction allows it, where the newer priority must be lesser than the previous one.
 	 *
-	 * <p>Once the priority upgrade succeeds, an attempt is made again to find a triggerable 
-	 * reaction. If a reaction is found, it is then triggered and the cycle repeats with the higher
-	 * priority. Otherwise, no more attempts are made to trigger reactions afterward.
+	 * <p>This happens before an attempt to find another reaction is made.
 	 *
 	 * <h3>Applying as an Aura Element</h3>
 	 *
@@ -472,28 +462,27 @@ public final class ElementComponentImpl implements ElementComponent {
 	 * participating reactions have {@link ElementalReaction#shouldApplyResultAsAura() ElementalReaction#shouldApplyResultAsAura}
 	 * enabled.
 	 *
-	 * <p>Do note that only {@code GAUGE_UNIT} Elemental Applications are subject to removal.
-	 * {@code DURATION} Elemental Applications are not removed or accounted for by this method.
-	 *
 	 * @param application The {@link ElementalApplication} to apply to this entity.
 	 * @param origin The origin of the {@link ElementalApplication}.
 	 */
 	private Set<ElementalReaction> triggerReactions(ElementalApplication application, @Nullable LivingEntity origin) {
-		// final Optional<Integer> optionalPriority = this.getHighestElementPriority();
+		final Optional<Integer> optionalPriority = this.getHighestElementPriority();
 		final ElementHolder holder = this.getElementHolder(application.getElement());
 
-		// No element? Apply it as an Elemental Aura.
-		if (this.getAppliedElements().isEmpty()) {
+		// No element (no priority = no element)? Apply it as an Elemental Aura.
+		if (optionalPriority.isEmpty()) {
 			if (holder.getElement().canBeAura())
 				holder.setElementalApplication(application.asAuraElement());
 
 			return Collections.emptySet();
 		}
 
+		int priority = optionalPriority.get();
+
 		holder.setElementalApplication(application);
 
 		Optional<ElementalReaction> optional = this
-			.getTriggerableReactions(application)
+			.getTriggerableReactions(priority, application)
 			.findFirst();
 
 		boolean applyElementAsAura = true;
@@ -510,8 +499,11 @@ public final class ElementComponentImpl implements ElementComponent {
 
 			if (reaction.shouldEndReactionTrigger()) break;
 
+			if (!reaction.shouldPreventPriorityUpgrade())
+				priority = Math.min(priority, this.getHighestElementPriority().orElse(Integer.MAX_VALUE));
+
 			optional = this
-				.getTriggerableReactions(application)
+				.getTriggerableReactions(priority, application)
 				.filter(r -> !triggeredReactions.contains(r) && !reaction.preventsReaction(r))
 				.findFirst();
 		}

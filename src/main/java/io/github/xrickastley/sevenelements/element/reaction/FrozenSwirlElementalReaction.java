@@ -12,7 +12,8 @@ public final class FrozenSwirlElementalReaction extends AbstractSwirlElementalRe
 				.reactionCoefficient(0.5)
 				.auraElement(Element.FREEZE, 4)
 				.triggeringElement(Element.ANEMO, 5)
-				.reversible(),
+				.reversible()
+				.preventsPriorityUpgrade(),
 			Element.CRYO
 		);
 	}

@@ -12,6 +12,7 @@ public final class QuickenBurningElementalReaction extends AbstractBurningElemen
 				.reactionCoefficient(0) // Coefficient: 0 since Burning is "special", removes itself when Dendro is gone/by natural causes.
 				.auraElement(Element.QUICKEN)
 				.triggeringElement(Element.PYRO, 6)
+				.applyResultAsAura()
 		);
 	}
 }
