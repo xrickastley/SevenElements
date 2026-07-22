@@ -54,7 +54,7 @@ public abstract sealed class AbstractCrystallizeElementalReaction
 		if (!(world instanceof final ServerWorld serverWorld)) return;
 
 		final Vec3d spawnPos = this.clampToGround(entity.getWorld(), this.toAbsolutePos(entity, new Vec3d(0, 0, 1)));
-		final CrystallizeShardEntity crystallizeShard = new CrystallizeShardEntity(SevenElementsEntityTypes.CRYSTALLIZE_SHARD, serverWorld, this.shieldElement, this.getReactionStrength(origin), origin);
+		final CrystallizeShardEntity crystallizeShard = new CrystallizeShardEntity(SevenElementsEntityTypes.CRYSTALLIZE_SHARD, serverWorld, this.shieldElement, this.getReactionStrength(origin, entity.getWorld()), origin);
 
 		crystallizeShard.setPosition(spawnPos);
 		serverWorld.spawnNewEntityAndPassengers(crystallizeShard);
