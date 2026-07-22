@@ -198,7 +198,7 @@ public sealed interface ElementComponent
 	default boolean hasElementalApplication(Element element) {
 		return this
 			.getElementHolder(element)
-			.hasElementalApplication();
+			.hasApplication();
 	}
 
 	/**
@@ -225,7 +225,7 @@ public sealed interface ElementComponent
 	default ElementalApplication getElementalApplication(Element element) {
 		return this
 			.getElementHolder(element)
-			.getElementalApplication();
+			.get();
 	}
 
 	/**
@@ -237,7 +237,7 @@ public sealed interface ElementComponent
 		final boolean hadElement = this.hasElementalApplication(element);
 
 		this.getElementHolder(element)
-			.setElementalApplication(null);
+			.set(null);
 
 		return hadElement;
 	}

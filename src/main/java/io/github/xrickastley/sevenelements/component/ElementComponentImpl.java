@@ -230,10 +230,10 @@ public final class ElementComponentImpl implements ElementComponent {
 
 		final ElementHolder holder = this.getElementHolder(application.getElement());
 
-		if (holder.hasElementalApplication())
-			holder.getElementalApplication().reapply(application);
+		if (holder.hasApplication())
+			holder.get().reapply(application);
 		else
-			holder.setElementalApplication(application);
+			holder.set(application);
 		
 		return true;
 	}
@@ -244,7 +244,7 @@ public final class ElementComponentImpl implements ElementComponent {
 			elementHolders
 				.values()
 				.stream()
-				.map(ElementHolder::getElementalApplication)
+				.map(ElementHolder::get)
 				.filter(application -> application != null && !application.isEmpty())
 		);
 	}
@@ -316,7 +316,7 @@ public final class ElementComponentImpl implements ElementComponent {
 		final Set<Element> currentElements = this.elementHolders
 			.values()
 			.stream()
-			.filter(ElementHolder::hasElementalApplication)
+			.filter(ElementHolder::hasApplication)
 			.map(ElementHolder::getElement)
 			.collect(Collectors.toCollection(HashSet::new));
 
@@ -335,7 +335,7 @@ public final class ElementComponentImpl implements ElementComponent {
 
 		Sets.difference(currentElements, newElements)
 			.stream()
-			.forEach(element -> this.getElementHolder(element).setElementalApplication(null));
+			.forEach(element -> this.getElementHolder(element).set(null));
 
 		this.freezeDecayHandler.readFromNbt(
 			tag.getCompound("FreezeDecay"),
@@ -354,27 +354,26 @@ public final class ElementComponentImpl implements ElementComponent {
 
 	@Override
 	public void tick() {
-		final Array<ElementalApplication> appliedElements = this.getAppliedElements();
+		this.elementHolders
+			.values()
+			.forEach(ElementHolder::tick);
 
-		final int tickedElements = appliedElements
-			.peek(ElementalApplication::tick)
-			.length();
-
-		if (tickedElements > 0) this.removeConsumedElements();
+		this.removeConsumedElements();
 
 		if (this.crystallizeShield != null)
 			crystallizeShield.tick();
 
-		this.freezeDecayHandler.tick(appliedElements.anyMatch(a -> a.getElement() == Element.FREEZE));
+		this.freezeDecayHandler.tick();
 	}
 
 	private void removeConsumedElements() {
 		final boolean hasRemovedElements = elementHolders
-			.values().stream()
-			.filter(ElementHolder::hasElementalApplication)
-			.anyMatch(holder -> holder.getElementalApplication().isEmpty());
+			.values()
+			.stream()
+			.anyMatch(ElementHolder::hasEmptyApplication);
 
-		if (hasRemovedElements) ElementComponent.sync(owner);
+		if (hasRemovedElements) 
+			ElementComponent.sync(owner);
 	}
 
 	@Override
@@ -486,14 +485,14 @@ public final class ElementComponentImpl implements ElementComponent {
 		// No element (no priority = no element)? Apply it as an Elemental Aura.
 		if (optionalPriority.isEmpty()) {
 			if (holder.getElement().canBeAura())
-				holder.setElementalApplication(application.asAuraElement());
+				holder.set(application.asAuraElement());
 
 			return Collections.emptySet();
 		}
 
 		int priority = optionalPriority.get();
 
-		holder.setElementalApplication(application);
+		holder.setTemporary(application);
 
 		Optional<ElementalReaction> optional = this
 			.getTriggerableReactions(priority, application)
@@ -530,9 +529,9 @@ public final class ElementComponentImpl implements ElementComponent {
 		final boolean hasTriggeredReactions = !triggeredReactions.isEmpty();
 
 		if (canBeAura && (!hasTriggeredReactions || applyElementAsAura)) {
-			holder.setElementalApplication(application.asAuraElement());
+			holder.set(application.asAuraElement());
 		} else {
-			holder.setElementalApplication(null);
+			holder.set(null);
 		}
 
 		return triggeredReactions;
@@ -633,10 +632,10 @@ public final class ElementComponentImpl implements ElementComponent {
 			return Math.max(0, freezeTicks - (2 * unfreezeTicks)) / 20.0;
 		}
 
-		private void tick(boolean hasFreezeAura) {
+		private void tick() {
 			if (!this.isFreezeReapplied) return;
 
-			if (hasFreezeAura) {
+			if (ElementComponentImpl.this.hasElementalApplication(Element.FREEZE)) {
 				freezeTicks++;
 			} else {
 				unfreezeTicks++;

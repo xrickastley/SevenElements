@@ -7,8 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
-import com.google.common.annotations.VisibleForTesting;
-
+import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementComponentImpl;
 import io.github.xrickastley.sevenelements.events.ElementEvents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
@@ -20,6 +19,7 @@ public final class ElementHolder {
 	private final LivingEntity owner;
 	final Map<UUID, InternalCooldownHolder> internalCooldowns = new ConcurrentHashMap<>();
 	private final Element element;
+	private boolean isTemporary;
 	private @Nullable ElementalApplication application;
 
 	@ApiStatus.Internal
@@ -37,36 +37,73 @@ public final class ElementHolder {
 		this.application = this.shouldDoElements() ? application : null;
 	}
 
-	public boolean hasElementalApplication() {
+	public boolean hasApplication() {
 		return application != null && !application.isEmpty();
+	}
+
+	public boolean hasEmptyApplication() {
+		return application != null && application.isEmpty();
 	}
 
 	public Element getElement() {
 		return this.element;
 	}
 
-	public @Nullable ElementalApplication getElementalApplication() {
+	public @Nullable ElementalApplication get() {
 		return this.application;
 	}
 
-	public ElementalApplication getOrCreateElementalApplication(double gaugeUnits, boolean aura) {
+	public ElementalApplication getOrCreate(double gaugeUnits, boolean aura) {
 		if (!this.shouldDoElements()) 
 			throw new IllegalStateException("The Game Rule \"doElements\" is false! Check if you can apply elements through ElementHolder#shouldDoElements before calling this method!");
 
 		if (this.application == null) 
-			this.setElementalApplication(ElementalApplication.create(owner, element, gaugeUnits, aura));
+			this.set(ElementalApplication.create(owner, element, gaugeUnits, aura));
 
 		return this.application;
 	}
 
-	@VisibleForTesting
-	public void setElementalApplication(@Nullable ElementalApplication application) {
+	/**
+	 * Sets a temporary elemental application to this element holder.
+	 * 
+	 * <p>This will allow the elemental application to be properly exposed to elemental reactions.
+	 * However, you <b>must</b>, on the same tick, either remove the temporary elemental 
+	 * application or apply it as an aura element.
+	 * 
+	 * <p>If you fail to do so, the temporary elemental application will be applied as an aura 
+	 * element on the next tick.
+	 * 
+	 * @param application The elemental application to set to this element holder.
+	 * @throws IllegalArgumentException if the elemental application isn't an aura element.
+	 */
+	public void setTemporary(@Nullable ElementalApplication application) {
+		this.set(application, true);
+	}
+
+	/**
+	 * Sets an elemental application to this element holder.
+	 * 
+	 * @param application The elemental application to set to this element holder.
+	 * @throws IllegalArgumentException if the elemental application isn't an aura element.
+	 */
+	public void set(@Nullable ElementalApplication application) {
+		this.set(application, false);
+	}
+
+	private void set(@Nullable ElementalApplication application, boolean temporary) {
 		if (!this.shouldDoElements() || !ElementComponentImpl.canApplyElement(this.owner.getClass()))
 			return;
 
+		if (application != null && !application.isAuraElement() && !temporary)
+			throw new IllegalArgumentException("The provided elemental application must be an aura element! Use setTemporary() instead to temporarily expose the elemental application for elemental reactions!");
+
 		final @Nullable ElementalApplication prev = this.application;
 
+		this.isTemporary = temporary;
 		this.application = application;
+
+		if (temporary)
+			return;
 
 		if (prev != null && (application == null || application.isEmpty())) {
 			ElementEvents.REMOVED.invoker().onElementRemoved(prev);
@@ -84,7 +121,7 @@ public final class ElementHolder {
 		if (this.application != null && this.application.getUuid().equals(application.getUuid()))
 			this.application.updateFromData(application);
 		else
-			this.setElementalApplication(application);
+			this.set(application.asAuraElement());
 	}
 
 	public boolean shouldDoElements() {
@@ -130,5 +167,22 @@ public final class ElementHolder {
 		this.internalCooldowns
 			.values()
 			.forEach(InternalCooldownHolder::reset);
+	}
+
+	public void tick() {
+		if (this.isTemporary && !this.application.isAuraElement()) {
+			SevenElements.sublogger().warn("Unremoved temporary elemental application! It will automatically be set as an aura element!");
+
+			this.isTemporary = false;
+			if (this.element.canBeAura()) this.set(this.application.asAuraElement());
+		}
+
+		if (this.application == null)
+			return;
+
+		this.application.tick();
+
+		if (this.application.isEmpty())
+			this.application = null;
 	}
 }

@@ -217,10 +217,10 @@ public class ElementCommand {
 		final ElementComponent component = ElementComponent.KEY.get(target);
 		final ElementHolder holder = component.getElementHolder(element);
 
-		if (!holder.hasElementalApplication())
+		if (!holder.hasApplication())
 			return CommandUtils.sendError(context, Text.translatable("commands.element.failed.none", entity.getDisplayName(), element.getText()));
 
-		holder.setElementalApplication(null);
+		holder.set(null);
 
 		ElementComponent.sync(entity);
 
@@ -238,11 +238,11 @@ public class ElementCommand {
 		final ElementComponent component = ElementComponent.KEY.get(target);
 		final ElementHolder holder = component.getElementHolder(element);
 
-		if (!holder.hasElementalApplication())
+		if (!holder.hasApplication())
 			return CommandUtils.sendError(context, Text.translatable("commands.element.failed.none", entity.getDisplayName(), element.getText()));
 
 		final double reducedGauge = holder
-			.getElementalApplication()
+			.get()
 			.reduceGauge(gaugeUnits);
 
 		ElementComponent.sync(entity);
@@ -273,7 +273,7 @@ public class ElementCommand {
 			return CommandUtils.sendError(context, Text.translatable("commands.element.failed.entity", entity.getDisplayName()));
 
 		final ElementComponent component = ElementComponent.KEY.get(target);
-		final @Nullable ElementalApplication application = component.getElementHolder(element).getElementalApplication();
+		final @Nullable ElementalApplication application = component.getElementHolder(element).get();
 
 		if (application == null)
 			return CommandUtils.sendError(context, Text.translatable("commands.element.query.single.none", entity.getDisplayName(), element.getText()));
