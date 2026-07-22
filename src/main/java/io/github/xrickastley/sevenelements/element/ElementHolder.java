@@ -68,12 +68,12 @@ public final class ElementHolder {
 
 		this.application = application;
 
-		if (prev != null && application == null) {
-			ElementEvents.REMOVED.invoker().onElementRemoved(element, prev);
-		} else if (prev == null && this.application != null) {
-			ElementEvents.APPLIED.invoker().onElementApplied(element, application);
+		if (prev != null && (application == null || application.isEmpty())) {
+			ElementEvents.REMOVED.invoker().onElementRemoved(prev);
+		} else if ((prev == null || prev.isEmpty()) && this.application != null) {
+			ElementEvents.APPLIED.invoker().onElementApplied(application);
 		} else if (prev != null) {
-			ElementEvents.REFRESHED.invoker().onElementRefreshed(element, application, prev);
+			ElementEvents.REFRESHED.invoker().onElementRefreshed(application, prev);
 		}
 	}
 

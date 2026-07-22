@@ -1,9 +1,7 @@
 package io.github.xrickastley.sevenelements.events;
 
 import io.github.xrickastley.sevenelements.annotation.ExpectedEnvironment;
-import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-
 import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
@@ -17,8 +15,8 @@ public final class ElementEvents {
 	 * the entity.
 	 */
 	public static final Event<ElementApplied> APPLIED = EventFactory.createArrayBacked(ElementApplied.class,
-		listeners -> (element, application) -> {
-			for (final ElementApplied listener : listeners) listener.onElementApplied(element, application);
+		listeners -> application -> {
+			for (final ElementApplied listener : listeners) listener.onElementApplied(application);
 		}
 	);
 
@@ -26,12 +24,12 @@ public final class ElementEvents {
 	 * Called when an element is reapplied. Not to be confused with {@link ElementEvents#REFRESHED}.
 	 *
 	 * <p>An element is "reapplied" when its corresponding Elemental Application is reapplied 
-	 * through the {@link ElementalApplication#reapply(Element, double) ElementalApplication#reapply()}
+	 * through the {@link ElementalApplication#reapply(double) ElementalApplication#reapply()}
 	 * method.
 	 */
 	public static final Event<ElementReapplied> REAPPLIED = EventFactory.createArrayBacked(ElementReapplied.class,
-		listeners -> (element, result) -> {
-			for (final ElementReapplied listener : listeners) listener.onElementReapplied(element, result);
+		listeners -> application -> {
+			for (final ElementReapplied listener : listeners) listener.onElementReapplied(application);
 		}
 	);
 
@@ -42,8 +40,8 @@ public final class ElementEvents {
 	 * new Elemental Application.
 	 */
 	public static final Event<ElementRefreshed> REFRESHED = EventFactory.createArrayBacked(ElementRefreshed.class,
-		listeners -> (element, cur, prev) -> {
-			for (final ElementRefreshed listener : listeners) listener.onElementRefreshed(element, cur, prev);
+		listeners -> (cur, prev) -> {
+			for (final ElementRefreshed listener : listeners) listener.onElementRefreshed(cur, prev);
 		}
 	);
 
@@ -54,14 +52,14 @@ public final class ElementEvents {
 	 * removed.
 	 */
 	public static final Event<ElementRemoved> REMOVED = EventFactory.createArrayBacked(ElementRemoved.class,
-		listeners -> (element, application) -> {
-			for (final ElementRemoved listener : listeners) listener.onElementRemoved(element, application);
+		listeners -> application -> {
+			for (final ElementRemoved listener : listeners) listener.onElementRemoved(application);
 		}
 	);
 
 	@FunctionalInterface
 	public interface ElementApplied {
-		void onElementApplied(Element element, ElementalApplication application);
+		void onElementApplied(ElementalApplication application);
 	}
 
 	@FunctionalInterface
@@ -69,19 +67,18 @@ public final class ElementEvents {
 		/**
 		 * Event signature for {@link ElementEvents#REAPPLIED}
 		 *
-		 * @param element The reapplied element.
-		 * @param result The resulting elemental application <b>after</b> reapplication.
+		 * @param application The resulting elemental application <b>after</b> reapplication.
 		 */
-		void onElementReapplied(Element element, ElementalApplication result);
+		void onElementReapplied(ElementalApplication application);
 	}
 
 	@FunctionalInterface
 	public interface ElementRefreshed {
-		void onElementRefreshed(Element element, ElementalApplication current, ElementalApplication previous);
+		void onElementRefreshed(ElementalApplication current, ElementalApplication previous);
 	}
 
 	@FunctionalInterface
 	public interface ElementRemoved {
-		void onElementRemoved(Element element, ElementalApplication application);
+		void onElementRemoved(ElementalApplication application);
 	}
 }

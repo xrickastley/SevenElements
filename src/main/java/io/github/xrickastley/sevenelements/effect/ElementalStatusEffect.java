@@ -113,25 +113,25 @@ public abstract sealed class ElementalStatusEffect
 		private static final Handler INSTANCE = new Handler();
 
 		@Override
-		public void onElementApplied(Element element, ElementalApplication application) {
+		public void onElementApplied(ElementalApplication application) {
 			this.applyPossibleEffect(application);
 		}
 
 		@Override
-		public void onElementReapplied(Element element, ElementalApplication result) {
-			this.applyPossibleEffect(result);
+		public void onElementReapplied(ElementalApplication application) {
+			this.applyPossibleEffect(application);
 		}
 
 		@Override
-		public void onElementRefreshed(Element element, ElementalApplication current, ElementalApplication previous) {
+		public void onElementRefreshed(ElementalApplication current, ElementalApplication previous) {
 			this.applyPossibleEffect(current);
 		}
 
 		@Override
-		public void onElementRemoved(Element element, ElementalApplication application) {
+		public void onElementRemoved(ElementalApplication application) {
 			if (application.getOwner() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
 
-			ClassInstanceUtil.ifPresentMapped(element, ElementalStatusEffect::getEffectForElement, Functions.composeConsumer(Registries.STATUS_EFFECT::getEntry, application.getOwner()::removeStatusEffect));
+			ClassInstanceUtil.ifPresentMapped(application.getElement(), ElementalStatusEffect::getEffectForElement, Functions.composeConsumer(Registries.STATUS_EFFECT::getEntry, application.getOwner()::removeStatusEffect));
 		}
 
 		private void applyPossibleEffect(ElementalApplication application) {

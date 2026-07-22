@@ -672,10 +672,10 @@ public final class ElementComponentImpl implements ElementComponent {
 		}
 
 		static {
-			ElementEvents.REAPPLIED.register((element, result) -> {
-				if (element != Element.FREEZE) return;
+			ElementEvents.REAPPLIED.register(application -> {
+				if (application.isOfElement(Element.FREEZE)) return;
 
-				final ElementComponentImpl component = (ElementComponentImpl) ElementComponent.KEY.get(result.getOwner());
+				final ElementComponentImpl component = (ElementComponentImpl) ElementComponent.KEY.get(application.getOwner());
 
 				component.freezeDecayHandler.freezeReappliedAt = component.owner.getWorld().getTime();
 				component.freezeDecayHandler.isFreezeReapplied = true;
