@@ -77,6 +77,16 @@ public final class ElementHolder {
 		}
 	}
 
+	public void updateFromData(ElementalApplication application) {
+		if (application.getElement() != this.element)
+			return;
+
+		if (this.application != null && this.application.getUuid().equals(application.getUuid()))
+			this.application.updateFromData(application);
+		else
+			this.setElementalApplication(application);
+	}
+
 	public boolean shouldDoElements() {
 		return owner.getWorld().getGameRules().getBoolean(SevenElementsGameRules.DO_ELEMENTS);
 	}

@@ -12,10 +12,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
+
+import com.google.common.collect.Sets;
 
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementHolder;
@@ -310,9 +313,14 @@ public final class ElementComponentImpl implements ElementComponent {
 		final NbtList list = tag.getList("AppliedElements", NbtElement.COMPOUND_TYPE);
 		final long syncedAt = tag.getLong("SyncedAt");
 
-		this.elementHolders
+		final Set<Element> currentElements = this.elementHolders
 			.values()
-			.forEach(holder -> holder.setElementalApplication(null));
+			.stream()
+			.filter(ElementHolder::hasElementalApplication)
+			.map(ElementHolder::getElement)
+			.collect(Collectors.toCollection(HashSet::new));
+
+		final Set<Element> newElements = new HashSet<>();
 
 		for (final NbtElement nbt : list) {
 			if (!(nbt instanceof final NbtCompound compound)) return;
@@ -320,8 +328,14 @@ public final class ElementComponentImpl implements ElementComponent {
 			final ElementalApplication application = ElementalApplication.readData(owner, compound, syncedAt);
 
 			this.getElementHolder(application.getElement())
-				.setElementalApplication(application);
+				.updateFromData(application);
+
+			newElements.add(application.getElement());
 		}
+
+		Sets.difference(currentElements, newElements)
+			.stream()
+			.forEach(element -> this.getElementHolder(element).setElementalApplication(null));
 
 		this.freezeDecayHandler.readFromNbt(
 			tag.getCompound("FreezeDecay"),

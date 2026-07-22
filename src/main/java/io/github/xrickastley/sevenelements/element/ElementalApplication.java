@@ -117,8 +117,9 @@ public final class ElementalApplication {
 		final double gaugeUnits = nbt.getDouble("GaugeUnits");
 		final double currentGauge = nbt.getDouble("CurrentGauge");
 		final boolean isAura = nbt.getBoolean("IsAura");
+		final boolean isFromAttack = nbt.getBoolean("IsFromAttack");
 
-		final ElementalApplication application = new ElementalApplication(entity, element, uuid, gaugeUnits, isAura);
+		final ElementalApplication application = new ElementalApplication(entity, element, uuid, gaugeUnits, isFromAttack, isAura);
 
 		final double syncedGaugeDeduction = Math.max(entity.getWorld().getTime() - syncedAt, 0) * application.getDecayRate();
 		application.currentGauge = MathHelper.clamp(currentGauge - syncedGaugeDeduction, 0, application.gaugeUnits);
@@ -319,7 +320,7 @@ public final class ElementalApplication {
 		this.gaugeUnits = refreshMode.refreshGaugeUnits(this.gaugeUnits, application.gaugeUnits);
 		this.currentGauge = refreshMode.refreshCurrentGauge(this, application);
 
-		ElementEvents.REAPPLIED.invoker().onElementReapplied(this.element, this);
+		ElementEvents.REAPPLIED.invoker().onElementReapplied(this);
 
 		ElementComponent.sync(this.owner);
 	}
@@ -371,9 +372,11 @@ public final class ElementalApplication {
 		return nbt;
 	}
 
-	public final void updateData(NbtCompound compound, long syncedAt) {
-		final ElementalApplication application = ElementalApplication.readData(owner, compound, syncedAt);
+	public final void updateFromData(NbtCompound compound, long syncedAt) {
+		this.updateFromData(ElementalApplication.readData(owner, compound, syncedAt));
+	}
 
+	public final void updateFromData(ElementalApplication application) {
 		if (!application.uuid.equals(this.uuid))
 			throw new ElementalApplicationOperationException(Operation.INVALID_UUID_VALUES, this, application);
 
