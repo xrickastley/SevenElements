@@ -27,6 +27,7 @@ import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
+import io.github.xrickastley.sevenelements.element.reaction.base.TickingElementalReaction;
 import io.github.xrickastley.sevenelements.events.ElementEvents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
@@ -58,17 +59,12 @@ public final class ElementComponentImpl implements ElementComponent {
 	static final Map<TagKey<DamageType>, Element> DAMAGE_TYPE_ELEMENT_MAP = new HashMap<>();
 	static final Map<Integer, InfusionFunction> INFUSION_FUNCTIONS = new HashMap<>();
 
-	private static final Codec<Map<Identifier, Integer>> MECHANIC_PITY_HOLDER_CODEC = Codec.unboundedMap(Identifier.CODEC, Codec.INT);
-
 	private final LivingEntity owner;
 	private final Map<Element, ElementHolder> elementHolders = new ConcurrentHashMap<>();
 	private final Map<Identifier, Integer> mechanicPityHolder = new ConcurrentHashMap<>();
+	private final Map<ElementalReaction, TickedReactionData> tickedReactionData = new ConcurrentHashMap<>();
 	private final FreezeDecayHandler freezeDecayHandler;
 	@Nullable LastReaction lastReaction = null;
-	private long electroChargedCooldown = -1;
-	private @Nullable LivingEntity electroChargedOrigin = null;
-	private long burningCooldown = -1;
-	private @Nullable LivingEntity burningOrigin = null;
 	@Nullable CrystallizeShield crystallizeShield = null;
 
 	public ElementComponentImpl(LivingEntity owner) {
@@ -85,43 +81,13 @@ public final class ElementComponentImpl implements ElementComponent {
 	}
 
 	@Override
-	public boolean isElectroChargedOnCD() {
-		return this.owner.getWorld().getTime() < this.electroChargedCooldown;
-	}
+	public TickedReactionData.View getTickedReactionData(ElementalReaction reaction) {
+		if (!(reaction instanceof final TickingElementalReaction tickingReaction))
+			throw new IllegalArgumentException("The provided reaction must be an instance of TickingElementalReaction!");
 
-	@Override
-	public boolean isBurningOnCD() {
-		return this.owner.getWorld().getTime() < this.burningCooldown;
-	}
+		final TickedReactionData data = this.tickedReactionData.computeIfAbsent(reaction, r -> TickedReactionData.empty());
 
-	@Override
-	public void resetElectroChargedCD() {
-		this.electroChargedCooldown = this.owner.getWorld().getTime() + 20;
-	}
-
-	@Override
-	public void resetBurningCD() {
-		this.burningCooldown = this.owner.getWorld().getTime() + 5;
-	}
-
-	@Override
-	public void setElectroChargedOrigin(@Nullable LivingEntity origin) {
-		this.electroChargedOrigin = origin;
-	}
-
-	@Override
-	public void setBurningOrigin(@Nullable LivingEntity origin) {
-		this.burningOrigin = origin;
-	}
-
-	@Override
-	public @Nullable LivingEntity getElectroChargedOrigin() {
-		return this.electroChargedOrigin;
-	}
-
-	@Override
-	public @Nullable LivingEntity getBurningOrigin() {
-		return this.burningOrigin;
+		return new TickedReactionData.View(data, tickingReaction, this);
 	}
 
 	@Override
@@ -260,19 +226,20 @@ public final class ElementComponentImpl implements ElementComponent {
 
 		tag.put("AppliedElements", list);
 		tag.putLong("SyncedAt", owner.getWorld().getTime());
-		tag.putLong("ElectroChargedCooldown", electroChargedCooldown);
-		tag.putLong("BurningCooldown", burningCooldown);
-
+		
+		NbtHelper.put(tag, "TickedReactionData", CustomCodecs.TICKED_REACTION_DATA, this.tickedReactionData, registry);
 		NbtHelper.put(tag, "FreezeDecay", FreezeDecayHandler.CODEC, this.freezeDecayHandler, registry);
 		NbtHelper.putOptional(tag, "LastReaction", LastReaction.CODEC, Optional.ofNullable(this.lastReaction), registry);
 		NbtHelper.putOptional(tag, "CrystallizeShield", CrystallizeShield.CODEC, Optional.ofNullable(crystallizeShield), registry);
-		NbtHelper.put(tag, "PityHolders", MECHANIC_PITY_HOLDER_CODEC, this.mechanicPityHolder, registry);
+		NbtHelper.put(tag, "PityHolders", CustomCodecs.MECHANIC_PITY_HOLDER, this.mechanicPityHolder, registry);
 	}
 
 	@Override
 	public void readFromNbt(NbtCompound tag, RegistryWrapper.WrapperLookup registry) {
-		this.electroChargedCooldown = tag.getLong("ElectroChargedCooldown");
-		this.burningCooldown = tag.getLong("BurningCooldown");
+		this.tickedReactionData.clear();
+		NbtHelper
+			.getOptional(tag, "TickedReactionData", CustomCodecs.TICKED_REACTION_DATA, registry)
+			.ifPresent(this.tickedReactionData::putAll);
 
 		this.lastReaction = NbtHelper.getOptional(tag, "LastReaction", LastReaction.CODEC, registry).orElse(null);
 		this.crystallizeShield = NbtHelper.getOptional(tag, "CrystallizeShield", CrystallizeShield.CODEC, registry).orElse(null);
@@ -309,13 +276,17 @@ public final class ElementComponentImpl implements ElementComponent {
 			NbtHelper.get(tag, "FreezeDecay", FreezeDecayHandler.CODEC, registry),
 			this.owner.getWorld().getTime() - syncedAt
 		);
-
+		
 		this.mechanicPityHolder.clear();
-		this.mechanicPityHolder.putAll(NbtHelper.get(tag, "PityHolders", MECHANIC_PITY_HOLDER_CODEC, registry));
+		NbtHelper
+			.getOptional(tag, "PityHolders", CustomCodecs.MECHANIC_PITY_HOLDER, registry)
+			.ifPresent(this.mechanicPityHolder::putAll);
  	}
 
 	@Override
 	public void tick() {
+		TickingElementalReaction.tickAllFor(this.owner);
+
 		this.elementHolders
 			.values()
 			.forEach(ElementHolder::tick);
@@ -525,13 +496,29 @@ public final class ElementComponentImpl implements ElementComponent {
 
 
 
+	private static final class CustomCodecs {
+		private static final Codec<Map<Identifier, Integer>> MECHANIC_PITY_HOLDER = Codec.unboundedMap(Identifier.CODEC, Codec.INT);
+
+		private static final Codec<Map<ElementalReaction, TickedReactionData>> TICKED_REACTION_DATA = Codec.unboundedMap(SevenElementsRegistries.ELEMENTAL_REACTION.getCodec(), TickedReactionData.CODEC);
+	}
+
 	private static final class FreezeDecayHandler {
-		private static final Codec<FreezeDecayHandler> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			Codec.BOOL.fieldOf("IsFreezeReapplied").forGetter(handler -> handler.isFreezeReapplied),
+		private static final Codec<FreezeDecayHandler> BACKWARDS_COMPATIBLE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+			Codec.BOOL.fieldOf("FreezeReapplied").forGetter(handler -> handler.isFreezeReapplied),
 			Codec.LONG.fieldOf("FreezeReappliedAt").forGetter(handler -> handler.freezeReappliedAt),
 			Codec.INT.fieldOf("FreezeTicks").forGetter(handler -> handler.freezeTicks),
 			Codec.INT.fieldOf("UnfreezeTicks").forGetter(handler -> handler.unfreezeTicks)
 		).apply(instance, FreezeDecayHandler::new));
+
+		private static final Codec<FreezeDecayHandler> CODEC = Codec.withAlternative(
+			RecordCodecBuilder.create(instance -> instance.group(
+				Codec.BOOL.fieldOf("IsFreezeReapplied").forGetter(handler -> handler.isFreezeReapplied),
+				Codec.LONG.fieldOf("FreezeReappliedAt").forGetter(handler -> handler.freezeReappliedAt),
+				Codec.INT.fieldOf("FreezeTicks").forGetter(handler -> handler.freezeTicks),
+				Codec.INT.fieldOf("UnfreezeTicks").forGetter(handler -> handler.unfreezeTicks)
+			).apply(instance, FreezeDecayHandler::new)), 
+			FreezeDecayHandler.BACKWARDS_COMPATIBLE_CODEC
+		);
 
 		private boolean isFreezeReapplied = false;
 		private long freezeReappliedAt;

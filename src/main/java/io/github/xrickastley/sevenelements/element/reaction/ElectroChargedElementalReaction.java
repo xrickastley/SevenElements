@@ -7,10 +7,12 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
+import io.github.xrickastley.sevenelements.component.ElementComponent.TickedReactionData;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
+import io.github.xrickastley.sevenelements.element.reaction.base.TickingElementalReaction;
 import io.github.xrickastley.sevenelements.networking.ShowElectroChargeS2CPayload;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.util.TextHelper;
@@ -21,7 +23,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Pair;
 
-public class ElectroChargedElementalReaction extends ElementalReaction {
+public final class ElectroChargedElementalReaction extends TickingElementalReaction {
 	ElectroChargedElementalReaction() {
 		super(
 			new Settings("Electro-Charged", SevenElements.identifier("electro-charged"), TextHelper.reaction("reaction.seven-elements.electro-charged", "#d691fc"))
@@ -30,7 +32,8 @@ public class ElectroChargedElementalReaction extends ElementalReaction {
 				.auraElement(Element.ELECTRO, 5)
 				.triggeringElement(Element.HYDRO, 6)
 				.reversible()
-				.applyResultAsAura()
+				.applyResultAsAura(),
+			20
 		);
 	}
 
@@ -44,8 +47,17 @@ public class ElectroChargedElementalReaction extends ElementalReaction {
 		// We need both Elements to exist for Electro-Charged.
 		return applicationAE != null && !applicationAE.isEmpty()
 			&& applicationTE != null && !applicationTE.isEmpty()
-			&& !component.isElectroChargedOnCD()
+			&& !this.isOnCooldownFor(entity)
 			&& !component.hasElementalApplication(Element.FREEZE);
+	}
+
+	@Override
+	public void tickFor(LivingEntity entity) {
+		if (entity.getWorld().isClient || entity.isDead())
+			return;
+
+		if (this.triggerWithDataOrigin(entity))
+			ElementComponent.sync(entity);
 	}
 
 	@Override
@@ -66,14 +78,12 @@ public class ElectroChargedElementalReaction extends ElementalReaction {
 
 	@Override
 	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		final ElementComponent entityComponent = ElementComponent.KEY.get(entity);
+		final TickedReactionData.View data = this.getReactionData(entity);
 
-		entityComponent.setOrRetainElectroChargedOrigin(origin);
+		data.setOrRetainOrigin(origin);
 
 		final Predicate<LivingEntity> predicate = e -> {
-			final ElementComponent c = ElementComponent.KEY.get(e);
-
-			return (e == entity || c.hasElementalApplication(Element.HYDRO)) && !c.isElectroChargedOnCD();
+			return (e == entity || ElementComponent.KEY.get(e).hasElementalApplication(Element.HYDRO)) && !this.isOnCooldownFor(e);
 		};
 
 		final List<LivingEntity> targets = ElementalReaction.getEntitiesInAoE(entity, 2.5, predicate);
@@ -92,9 +102,7 @@ public class ElectroChargedElementalReaction extends ElementalReaction {
 
 			target.damage(source, damage);
 
-			ElementComponent.KEY
-				.get(target)
-				.resetElectroChargedCD();
+			this.triggerCooldownFor(target);
 		}
 
 		this.sendDisplayPacket(entity, targets);

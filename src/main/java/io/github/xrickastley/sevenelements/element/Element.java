@@ -68,7 +68,6 @@ public enum Element {
 			.texture(SevenElements.identifier("textures/element/hydro.png"))
 			.damageColor(Colors.HYDRO)
 			.priority(PriorityFunction.HYDRO)
-			.tick(TickFunction.ELECTRO_CHARGED)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.FALLING_WATER, new Vec3d(0, 0.75, 0), new Vec3d(0.25, 0.25, 0.25), 0.025, 2))
 	),
 	ANEMO(
@@ -85,7 +84,6 @@ public enum Element {
 			.texture(SevenElements.identifier("textures/element/electro.png"))
 			.damageColor(Colors.ELECTRO)
 			.priority(PriorityFunction.BASE)
-			.tick(TickFunction.ELECTRO_CHARGED)
 	),
 	DENDRO(
 		SevenElements.identifier("dendro"),
@@ -132,7 +130,6 @@ public enum Element {
 			.decayRate(DecayFunction.NONE)
 			.bypassesCooldown(true)
 			.hasAuraTax(false)
-			.tick(TickFunction.BURNING)
 			.link(new Link(Element.PYRO))
 	),
 	QUICKEN(

@@ -23,12 +23,13 @@ import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
+import io.github.xrickastley.sevenelements.element.reaction.base.TickingElementalReaction;
 import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.Array;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-
+import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -79,28 +80,16 @@ public sealed interface ElementComponent
 	public @Nullable LastReaction getLastReaction();
 
 	default boolean hasLastReaction() {
-		return this.getLastReaction().reaction() != null;
+		return this.getLastReaction() != null
+			&& this.getLastReaction().reaction() != null;
 	}
 
 	default boolean hasValidLastReaction() {
-		return this.hasLastReaction() && this.getLastReaction().time() + 10 >= this.getOwner().getWorld().getTime();
+		return this.hasLastReaction() 
+			&& this.getLastReaction().time() + 10 >= this.getOwner().getWorld().getTime();
 	}
 
-	public boolean isElectroChargedOnCD();
-
-	public boolean isBurningOnCD();
-
-	public void resetElectroChargedCD();
-
-	public void resetBurningCD();
-
-	public void setElectroChargedOrigin(@Nullable LivingEntity origin);
-
-	public void setBurningOrigin(@Nullable LivingEntity origin);
-
-	public @Nullable LivingEntity getElectroChargedOrigin();
-
-	public @Nullable LivingEntity getBurningOrigin();
+	public TickedReactionData.View getTickedReactionData(ElementalReaction reaction);
 
 	/**
 	 * Gets the current decay time modifier for the Freeze aura.
@@ -124,14 +113,6 @@ public sealed interface ElementComponent
 	 * <p>Retrieved from: <a href="https://library.keqingmains.com/combat-mechanics/elemental-effects/transformative-reactions#frozen">https://library.keqingmains.com/combat-mechanics/elemental-effects/transformative-reactions#frozen</a>.
 	 */
 	public double getFreezeDecayTimeModifier();
-
-	default void setOrRetainElectroChargedOrigin(@Nullable LivingEntity origin) {
-		this.setElectroChargedOrigin(origin != null ? origin : this.getElectroChargedOrigin());
-	}
-
-	default void setOrRetainBurningOrigin(@Nullable LivingEntity origin) {
-		this.setBurningOrigin(origin != null ? origin : this.getBurningOrigin());
-	}
 
 	/**
 	 * Grants this entity a Crystallize shield.
@@ -395,6 +376,58 @@ public sealed interface ElementComponent
 		
 		public final long time() {
 			return this.time;
+		}
+	}
+
+	public static final class TickedReactionData {
+		private @Nullable LivingEntity origin;
+		private long cooldownEnd;
+
+		static final Codec<TickedReactionData> CODEC = Codec.LONG.xmap(TickedReactionData::new, reactionData -> reactionData.cooldownEnd);
+
+		private TickedReactionData(long cooldownEnd) {
+			this(null, cooldownEnd);
+		}
+
+		private TickedReactionData(@Nullable LivingEntity origin, long cooldownEnd) {
+			this.origin = origin;
+			this.cooldownEnd = cooldownEnd;
+		}
+
+		static TickedReactionData empty() {
+			return new TickedReactionData(null, -1);
+		}
+
+		public static final class View {
+			private final TickedReactionData data;
+			private final TickingElementalReaction reaction;
+			private final ElementComponentImpl component;
+
+			View(TickedReactionData data, TickingElementalReaction reaction, ElementComponentImpl component) {
+				this.data = data;
+				this.reaction = reaction;
+				this.component = component;
+			}
+
+			public final boolean isOnCooldown() {
+				return component.getOwner().getWorld().getTime() < this.data.cooldownEnd;
+			}
+
+			public final void triggerCooldown() {
+				this.data.cooldownEnd = component.getOwner().getWorld().getTime() + reaction.getCooldown();
+			}
+
+			public final void setOrigin(@Nullable LivingEntity origin) {
+				this.data.origin = origin;
+			}
+
+			public final void setOrRetainOrigin(@Nullable LivingEntity origin) {
+				this.data.origin = JavaScriptUtil.nullishCoalesing(this.data.origin, origin);
+			}
+
+			public final @Nullable LivingEntity getOrigin() {
+				return this.data.origin;
+			}
 		}
 	}
 }

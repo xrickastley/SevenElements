@@ -1,20 +1,25 @@
 package io.github.xrickastley.sevenelements.element.reaction;
 
+import java.util.function.Predicate;
+
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
+import io.github.xrickastley.sevenelements.component.ElementComponent.TickedReactionData;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementHolder;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
+import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.InternalCooldownType;
-
+import io.github.xrickastley.sevenelements.element.reaction.base.TickingElementalReaction;
+import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import net.minecraft.entity.LivingEntity;
 
 public abstract sealed class AbstractBurningElementalReaction
-	extends ElementalReaction
+	extends TickingElementalReaction
 	permits BurningElementalReaction, QuickenBurningElementalReaction
 {
 	@ApiStatus.Internal
@@ -23,7 +28,8 @@ public abstract sealed class AbstractBurningElementalReaction
 	AbstractBurningElementalReaction(Settings settings) {
 		super(
 			settings
-				.reactionMultiplier(0.25)
+				.reactionMultiplier(0.25),
+			5
 		);
 	}
 
@@ -34,19 +40,50 @@ public abstract sealed class AbstractBurningElementalReaction
 	}
 
 	@Override
+	protected void tickFor(LivingEntity entity) {
+		final ElementComponent component = ElementComponent.KEY.get(entity);
+
+		if (!component.hasElementalApplication(Element.DENDRO) && !component.hasElementalApplication(Element.QUICKEN))
+			component.clearElementalApplication(Element.BURNING);
+	
+		if (entity.getWorld().isClient || !component.hasElementalApplication(Element.BURNING) || this.isOnCooldownFor(entity))
+			return;
+
+		final TickedReactionData.View data = this.getReactionData(entity);
+	
+		for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(entity, 1, Predicate.not(this::isOnCooldownFor))) {
+			final float damage = ElementalReactions.BURNING.getReactionStrength(data.getOrigin(), entity.getWorld());
+			final ElementalDamageSource source = new ElementalDamageSource(
+				entity
+					.getDamageSources()
+					.create(SevenElementsDamageTypes.BURNING, entity, data.getOrigin()),
+				ElementalApplication.builder()
+					.element(Element.PYRO)
+					.gaugeUnits(1),
+				InternalCooldownContext.ofType(entity, "seven-elements:reactions/burning", AbstractBurningElementalReaction.BURNING_PYRO_ICD)
+			).shouldApplyDMGBonus(false);
+		
+			target.damage(source, damage);
+			target.setOnFire(true);
+			target.setFireTicks(target.getFireTicks() + 5);
+		
+			this.triggerCooldownFor(target);
+		}
+	}
+
+	@Override
 	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
 		final ElementComponent component = ElementComponent.KEY.get(entity);
-		final InternalCooldownContext context = InternalCooldownContext.ofType(origin, "seven-elements:reactions/burning", BURNING_PYRO_ICD);
+		final InternalCooldownContext context = InternalCooldownContext.ofType(origin, "seven-elements:reactions/burning", AbstractBurningElementalReaction.BURNING_PYRO_ICD);
 		final ElementHolder holder = component.getElementHolder(Element.PYRO);
+		final TickedReactionData.View data = this.getReactionData(entity);
 
 		if (context.hasOrigin() && context.getInternalCooldown(holder).handleInternalCooldown()) 
-			component.addElementalApplicationDirect(ElementalApplication.create(entity, Element.PYRO, 1.0f, true));
+			component.addElementalApplicationDirect(ElementalApplication.create(entity, Element.PYRO, 1.0, true));
 
 		component.addElementalApplicationDirect(ElementalApplication.create(entity, Element.BURNING, 2.0, false));
 
-		component.resetBurningCD();
-		component.setOrRetainBurningOrigin(origin);
-
-		ElementComponent.sync(entity);
+		data.triggerCooldown();
+		data.setOrRetainOrigin(origin);
 	}
 }
