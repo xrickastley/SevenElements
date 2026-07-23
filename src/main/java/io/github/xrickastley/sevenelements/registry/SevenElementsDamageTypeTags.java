@@ -8,6 +8,7 @@ import net.minecraft.registry.tag.TagKey;
 
 public final class SevenElementsDamageTypeTags {
 	public static final TagKey<DamageType> PREVENTS_COOLDOWN_TRIGGER = SevenElementsDamageTypeTags.of("prevents_cooldown_trigger");
+	public static final TagKey<DamageType> ELEMENTAL_REACTION = SevenElementsDamageTypeTags.of("elemental_reaction");
 	public static final TagKey<DamageType> HAS_PYRO_INFUSION = SevenElementsDamageTypeTags.of("has_pyro_infusion");
 	public static final TagKey<DamageType> HAS_HYDRO_INFUSION = SevenElementsDamageTypeTags.of("has_hydro_infusion");
 	public static final TagKey<DamageType> HAS_ELECTRO_INFUSION = SevenElementsDamageTypeTags.of("has_electro_infusion");
