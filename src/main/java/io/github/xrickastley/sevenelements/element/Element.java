@@ -19,11 +19,7 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.component.ElementComponentImpl;
-import io.github.xrickastley.sevenelements.element.reaction.AbstractBurningElementalReaction;
-import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
-import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
 import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
-import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.util.Color;
 import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
@@ -215,10 +211,6 @@ public enum Element {
 		return settings.decayRate;
 	}
 
-	public TickFunction getTickFunction() {
-		return this.settings.tickFunction;
-	}
-
 	public RefreshMode getRefreshMode() {
 		return settings.refreshMode;
 	}
@@ -273,7 +265,6 @@ public enum Element {
 		private boolean decayInheritance = true;
 		private boolean bypassesCooldown = false;
 		private boolean hasAuraTax = true;
-		private TickFunction tickFunction = TickFunction.NONE;
 		private @Nullable Link link = null;
 		private @Nullable ParticleRenderer particleRenderer = null;
 
@@ -409,17 +400,6 @@ public enum Element {
 		 */
 		public ElementSettings hasAuraTax(boolean auraTax) {
 			this.hasAuraTax = auraTax;
-
-			return this;
-		}
-
-		/**
-		 * Sets the function that runs per tick when this element is applied.
-		 *
-		 * @param tickFunction The tick function of the element.
-		 */
-		public ElementSettings tick(@NotNull TickFunction tickFunction) {
-			this.tickFunction = tickFunction;
 
 			return this;
 		}
@@ -568,57 +548,6 @@ public enum Element {
 		};
 
 		public double getCustomDecayRate(ElementalApplication application);
-	}
-
-	@FunctionalInterface
-	public static interface TickFunction {
-		public static final TickFunction NONE = application -> {};
-
-		public static final TickFunction ELECTRO_CHARGED = application -> {
-			final LivingEntity owner = application.getOwner();
-			final ElementComponent component = ElementComponent.KEY.get(owner);
-
-			if (owner.getWorld().isClient || owner.isDead() || !ElementalReactions.ELECTRO_CHARGED.isTriggerable(owner))
-				return;
-
-			ElementalReactions.ELECTRO_CHARGED.trigger(owner, component.getElectroChargedOrigin());
-
-			ElementComponent.sync(owner);
-		};
-
-		public static final TickFunction BURNING = application -> {
-			final LivingEntity owner = application.getOwner();
-			final ElementComponent component = ElementComponent.KEY.get(owner);
-
-			if (!component.hasElementalApplication(Element.DENDRO) && !component.hasElementalApplication(Element.QUICKEN))
-				component.clearElementalApplication(Element.BURNING);
-
-			if (owner.getWorld().isClient || !component.hasElementalApplication(Element.BURNING) || component.isBurningOnCD())
-				return;
-
-			for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(owner, 1, t -> !ElementComponent.KEY.get(t).isBurningOnCD())) {
-				final float damage = ElementalReactions.BURNING.getReactionStrength(component.getBurningOrigin(), owner.getWorld());
-				final ElementalDamageSource source = new ElementalDamageSource(
-					owner
-						.getDamageSources()
-						.create(SevenElementsDamageTypes.BURNING, owner, component.getBurningOrigin()),
-					ElementalApplication.builder()
-						.element(Element.PYRO)
-						.gaugeUnits(1),
-					target == owner
-						? InternalCooldownContext.ofNone()
-						: InternalCooldownContext.ofType(owner, "seven-elements:reactions/burning", AbstractBurningElementalReaction.BURNING_PYRO_ICD)
-				).shouldApplyDMGBonus(false);
-
-				target.damage(source, damage);
-				target.setOnFire(true);
-				target.setFireTicks(target.getFireTicks() + 5);
-
-				ElementComponent.KEY.get(target).resetBurningCD();
-			}
-		};
-
-		public void tick(ElementalApplication application);
 	}
 
 	public static enum RefreshMode {

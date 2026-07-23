@@ -292,7 +292,6 @@ public final class ElementalApplication {
 	}
 
 	public final void tick() {
-		this.element.getTickFunction().tick(this);
 		this.reduceGauge(this.getDecayRate(), true);
 	}
 
