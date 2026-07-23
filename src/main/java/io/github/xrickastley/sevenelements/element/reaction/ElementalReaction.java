@@ -2,6 +2,7 @@ package io.github.xrickastley.sevenelements.element.reaction;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -56,6 +57,7 @@ public abstract class ElementalReaction {
 	protected final double reactionMultiplier;
 	protected final Pair<Element, Integer> auraElement;
 	protected final Pair<Element, Integer> triggeringElement;
+	protected final int priority;
 	protected final boolean reversible;
 	protected final boolean applyResultAsAura;
 	protected final boolean endsReactionTrigger;
@@ -73,6 +75,7 @@ public abstract class ElementalReaction {
 		this.reactionMultiplier = settings.reactionMultiplier;
 		this.auraElement = settings.auraElement;
 		this.triggeringElement = settings.triggeringElement;
+		this.priority = settings.priority;
 		this.reversible = settings.reversible;
 		this.applyResultAsAura = settings.applyResultAsAura;
 		this.endsReactionTrigger = settings.endsReactionTrigger;
@@ -113,6 +116,12 @@ public abstract class ElementalReaction {
 		return targets;
 	}
 
+	public static Comparator<ElementalReaction> getComparator(ElementalApplication triggeringElement) {
+		return Comparator
+			.<ElementalReaction>comparingInt(reaction -> reaction.getElementPriority(triggeringElement))
+			.thenComparing(Comparator.<ElementalReaction>comparingInt(reaction -> reaction.getReactionPriority()).reversed());
+	}
+
 	public boolean hasElement(Element element) {
 		return element == this.auraElement.getLeft() || element == this.triggeringElement.getLeft();
 	}
@@ -133,7 +142,7 @@ public abstract class ElementalReaction {
 		return triggeringElement.getLeft();
 	}
 
-	public int getHighestElementPriority(final LivingEntity target) {
+	public final int getHighestElementPriority(final LivingEntity target) {
 		final ElementComponent component = ElementComponent.KEY.get(target);
 
 		return Math.max(
@@ -197,8 +206,8 @@ public abstract class ElementalReaction {
 	 * @param application The applied Elemental Application, which should be the triggering element.
 	 * @return The priority of this Elemental Reaction.
 	 */
-	public int getPriority(ElementalApplication application) {
-		return getPriority(application.getElement());
+	public final int getElementPriority(ElementalApplication application) {
+		return getElementPriority(application.getElement());
 	}
 
 	/**
@@ -206,12 +215,16 @@ public abstract class ElementalReaction {
 	 * @param triggeringElement The applied element, also known as the triggering element.
 	 * @return The priority of this Elemental Reaction.
 	 */
-	public int getPriority(Element triggeringElement) {
+	public final int getElementPriority(Element triggeringElement) {
 		return triggeringElement.equals(this.triggeringElement.getLeft())
 			? this.triggeringElement.getRight()
 			: triggeringElement.equals(this.auraElement.getLeft()) && this.reversible
 				? this.auraElement.getRight()
 				: Integer.MAX_VALUE;
+	}
+
+	public final int getReactionPriority() {
+		return this.priority;
 	}
 
 	public final Identifier getId() {
@@ -365,6 +378,7 @@ public abstract class ElementalReaction {
 		private double reactionMultiplier = 1.0;
 		private Pair<Element, Integer> auraElement;
 		private Pair<Element, Integer> triggeringElement;
+		private int priority = 0;
 		private boolean reversible = false;
 		private boolean applyResultAsAura = false;
 		private boolean endsReactionTrigger = false;
@@ -466,6 +480,25 @@ public abstract class ElementalReaction {
 		 */
 		public Settings triggeringElement(Element element, int priority) {
 			this.triggeringElement = new Pair<>(element, priority);
+
+			return this;
+		}
+
+		/**
+		 * Sets the priority of this elemental reaction.
+		 * 
+		 * <p>This is a separate priority from elemental priority, and is <b>only</b> applied when
+		 * two elemental reactions have the same elemental priority.
+		 * 
+		 * <p>This setting has a default value of {@code 0}, which applies to most elemental 
+		 * reactions. Reaction priority uses reverse ordering, also known as descending order or
+		 * "greatest to least".
+		 * 
+		 * @param priority The priority of this elemental reaction against other reactions with the
+		 * same elemental priority.
+		 */
+		public Settings reactionPriority(int priority) {
+			this.priority = priority;
 
 			return this;
 		}

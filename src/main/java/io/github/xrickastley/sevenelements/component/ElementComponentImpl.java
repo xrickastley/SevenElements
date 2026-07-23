@@ -2,7 +2,6 @@ package io.github.xrickastley.sevenelements.component;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -405,7 +404,7 @@ public final class ElementComponentImpl implements ElementComponent {
 			.streamEntries()
 			.map(Reference::value)
 			.filter(reaction -> reaction.isTriggerable(owner) && reaction.hasAnyElement(validElements) && reaction.getHighestElementPriority(this.owner) >= priority)
-			.sorted(Comparator.comparingInt(reaction -> reaction.getPriority(triggeringElement)));
+			.sorted(ElementalReaction.getComparator(triggeringElement));
 	}
 
 	/**
