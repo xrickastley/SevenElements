@@ -71,7 +71,7 @@ public class InGameHudMixin {
 			.map(Functions.compose(ElementalApplication::getElement, Element::getTexture))
 			.filter(existing::add);
 
-		if (component.getCrystallizeShield() != null && component.getCrystallizeShield().getRight() > 0)
+		if (component.getCrystallizeShield() != null && component.getCrystallizeShield().amount() > 0)
 			appliedElements.add(SevenElements.identifier("textures/status_effect/defense.png"));
 
 		for (int i = 0; i < appliedElements.length(); i++) {

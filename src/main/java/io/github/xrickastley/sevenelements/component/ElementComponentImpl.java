@@ -18,6 +18,8 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.Sets;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementHolder;
@@ -26,7 +28,6 @@ import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.events.ElementEvents;
-import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypeTags;
@@ -34,8 +35,8 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.Array;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.ImmutablePair;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
+import io.github.xrickastley.sevenelements.util.NbtHelper;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -50,7 +51,6 @@ import net.minecraft.registry.entry.RegistryEntry.Reference;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Pair;
 
 public final class ElementComponentImpl implements ElementComponent {
 	static final Set<Class<LivingEntity>> DENIED_ENTITIES = new HashSet<>();
@@ -58,17 +58,18 @@ public final class ElementComponentImpl implements ElementComponent {
 	static final Map<TagKey<DamageType>, Element> DAMAGE_TYPE_ELEMENT_MAP = new HashMap<>();
 	static final Map<Integer, InfusionFunction> INFUSION_FUNCTIONS = new HashMap<>();
 
+	private static final Codec<Map<Identifier, Integer>> MECHANIC_PITY_HOLDER_CODEC = Codec.unboundedMap(Identifier.CODEC, Codec.INT);
+
 	private final LivingEntity owner;
 	private final Map<Element, ElementHolder> elementHolders = new ConcurrentHashMap<>();
 	private final Map<Identifier, Integer> mechanicPityHolder = new ConcurrentHashMap<>();
 	private final FreezeDecayHandler freezeDecayHandler;
-	private Pair<ElementalReaction, Long> lastReaction = new Pair<>(null, -1L);
+	@Nullable LastReaction lastReaction = null;
 	private long electroChargedCooldown = -1;
 	private @Nullable LivingEntity electroChargedOrigin = null;
 	private long burningCooldown = -1;
 	private @Nullable LivingEntity burningOrigin = null;
-	private CrystallizeShield crystallizeShield = null;
-	private int crystallizeShieldReducedAt = -1;
+	@Nullable CrystallizeShield crystallizeShield = null;
 
 	public ElementComponentImpl(LivingEntity owner) {
 		this.owner = owner;
@@ -136,10 +137,8 @@ public final class ElementComponentImpl implements ElementComponent {
 	}
 
 	@Override
-	public @Nullable Pair<Element, Double> getCrystallizeShield() {
-		return this.crystallizeShield == null
-			? null
-			: new Pair<>(this.crystallizeShield.element, this.crystallizeShield.amount);
+	public @Nullable CrystallizeShield.View getCrystallizeShield() {
+		return ClassInstanceUtil.mapOrNull(this.crystallizeShield, CrystallizeShield.View::new);
 	}
 
 	@Override
@@ -151,9 +150,7 @@ public final class ElementComponentImpl implements ElementComponent {
 			ElementalDamageSource.of(source)
 		);
 
-		final float reduced = this.crystallizeShield.reduce(eds, amount);
-
-		if (reduced > 0) this.crystallizeShieldReducedAt = this.owner.age;
+		final float reduced = this.crystallizeShield.reduce(this, eds, amount);
 
 		if (this.crystallizeShield == null || this.crystallizeShield.isEmpty()) {
 			this.owner.getWorld()
@@ -165,7 +162,8 @@ public final class ElementComponentImpl implements ElementComponent {
 
 	@Override
 	public boolean reducedCrystallizeShield() {
-		return this.crystallizeShieldReducedAt == this.owner.age;
+		return this.crystallizeShield != null
+			&& this.crystallizeShield.reducedAt() == this.owner.getWorld().getTime();
 	}
 
 	@Override
@@ -179,13 +177,13 @@ public final class ElementComponentImpl implements ElementComponent {
 	}
 
 	@Override
-	public Pair<ElementalReaction, Long> getLastReaction() {
-		return ImmutablePair.of(this.lastReaction);
+	public @Nullable LastReaction getLastReaction() {
+		return this.lastReaction;
 	}
 
 	@ApiStatus.Internal
-	public void setLastReaction(Pair<ElementalReaction, Long> lastReaction) {
-		this.lastReaction = lastReaction;
+	public void setLastReaction(ElementalReaction reaction) {
+		this.lastReaction = new LastReaction(reaction, this.owner.getWorld().getTime());
 	}
 
 	@Override
@@ -265,30 +263,10 @@ public final class ElementComponentImpl implements ElementComponent {
 		tag.putLong("ElectroChargedCooldown", electroChargedCooldown);
 		tag.putLong("BurningCooldown", burningCooldown);
 
-		final NbtCompound freezeDecayHandler = new NbtCompound();
-		this.freezeDecayHandler.writeToNbt(freezeDecayHandler);
-		tag.put("FreezeDecay", freezeDecayHandler);
-
-		if (this.lastReaction.getLeft() != null) {
-			final NbtCompound lastReaction = new NbtCompound();
-
-			lastReaction.putString("Id", this.lastReaction.getLeft().getId().toString());
-			lastReaction.putLong("Time", this.lastReaction.getRight());
-
-			tag.put("LastReaction", lastReaction);
-		}
-
-		if (this.crystallizeShield != null && !this.crystallizeShield.isEmpty())
-			crystallizeShield.writeToNbt(tag);
-
-		if (!this.mechanicPityHolder.isEmpty()) {
-			final NbtCompound mechanicPityHolders = new NbtCompound();
-
-			for (final Map.Entry<Identifier, Integer> holder : this.mechanicPityHolder.entrySet())
-				mechanicPityHolders.putInt(holder.getKey().toString(), holder.getValue());
-
-			tag.put("PityHolders", mechanicPityHolders);
-		}
+		NbtHelper.put(tag, "FreezeDecay", FreezeDecayHandler.CODEC, this.freezeDecayHandler, registry);
+		NbtHelper.putOptional(tag, "LastReaction", LastReaction.CODEC, Optional.ofNullable(this.lastReaction), registry);
+		NbtHelper.putOptional(tag, "CrystallizeShield", CrystallizeShield.CODEC, Optional.ofNullable(crystallizeShield), registry);
+		NbtHelper.put(tag, "PityHolders", MECHANIC_PITY_HOLDER_CODEC, this.mechanicPityHolder, registry);
 	}
 
 	@Override
@@ -296,18 +274,8 @@ public final class ElementComponentImpl implements ElementComponent {
 		this.electroChargedCooldown = tag.getLong("ElectroChargedCooldown");
 		this.burningCooldown = tag.getLong("BurningCooldown");
 
-		if (tag.contains("LastReaction")) {
-			final NbtCompound lastReaction = tag.getCompound("LastReaction");
-
-			this.lastReaction = new Pair<>(
-				SevenElementsRegistries.ELEMENTAL_REACTION.get(Identifier.tryParse(lastReaction.getString("Id"))),
-				lastReaction.getLong("Time")
-			);
-		}
-
-		this.crystallizeShield = tag.contains("CrystallizeShield")
-			? new CrystallizeShield(tag.getCompound("CrystallizeShield"))
-			: null;
+		this.lastReaction = NbtHelper.getOptional(tag, "LastReaction", LastReaction.CODEC, registry).orElse(null);
+		this.crystallizeShield = NbtHelper.getOptional(tag, "CrystallizeShield", CrystallizeShield.CODEC, registry).orElse(null);
 
 		final NbtList list = tag.getList("AppliedElements", NbtElement.COMPOUND_TYPE);
 		final long syncedAt = tag.getLong("SyncedAt");
@@ -336,19 +304,14 @@ public final class ElementComponentImpl implements ElementComponent {
 			.stream()
 			.forEach(element -> this.getElementHolder(element).set(null));
 
-		this.freezeDecayHandler.readFromNbt(
-			tag.getCompound("FreezeDecay"),
+		this.freezeDecayHandler.attemptSync(
+			this,
+			NbtHelper.get(tag, "FreezeDecay", FreezeDecayHandler.CODEC, registry),
 			this.owner.getWorld().getTime() - syncedAt
 		);
 
-		if (tag.contains("PityHolders")) {
-			final NbtCompound mechanicPityHolders = tag.getCompound("PityHolders");
-
-			this.mechanicPityHolder.clear();
-
-			for (final String holderKey : mechanicPityHolders.getKeys())
-				this.mechanicPityHolder.put(Identifier.of(holderKey), mechanicPityHolders.getInt(holderKey));
-		}
+		this.mechanicPityHolder.clear();
+		this.mechanicPityHolder.putAll(NbtHelper.get(tag, "PityHolders", MECHANIC_PITY_HOLDER_CODEC, registry));
  	}
 
 	@Override
@@ -360,9 +323,9 @@ public final class ElementComponentImpl implements ElementComponent {
 		this.removeConsumedElements();
 
 		if (this.crystallizeShield != null)
-			crystallizeShield.tick();
+			crystallizeShield.tick(this);
 
-		this.freezeDecayHandler.tick();
+		this.freezeDecayHandler.tick(this);
 	}
 
 	private void removeConsumedElements() {
@@ -522,7 +485,7 @@ public final class ElementComponentImpl implements ElementComponent {
 
 		final Optional<ElementalReaction> firstReaction = triggeredReactions.stream().findFirst();
 
-		firstReaction.ifPresent(elementalReaction -> this.lastReaction = new Pair<>(elementalReaction, this.owner.getWorld().getTime()));
+		firstReaction.ifPresent(reaction -> this.lastReaction = new LastReaction(reaction, this.owner.getWorld().getTime()));
 
 		final boolean canBeAura = holder.getElement().canBeAura();
 		final boolean hasTriggeredReactions = !triggeredReactions.isEmpty();
@@ -562,79 +525,36 @@ public final class ElementComponentImpl implements ElementComponent {
 
 
 
-	private class CrystallizeShield {
-		private final Element element;
-		private final long appliedAt;
-		private double amount;
+	private static final class FreezeDecayHandler {
+		private static final Codec<FreezeDecayHandler> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+			Codec.BOOL.fieldOf("IsFreezeReapplied").forGetter(handler -> handler.isFreezeReapplied),
+			Codec.LONG.fieldOf("FreezeReappliedAt").forGetter(handler -> handler.freezeReappliedAt),
+			Codec.INT.fieldOf("FreezeTicks").forGetter(handler -> handler.freezeTicks),
+			Codec.INT.fieldOf("UnfreezeTicks").forGetter(handler -> handler.unfreezeTicks)
+		).apply(instance, FreezeDecayHandler::new));
 
-		private CrystallizeShield(final NbtCompound tag) {
-			this(Element.valueOf(tag.getString("Element")), tag.getDouble("Amount"), tag.getLong("AppliedAt"));
-		}
-
-		private CrystallizeShield(final Element element, final double amount, final long appliedAt) {
-			this.element = element;
-			this.appliedAt = appliedAt;
-			this.amount = amount;
-		}
-
-		private float reduce(ElementalDamageSource source, float amount) {
-			final double shieldStrength = 1 + (ElementComponentImpl.this.owner.getAttributeValue(SevenElementsAttributes.SHIELD_STRENGTH) / 100);
-			// final double shieldStrength = 1 +
-			final double elementBonus = this.element == Element.GEO
-				? 1.5 // 150% "effectiveness"
-				: source.getElementalApplication().getElement() == this.element
-					? 2.5 // 250% "effectiveness"
-					: 1; // No "effectiveness"
-
-			final double dmgTakenByShield = Math.min(this.amount * elementBonus * shieldStrength, amount);
-			// Use Math.max to guarantee >= 0 in case of FP errors.
-			this.amount = Math.max(this.amount - (dmgTakenByShield / (elementBonus * shieldStrength)), 0);
-
-			return (float) dmgTakenByShield;
-		}
-
-		private void writeToNbt(NbtCompound tag) {
-			final NbtCompound crystallizeShield = new NbtCompound();
-
-			crystallizeShield.putString("Element", this.element.toString());
-			crystallizeShield.putDouble("Amount", this.amount);
-			crystallizeShield.putLong("AppliedAt", this.appliedAt);
-
-			tag.put("CrystallizeShield", crystallizeShield);
-		}
-
-		private boolean isEmpty() {
-			return this.amount <= 0 || this.element == null;
-		}
-
-		private void tick() {
-			final ElementComponentImpl impl = ElementComponentImpl.this;
-
-			if ((this.appliedAt + 300 >= impl.owner.getWorld().getTime() && !this.isEmpty()) || impl.crystallizeShield == null) return;
-
-			impl.crystallizeShield = null;
-
-			impl.owner.getWorld()
-				.playSound(null, impl.owner.getBlockPos(), SevenElementsSoundEvents.CRYSTALLIZE_SHIELD_BREAK, SoundCategory.PLAYERS, 1.0f, 1.0f);
-
-			ElementComponent.sync(impl.owner);
-		}
-	}
-
-	private class FreezeDecayHandler {
 		private boolean isFreezeReapplied = false;
 		private long freezeReappliedAt;
 		private int freezeTicks;
 		private int unfreezeTicks;
 
+		private FreezeDecayHandler() {}
+
+		private FreezeDecayHandler(boolean isFreezeReapplied, long freezeReappliedAt, int freezeTicks, int unfreezeTicks) {
+			this.isFreezeReapplied = isFreezeReapplied;
+			this.freezeReappliedAt = freezeReappliedAt;
+			this.freezeTicks = freezeTicks;
+			this.unfreezeTicks = unfreezeTicks;
+		}
+
 		private double getDecayTimeModifier() {
 			return Math.max(0, freezeTicks - (2 * unfreezeTicks)) / 20.0;
 		}
 
-		private void tick() {
+		private void tick(final ElementComponentImpl component) {
 			if (!this.isFreezeReapplied) return;
 
-			if (ElementComponentImpl.this.hasElementalApplication(Element.FREEZE)) {
+			if (component.hasElementalApplication(Element.FREEZE)) {
 				freezeTicks++;
 			} else {
 				unfreezeTicks++;
@@ -648,25 +568,20 @@ public final class ElementComponentImpl implements ElementComponent {
 			this.freezeTicks = 0;
 			this.unfreezeTicks = 0;
 
-			ElementComponent.sync(ElementComponentImpl.this.owner);
+			ElementComponent.sync(component.owner);
 		}
 
-		public void writeToNbt(NbtCompound tag) {
-			tag.putBoolean("FreezeReapplied", isFreezeReapplied);
-			tag.putLong("FreezeReappliedAt", freezeReappliedAt);
-			tag.putInt("FreezeTicks", freezeTicks);
-			tag.putInt("UnfreezeTicks", unfreezeTicks);
-		}
+		private FreezeDecayHandler attemptSync(final ElementComponentImpl component, final FreezeDecayHandler handler, long syncDiff) {
+			this.isFreezeReapplied = handler.isFreezeReapplied;
+			this.freezeReappliedAt = handler.freezeReappliedAt;
+			this.freezeTicks = handler.freezeTicks;
 
-		public void readFromNbt(NbtCompound tag, long syncDiff) {
-			this.isFreezeReapplied = tag.getBoolean("FreezeReapplied");
-			this.freezeReappliedAt = tag.getLong("FreezeReappliedAt");
-			this.freezeTicks = tag.getInt("FreezeTicks");
-
-			final @Nullable ElementalApplication freezeApp = ElementComponentImpl.this.getElementalApplication(Element.FREEZE);
+			final @Nullable ElementalApplication freezeApp = component.getElementalApplication(Element.FREEZE);
 			final int syncUnfrozenTicks = JavaScriptUtil.nullishCoalesing(ClassInstanceUtil.mapOrNull(freezeApp, ElementalApplication::getRemainingTicks), 0);
 
-			this.unfreezeTicks = tag.getInt("UnfreezeTicks") + (int) Math.max(0, syncDiff - syncUnfrozenTicks);
+			this.unfreezeTicks += Math.max(0, syncDiff - syncUnfrozenTicks);
+
+			return this;
 		}
 
 		static {

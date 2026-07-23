@@ -12,6 +12,9 @@ import org.ladysnake.cca.api.v3.component.ComponentRegistry;
 import org.ladysnake.cca.api.v3.component.sync.AutoSyncedComponent;
 import org.ladysnake.cca.api.v3.component.tick.CommonTickingComponent;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementComponentImpl.InfusionFunction;
 import io.github.xrickastley.sevenelements.element.Element;
@@ -20,13 +23,16 @@ import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
+import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
+import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
+import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.Array;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.util.Pair;
+import net.minecraft.sound.SoundCategory;
 
 public sealed interface ElementComponent
 	extends AutoSyncedComponent, CommonTickingComponent
@@ -70,14 +76,14 @@ public sealed interface ElementComponent
 	@ApiStatus.Internal
 	public ElementHolder getElementHolder(Element element);
 
-	public Pair<ElementalReaction, Long> getLastReaction();
+	public @Nullable LastReaction getLastReaction();
 
 	default boolean hasLastReaction() {
-		return this.getLastReaction().getLeft() != null;
+		return this.getLastReaction().reaction() != null;
 	}
 
 	default boolean hasValidLastReaction() {
-		return this.hasLastReaction() && this.getLastReaction().getRight() + 10 >= this.getOwner().getWorld().getTime();
+		return this.hasLastReaction() && this.getLastReaction().time() + 10 >= this.getOwner().getWorld().getTime();
 	}
 
 	public boolean isElectroChargedOnCD();
@@ -137,7 +143,7 @@ public sealed interface ElementComponent
 	/**
 	 * Gets the current Crystallize Shield of this entity.
 	 */
-	public @Nullable Pair<Element, Double> getCrystallizeShield();
+	public @Nullable CrystallizeShield.View getCrystallizeShield();
 
 	/**
 	 * Reduces the Crystallize shield and returns the effective amount of DMG reduced.
@@ -281,5 +287,114 @@ public sealed interface ElementComponent
 		if (entity.getWorld().isClient) return;
 
 		ElementComponent.KEY.sync(entity);
+	}
+
+	
+
+	public static final class CrystallizeShield {
+		private static final int MAX_TIME = 300;
+		
+		static final Codec<CrystallizeShield> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+			Element.CODEC.fieldOf("Element").forGetter(shield -> shield.element),
+			Codec.DOUBLE.fieldOf("Amount").forGetter(shield -> shield.amount),
+			Codec.LONG.fieldOf("AppliedAt").forGetter(shield -> shield.appliedAt),
+			Codec.LONG.fieldOf("ReducedAt").forGetter(shield -> shield.reducedAt)
+		).apply(instance, CrystallizeShield::new));
+
+		private final Element element;
+		private final long appliedAt;
+		private double amount;
+		private long reducedAt;
+
+		CrystallizeShield(final Element element, final double amount, final long appliedAt) {
+			this(element, amount, appliedAt, -1);
+		}
+
+		CrystallizeShield(final Element element, final double amount, final long appliedAt, final long reducedAt) {
+			this.element = element;
+			this.appliedAt = appliedAt;
+			this.amount = amount;
+			this.reducedAt = reducedAt;
+		}
+
+		float reduce(final ElementComponentImpl component, ElementalDamageSource source, float amount) {
+			final double shieldStrength = 1 + (component.getOwner().getAttributeValue(SevenElementsAttributes.SHIELD_STRENGTH) / 100);
+			// final double shieldStrength = 1 +
+			final double elementBonus = this.element == Element.GEO
+				? 1.5 // 150% "effectiveness"
+				: source.getElementalApplication().getElement() == this.element
+					? 2.5 // 250% "effectiveness"
+					: 1; // No "effectiveness"
+
+			final double dmgTakenByShield = Math.min(this.amount * elementBonus * shieldStrength, amount);
+			// Use Math.max to guarantee >= 0 in case of FP errors.
+			this.amount = Math.max(this.amount - (dmgTakenByShield / (elementBonus * shieldStrength)), 0);
+
+			if (dmgTakenByShield > 0)
+				this.reducedAt = component.getOwner().getWorld().getTime();
+
+			return (float) dmgTakenByShield;
+		}
+
+		boolean isEmpty() {
+			return this.amount <= 0 || this.element == null;
+		}
+
+		void tick(final ElementComponentImpl component) {
+			if (component.crystallizeShield == null || (this.appliedAt + CrystallizeShield.MAX_TIME >= component.getOwner().getWorld().getTime() && !this.isEmpty())) return;
+
+			component.crystallizeShield = null;
+			component
+				.getOwner()
+				.getWorld()
+				.playSound(null, component.getOwner().getBlockPos(), SevenElementsSoundEvents.CRYSTALLIZE_SHIELD_BREAK, SoundCategory.PLAYERS, 1.0f, 1.0f);
+
+			ElementComponent.sync(component.getOwner());
+		}
+
+		long reducedAt() {
+			return this.reducedAt;
+		}
+
+		public static final class View {
+			private final Element element;
+			private final double amount;
+
+			View(CrystallizeShield shield) {
+				this.element = shield.element;
+				this.amount = shield.amount;
+			}
+
+			public final Element element() {
+				return this.element;
+			}
+
+			public final double amount() {
+				return this.amount;
+			}
+		}
+	}
+
+	public static final class LastReaction {
+		private final ElementalReaction reaction;
+		private final long time;
+
+		static final Codec<LastReaction> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+			SevenElementsRegistries.ELEMENTAL_REACTION.getCodec().fieldOf("Id").forGetter(LastReaction::reaction),
+			Codec.LONG.fieldOf("Time").forGetter(LastReaction::time)
+		).apply(instance, LastReaction::new));
+
+		LastReaction(ElementalReaction reaction, long time) {
+			this.reaction = reaction;
+			this.time = time;
+		}
+
+		public final ElementalReaction reaction() {
+			return this.reaction;
+		}
+		
+		public final long time() {
+			return this.time;
+		}
 	}
 }

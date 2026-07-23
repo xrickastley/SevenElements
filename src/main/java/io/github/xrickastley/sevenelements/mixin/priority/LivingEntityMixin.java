@@ -43,7 +43,6 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.DamageTypeTags;
-import net.minecraft.util.Pair;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -210,7 +209,7 @@ public abstract class LivingEntityMixin
 		if (doShatter) {
 			this.sevenelements$reactions.add(ElementalReactions.SHATTER);
 
-			component.setLastReaction(new Pair<>(ElementalReactions.SHATTER, this.getWorld().getTime()));
+			component.setLastReaction(ElementalReactions.SHATTER);
 
 			ElementalReactions.SHATTER.trigger(ClassInstanceUtil.cast(this), ClassInstanceUtil.castOrNull(source.getAttacker(), LivingEntity.class));
 		}

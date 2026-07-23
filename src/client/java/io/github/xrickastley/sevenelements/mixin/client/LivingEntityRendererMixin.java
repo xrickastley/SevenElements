@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.component.FrozenEffectComponent;
-import io.github.xrickastley.sevenelements.element.Element;
+import io.github.xrickastley.sevenelements.component.ElementComponent.CrystallizeShield;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.renderer.genshin.ElementEntry;
@@ -50,7 +50,6 @@ import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Pair;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 
@@ -81,8 +80,8 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		final List<ElementEntry> elementArray = new ArrayList<>();
 
 		if (component.hasValidLastReaction()) {
-			final ElementalReaction reaction = component.getLastReaction().getLeft();
-			final long reactionAt = component.getLastReaction().getRight();
+			final ElementalReaction reaction = component.getLastReaction().reaction();
+			final long reactionAt = component.getLastReaction().time();
 
 			reaction
 				.getReactionDisplayOrder()
@@ -253,7 +252,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		if (!SpecialEffectsRenderer.shouldRender(entity)) return;
 
 		final ElementComponent component = ElementComponent.KEY.get(entity);
-		final @Nullable Pair<Element, Double> crystallizeShield = component.getCrystallizeShield();
+		final @Nullable CrystallizeShield.View crystallizeShield = component.getCrystallizeShield();
 
 		if (crystallizeShield == null) return;
 
@@ -275,7 +274,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 			(float) (lengthY / 2 * 1.25),
 			config.rendering.elements.sphereResolution,
 			config.rendering.elements.sphereResolution * 2,
-			pos -> crystallizeShield.getLeft().getDamageColor().multiply(1, 1, 1, 0.75 * Math.pow(pos.x, 4)).asARGB()
+			pos -> crystallizeShield.element().getDamageColor().multiply(1, 1, 1, 0.75 * Math.pow(pos.x, 4)).asARGB()
 		);
 
 		RenderSystem.depthMask(true);
