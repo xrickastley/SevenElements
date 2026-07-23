@@ -38,8 +38,8 @@ public class ElectroChargedElementalReaction extends ElementalReaction {
 	public boolean isTriggerable(LivingEntity entity) {
 		final ElementComponent component = ElementComponent.KEY.get(entity);
 
-		final ElementalApplication applicationAE = component.getElementalApplication(auraElement.getLeft());
-		final ElementalApplication applicationTE = component.getElementalApplication(triggeringElement.getLeft());
+		final ElementalApplication applicationAE = component.getElementalApplication(auraElement.element());
+		final ElementalApplication applicationTE = component.getElementalApplication(triggeringElement.element());
 
 		// We need both Elements to exist for Electro-Charged.
 		return applicationAE != null && !applicationAE.isEmpty()
@@ -51,8 +51,8 @@ public class ElectroChargedElementalReaction extends ElementalReaction {
 	@Override
 	protected Pair<ElementalApplication, ElementalApplication> getElementalApplications(ElementComponent component) {
 		return new Pair<>(
-			component.getElementalApplication(this.auraElement.getLeft()),
-			component.getElementalApplication(this.triggeringElement.getLeft())
+			component.getElementalApplication(this.auraElement.element()),
+			component.getElementalApplication(this.triggeringElement.element())
 		);
 	}
 

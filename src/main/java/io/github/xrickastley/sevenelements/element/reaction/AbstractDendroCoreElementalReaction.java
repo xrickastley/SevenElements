@@ -32,7 +32,7 @@ public abstract sealed class AbstractDendroCoreElementalReaction
 	protected Pair<ElementalApplication, ElementalApplication> getElementalApplications(ElementComponent component) {
 		return new Pair<>(
 			null,
-			ElementalApplication.create(component.getOwner(), this.triggeringElement.getLeft(), 0, true)
+			ElementalApplication.create(component.getOwner(), this.triggeringElement.element(), 0, true)
 		);
 	}
 

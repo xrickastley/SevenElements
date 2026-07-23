@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -55,8 +56,8 @@ public abstract class ElementalReaction {
 	protected final Type type;
 	protected final double reactionCoefficient;
 	protected final double reactionMultiplier;
-	protected final Pair<Element, Integer> auraElement;
-	protected final Pair<Element, Integer> triggeringElement;
+	protected final ReactionElement auraElement;
+	protected final ReactionElement triggeringElement;
 	protected final int priority;
 	protected final boolean reversible;
 	protected final boolean applyResultAsAura;
@@ -66,6 +67,9 @@ public abstract class ElementalReaction {
 	protected final List<Element> reactionDisplayOrder;
 
 	protected ElementalReaction(Settings settings) {
+		if (settings.triggeringElement == null || settings.triggeringElement.element == null)
+			throw new IllegalArgumentException("A triggering element must be specified for an elemental reaction!");
+
 		this.name = settings.name;
 		this.id = settings.id;
 		this.text = settings.text;
@@ -83,7 +87,7 @@ public abstract class ElementalReaction {
 		this.preventsReactionsAfter = settings.preventsReactionsAfter;
 
 		final Stream<Element> reactionDisplayOrder = settings.reactionDisplayOrder.isEmpty()
-			? Stream.of(ClassInstanceUtil.mapOrNull(settings.auraElement, Pair::getLeft), ClassInstanceUtil.mapOrNull(settings.triggeringElement, Pair::getLeft))
+			? Stream.of(ClassInstanceUtil.mapOrNull(settings.auraElement, ReactionElement::element), ClassInstanceUtil.mapOrNull(settings.triggeringElement, ReactionElement::element))
 			: settings.reactionDisplayOrder.stream();
 
 		this.reactionDisplayOrder = reactionDisplayOrder
@@ -123,7 +127,7 @@ public abstract class ElementalReaction {
 	}
 
 	public boolean hasElement(Element element) {
-		return element == this.auraElement.getLeft() || element == this.triggeringElement.getLeft();
+		return element == this.auraElement.element || element == this.triggeringElement.element;
 	}
 
 	public boolean hasAnyElement(Collection<Element> elements) {
@@ -135,19 +139,19 @@ public abstract class ElementalReaction {
 	}
 
 	public final Element getAuraElement() {
-		return auraElement.getLeft();
+		return auraElement.element;
 	}
 
 	public final Element getTriggeringElement() {
-		return triggeringElement.getLeft();
+		return triggeringElement.element;
 	}
 
 	public final int getHighestElementPriority(final LivingEntity target) {
 		final ElementComponent component = ElementComponent.KEY.get(target);
 
 		return Math.max(
-			this.auraElement != null ? this.auraElement.getLeft().getPriorityFunction().getPriority(component.getElementalApplication(this.auraElement.getLeft())) : Integer.MAX_VALUE,
-			this.triggeringElement != null ? this.triggeringElement.getLeft().getPriorityFunction().getPriority(component.getElementalApplication(this.triggeringElement.getLeft())) : Integer.MAX_VALUE
+			this.auraElement != null ? this.auraElement.element.getPriorityFunction().getPriority(component.getElementalApplication(this.auraElement.element)) : Integer.MAX_VALUE,
+			this.triggeringElement != null ? this.triggeringElement.element.getPriorityFunction().getPriority(component.getElementalApplication(this.triggeringElement.element)) : Integer.MAX_VALUE
 		);
 	}
 
@@ -216,10 +220,10 @@ public abstract class ElementalReaction {
 	 * @return The priority of this Elemental Reaction.
 	 */
 	public final int getElementPriority(Element triggeringElement) {
-		return triggeringElement.equals(this.triggeringElement.getLeft())
-			? this.triggeringElement.getRight()
-			: triggeringElement.equals(this.auraElement.getLeft()) && this.reversible
-				? this.auraElement.getRight()
+		return triggeringElement.equals(this.triggeringElement.element)
+			? this.triggeringElement.priority.orElse(Integer.MAX_VALUE)
+			: triggeringElement.equals(this.auraElement.element) && this.reversible
+				? this.auraElement.priority.orElse(Integer.MAX_VALUE)
 				: Integer.MAX_VALUE;
 	}
 
@@ -253,8 +257,8 @@ public abstract class ElementalReaction {
 	public boolean isTriggerable(LivingEntity entity) {
 		final ElementComponent component = ElementComponent.KEY.get(entity);
 
-		final ElementalApplication auraElement = component.getElementalApplication(this.auraElement.getLeft());
-		final ElementalApplication trigElement = component.getElementalApplication(this.triggeringElement.getLeft());
+		final ElementalApplication auraElement = component.getElementalApplication(this.auraElement.element);
+		final ElementalApplication trigElement = component.getElementalApplication(this.triggeringElement.element);
 
 		return reversible
 			// Any of the elements can be an Aura element.
@@ -293,8 +297,8 @@ public abstract class ElementalReaction {
 	 * @param component The element component of the target.
 	 */
 	protected Pair<ElementalApplication, @NotNull ElementalApplication> getElementalApplications(final ElementComponent component) {
-		ElementalApplication auraElement = component.getElementalApplication(this.auraElement.getLeft());
-		ElementalApplication triggeringElement = component.getElementalApplication(this.triggeringElement.getLeft());
+		ElementalApplication auraElement = component.getElementalApplication(this.auraElement.element);
+		ElementalApplication triggeringElement = component.getElementalApplication(this.triggeringElement.element);
 
 		if (triggeringElement.isAuraElement() && !auraElement.isAuraElement()) {
 			ElementalApplication a = triggeringElement;
@@ -376,8 +380,8 @@ public abstract class ElementalReaction {
 		private Type type = Type.TRANSFORMATIVE;
 		private double reactionCoefficient = 1.0;
 		private double reactionMultiplier = 1.0;
-		private Pair<Element, Integer> auraElement;
-		private Pair<Element, Integer> triggeringElement;
+		private ReactionElement auraElement;
+		private ReactionElement triggeringElement;
 		private int priority = 0;
 		private boolean reversible = false;
 		private boolean applyResultAsAura = false;
@@ -433,53 +437,70 @@ public abstract class ElementalReaction {
 			return this;
 		}
 
+		/**
+		 * Sets the aura element of the Elemental Reaction.
+		 *
+		 * <p>This is the element that <b>must</b> be applied onto the entity in order for the 
+		 * reaction to be triggered by applying the triggering element onto the entity.
+		 *
+		 * @param element The aura element of the elemental reaction.
+		 */
 		public Settings auraElement(Element element) {
-			return auraElement(element, -1);
+			return this.auraElement(element, OptionalInt.empty());
 		}
 
 		/**
-		 * Sets the Aura Element of the Elemental Reaction.
+		 * Sets the aura element of the Elemental Reaction.
 		 *
 		 * <p>This is the element that <b>must</b> be applied onto the entity in order for the 
-		 * reaction to be triggered by applying the Triggering Element onto the entity.
+		 * reaction to be triggered by applying the triggering element onto the entity.
 		 *
-		 * <p>However, when the Elemental Reaction is considered "reversible" through
-		 * {@link Settings#reversible(boolean) Settings#reversible()},
-		 * the Aura Element may be considered as the Triggering Element, and the Triggering Element
-		 * may be considered as the Aura Element.
+		 * <p>However, when the elemental reaction is considered "reversible" through
+		 * {@link Settings#reversible(boolean) Settings#reversible()}, the aura element may be
+		 * considered as the triggering element, and the triggering element may be considered as
+		 * the Aura Element.
 		 *
-		 * @param element The Aura Element of the Elemental Reaction.
-		 * @param priority The priority of this reaction triggering when {@code auraElement} is currently
-		 * the triggering element. {@code priority} will only be applied when {@code reversible} is
-		 * {@code true}, as that is the only instance the {@code auraElement} can be considered a
-		 * triggering element.
+		 * @param element The aura element of the elemental reaction.
+		 * @param priority The priority of this reaction triggering when {@code element} is the
+		 * triggering element, only applied when {@code reversible} is {@code true}. Elemental
+		 * priority uses natural ordering, also known as ascending order or "least to greatest".
 		 */
 		public Settings auraElement(Element element, int priority) {
-			this.auraElement = new Pair<>(element, priority);
+			return this.auraElement(element, OptionalInt.of(priority));
+		}
+
+		private Settings auraElement(Element element, OptionalInt priority) {
+			this.auraElement = new ReactionElement(element, priority);
 
 			return this;
 		}
 
 		public Settings triggeringElement(Element element) {
-			return triggeringElement(element, -1);
+			return this.triggeringElement(element, OptionalInt.empty());
 		}
 
 		/**
-		 * Sets the Triggering Element of the Elemental Reaction.
+		 * Sets the triggering element of the Elemental Reaction.
 		 *
 		 * <p>This is the element that <b>must</b> be applied onto the entity with the specified 
-		 * Aura Element in order for the reaction to be triggered.
+		 * aura element in order for the reaction to be triggered.
 		 *
-		 * <p>However, when the Elemental Reaction is considered "reversible" through
-		 * {@link Settings#reversible(boolean) Settings#reversible()},
-		 * the Triggering Element may be considered as the Aura Element, and the Aura Element may be
-		 * considered as the Triggering Element.
+		 * <p>However, when the elemental reaction is considered "reversible" through
+		 * {@link Settings#reversible(boolean) Settings#reversible()}, the triggering element may
+		 * be considered as the aura element, and the aura element may be considered as the 
+		 * triggering element.
 		 *
-		 * @param element The Triggering Element of the Elemental Reaction.
-		 * @param priority The priority of this reaction triggering when {@code triggeringElement} is the triggering element.
+		 * @param element The triggering element of the elemental reaction.
+		 * @param priority The priority of this reaction triggering when {@code element} is the
+		 * triggering element. Elemental priority uses natural ordering, also known as ascending
+		 * order or "least to greatest".
 		 */
 		public Settings triggeringElement(Element element, int priority) {
-			this.triggeringElement = new Pair<>(element, priority);
+			return this.triggeringElement(element, OptionalInt.of(priority));
+		}
+		
+		private Settings triggeringElement(Element element, OptionalInt priority) {
+			this.triggeringElement = new ReactionElement(element, priority);
 
 			return this;
 		}
@@ -515,7 +536,7 @@ public abstract class ElementalReaction {
 		public Settings reactionDisplayOrder(Element... displayOrder) {
 			this.reactionDisplayOrder = List.of(displayOrder);
 
-			final Set<Element> onlyElements = Set.of(this.auraElement.getLeft(), this.triggeringElement.getLeft());
+			final Set<Element> onlyElements = Set.of(this.auraElement.element, this.triggeringElement.element);
 			final String invalidElements = this.reactionDisplayOrder
 				.stream()
 				.filter(Predicate.not(onlyElements::contains))
@@ -671,11 +692,17 @@ public abstract class ElementalReaction {
 		}
 
 		public Element getAuraElement() {
-			return auraElement.getLeft();
+			return auraElement.element;
 		}
 
 		public Element getTriggeringElement() {
-			return triggeringElement.getLeft();
+			return triggeringElement.element;
+		}
+	}
+
+	protected static record ReactionElement(Element element, OptionalInt priority) {
+		ReactionElement(Element element) {
+			this(element, OptionalInt.empty());
 		}
 	}
 

@@ -35,8 +35,8 @@ public abstract sealed class AbstractShatterElementalReaction
 	@Override
 	protected Pair<ElementalApplication, ElementalApplication> getElementalApplications(ElementComponent component) {
 		return new Pair<>(
-			component.getElementalApplication(this.auraElement.getLeft()),
-			JavaScriptUtil.nullishCoalesing(component.getElementalApplication(this.triggeringElement.getLeft()), ElementalApplication.create(component.getOwner(), Element.PHYSICAL, 0.0))
+			component.getElementalApplication(this.auraElement.element()),
+			JavaScriptUtil.nullishCoalesing(component.getElementalApplication(this.triggeringElement.element()), ElementalApplication.create(component.getOwner(), Element.PHYSICAL, 0.0))
 		);
 	}
 
