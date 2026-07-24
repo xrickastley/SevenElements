@@ -20,6 +20,7 @@ public final class ElementHolder {
 	final Map<UUID, InternalCooldownHolder> internalCooldowns = new ConcurrentHashMap<>();
 	private final Element element;
 	private boolean isTemporary;
+	private @Nullable ElementalApplication prev;
 	private @Nullable ElementalApplication application;
 
 	@ApiStatus.Internal
@@ -97,8 +98,6 @@ public final class ElementHolder {
 		if (application != null && !application.isAuraElement() && !temporary)
 			throw new IllegalArgumentException("The provided elemental application must be an aura element! Use setTemporary() instead to temporarily expose the elemental application for elemental reactions!");
 
-		final @Nullable ElementalApplication prev = this.application;
-
 		this.isTemporary = temporary;
 		this.application = application;
 
@@ -112,6 +111,8 @@ public final class ElementHolder {
 		} else if (prev != null) {
 			ElementEvents.REFRESHED.invoker().onElementRefreshed(application, prev);
 		}
+
+		this.prev = this.application;
 	}
 
 	public void updateFromData(ElementalApplication application) {
@@ -183,6 +184,6 @@ public final class ElementHolder {
 		this.application.tick();
 
 		if (this.application.isEmpty())
-			this.application = null;
+			this.set(null);
 	}
 }
