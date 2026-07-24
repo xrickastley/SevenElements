@@ -17,6 +17,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementComponentImpl.InfusionFunction;
+import io.github.xrickastley.sevenelements.component.util.SyncAggregator;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementHolder;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
@@ -267,7 +268,7 @@ public sealed interface ElementComponent
 	public static void sync(Entity entity) {
 		if (entity.getWorld().isClient) return;
 
-		ElementComponent.KEY.sync(entity);
+		SyncAggregator.syncFor(ElementComponent.KEY, entity);
 	}
 
 	
