@@ -31,6 +31,7 @@
     "ServerPlayNetworkHandlerMixin",
     "SmithingTemplateItemAccessor",
     "StatusEffectMixin",
+    "Style$CodecsMixin",
     "WindChargeItemMixin",
     "WitherEntityMixin",
     "priority.EntityMixin",

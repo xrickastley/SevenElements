@@ -12,10 +12,13 @@
     "BufferBuilderStorageMixin",
     "BuiltinModelItemRendererMixin",
     "EnchantmentScreenAccessor",
+    "GlyphRendererMixin",
     "InGameHudMixin",
     "ItemRendererMixin",
     "LivingEntityMixin",
-    "LivingEntityRendererMixin"
+    "LivingEntityRendererMixin",
+    "TextRenderer$DrawerMixin",
+    "TextRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

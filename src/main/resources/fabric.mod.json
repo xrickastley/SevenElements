@@ -47,6 +47,12 @@
 	},
 	"custom": {
 		"loom:injected_interfaces": {
+			"net/minecraft/class_327": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsTextRenderer"
+			],
+			"net/minecraft/class_382": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsGlyphRenderer"
+			],
 			"net/minecraft/class_1259": [
 				"io/github/xrickastley/sevenelements/interfaces/IBossBar"
 			],
