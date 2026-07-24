@@ -10,6 +10,7 @@ import io.github.xrickastley.sevenelements.component.ElementComponent.TickedReac
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.util.Functions;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.Identifier;
 
 public abstract class TickingElementalReaction extends ElementalReaction {
 	private static final List<TickingElementalReaction> INSTANCES = new ArrayList<>();
@@ -34,6 +35,8 @@ public abstract class TickingElementalReaction extends ElementalReaction {
 		return this.cooldown;
 	}
 
+	public abstract Identifier getDataKey();
+
 	protected abstract void tickFor(LivingEntity entity);
 
 	protected final TickedReactionData.View getReactionData(LivingEntity entity) {
@@ -45,6 +48,7 @@ public abstract class TickingElementalReaction extends ElementalReaction {
 	}
 
 	protected final void triggerCooldownFor(LivingEntity entity) {
+
 		this.getReactionData(entity).triggerCooldown();
 	}
 

@@ -62,7 +62,7 @@ public final class ElementComponentImpl implements ElementComponent {
 	private final LivingEntity owner;
 	private final Map<Element, ElementHolder> elementHolders = new ConcurrentHashMap<>();
 	private final Map<Identifier, Integer> mechanicPityHolder = new ConcurrentHashMap<>();
-	private final Map<ElementalReaction, TickedReactionData> tickedReactionData = new ConcurrentHashMap<>();
+	private final Map<Identifier, TickedReactionData> tickedReactionData = new ConcurrentHashMap<>();
 	private final FreezeDecayHandler freezeDecayHandler;
 	@Nullable LastReaction lastReaction = null;
 	@Nullable CrystallizeShield crystallizeShield = null;
@@ -85,7 +85,7 @@ public final class ElementComponentImpl implements ElementComponent {
 		if (!(reaction instanceof final TickingElementalReaction tickingReaction))
 			throw new IllegalArgumentException("The provided reaction must be an instance of TickingElementalReaction!");
 
-		final TickedReactionData data = this.tickedReactionData.computeIfAbsent(reaction, r -> TickedReactionData.empty());
+		final TickedReactionData data = this.tickedReactionData.computeIfAbsent(tickingReaction.getDataKey(), r -> TickedReactionData.empty());
 
 		return new TickedReactionData.View(data, tickingReaction, this);
 	}
@@ -499,7 +499,7 @@ public final class ElementComponentImpl implements ElementComponent {
 	private static final class CustomCodecs {
 		private static final Codec<Map<Identifier, Integer>> MECHANIC_PITY_HOLDER = Codec.unboundedMap(Identifier.CODEC, Codec.INT);
 
-		private static final Codec<Map<ElementalReaction, TickedReactionData>> TICKED_REACTION_DATA = Codec.unboundedMap(SevenElementsRegistries.ELEMENTAL_REACTION.getCodec(), TickedReactionData.CODEC);
+		private static final Codec<Map<Identifier, TickedReactionData>> TICKED_REACTION_DATA = Codec.unboundedMap(Identifier.CODEC, TickedReactionData.CODEC);
 	}
 
 	private static final class FreezeDecayHandler {

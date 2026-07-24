@@ -21,9 +21,12 @@ import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.Pair;
 
 public final class ElectroChargedElementalReaction extends TickingElementalReaction {
+	private static final Identifier DATA_KEY = SevenElements.identifier("electro-charged");
+
 	ElectroChargedElementalReaction() {
 		super(
 			new Settings("Electro-Charged", SevenElements.identifier("electro-charged"), TextHelper.reaction("reaction.seven-elements.electro-charged", "#d691fc"))
@@ -49,6 +52,11 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 			&& applicationTE != null && !applicationTE.isEmpty()
 			&& !this.isOnCooldownFor(entity)
 			&& !component.hasElementalApplication(Element.FREEZE);
+	}
+
+	@Override
+	public Identifier getDataKey() {
+		return ElectroChargedElementalReaction.DATA_KEY;
 	}
 
 	@Override

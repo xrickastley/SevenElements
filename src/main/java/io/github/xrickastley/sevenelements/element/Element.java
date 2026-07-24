@@ -55,6 +55,7 @@ public enum Element {
 			.texture(SevenElements.identifier("textures/element/pyro.png"))
 			.damageColor(Colors.PYRO)
 			.priority(PriorityFunction.BASE)
+			.refreshMode(RefreshMode.GREATER)
 			.decayInheritance(false)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.FLAME, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.025, 2))
 	),
@@ -570,9 +571,9 @@ public enum Element {
 
 			@Override
 			public double refreshCurrentGauge(ElementalApplication current, ElementalApplication reapplied) {
-				return current.getGaugeUnits() >= reapplied.getGaugeUnits()
-					? current.getInitialGauge()
-					: current.getCurrentGauge();
+				return current.getGaugeUnits() > reapplied.getGaugeUnits()
+					? current.getCurrentGauge()
+					: current.getInitialGauge();
 			}
 		},
 		OVERRIDE {

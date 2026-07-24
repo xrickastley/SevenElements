@@ -17,11 +17,14 @@ import io.github.xrickastley.sevenelements.element.InternalCooldownType;
 import io.github.xrickastley.sevenelements.element.reaction.base.TickingElementalReaction;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.Identifier;
 
 public abstract sealed class AbstractBurningElementalReaction
 	extends TickingElementalReaction
 	permits BurningElementalReaction, QuickenBurningElementalReaction
 {
+	private static final Identifier DATA_KEY = SevenElements.identifier("burning");
+
 	@ApiStatus.Internal
 	public static final InternalCooldownType BURNING_PYRO_ICD = InternalCooldownType.registered(SevenElements.identifier("reactions/burning/pyro_icd"), 40, Integer.MAX_VALUE);
 
@@ -35,15 +38,26 @@ public abstract sealed class AbstractBurningElementalReaction
 
 	@Override
 	public boolean isTriggerable(LivingEntity entity) {
+		final ElementComponent component = ElementComponent.KEY.get(entity);
+
+		final ElementalApplication auraElement = component.getElementalApplication(this.auraElement.element());
+		final ElementalApplication trigElement = component.getElementalApplication(this.triggeringElement.element());
+
 		return super.isTriggerable(entity)
-			&& !ElementComponent.KEY.get(entity).hasElementalApplication(Element.BURNING);
+			&& !component.hasElementalApplication(Element.BURNING)
+			&& Boolean.logicalXor(auraElement.isAuraElement(), trigElement.isAuraElement());
 	}
 
 	@Override
-	protected void tickFor(LivingEntity entity) {
+	public final Identifier getDataKey() {
+		return AbstractBurningElementalReaction.DATA_KEY;
+	}
+
+	@Override
+	protected final void tickFor(LivingEntity entity) {
 		final ElementComponent component = ElementComponent.KEY.get(entity);
 
-		if (!component.hasElementalApplication(Element.DENDRO) && !component.hasElementalApplication(Element.QUICKEN))
+		if (component.hasElementalApplication(Element.BURNING) && !component.hasElementalApplication(Element.DENDRO) && !component.hasElementalApplication(Element.QUICKEN))
 			component.clearElementalApplication(Element.BURNING);
 	
 		if (entity.getWorld().isClient || !component.hasElementalApplication(Element.BURNING) || this.isOnCooldownFor(entity))
@@ -65,8 +79,8 @@ public abstract sealed class AbstractBurningElementalReaction
 		
 			target.damage(source, damage);
 			target.setOnFire(true);
-			target.setFireTicks(target.getFireTicks() + 5);
-		
+			target.setFireTicks(Math.max(0, target.getFireTicks()) + this.cooldown);
+
 			this.triggerCooldownFor(target);
 		}
 	}
