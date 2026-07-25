@@ -13,7 +13,7 @@ import io.github.xrickastley.sevenelements.interfaces.ILivingEntity;
 import io.github.xrickastley.sevenelements.interfaces.IPlayerEntity;
 import io.github.xrickastley.sevenelements.networking.ShowElementalDamageS2CPayload;
 import io.github.xrickastley.sevenelements.util.BoxUtil;
-
+import io.github.xrickastley.sevenelements.util.TextHelper;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
@@ -22,7 +22,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -51,7 +50,7 @@ public abstract class LivingEntityAndPlayerEntityMixin
 		if (element != Element.PYRO && element != Element.ELECTRO) return;
 
 		this.getWorld()
-			.getEntitiesByClass(DendroCoreEntity.class, BoxUtil.multiplyBox(this.getBoundingBox(), 2), dc -> true)
+			.getEntitiesByClass(DendroCoreEntity.class, BoxUtil.multiply(this.getBoundingBox(), 2), dc -> true)
 			.forEach(dc -> dc.damage(source, 1));
 	}
 
@@ -68,12 +67,7 @@ public abstract class LivingEntityAndPlayerEntityMixin
 
 		this.sevenelements$subdamage -= wholeDamage;
 
-		final Box boundingBox = this.getBoundingBox();
-
-		final double x = this.getX() + (boundingBox.getLengthX() * Math.random());
-		final double y = this.getY() + (boundingBox.getLengthY() * (0.25 + (Math.random() / 2.0)));
-		final double z = this.getZ() + (boundingBox.getLengthZ() * Math.random());
-		final Vec3d pos = new Vec3d(x, y, z);
+		final Vec3d pos = TextHelper.getRandomTextPosFor(this);
 		final boolean isCrit = source.getAttacker() instanceof final PlayerEntity player
 			&& ((IPlayerEntity) player).sevenelements$isCrit(eds);
 

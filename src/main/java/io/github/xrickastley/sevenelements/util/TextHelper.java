@@ -4,11 +4,13 @@ import java.util.List;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.SevenElementsSidedImpl;
-
+import net.minecraft.entity.Entity;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextColor;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
 
 public final class TextHelper {
 	public static final Identifier GENSHIN_FONT = SevenElements.identifier("genshin");
@@ -89,5 +91,11 @@ public final class TextHelper {
 
 	public static List<Text> wrapLines(Text text, int width) {
 		return SevenElementsSidedImpl.getWrapLinesFunction().apply(text, width);
+	}
+
+	public static Vec3d getRandomTextPosFor(Entity entity) {
+		return BoxUtil
+			.randomPos(BoxUtil.multiply(entity.getBoundingBox(), 0.85, 0, 0.85))
+			.add(0, ((Math.random() / 2) - 0.25) * 1.25, 0);
 	}
 }

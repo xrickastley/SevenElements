@@ -30,7 +30,7 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.networking.ShowElementalReactionS2CPayload;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-
+import io.github.xrickastley.sevenelements.util.TextHelper;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
@@ -354,14 +354,7 @@ public abstract class ElementalReaction {
 	protected final void displayReaction(LivingEntity target) {
 		if (target.getWorld().isClient) return;
 
-		final Box boundingBox = target.getBoundingBox();
-
-		final double x = target.getX() + (boundingBox.getLengthX() * 1.50 * Math.random());
-		final double y = target.getY() + (boundingBox.getLengthY() * (0.25 + (Math.random() / 2.0)));
-		final double z = target.getZ() + (boundingBox.getLengthZ() * 1.50 * Math.random());
-
-		final Vec3d pos = new Vec3d(x, y, z);
-
+		final Vec3d pos = TextHelper.getRandomTextPosFor(target);
 		final ShowElementalReactionS2CPayload packet = new ShowElementalReactionS2CPayload(pos, this);
 
 		if (target instanceof final ServerPlayerEntity serverPlayer) ServerPlayNetworking.send(serverPlayer, packet);

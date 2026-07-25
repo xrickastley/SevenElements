@@ -7,8 +7,10 @@ import java.util.List;
 
 import org.joml.Matrix4f;
 
+import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.util.ClientConfig;
 import io.github.xrickastley.sevenelements.util.Color;
+import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.Ease;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
@@ -24,9 +26,10 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.Vec3d;
 
 public final class WorldTextRenderer {
-	private final List<Entry> entries = new ArrayList<>();
+	private final List<TextEntry> entries = new ArrayList<>();
 
 	public void render(WorldRenderContext context) {
 		final Camera camera = context.camera();
@@ -43,11 +46,11 @@ public final class WorldTextRenderer {
 		if (!world.getTickManager().shouldTick())
 			return;
 
-		entries.forEach(Entry::tick);
-		entries.removeIf(Entry::shouldRemove);
+		entries.forEach(TextEntry::tick);
+		entries.removeIf(TextEntry::shouldRemove);
 	}
 
-	public WorldTextRenderer addEntry(Entry entry) {
+	public WorldTextRenderer addEntry(TextEntry entry) {
 		this.entries.add(entry);
 
 		return this;
@@ -77,132 +80,116 @@ public final class WorldTextRenderer {
 		matrices.pop();
 	}
 
-	public static abstract class Entry {
-		protected final double x;
-		protected final double y;
-		protected final double z;
+	public static abstract class TextEntry {
+		protected static final int MAX_AGE = 20;
+		protected static final int FADE_IN_TILL_AGE = 1;
+		protected static final int FADE_START_AGE = 14;
+		protected static final int FLOAT_TILL_AGE = 20;
+		protected static final float FLOAT_FACTOR = 0.1f;
+		protected static final int SCALE_TILL_AGE = 7;
+		protected static final double SCALE_START = 2.50;
+		protected static final double SCALE_END = 0.75;
+		protected static final float SCALE_FACTOR = 0.04f;
+
+		protected final Text text;
+		protected final Vec3d pos;
 		protected final Color color;
+		protected final int maxAge;
 		protected int age;
 
-		Entry(double x, double y, double z, Color color) {
-			this.x = x;
-			this.y = y;
-			this.z = z;
+		TextEntry(Text text, Vec3d pos, Color color) {
+			this(text, pos, color, TextEntry.MAX_AGE);
+		}
+
+		TextEntry(Text text, Vec3d pos, Color color, int maxAge) {
+			this.text = text;
+			this.pos = pos;
 			this.color = color;
+			this.maxAge = maxAge;
 			this.age = 0;
 		}
 
-		protected abstract void render(Camera camera, float tickDelta, MatrixStack matrices);
+		protected double getAlpha(final float deltaTime) {
+			return deltaTime < TextEntry.FADE_IN_TILL_AGE
+				? Math.min(1.0f, MathHelper.getLerpProgress(deltaTime, 0, TextEntry.FADE_IN_TILL_AGE))
+				: Math.max(0.0f, 1 - MathHelper.getLerpProgress(deltaTime, TextEntry.FADE_START_AGE, TextEntry.MAX_AGE));
+		}
+
+		protected double getScale(final float deltaTime) {
+			return Ease.OUT_SINE.applyLerp(deltaTime / TextEntry.SCALE_TILL_AGE, 2.5, 0.75) * TextEntry.SCALE_FACTOR;
+		}
+
+		protected double getFloatOffset(final float deltaTime) {
+			return Ease.OUT_SINE.applyLerpProgress(deltaTime, 0, TextEntry.FLOAT_TILL_AGE) * TextEntry.FLOAT_FACTOR;
+		}
+
+		protected void render(Camera camera, float tickDelta, MatrixStack matrices) {
+			final MinecraftClient client = MinecraftClient.getInstance();
+			final VertexConsumerProvider.Immediate immediate = client.getBufferBuilders().getEntityVertexConsumers();
+
+			final float deltaTime = age + tickDelta;
+
+			final double alpha = this.getAlpha(deltaTime);
+			final double scale = this.getScale(deltaTime);
+			final double floatOffset = this.getFloatOffset(deltaTime);
+
+			if (alpha <= 0f || scale <= 0f) return;
+
+			final double x = this.pos.x;
+			final double y = this.pos.y + floatOffset - (scale - 1) / 2;
+			final double z = this.pos.z;
+
+			final int color = this.color
+				.multiply(1, 1, 1, alpha)
+				.asARGB();
+
+			RenderSystem.disableCull();
+			RenderSystem.disableDepthTest();
+
+			WorldTextRenderer.drawText(camera, matrices, immediate, this.text.asOrderedText(), x, y, z, color, (float) scale, true, 0f, true);
+
+			immediate.draw();
+
+			RenderSystem.enableCull();
+			RenderSystem.enableDepthTest();
+		}
 
 		protected void tick() {
 			this.age++;
 		}
 
-		protected abstract boolean shouldRemove();
-	}
-
-	public static final class ReactionText extends Entry {
-		protected final Text text;
-		protected final int maxAge = 30;
-		protected final int fadeAge = maxAge - 15;
-		protected final int scaleAge = 8;
-
-		public ReactionText(double x, double y, double z, Color color, Text text) {
-			super(x, y, z, color);
-
-			this.text = text;
-		}
-
-		@Override
-		protected void render(Camera camera, float tickDelta, MatrixStack matrices) {
-			final MinecraftClient client = MinecraftClient.getInstance();
-			final VertexConsumerProvider.Immediate immediate = client.getBufferBuilders().getEntityVertexConsumers();
-
-			final float deltaTime = age + tickDelta;
-
-			final double alpha = Math.max(0.0f, MathHelper.lerp((deltaTime - fadeAge) / (maxAge - fadeAge), 1.0, 0.0));
-			final double scale = 1.25 - (Ease.IN_OUT_QUART.applyLerpProgress(deltaTime / scaleAge, 0, 1) * 0.5);
-
-			if (alpha <= 0f || scale <= 0f) return;
-
-			final double x = this.x;
-			final double y = this.y + Ease.OUT_SINE.applyLerpProgress(deltaTime, 0, maxAge) * 0.75f;
-			final double z = this.z;
-
-			final int color = this.color
-				.multiply(1, 1, 1, alpha)
-				.asARGB();
-
-			RenderSystem.disableCull();
-			RenderSystem.disableDepthTest();
-
-			WorldTextRenderer.drawText(camera, matrices, immediate, this.text.asOrderedText(), x, y, z, color, 0.04f * (float) scale, true, 0f, true);
-
-			immediate.draw();
-
-			RenderSystem.enableCull();
-			RenderSystem.enableDepthTest();
-		}
-
-		@Override
 		protected boolean shouldRemove() {
-			return age > maxAge;
+			return this.age > this.maxAge;
 		}
 	}
 
-	public static final class DamageText extends Entry {
-		protected final int maxAge = 30;
-		protected final int fadeAge = maxAge - 15;
-		protected final int scaleAge = 12;
-		protected final Text amount;
-		protected final double scale;
+	public static final class ReactionTextEntry extends TextEntry {
+		public ReactionTextEntry(ElementalReaction reaction, Vec3d pos) {
+			super(reaction.getText(), pos, Colors.PHYSICAL);
+		}
+	}
 
-		public DamageText(double x, double y, double z, Color color, double amount, double scale) {
-			super(x, y, z, color);
+	public static final class DamageTextEntry extends TextEntry {
+		private final double scale;
 
+		public DamageTextEntry(double amount, Vec3d pos, Color color, double scale) {
+			super(DamageTextEntry.asText(amount), pos, color);
+
+			this.scale = scale;
+		}
+
+		private static Text asText(double amount) {
 			final ClientConfig config = ClientConfig.get();
 			final String damageFormat = config.developer.commafyDamage
 				? "%,.0f"
 				: "%.0f";
 
-			this.amount = TextHelper.font(String.format(damageFormat, Math.max(amount, 1)), TextHelper.GENSHIN_FONT);
-			this.scale = scale;
+			return TextHelper.font(String.format(damageFormat, Math.max(amount, 1)), TextHelper.GENSHIN_FONT);
 		}
 
 		@Override
-		protected void render(Camera camera, float tickDelta, MatrixStack matrices) {
-			final MinecraftClient client = MinecraftClient.getInstance();
-			final VertexConsumerProvider.Immediate immediate = client.getBufferBuilders().getEntityVertexConsumers();
-
-			final float deltaTime = age + tickDelta;
-
-			final double alpha = Math.max(0.0f, MathHelper.lerp((deltaTime - fadeAge) / (maxAge - fadeAge), 1.0, 0.0));
-			final double scale = (1.25 - (Ease.IN_OUT_QUART.applyLerpProgress(deltaTime / scaleAge, 0, 1) * 0.5)) * this.scale;
-
-			if (alpha <= 0f || scale <= 0f) return;
-
-			final double x = this.x;
-			final double y = this.y + Ease.OUT_SINE.applyLerpProgress(deltaTime, 0, maxAge) * 0.75f;
-			final double z = this.z;
-
-			final int color = this.color
-				.multiply(1, 1, 1, alpha)
-				.asARGB();
-
-			RenderSystem.disableCull();
-			RenderSystem.disableDepthTest();
-
-			WorldTextRenderer.drawText(camera, matrices, immediate, this.amount.asOrderedText(), x, y, z, color, 0.04f * (float) scale, true, 0f, true);
-
-			immediate.draw();
-
-			RenderSystem.enableCull();
-			RenderSystem.enableDepthTest();
-		}
-
-		@Override
-		protected boolean shouldRemove() {
-			return age > maxAge;
+		protected double getScale(float deltaTime) {
+			return super.getScale(deltaTime) * this.scale;
 		}
 	}
 }

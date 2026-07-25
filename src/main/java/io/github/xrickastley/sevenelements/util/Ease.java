@@ -1,6 +1,6 @@
 package io.github.xrickastley.sevenelements.util;
 
-import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 import net.minecraft.util.math.MathHelper;
 
@@ -19,9 +19,9 @@ public enum Ease {
 	OUT_QUART			(x -> 1 - Math.pow(1 - x, 4)),
 	IN_OUT_QUART		(x -> x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2);
 
-	private final Function<Double, Double> easeFunction;
+	private final UnaryOperator<Double> easeFunction;
 
-	Ease(Function<Double, Double> easeFunction) {
+	Ease(UnaryOperator<Double> easeFunction) {
 		this.easeFunction = easeFunction;
 	}
 

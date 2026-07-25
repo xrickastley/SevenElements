@@ -126,7 +126,7 @@ public final class SpecialEffectsRenderer implements PayloadHandler<ShowElectroC
 		if (!mapValue.isEmpty()) return mapValue;
 
 		final List<ChargeLinePositions> computedValue = new ArrayList<>();
-		final Box box = BoxUtil.multiplyBox(entity.getBoundingBox(), 0.75);
+		final Box box = BoxUtil.multiply(entity.getBoundingBox(), 0.75);
 
 		for (int i = 0; i < SpecialEffectsRenderer.CHARGE_ITERATIONS + 2; i++) {
 			final Vec3d initialPos = BoxUtil.randomPos(box);
