@@ -43,7 +43,7 @@ public class DendroCoreEntityRenderer extends LivingEntityRenderer<DendroCoreEnt
 	protected void scale(DendroCoreEntity dendroCore, MatrixStack matrixStack, float delta) {
 		final double explodeProgress = Ease.IN_QUAD.applyLerp(MathHelper2.endOffset(dendroCore.age + delta, 2, 0, 120), 0, 1.5);
 		final float scale = !dendroCore.isHyperbloom()
-			? 0.5f + (float) (explodeProgress * 5)
+			? (float) ((0.5 + (explodeProgress * 5)) * Ease.IN_QUART.applyLerpProgress(dendroCore.age, 0, 5))
 			: 0.35f;
 
 		matrixStack.translate(0, 0, 0);
