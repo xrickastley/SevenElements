@@ -87,7 +87,7 @@ public abstract class ItemStackMixin implements ComponentHolder, IItemStack {
 
 		return Text.empty()
 			.append(original)
-			.append(TextHelper.noModifiers(TextHelper.color(" [" + element.getString() + symbols + "]", element.getDamageColor())));
+			.append(TextHelper.noModifiers(TextHelper.color(" [" + element.getString() + symbols + "]", element.getColor())));
 	}
 
 	@Inject(

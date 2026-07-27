@@ -22,6 +22,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Style;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -71,8 +72,8 @@ public abstract class LivingEntityAndPlayerEntityMixin
 		final boolean isCrit = source.getAttacker() instanceof final PlayerEntity player
 			&& ((IPlayerEntity) player).sevenelements$isCrit(eds);
 
-		final Element element = eds.getElementalApplication().getElement();
-		final ShowElementalDamageS2CPayload showElementalDMGPacket = new ShowElementalDamageS2CPayload(pos, element, wholeDamage, isCrit);
+		final Style style = eds.getElementalApplication().getElement().getTextStyle();
+		final ShowElementalDamageS2CPayload showElementalDMGPacket = new ShowElementalDamageS2CPayload(pos, wholeDamage, isCrit, style);
 
 		for (final ServerPlayerEntity player : PlayerLookup.tracking(this)) {
 			if (player.getId() == this.getId()) continue;

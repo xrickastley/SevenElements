@@ -4,12 +4,13 @@ import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
+import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
 public final class SuperconductElementalReaction extends AbstractSuperconductElementalReaction {
 	SuperconductElementalReaction() {
 		super(
-			new Settings("Superconduct", SevenElements.identifier("superconduct"), TextHelper.reaction("reaction.seven-elements.superconduct", "#bcb0ff"))
+			new Settings("Superconduct", SevenElements.identifier("superconduct"), TextHelper.reaction("reaction.seven-elements.superconduct", Colors.SUPERCONDUCT))
 				.reactionCoefficient(1.0)
 				.auraElement(Element.CRYO, 1)
 				.triggeringElement(Element.ELECTRO, 6)

@@ -23,6 +23,7 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.text.OrderedText;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
@@ -165,26 +166,27 @@ public final class WorldTextRenderer {
 
 	public static final class ReactionTextEntry extends TextEntry {
 		public ReactionTextEntry(ElementalReaction reaction, Vec3d pos) {
-			super(reaction.getText(), pos, Colors.PHYSICAL);
+			super(reaction.getText(), pos, Colors.WHITE);
 		}
 	}
 
 	public static final class DamageTextEntry extends TextEntry {
 		private final double scale;
 
-		public DamageTextEntry(double amount, Vec3d pos, Color color, double scale) {
-			super(DamageTextEntry.asText(amount), pos, color);
+		public DamageTextEntry(double amount, Vec3d pos, Style style, double scale) {
+			super(DamageTextEntry.asText(amount, style), pos, Colors.WHITE);
 
 			this.scale = scale;
 		}
 
-		private static Text asText(double amount) {
+		private static Text asText(double amount, Style style) {
 			final ClientConfig config = ClientConfig.get();
 			final String damageFormat = config.developer.commafyDamage
 				? "%,.0f"
 				: "%.0f";
 
-			return TextHelper.font(String.format(damageFormat, Math.max(amount, 1)), TextHelper.GENSHIN_FONT);
+			return TextHelper.font(String.format(damageFormat, Math.max(amount, 1)), TextHelper.GENSHIN_FONT)
+				.setStyle(style);
 		}
 
 		@Override

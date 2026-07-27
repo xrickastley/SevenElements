@@ -25,9 +25,13 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.serialize.ConstantArgumentSerializer;
 import net.minecraft.registry.Registry;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
+import net.minecraft.world.World;
 
 public class SevenElements implements ModInitializer {
 	public static final String MOD_ID = "seven-elements";
@@ -67,7 +71,23 @@ public class SevenElements implements ModInitializer {
 			InternalCooldownTagType.class,
 			ConstantArgumentSerializer.of(InternalCooldownTagType::new)
 		);
+	}
 
+	public static double getServerTickDelta(World world) {
+		return world instanceof final ServerWorld serverWorld
+			? SevenElements.getServerTickDelta(serverWorld.getServer())
+			: 0;
+	}
+
+	public static double getServerTickDelta(ServerWorld serverWorld) {
+		return SevenElements.getServerTickDelta(serverWorld.getServer());
+	}
+
+	public static double getServerTickDelta(MinecraftServer server) {
+		final long start = server.getTimeReference();
+		final long end = Math.max(Util.getMeasuringTimeNano() + server.getTickManager().getNanosPerTick(), start);
+		
+		return (end - start) / (double) (server.getTickManager().getNanosPerTick());
 	}
 
 	public static Identifier identifier(String path) {

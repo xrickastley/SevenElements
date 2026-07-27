@@ -237,7 +237,7 @@ public final class ElementalApplication {
 
 		return TextHelper.color(
 			Text.translatable("formats.seven-elements.elemental_application.gauge_unit", gaugeFormat.format(this.currentGauge), this.element.getString()),
-			this.element.getDamageColor()
+			this.element.getColor()
 		);
 	}
 
@@ -433,7 +433,7 @@ public final class ElementalApplication {
 
 			return TextHelper.color(
 				Text.translatable("formats.seven-elements.elemental_application.gauge_unit", gaugeFormat.format(builder.gaugeUnits), builder.element.getString()),
-				builder.element.getDamageColor()
+				builder.element.getColor()
 			);
 		}
 

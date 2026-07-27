@@ -14,8 +14,6 @@ import io.github.xrickastley.sevenelements.renderer.WorldTextRenderer.DamageText
 import io.github.xrickastley.sevenelements.renderer.WorldTextRenderer.ReactionTextEntry;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.ClientConfig;
-import io.github.xrickastley.sevenelements.util.Color;
-import io.github.xrickastley.sevenelements.util.Colors;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.Context;
@@ -27,6 +25,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.text.Style;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -78,9 +77,7 @@ public class SevenElementsPacketsS2C {
 		if (!config.rendering.text.showDamageText) return;
 
 		final Vec3d pos = payload.pos();
-		final Color color = payload.element() != null && payload.element().hasDamageColor()
-			? payload.element().getDamageColor()
-			: Colors.PHYSICAL;
+		final Style style = payload.style();
 		final float amount = config.developer.genshinDamageLim
 			? Math.min(payload.amount(), 20_000_000)
 			: payload.amount();
@@ -88,7 +85,7 @@ public class SevenElementsPacketsS2C {
 		if (amount == Float.MAX_VALUE) return;
 
 		SevenElementsClient.WORLD_TEXT_RENDERER.addEntry(
-			new DamageTextEntry(amount, pos, color, payload.crit() ? config.rendering.text.critDMGScale : config.rendering.text.normalDMGScale)
+			new DamageTextEntry(amount, pos, style, payload.crit() ? config.rendering.text.critDMGScale : config.rendering.text.normalDMGScale)
 		);
 	}
 

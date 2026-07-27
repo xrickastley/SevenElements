@@ -7,6 +7,7 @@ import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.effect.ElementalStatusEffect;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
+import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
 import net.minecraft.entity.LivingEntity;
@@ -14,7 +15,7 @@ import net.minecraft.entity.LivingEntity;
 public final class FrozenElementalReaction extends ElementalReaction {
 	FrozenElementalReaction() {
 		super(
-			new Settings("Frozen", SevenElements.identifier("frozen"), TextHelper.reaction("reaction.seven-elements.frozen", "#b4ffff"))
+			new Settings("Frozen", SevenElements.identifier("frozen"), TextHelper.reaction("reaction.seven-elements.frozen", Colors.FREEZE))
 				.reactionCoefficient(1)
 				.auraElement(Element.CRYO, 4)
 				.triggeringElement(Element.HYDRO, 3)

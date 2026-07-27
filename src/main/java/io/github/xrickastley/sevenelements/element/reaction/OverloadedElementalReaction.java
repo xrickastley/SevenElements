@@ -9,6 +9,7 @@ import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
+import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.NonEntityDamagingExplosion;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
@@ -24,7 +25,7 @@ import net.minecraft.world.explosion.ExplosionBehavior;
 public class OverloadedElementalReaction extends ElementalReaction {
 	OverloadedElementalReaction() {
 		super(
-			new Settings("Overloaded", SevenElements.identifier("overloaded"), TextHelper.reaction("reaction.seven-elements.overloaded", "#fc7fa4"))
+			new Settings("Overloaded", SevenElements.identifier("overloaded"), TextHelper.reaction("reaction.seven-elements.overloaded", Colors.OVERLOADED))
 				.reactionCoefficient(1.0)
 				.reactionMultiplier(2.75)
 				.auraElement(Element.PYRO, 2)

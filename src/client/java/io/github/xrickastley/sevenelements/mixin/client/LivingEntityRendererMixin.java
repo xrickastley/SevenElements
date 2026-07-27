@@ -188,7 +188,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		BufferRenderer.drawWithGlobalProgram(buffer.end());
 
 		final float progress = this.sevenelements$getProgress(application, tickDelta);
-		final Color elementColor = application.getElement().getDamageColor();
+		final Color elementColor = application.getElement().getColor();
 		final int color = elementColor.asARGB();
 
 		buffer = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
@@ -274,7 +274,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 			(float) (lengthY / 2 * 1.25),
 			config.rendering.elements.sphereResolution,
 			config.rendering.elements.sphereResolution * 2,
-			pos -> crystallizeShield.element().getDamageColor().multiply(1, 1, 1, 0.75 * Math.pow(pos.x, 4)).asARGB()
+			pos -> crystallizeShield.element().getColor().multiply(1, 1, 1, 0.75 * Math.pow(pos.x, 4)).asARGB()
 		);
 
 		RenderSystem.depthMask(true);

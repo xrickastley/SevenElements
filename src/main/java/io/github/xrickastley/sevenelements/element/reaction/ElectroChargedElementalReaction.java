@@ -15,6 +15,7 @@ import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.reaction.base.TickingElementalReaction;
 import io.github.xrickastley.sevenelements.networking.ShowElectroChargeS2CPayload;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
+import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
@@ -29,7 +30,7 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 
 	ElectroChargedElementalReaction() {
 		super(
-			new Settings("Electro-Charged", SevenElements.identifier("electro-charged"), TextHelper.reaction("reaction.seven-elements.electro-charged", "#d691fc"))
+			new Settings("Electro-Charged", SevenElements.identifier("electro-charged"), TextHelper.reaction("reaction.seven-elements.electro-charged", Colors.ELECTRO_CHARGED))
 				.reactionCoefficient(0)
 				.reactionMultiplier(2.0)
 				.auraElement(Element.ELECTRO, 5)

@@ -110,7 +110,7 @@ public record ElementalAttunementComponent(Element element) implements Attribute
 						Text.literal("[")
 							.append(element.getText())
 							.append("]"),
-						this.element.getDamageColor()
+						this.element.getColor()
 					)
 				)
 		);

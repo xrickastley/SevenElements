@@ -147,7 +147,7 @@ public final class SpecialEffectsRenderer implements PayloadHandler<ShowElectroC
 			.forEach(clp -> {
 				final Color color = clp.computeColorIfAbsent(() -> Math.random() < 0.5 ? Colors.ELECTRO : Colors.DENDRO);
 
-				this.renderChargeLine(context, clp, entity, color, Colors.PHYSICAL);
+				this.renderChargeLine(context, clp, entity, color, Colors.WHITE);
 			});
 	}
 
@@ -155,7 +155,7 @@ public final class SpecialEffectsRenderer implements PayloadHandler<ShowElectroC
 		if (!ClientConfig.getEffectRenderType().allowsNormalEffects()) return;
 
 		this.getChargePositions(entity)
-			.forEach(clp -> this.renderChargeLine(context, clp, entity, Colors.ELECTRO, Colors.PHYSICAL));
+			.forEach(clp -> this.renderChargeLine(context, clp, entity, Colors.ELECTRO, Colors.WHITE));
 	}
 
 	private void renderEffects(WorldRenderContext context) {
@@ -312,7 +312,7 @@ public final class SpecialEffectsRenderer implements PayloadHandler<ShowElectroC
 		void render(final WorldRenderContext context, final SpecialEffectsRenderer renderer) {
 			final double gradientStep = MathHelper.clamp(MathHelper.getLerpProgress(MinecraftClient.getInstance().world.getTime() - this.time + context.tickCounter().getTickDelta(false), 0, 10), 0, 1);
 			final Color outerColor = Color.gradientStep(Colors.ELECTRO, Colors.HYDRO, gradientStep, Ease.IN_QUART);
-			final Color innerColor = Colors.PHYSICAL;
+			final Color innerColor = Colors.WHITE;
 
 			for (final Entity other : this.otherEntities) {
 				if (other == this.mainEntity) continue;

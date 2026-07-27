@@ -4,11 +4,13 @@ import java.util.List;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.SevenElementsSidedImpl;
+import io.github.xrickastley.sevenelements.util.text.StyleProperties;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextColor;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
@@ -59,7 +61,17 @@ public final class TextHelper {
 	public static MutableText reaction(String translationKey, Color color) {
 		return TextHelper
 			.font(Text.translatable(translationKey), TextHelper.GENSHIN_FONT)
-			.fillStyle(Style.EMPTY.withColor(color.asRGB()));
+			.fillStyle(TextHelper.reactionStyle(color));
+	}
+
+	public static MutableText specialReaction(String translationKey, String color) {
+		return TextHelper.specialReaction(translationKey, Color.fromRGBAHex(color));
+	}
+
+	public static MutableText specialReaction(String translationKey, Color color) {
+		return TextHelper
+			.font(Text.translatable(translationKey), TextHelper.GENSHIN_FONT)
+			.fillStyle(TextHelper.specialReactionStyle(color));
 	}
 
 	public static MutableText color(String text, Color color) {
@@ -97,5 +109,47 @@ public final class TextHelper {
 		return BoxUtil
 			.randomPos(BoxUtil.multiply(entity.getBoundingBox(), 0.85, 0, 0.85))
 			.add(0, ((Math.random() / 2) - 0.25) * 1.25, 0);
+	}
+
+	public static Style reactionStyle(String color) {
+		return TextHelper.reactionStyle(Color.fromRGBAHex(color));
+	}
+
+	public static Style reactionStyle(Color color) {
+		return TextHelper.reactionStyle(color.asTextColor());
+	}
+
+	public static Style reactionStyle(TextColor color) {
+		return Style.EMPTY
+			.withFont(TextHelper.GENSHIN_FONT)
+			.withColor(color);
+	}
+
+	public static Style specialReactionStyle(String color) {
+		return TextHelper.specialReactionStyle(Color.fromRGBAHex(color), Colors.WHITE);
+	}
+
+	public static Style specialReactionStyle(String color, String gradientColor) {
+		return TextHelper.specialReactionStyle(Color.fromRGBAHex(color), Color.fromRGBAHex(gradientColor));
+	}
+
+	public static Style specialReactionStyle(Color color) {
+		return TextHelper.specialReactionStyle(color.asTextColor(), TextColor.fromRgb(0xffffff));
+	}
+
+	public static Style specialReactionStyle(Color color, Color gradientColor) {
+		return TextHelper.specialReactionStyle(color.asTextColor(), gradientColor.asTextColor());
+	}
+
+	public static Style specialReactionStyle(TextColor color) {
+		return TextHelper.specialReactionStyle(color, TextColor.fromRgb(0xffffff));
+	}
+
+	public static Style specialReactionStyle(TextColor color, TextColor gradientColor) {
+		return Style.EMPTY
+			.withFont(TextHelper.GENSHIN_FONT)
+			.withColor(color)
+			.withItalic(true)
+			.withProperty(StyleProperties.GRADIENT_COLOR, gradientColor);
 	}
 }

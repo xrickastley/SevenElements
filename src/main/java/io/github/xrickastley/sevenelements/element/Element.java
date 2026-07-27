@@ -23,7 +23,7 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
 import io.github.xrickastley.sevenelements.util.Color;
 import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
-
+import io.github.xrickastley.sevenelements.util.TextHelper;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
@@ -33,6 +33,7 @@ import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleType;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.text.MutableText;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.dynamic.Codecs;
@@ -46,14 +47,14 @@ public enum Element {
 	PHYSICAL(
 		SevenElements.identifier("physical"),
 		ElementSettings.create()
-			.damageColor(Color.fromRGBAHex("#ffffff"))
+			.color(Colors.PHYSICAL)
 			.canBeAura(false)
 	),
 	PYRO(
 		SevenElements.identifier("pyro"),
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/pyro.png"))
-			.damageColor(Colors.PYRO)
+			.color(Colors.PYRO)
 			.priority(PriorityFunction.BASE)
 			.refreshMode(RefreshMode.GREATER)
 			.decayInheritance(false)
@@ -63,7 +64,7 @@ public enum Element {
 		SevenElements.identifier("hydro"),
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/hydro.png"))
-			.damageColor(Colors.HYDRO)
+			.color(Colors.HYDRO)
 			.priority(PriorityFunction.HYDRO)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.FALLING_WATER, new Vec3d(0, 0.75, 0), new Vec3d(0.25, 0.25, 0.25), 0.025, 2))
 	),
@@ -71,7 +72,7 @@ public enum Element {
 		SevenElements.identifier("anemo"),
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/anemo.png"))
-			.damageColor(Colors.ANEMO)
+			.color(Colors.ANEMO)
 			.priority(PriorityFunction.BASE)
 			.canBeAura(false)
 	),
@@ -79,14 +80,14 @@ public enum Element {
 		SevenElements.identifier("electro"),
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/electro.png"))
-			.damageColor(Colors.ELECTRO)
+			.color(Colors.ELECTRO)
 			.priority(PriorityFunction.BASE)
 	),
 	DENDRO(
 		SevenElements.identifier("dendro"),
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/dendro.png"))
-			.damageColor(Colors.DENDRO)
+			.color(Colors.DENDRO)
 			.priority(PriorityFunction.BASE)
 			.decayRate(DecayFunction.CONSUMED_BY_BURNING)
 			.particleRenderer(new ParticleRenderer(SevenElementsParticleTypes.TINTED_LEAVES, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.01, 2, "{color: [0, 1, 0, 1]}"))
@@ -95,7 +96,7 @@ public enum Element {
 		SevenElements.identifier("cryo"),
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/cryo.png"))
-			.damageColor(Colors.CRYO)
+			.color(Colors.CRYO)
 			.priority(PriorityFunction.BASE)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.SNOWFLAKE, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.01, 2))
 	),
@@ -103,7 +104,7 @@ public enum Element {
 		SevenElements.identifier("geo"),
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/geo.png"))
-			.damageColor(Colors.GEO)
+			.color(Colors.GEO)
 			.priority(PriorityFunction.BASE)
 			.canBeAura(false)
 	),
@@ -111,7 +112,7 @@ public enum Element {
 		SevenElements.identifier("freeze"),
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/cryo.png"))
-			.damageColor(Color.fromRGBAHex("#b4ffff"))
+			.color(Colors.FREEZE)
 			.priority(PriorityFunction.FREEZE)
 			.duration(DurationFunction.FREEZE)
 			.bypassesCooldown(true)
@@ -122,7 +123,7 @@ public enum Element {
 		SevenElements.identifier("burning"),
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/pyro.png"))
-			.damageColor(Colors.PYRO)
+			.color(Colors.PYRO)
 			.priority(PriorityFunction.SPECIAL_AURA)
 			.decayRate(DecayFunction.NONE)
 			.bypassesCooldown(true)
@@ -133,7 +134,7 @@ public enum Element {
 		SevenElements.identifier("quicken"),
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/dendro.png"))
-			.damageColor(Color.fromRGBAHex("#01e858"))
+			.color(Colors.QUICKEN)
 			.priority(PriorityFunction.SPECIAL_AURA)
 			.duration(DurationFunction.QUICKEN)
 			.decayRate(DecayFunction.CONSUMED_BY_BURNING)
@@ -188,12 +189,18 @@ public enum Element {
 		return settings.texture;
 	}
 
-	public boolean hasDamageColor() {
-		return settings.damageColor != null;
+	public boolean hasColor() {
+		return settings.color != null;
 	}
 
-	public Color getDamageColor() {
-		return settings.damageColor;
+	public Color getColor() {
+		return settings.color;
+	}
+
+	public Style getTextStyle() {
+		return Style.EMPTY
+			.withFont(TextHelper.GENSHIN_FONT)
+			.withColor(this.settings.color.asTextColor());
 	}
 
 	public PriorityFunction getPriorityFunction() {
@@ -238,7 +245,7 @@ public enum Element {
 	public Text getText(boolean withColor) {
 		return withColor
 			? ((MutableText) this.getText())
-				.withColor(JavaScriptUtil.nullishCoalesing(this.getDamageColor(), Colors.PHYSICAL).asARGB())
+				.withColor(JavaScriptUtil.nullishCoalesing(this.getColor(), Colors.WHITE).asARGB())
 			: this.getText();
 	}
 
@@ -257,7 +264,7 @@ public enum Element {
 	 */
 	private static class ElementSettings {
 		private Identifier texture;
-		private Color damageColor;
+		private Color color;
 		private PriorityFunction priority = PriorityFunction.NONE;
 		private DurationFunction duration = DurationFunction.BASE;
 		private @Nullable DecayFunction decayRate = null;
@@ -279,9 +286,9 @@ public enum Element {
 		}
 
 		/**
-		 * Sets the texture of the element.
+		 * Sets the texture of this element.
 		 * 
-		 * @param texture The texture of the element.
+		 * @param texture The texture of this element.
 		 */
 		public ElementSettings texture(Identifier texture) {
 			this.texture = texture;
@@ -290,12 +297,14 @@ public enum Element {
 		}
 
 		/**
-		 * Sets the damage color of the element.
+		 * Sets the color of this element.
 		 * 
-		 * @param damageColor The damage color of the element.
+		 * <p>This is normally applied to the damage text attributed with this element.
+		 * 
+		 * @param color The color of this element.
 		 */
-		public ElementSettings damageColor(Color damageColor) {
-			this.damageColor = damageColor;
+		public ElementSettings color(Color color) {
+			this.color = color;
 
 			return this;
 		}
@@ -327,7 +336,7 @@ public enum Element {
 		 * <p>This function must output a number {@code x} such that {@code x} is the duration of this
 		 * element in seconds, to be used in calculating the per-tick gauge decay.
 		 *
-		 * @param durationFunction The duration function of the element.
+		 * @param durationFunction The duration function of this element.
 		 */
 		public ElementSettings duration(@NotNull DurationFunction durationFunction) {
 			this.duration = durationFunction;
@@ -341,7 +350,7 @@ public enum Element {
 		 * <p>This function must output a number {@code x} such that {@code x} is the amount of Gauge
 		 * Units deducted per tick.
 		 *
-		 * @param decayFunction The decay function of the element.
+		 * @param decayFunction The decay function of this element.
 		 */
 		public ElementSettings decayRate(@NotNull DecayFunction decayFunction) {
 			this.decayRate = decayFunction;
@@ -352,7 +361,7 @@ public enum Element {
 		/**
 		 * Sets the mode controlling how this element is refreshed.
 		 *
-		 * @param refreshMode The refresh mode of the element.
+		 * @param refreshMode The refresh mode of this element.
 		 */
 		public ElementSettings refreshMode(@NotNull RefreshMode refreshMode) {
 			this.refreshMode = refreshMode;
@@ -361,9 +370,9 @@ public enum Element {
 		}
 
 		/**
-		 * Sets if the element can be an Aura Element.
+		 * Sets if this element can be an Aura Element.
 		 * 
-		 * @param aura If the element can be an Aura Element.
+		 * @param aura If this element can be an Aura Element.
 		 */
 		public ElementSettings canBeAura(boolean aura) {
 			this.canBeAura = aura;
@@ -372,9 +381,9 @@ public enum Element {
 		}
 
 		/**
-		 * Sets if the element has <a href="https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory#Decay_Rate_Inheritance">decay rate inheritance</a>.
+		 * Sets if this element has <a href="https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory#Decay_Rate_Inheritance">decay rate inheritance</a>.
 		 * 
-		 * @param decayInheritance If the element has decay rate inheritance.
+		 * @param decayInheritance If this element has decay rate inheritance.
 		 */
 		public ElementSettings decayInheritance(boolean decayInheritance) {
 			this.decayInheritance = decayInheritance;
@@ -383,9 +392,9 @@ public enum Element {
 		}
 
 		/**
-		 * Sets if the Elemental Application tied to this element is tied to can bypass <a href="https://genshin-impact.fandom.com/wiki/Internal_Cooldown">Internal Cooldown</a>.
+		 * Sets if this Elemental Application tied to this element is tied to can bypass <a href="https://genshin-impact.fandom.com/wiki/Internal_Cooldown">Internal Cooldown</a>.
 		 * 
-		 * @param bypassesCooldown If the Elemental Application tied to this element can bypass Internal Cooldown.
+		 * @param bypassesCooldown If this Elemental Application tied to this element can bypass Internal Cooldown.
 		 */
 		public ElementSettings bypassesCooldown(boolean bypassesCooldown) {
 			this.bypassesCooldown = bypassesCooldown;
@@ -394,10 +403,10 @@ public enum Element {
 		}
 
 		/**
-		 * Sets if the element, when applied as an Aura Element, would have its Gauge Units
+		 * Sets if this element, when applied as an Aura Element, would have its Gauge Units
 		 * deducted by the <a href="https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory#Aura_Tax">Aura Tax</a>.
 		 * 
-		 * @param auraTax If the element's Gauge Units should be deducted by the Aura Tax.
+		 * @param auraTax If this element's Gauge Units should be deducted by the Aura Tax.
 		 */
 		public ElementSettings hasAuraTax(boolean auraTax) {
 			this.hasAuraTax = auraTax;
@@ -408,15 +417,15 @@ public enum Element {
 		/**
 		 * Links this element using the provided {@code elementLink}.
 		 *
-		 * <p>Upon linking, if the element provided has its elemental gauge reduced and it does not
-		 * originate from the gauge decay, the reduction will be <i>synced</i> to the elemental 
+		 * <p>Upon linking, if this element provided has its elemental gauge reduced and it does not
+		 * originate from the gauge decay, the reduction will be <i>synced</i> to this elemental 
 		 * gauge units of this element, if it exists.
 		 *
 		 * <p>Do note that linking isn't a <i>recursive</i> operation, i.e. Element A linked to 
 		 * Element B and Element B linked to Element C will not sync the gauge reduction on Element
 		 * A, B and C, only Element A and B.
 		 *
-		 * <p>In addition, the elemental gauge reduction caused by gauge decay may be optionally
+		 * <p>In addition, this elemental gauge reduction caused by gauge decay may be optionally
 		 * linked. Using the second overload of {@link Link} will automatically link it.
 		 *
 		 * @param elementLink The {@link Link} to use in linking this element.
@@ -430,7 +439,7 @@ public enum Element {
 		/**
 		 * Sets the particle renderer for this Element.
 		 *
-		 * <p>This renders particles on the entity per tick while the element is applied.
+		 * <p>This renders particles on the entity per tick while this element is applied.
 		 *
 		 * @param particleRenderer The particle renderer to use.
 		 */
@@ -528,7 +537,7 @@ public enum Element {
 		/**
 		 * {@return the decay rate of the provided {@code application}, in seconds/GU}
 		 * 
-		 * @param application The elemental application to get the decay rate of.
+		 * @param application This elemental application to get the decay rate of.
 		 */
 		default double getDecayRate(ElementalApplication application) {
 			return this.getTotalDuration(application) / application.getInitialGauge();
@@ -636,8 +645,10 @@ public enum Element {
 			final Box box = entity.getBoundingBox();
 			final Vec3d pos = entity.getPos().add(relativePos.multiply(box.getLengthX(), box.getLengthY(), box.getLengthZ()));
 
-			if (count == 0) this.addSingleParticle(entity, pos);
-			else this.addMultipleParticles(entity, pos);
+			if (count == 0)
+				this.addSingleParticle(entity, pos);
+			else
+				this.addMultipleParticles(entity, pos);
 		}
 
 		private void addSingleParticle(LivingEntity entity, Vec3d pos) {

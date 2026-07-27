@@ -3,6 +3,7 @@ package io.github.xrickastley.sevenelements.element.reaction;
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.reaction.base.AmplifyingElementalReaction;
+import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
 public abstract sealed class AbstractPyroMeltElementalReaction
@@ -11,7 +12,7 @@ public abstract sealed class AbstractPyroMeltElementalReaction
 {
 	AbstractPyroMeltElementalReaction(String name, String idPath, Element auraElement) {
 		super(
-			new Settings(name, SevenElements.identifier(idPath), TextHelper.reaction("reaction.seven-elements.melt", "#f2be87"))
+			new Settings(name, SevenElements.identifier(idPath), TextHelper.reaction("reaction.seven-elements.melt", Colors.PYRO_AMPLIFY))
 				.reactionCoefficient(2.0)
 				.reactionMultiplier(2.0)
 				.auraElement(auraElement)

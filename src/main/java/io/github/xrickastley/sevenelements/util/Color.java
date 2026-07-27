@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import net.minecraft.text.TextColor;
+
 public final class Color {
 	private final int red;
 	private final int green;
@@ -99,6 +101,10 @@ public final class Color {
 		int b = blue & 0xFF;
 
 		return (a << 24) | (r << 16) | (g << 8) | b;
+	}
+
+	public TextColor asTextColor() {
+		return TextColor.fromRgb(this.asRGB());
 	}
 
 	/**
