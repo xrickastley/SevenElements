@@ -73,6 +73,9 @@
 			],
 			"net/minecraft/class_1799": [
 				"io/github/xrickastley/sevenelements/interfaces/IItemStack"
+			],
+			"net/minecraft/class_2583": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsStyle"
 			]
 		},
 		"cardinal-components": [

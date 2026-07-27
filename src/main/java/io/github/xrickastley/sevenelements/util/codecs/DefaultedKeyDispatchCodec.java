@@ -12,28 +12,28 @@ import com.mojang.serialization.codecs.KeyDispatchCodec;
 import java.util.function.Function;
 
 public class DefaultedKeyDispatchCodec<K, V> extends KeyDispatchCodec<K, V> {
-    private final String typeKey;
-    private final Codec<K> keyCodec;
-    private final Function<? super V, ? extends DataResult<? extends K>> type;
-    private final Function<? super K, ? extends DataResult<? extends MapDecoder<? extends V>>> decoder;
+	private final String typeKey;
+	private final Codec<K> keyCodec;
+	private final Function<? super V, ? extends DataResult<? extends K>> type;
+	private final Function<? super K, ? extends DataResult<? extends MapDecoder<? extends V>>> decoder;
 	private final MapCodec<V> defaultCodec;
 
-    protected DefaultedKeyDispatchCodec(final String typeKey, final Codec<K> keyCodec, final Function<? super V, ? extends DataResult<? extends K>> type, final Function<? super K, ? extends DataResult<? extends MapDecoder<? extends V>>> decoder, final Function<? super V, ? extends DataResult<? extends MapEncoder<V>>> encoder, MapCodec<V> defaultCodec) {
-        super(typeKey, keyCodec, type, decoder, encoder);
+	protected DefaultedKeyDispatchCodec(final String typeKey, final Codec<K> keyCodec, final Function<? super V, ? extends DataResult<? extends K>> type, final Function<? super K, ? extends DataResult<? extends MapDecoder<? extends V>>> decoder, final Function<? super V, ? extends DataResult<? extends MapEncoder<V>>> encoder, MapCodec<V> defaultCodec) {
+		super(typeKey, keyCodec, type, decoder, encoder);
 
 		this.typeKey = typeKey;
 		this.keyCodec = keyCodec;
 		this.type = type;
 		this.decoder = decoder;
 		this.defaultCodec = defaultCodec;
-    }
+	}
 
-    /**
-     * Assumes codec(type(V)) is MapCodec<V>
-     */
-    public DefaultedKeyDispatchCodec(final String typeKey, final Codec<K> keyCodec, final Function<? super V, ? extends DataResult<? extends K>> type, final Function<? super K, ? extends DataResult<? extends MapCodec<? extends V>>> codec, MapCodec<V> defaultCodec) {
-        this(typeKey, keyCodec, type, codec, v -> getCodec(type, codec, v), defaultCodec);
-    }
+	/**
+	 * Assumes codec(type(V)) is MapCodec<V>
+	 */
+	public DefaultedKeyDispatchCodec(final String typeKey, final Codec<K> keyCodec, final Function<? super V, ? extends DataResult<? extends K>> type, final Function<? super K, ? extends DataResult<? extends MapCodec<? extends V>>> codec, MapCodec<V> defaultCodec) {
+		this(typeKey, keyCodec, type, codec, v -> getCodec(type, codec, v), defaultCodec);
+	}
 
 	public static <E, A> MapCodec<E> defaultedDispatch(final Codec<A> keyCodec, final Function<? super E, ? extends A> type, final Function<? super A, ? extends MapCodec<? extends E>> codec, MapCodec<E> defaultCodec) {
 		return defaultedDispatch("type", keyCodec, type, codec, defaultCodec);
@@ -43,22 +43,22 @@ public class DefaultedKeyDispatchCodec<K, V> extends KeyDispatchCodec<K, V> {
 		return new DefaultedKeyDispatchCodec<>(typeKey, keyCodec, type.andThen(DataResult::success), codec.andThen(DataResult::success), defaultCodec);
 	}
 
-    @Override
-    public <T> DataResult<V> decode(final DynamicOps<T> ops, final MapLike<T> input) {
+	@Override
+	public <T> DataResult<V> decode(final DynamicOps<T> ops, final MapLike<T> input) {
 		return input.get(typeKey) == null
 			? this.defaultCodec.decode(ops, input)
 			: super.decode(ops, input);
-    }
+	}
 
-    @SuppressWarnings("unchecked")
-    private static <K, V> DataResult<? extends MapEncoder<V>> getCodec(final Function<? super V, ? extends DataResult<? extends K>> type, final Function<? super K, ? extends DataResult<? extends MapEncoder<? extends V>>> encoder, final V input) {
-        return type.apply(input)
-            .<MapEncoder<? extends V>>flatMap(key -> encoder.apply(key).map(Function.identity()))
-            .map(c -> ((MapEncoder<V>) c));
-    }
+	@SuppressWarnings("unchecked")
+	private static <K, V> DataResult<? extends MapEncoder<V>> getCodec(final Function<? super V, ? extends DataResult<? extends K>> type, final Function<? super K, ? extends DataResult<? extends MapEncoder<? extends V>>> encoder, final V input) {
+		return type.apply(input)
+			.<MapEncoder<? extends V>>flatMap(key -> encoder.apply(key).map(Function.identity()))
+			.map(c -> ((MapEncoder<V>) c));
+	}
 
-    @Override
-    public String toString() {
-        return "DefaultedKeyDispatchCodec[" + keyCodec.toString() + " " + type + " " + decoder + "]";
-    }
+	@Override
+	public String toString() {
+		return "DefaultedKeyDispatchCodec[" + keyCodec.toString() + " " + type + " " + decoder + "]";
+	}
 }

@@ -387,6 +387,20 @@ public final class ElementalApplication {
 		this.appliedAt = application.appliedAt;
 	}
 
+	@Override
+	public final String toString() {
+		return String.format(
+			"%s@%s[element=%s, gaugeUnits=%2f, currentGauge=%.2f, isFromAttack=%b, isAura=%b]",
+			this.getClass().getSimpleName(),
+			Integer.toHexString(this.hashCode()),
+			this.getElement().toString(),
+			this.getGaugeUnits(),
+			this.getCurrentGauge(),
+			this.isFromAttack,
+			this.isAura
+		);
+	}
+
 	public static sealed class Builder permits ImmutableBuilder {
 		public static final Codec<ElementalApplication.Builder> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Element.CODEC.fieldOf("element").forGetter(i -> i.element),

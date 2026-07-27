@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
 import io.github.xrickastley.sevenelements.interfaces.SevenElementsGlyphRenderer;
+
 import net.minecraft.client.font.GlyphRenderer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.text.TextColor;
@@ -14,29 +15,21 @@ import net.minecraft.text.TextColor;
 @Mixin(GlyphRenderer.class)
 public class GlyphRendererMixin implements SevenElementsGlyphRenderer {
 	@Shadow
-	@Final
-	private float minU;
+	private @Final float minU;
 	@Shadow
-	@Final
-	private float maxU;
+	private @Final float maxU;
 	@Shadow
-	@Final
-	private float minV;
+	private @Final float minV;
 	@Shadow
-	@Final
-	private float maxV;
+	private @Final float maxV;
 	@Shadow
-	@Final
-	private float minX;
+	private @Final float minX;
 	@Shadow
-	@Final
-	private float maxX;
+	private @Final float maxX;
 	@Shadow
-	@Final
-	private float minY;
+	private @Final float minY;
 	@Shadow
-	@Final
-	private float maxY;
+	private @Final float maxY;
 
 	@Unique
 	@Override

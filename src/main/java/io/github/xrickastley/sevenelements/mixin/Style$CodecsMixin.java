@@ -1,14 +1,14 @@
 package io.github.xrickastley.sevenelements.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.serialization.MapCodec;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
-import io.github.xrickastley.sevenelements.util.StyleRegistry;
+import io.github.xrickastley.sevenelements.util.text.StyleProperty;
 
 import net.minecraft.text.Style;
-import net.minecraft.util.Identifier;
 
 @Mixin(Style.Codecs.class)
 public class Style$CodecsMixin {
@@ -20,9 +20,7 @@ public class Style$CodecsMixin {
 			remap = false
 		)
 	)
-	private static MapCodec<Style> injectStyleRegistryCodec(MapCodec<Style> original) {
-		StyleRegistry.register(Identifier.DEFAULT_NAMESPACE, Style.class, original);
-
-		return StyleRegistry.createCodec(original);
+	private static MapCodec<Style> injectWrappedCodec(MapCodec<Style> original) {
+		return StyleProperty.createStyleCodec(original);
 	}
 }
