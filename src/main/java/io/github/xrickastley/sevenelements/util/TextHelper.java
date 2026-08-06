@@ -1,6 +1,13 @@
 package io.github.xrickastley.sevenelements.util;
 
 import java.util.List;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.BinaryOperator;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Collector;
+import java.util.stream.Stream;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.SevenElementsSidedImpl;
@@ -151,5 +158,101 @@ public final class TextHelper {
 			.withColor(color)
 			.withItalic(true)
 			.withProperty(StyleProperties.GRADIENT_COLOR, gradientColor);
+	}
+
+	public static MutableText join(Text... texts) {
+		return Stream.of(texts)
+			.reduce(
+				Text.empty(),
+				MutableText::append,
+				MutableText::append
+			);
+	}
+
+	public static MutableText join(Object... texts) {
+		return Stream.of(texts)
+			.reduce(
+				Text.empty(),
+				(text, o) -> {
+					if (o instanceof final CharSequence charSeq)
+						return text.append(charSeq.toString());
+
+					if (o instanceof final Text text2)
+						return text.append(text2);
+
+					throw new IllegalArgumentException("The provided text objects must either be an instance of CharSequence or Text! Received " + o.getClass().getTypeName());
+				},
+				MutableText::append
+			);
+	}
+
+	/**
+     * {@return a {@code Collector} that concatenates Text elements into a single {@code Text}, in
+	 * encounter order}
+     */
+	public static Collector<Text, ?, Text> joiningCollector() {
+		return TextHelper.joiningCollector(Text.empty());
+	}
+
+	/**
+     * {@return a {@code Collector} that concatenates Text elements, separated by the specified
+	 * delimiter, in encounter order}
+     *
+     * @param delimiter The delimiter to be used between each element.
+     */
+	public static Collector<Text, ?, Text> joiningCollector(Text delimiter) {
+		return TextHelper.joiningCollector(delimiter, Text.empty(), Text.empty());
+	}
+
+	/**
+     * {@return a {@code Collector} that concatenates Text elements, separated by the specified
+	 * delimiter, with the specified prefix and suffix, in encounter order}
+     *
+     * @param delimiter The delimiter to be used between each element.
+     * @param prefix The sequence of characters to be used at the beginning of the joined result.
+     * @param suffix The sequence of characters to be used at the end of the joined result.
+     */
+	public static Collector<Text, ?, Text> joiningCollector(Text delimiter, Text prefix, Text suffix) {
+		return new Collector<Text, MutableText, Text>() {
+			private boolean useDelimiter;
+
+			@Override
+			public Supplier<MutableText> supplier() {
+				return prefix.getString().isEmpty()
+					? Text::empty
+					: prefix::copy;
+			}
+
+			@Override
+			public BiConsumer<MutableText, Text> accumulator() {
+				return (a, b) -> {
+					if (useDelimiter)
+						a.append(delimiter);
+
+					a.append(b);
+
+					useDelimiter = useDelimiter || true;
+				};
+			}
+
+			@Override
+			public BinaryOperator<MutableText> combiner() {
+				return (a, b) -> {
+					this.accumulator().accept(a, b);
+
+					return a;
+				};
+			}
+
+			@Override
+			public Function<MutableText, Text> finisher() {
+				return text -> text.equals(prefix) ? Text.empty() : text.append(suffix);
+			}
+
+			@Override
+			public Set<Characteristics> characteristics() {
+				return Set.of();
+			}
+		};
 	}
 }

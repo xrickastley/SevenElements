@@ -93,10 +93,10 @@
 	"commands.element.attune.remove.none": "%s 的物品已经没有元素调谐了!",
 	"commands.element.attune.remove.success": "已从 %s 的物品移除元素调谐",
 
-	"item.seven-elements.components.infusion.infusion": "元素灌注: ",
-	"item.seven-elements.components.infusion.tag": "内置反应冷却标签: ",
-	"item.seven-elements.components.infusion.type": "内置反应冷却种类: ",
-	"item.seven-elements.components.attunement.attunement": "元素调谐: ",
+	"item.seven-elements.components.elemental_infusion.infusion": "元素灌注: ",
+	"item.seven-elements.components.elemental_infusion.tag": "内置反应冷却标签: ",
+	"item.seven-elements.components.elemental_infusion.type": "内置反应冷却种类: ",
+	"item.seven-elements.components.elemental_attunement.attunement": "元素调谐: ",
 	
 	"formats.seven-elements.icd_type": "%ss/%s 次击中",
 	"formats.seven-elements.icd_context": "%s/%s",

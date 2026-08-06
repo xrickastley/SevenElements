@@ -6,6 +6,8 @@ import com.mojang.serialization.DataResult;
 
 import java.util.function.Consumer;
 
+import org.jetbrains.annotations.Nullable;
+
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.interfaces.AttributeModifyingComponent;
 import io.github.xrickastley.sevenelements.component.interfaces.ElementModifyingComponent;
@@ -91,28 +93,26 @@ public record ElementalAttunementComponent(Element element) implements Attribute
 	}
 
 	@Override
-	public Text getSymbol() {
+	public @Nullable Text getSymbol() {
 		return Text.translatable("symbols.seven-elements.elemental_infusion.elemental_attunment");
 	}
 
 	@Override
-	public boolean shouldModify(ElementalInfusionComponent infusion) {
-		return infusion.getElement() == this.element;
+	public boolean shouldModify(ElementalInfusionComponent component) {
+		return component.getElement() == this.element;
 	}
 
 	@Override
 	public void appendTooltip(TooltipContext context, Consumer<Text> tooltip, TooltipType type) {
 		tooltip.accept(
-			Text.empty()
-				.append(Text.translatable("item.seven-elements.components.attunement.attunement")).formatted(Formatting.GRAY)
-				.append(
-					TextHelper.color(
-						Text.literal("[")
-							.append(element.getText())
-							.append("]"),
-						this.element.getColor()
-					)
+			TextHelper.join(
+				Text.translatable("item.seven-elements.components.elemental_attunement.attunement")
+					.formatted(Formatting.GRAY),
+				TextHelper.color(
+					TextHelper.join("[", element.getText(), "]"),
+					this.element.getColor()
 				)
+			)
 		);
 	}
 }

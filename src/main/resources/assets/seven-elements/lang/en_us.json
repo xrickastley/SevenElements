@@ -93,10 +93,11 @@
 	"commands.element.attune.remove.none": "%s's item already has no elemental attunement!",
 	"commands.element.attune.remove.success": "Removed elemental attunement from %s's item",
 
-	"item.seven-elements.components.infusion.infusion": "Elemental Infusion: ",
-	"item.seven-elements.components.infusion.tag": "ICD Tag: ",
-	"item.seven-elements.components.infusion.type": "ICD Type: ",
-	"item.seven-elements.components.attunement.attunement": "Elemental Attunement: ",
+	"item.seven-elements.components.elemental_infusion.infusion": "Elemental Infusion: ",
+	"item.seven-elements.components.elemental_infusion.tag": "ICD Tag: ",
+	"item.seven-elements.components.elemental_infusion.type": "ICD Type: ",
+	"item.seven-elements.components.elemental_attunement.attunement": "Elemental Attunement: ",
+	"item.seven-elements.components.elemental_attribute.attribute": "Elemental Attribute: ",
 	
 	"formats.seven-elements.icd_type": "%ss/%s hits",
 	"formats.seven-elements.icd_context": "%s/%s",

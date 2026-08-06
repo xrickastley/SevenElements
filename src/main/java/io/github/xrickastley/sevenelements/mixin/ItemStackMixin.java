@@ -7,7 +7,6 @@ import com.llamalad7.mixinextras.sugar.Local;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,7 +26,6 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.interfaces.IItemStack;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 import io.github.xrickastley.sevenelements.util.Util;
@@ -76,18 +74,14 @@ public abstract class ItemStackMixin implements ComponentHolder, IItemStack {
 
 		final Element element = component.getElement();
 
-		final String symbols = this.getComponents()
-			.stream()
-			.<ElementModifyingComponent>mapMulti((component2, mapper) ->
-				ClassInstanceUtil.ifInstanceOf(component2.value(), ElementModifyingComponent.class, mapper)
-			)
-			.filter(Functions.withArgument(ElementModifyingComponent::shouldModify, component))
-			.map(emc -> " " + emc.getSymbol().getString())
-			.collect(Collectors.joining());
+		final Text symbols = ElementModifyingComponent.getComponents(this)
+			.map(ElementModifyingComponent::getSymbol)
+			.collect(TextHelper.joiningCollector(Text.literal(" "), Text.literal(" "), Text.empty()));
 
-		return Text.empty()
-			.append(original)
-			.append(TextHelper.noModifiers(TextHelper.color(" [" + element.getString() + symbols + "]", element.getColor())));
+		return TextHelper.join(
+			original,
+			TextHelper.noModifiers(TextHelper.color(TextHelper.join(" [", element.getText(), symbols, "]"), element.getColor()))
+		);
 	}
 
 	@Inject(
@@ -100,6 +94,7 @@ public abstract class ItemStackMixin implements ComponentHolder, IItemStack {
 		)
 	)
 	private void addAttunementData(Item.TooltipContext context, @Nullable PlayerEntity player, TooltipType type, CallbackInfoReturnable<List<Text>> cir, @Local Consumer<Text> consumer) {
+		this.appendTooltip(SevenElementsComponents.ELEMENTAL_ATTRIBUTE_COMPONENT, context, consumer, type);
 		this.appendTooltip(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT, context, consumer, type);
 	}
 

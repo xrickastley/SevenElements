@@ -11,6 +11,7 @@ import java.util.function.Consumer;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
+import io.github.xrickastley.sevenelements.component.interfaces.ElementModifyingComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
@@ -68,16 +69,23 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 	public static Optional<ElementalDamageSource> applyToDamageSource(DamageSource source) {
 		if (!source.isDirect() || !(source.getAttacker() instanceof final LivingEntity attacker)) 
 			return Optional.empty();
-	
-		final @Nullable ElementalInfusionComponent component = attacker.getWeaponStack().get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT);
-		
+
+		final ItemStack weapon = attacker.getWeaponStack();
+		final @Nullable ElementalInfusionComponent component = weapon.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT);
+
 		if (component == null || !component.hasElementalInfusion()) 
 			return Optional.empty();
 	
 		return Optional.of(
 			new ElementalDamageSource(
 				source,
-				component.elementalInfusion(),
+				ElementModifyingComponent
+					.getComponents(weapon)
+					.reduce(
+						component.elementalInfusion().copy(),
+						(application, component2) -> component2.modifyApplication(application),
+						ElementalApplication.Builder::fill
+					),
 				component.internalCooldown().build(attacker)
 			)
 		);
@@ -174,7 +182,7 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 
 		tooltip.accept(
 			Text.empty()
-				.append(Text.translatable("item.seven-elements.components.infusion.infusion").formatted(Formatting.WHITE))
+				.append(Text.translatable("item.seven-elements.components.elemental_infusion.infusion").formatted(Formatting.WHITE))
 				.append(ElementalApplication.Builder.getText(this.elementalInfusion()))
 		);
 
@@ -186,7 +194,7 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 
 		tooltip.accept(
 			Text.empty()
-				.append(Text.translatable("item.seven-elements.components.infusion.tag").formatted(Formatting.WHITE))
+				.append(Text.translatable("item.seven-elements.components.elemental_infusion.tag").formatted(Formatting.WHITE))
 				.append(tagText)
 		);
 
@@ -197,7 +205,7 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 
 		tooltip.accept(
 			Text.empty()
-				.append(Text.translatable("item.seven-elements.components.infusion.type").formatted(Formatting.WHITE))
+				.append(Text.translatable("item.seven-elements.components.elemental_infusion.type").formatted(Formatting.WHITE))
 				.append(icdType.getText(true).formatted(Formatting.DARK_GRAY))
 		);
 	}
