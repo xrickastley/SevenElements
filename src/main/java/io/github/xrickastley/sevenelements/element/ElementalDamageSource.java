@@ -31,7 +31,7 @@ public final class ElementalDamageSource
 		super(source.getTypeRegistryEntry(), source.getSource(), source.getAttacker(), source.getPosition());
 
 		this.original = source;
-		this.application = application.fillImmutable(null, null, true);
+		this.application = application.fillImmutable(null, null, true, null);
 		this.internalCooldown = internalCooldown;
 	}
 
@@ -86,7 +86,7 @@ public final class ElementalDamageSource
 		super(type, source, attacker, position);
 
 		this.original = null;
-		this.application = application.fillImmutable(null, null, true);
+		this.application = application.fillImmutable(null, null, true, null);
 		this.internalCooldown = internalCooldown;
 	}
 

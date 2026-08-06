@@ -4,8 +4,14 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.text.DecimalFormat;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
@@ -15,12 +21,15 @@ import io.github.xrickastley.sevenelements.events.ElementEvents;
 import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException.Operation;
 import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
+import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
+import io.github.xrickastley.sevenelements.util.NbtHelper;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 /**
@@ -33,23 +42,24 @@ public final class ElementalApplication {
 	private final LivingEntity owner;
 	private final boolean isFromAttack;
 	private final boolean isAura;
-	// Used in uniquely identifying Elemental Applications.
 	private final UUID uuid;
+	private final Set<ElementalAttribute> attributes;
 	private double gaugeUnits;
 	private double currentGauge;
 	private final double initialDecayRate;
 	private long appliedAt;
 
-	ElementalApplication(LivingEntity owner, Element element, UUID uuid, double gaugeUnits, boolean isFromAttack) {
-		this(owner, element, uuid, gaugeUnits, isFromAttack, false);
+	ElementalApplication(LivingEntity owner, Element element, Set<ElementalAttribute> attributes, UUID uuid, double gaugeUnits, boolean isFromAttack) {
+		this(owner, element, attributes, uuid, gaugeUnits, isFromAttack, false);
 	}
 
-	ElementalApplication(LivingEntity owner, Element element, UUID uuid, double gaugeUnits, boolean isFromAttack, boolean isAura) {
+	ElementalApplication(LivingEntity owner, Element element, Set<ElementalAttribute> attributes, UUID uuid, double gaugeUnits, boolean isFromAttack, boolean isAura) {
 		this.owner = owner;
 		this.element = element;
 		this.isAura = isAura;
 		this.isFromAttack = isFromAttack;
 		this.uuid = uuid;
+		this.attributes = attributes;
 
 		this.gaugeUnits = gaugeUnits;
 		this.currentGauge = this.getInitialGauge();
@@ -77,7 +87,19 @@ public final class ElementalApplication {
 	 * @param isFromAttack Whether this elemental application is from an elemental attack.
 	 */
 	public static ElementalApplication create(LivingEntity owner, Element element, double gaugeUnits, boolean isFromAttack) {
-		return new ElementalApplication(owner, element, UUID.randomUUID(), gaugeUnits, isFromAttack);
+		return ElementalApplication.create(owner, element, gaugeUnits, isFromAttack, Set.of());
+	}
+
+	/**
+	 * Creates an elemental application.
+	 * 
+	 * @param owner The owner of the provided elemental application.
+	 * @param element The element of this elemental application.
+	 * @param gaugeUnits The amount of elemental gauge units this elemental application has.
+	 * @param isFromAttack Whether this elemental application is from an elemental attack.
+	 */
+	public static ElementalApplication create(LivingEntity owner, Element element, double gaugeUnits, boolean isFromAttack, Set<ElementalAttribute> attributes) {
+		return new ElementalApplication(owner, element, Set.copyOf(attributes), UUID.randomUUID(), gaugeUnits, isFromAttack);
 	}
 
 	/**
@@ -112,14 +134,15 @@ public final class ElementalApplication {
 	 * @param syncedAt The world time this Elemental Application was last synced at.
 	 */
 	public static ElementalApplication readData(LivingEntity entity, NbtCompound nbt, long syncedAt) {
-		final Element element = Element.valueOf(nbt.getString("Element"));
+		final Element element = NbtHelper.get(nbt, "Element", Element.CODEC);
+		final Set<ElementalAttribute> attributes = Set.copyOf(NbtHelper.getOptional(nbt, "Attributes", Codec.list(ElementalAttribute.NON_ENTRY_REGISTRY_CODEC)).orElseGet(List::of));
 		final UUID uuid = nbt.getUuid("UUID");
 		final double gaugeUnits = nbt.getDouble("GaugeUnits");
 		final double currentGauge = nbt.getDouble("CurrentGauge");
 		final boolean isAura = nbt.getBoolean("IsAura");
 		final boolean isFromAttack = nbt.getBoolean("IsFromAttack");
 
-		final ElementalApplication application = new ElementalApplication(entity, element, uuid, gaugeUnits, isFromAttack, isAura);
+		final ElementalApplication application = new ElementalApplication(entity, element, attributes, uuid, gaugeUnits, isFromAttack, isAura);
 
 		final double syncedGaugeDeduction = Math.max(entity.getWorld().getTime() - syncedAt, 0) * application.getDecayRate();
 		application.currentGauge = MathHelper.clamp(currentGauge - syncedGaugeDeduction, 0, application.gaugeUnits);
@@ -264,6 +287,15 @@ public final class ElementalApplication {
 	}
 
 	/**
+	 * {@return whether this elemental application has the specified attribute}
+	 * 
+	 * @param attribute The attribute to check for.
+	 */
+	public final boolean hasAttribute(ElementalAttribute attribute) {
+		return this.attributes.contains(attribute);
+	}
+
+	/**
 	 * Reduces the amount of gauge units in this elemental application, then returns the final 
 	 * amount of gauge units reduced.
 	 * 
@@ -332,7 +364,7 @@ public final class ElementalApplication {
 		if (this.isAura)
 			return this;
 
-		final ElementalApplication auraApp = new ElementalApplication(this.owner, this.element, UUID.randomUUID(), this.gaugeUnits, this.isFromAttack, true);
+		final ElementalApplication auraApp = new ElementalApplication(this.owner, this.element, this.attributes, UUID.randomUUID(), this.gaugeUnits, this.isFromAttack, true);
 
 		final double possibleAuraTax = auraApp.gaugeUnits - auraApp.getInitialGauge();
 
@@ -346,7 +378,7 @@ public final class ElementalApplication {
 	 * {@return a copy of this elemental application with a different UUID}
 	 */
 	public final ElementalApplication copy() {
-		final ElementalApplication copy = new ElementalApplication(this.owner, this.element, UUID.randomUUID(), this.gaugeUnits, this.isFromAttack, this.isAura);
+		final ElementalApplication copy = new ElementalApplication(this.owner, this.element, this.attributes, UUID.randomUUID(), this.gaugeUnits, this.isFromAttack, this.isAura);
 
 		copy.currentGauge = this.currentGauge;
 		copy.appliedAt = this.appliedAt;	
@@ -405,19 +437,22 @@ public final class ElementalApplication {
 		public static final Codec<ElementalApplication.Builder> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Element.CODEC.fieldOf("element").forGetter(i -> i.element),
 			Codec.DOUBLE.fieldOf("gauge_units").forGetter(i -> i.gaugeUnits),
-			Codec.BOOL.optionalFieldOf("from_attack", true).forGetter(i -> i.isFromAttack)
+			Codec.BOOL.optionalFieldOf("from_attack", true).forGetter(i -> i.isFromAttack),
+			ElementalAttribute.NON_ENTRY_REGISTRY_CODEC.listOf().xmap(Set::copyOf, List::copyOf).optionalFieldOf("attributes", Set.of()).forGetter(i -> i.attributes)
 		).apply(instance, ElementalApplication.Builder::new));
 
 		private Element element;
 		private double gaugeUnits;
 		private boolean isFromAttack;
+		private Set<ElementalAttribute> attributes = new HashSet<>();
 
 		private Builder() {}
 
-		private Builder(Element element, double gaugeUnits, boolean isFromAttack) {
+		private Builder(Element element, double gaugeUnits, boolean isFromAttack, Set<ElementalAttribute> attributes) {
 			this.element = element;
 			this.gaugeUnits = gaugeUnits;
 			this.isFromAttack = isFromAttack;
+			this.attributes = new HashSet<>(attributes);
 		}
 
 		public static Text getText(Builder builder) {
@@ -437,12 +472,38 @@ public final class ElementalApplication {
 			);
 		}
 
+		private void validateAttributes() {
+			final IllegalArgumentException aggregate = new IllegalArgumentException("One or more elemental attributes have conflicts!");
+
+			for (final ElementalAttribute attribute : this.attributes) {
+				final Set<ElementalAttribute> conflicts = attribute.getConflicts(this.attributes);
+
+				if (!conflicts.isEmpty())
+					aggregate.addSuppressed(
+						new IllegalArgumentException("The elemental attribute '" + attribute.getId() + "' conflicts with other provided attributes: " + conflicts.stream().map(Functions.compose(ElementalAttribute::getId, Identifier::toString)).collect(Collectors.joining(", ")))
+					);
+
+				try {
+					attribute.validate(this);
+				} catch (Exception e) {
+					aggregate.addSuppressed(e);
+				}
+			}
+
+			if (aggregate.getSuppressed().length > 0)
+				throw aggregate;
+		}
+
 		public Element getElement() {
 			return this.element;
 		}
 
 		public double getGaugeUnits() {
 			return this.gaugeUnits;
+		}
+
+		public Set<ElementalAttribute> getAttributes() {
+			return Collections.unmodifiableSet(this.attributes);
 		}
 
 		public Builder element(Element element) {
@@ -467,26 +528,103 @@ public final class ElementalApplication {
 			return this;
 		}
 
-		public Builder copy() {
-			return new Builder(this.element, this.gaugeUnits, this.isFromAttack);
+		public Builder attributes(ElementalAttribute attribute) {
+			this.attributes = Set.of(attribute);
+
+			return this;
 		}
 
-		public Builder toImmutable() {
-			return new ImmutableBuilder(this);
+		@SafeVarargs
+		public final Builder attributes(ElementalAttribute... attributes) {
+			Stream
+				.of(attributes)
+				.forEachOrdered(this::attributes);
+
+			return this;
 		}
 
-		public Builder fillImmutable(final @Nullable Element element, final @Nullable Double gaugeUnits, final @Nullable Boolean isFromAttack) {
-			return new ImmutableBuilder(
+		/**
+		 * {@return a new, mutable copy of this elemental application builder instance}
+		 */
+		public final Builder copy() {
+			return new Builder(this.element, this.gaugeUnits, this.isFromAttack, this.attributes);
+		}
+
+		/**
+		 * {@return a new, mutable copy of this elemental application builder instance with its
+		 * attributes overwritten with the provided parameters, if provided}
+		 * 
+		 * @param builder The elemental application builder to use in filling undefined attributes
+		 * for the new elemental application builder.
+		 */
+		public final Builder fill(final ElementalApplication.Builder builder) {
+			return this.fill(builder.element, builder.gaugeUnits, builder.isFromAttack, builder.attributes);
+		}
+
+		/**
+		 * {@return a new, mutable copy of this elemental application builder instance with its
+		 * attributes overwritten with the provided parameters, if provided}
+		 * 
+		 * @param element The element of the new elemental application builder.
+		 * @param gaugeUnits The gauge units of the new elemental application builder.
+		 * @param isFromAttack Whether the elemental application is from an attack.
+		 * @param attributes The attributes of the new elemental application builder.
+		 */
+		public final Builder fill(final @Nullable Element element, final @Nullable Double gaugeUnits, final @Nullable Boolean isFromAttack, final @Nullable Set<ElementalAttribute> attributes) {
+			return new Builder(
 				JavaScriptUtil.nullishCoalesing(element, this.element),
 				JavaScriptUtil.nullishCoalesing(gaugeUnits, this.gaugeUnits),
-				JavaScriptUtil.nullishCoalesing(isFromAttack, this.isFromAttack)
+				JavaScriptUtil.nullishCoalesing(isFromAttack, this.isFromAttack),
+				JavaScriptUtil.nullishCoalesing(attributes, this.attributes)
 			);
 		}
 
-		public ElementalApplication build(final LivingEntity owner) {
-			Objects.requireNonNull(this.element, "The builder field \"element\" is required!");
+		/**
+		 * {@return a new, immutable copy of this elemental application builder instance}
+		 */
+		public final Builder toImmutable() {
+			return new ImmutableBuilder(this);
+		}
 
-			return new ElementalApplication(owner, this.element, UUID.randomUUID(), this.gaugeUnits, this.isFromAttack);
+		/**
+		 * {@return a new, immutable copy of this elemental application builder instance with its
+		 * attributes overwritten with the provided parameters, if provided}
+		 * 
+		 * @param builder The elemental application builder to use in filling undefined attributes
+		 * for the new elemental application builder.
+		 */
+		public final Builder fillImmutable(final @Nullable ElementalApplication.Builder builder) {
+			return this.fillImmutable(builder.element, builder.gaugeUnits, builder.isFromAttack, builder.attributes);
+		}
+
+		/**
+		 * {@return a new, immutable copy of this elemental application builder instance with its
+		 * attributes overwritten with the provided parameters, if provided}
+		 * 
+		 * @param element The element of the new elemental application builder.
+		 * @param gaugeUnits The gauge units of the new elemental application builder.
+		 * @param isFromAttack Whether the elemental application is from an attack.
+		 * @param attributes The attributes of the new elemental application builder.
+		 */
+		public final Builder fillImmutable(final @Nullable Element element, final @Nullable Double gaugeUnits, final @Nullable Boolean isFromAttack, final @Nullable Set<ElementalAttribute> attributes) {
+			return new ImmutableBuilder(
+				JavaScriptUtil.nullishCoalesing(element, this.element),
+				JavaScriptUtil.nullishCoalesing(gaugeUnits, this.gaugeUnits),
+				JavaScriptUtil.nullishCoalesing(isFromAttack, this.isFromAttack),
+				JavaScriptUtil.nullishCoalesing(attributes, this.attributes)
+			);
+		}
+
+		/**
+		 * {@return returns a new, unique elemental application for the provided owner}
+		 * 
+		 * @param owner The entity this elemental application builder will be applied to.
+		 */
+		public final ElementalApplication build(final LivingEntity owner) {
+			Objects.requireNonNull(this.element, "The builder field \"element\" is required!");
+			this.validateAttributes();
+
+			return new ElementalApplication(owner, this.element, this.attributes, UUID.randomUUID(), this.gaugeUnits, this.isFromAttack);
 		}
 
 		@Override
@@ -506,12 +644,12 @@ public final class ElementalApplication {
 	}
 
 	private static final class ImmutableBuilder extends Builder {
-		private ImmutableBuilder(Element element, double gaugeUnits, boolean isFromAttack) {
-			super(element, gaugeUnits, isFromAttack);
+		private ImmutableBuilder(Element element, double gaugeUnits, boolean isFromAttack, Set<ElementalAttribute> attributes) {
+			super(element, gaugeUnits, isFromAttack, attributes);
 		}
 
 		private ImmutableBuilder(final ElementalApplication.Builder builder) {
-			super(builder.element, builder.gaugeUnits, builder.isFromAttack);
+			super(builder.element, builder.gaugeUnits, builder.isFromAttack, builder.attributes);
 		}
 
 		@Override
@@ -526,6 +664,11 @@ public final class ElementalApplication {
 
 		@Override
 		public final Builder gaugeUnits(double gaugeUnits) {
+			throw new UnsupportedOperationException();
+		}
+
+		@Override
+		public final Builder attributes(ElementalAttribute attribute) {
 			throw new UnsupportedOperationException();
 		}
 	}

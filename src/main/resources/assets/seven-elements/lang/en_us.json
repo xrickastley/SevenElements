@@ -105,6 +105,7 @@
 	"formats.seven-elements.elemental_application.duration.timer": "%sU %s (%ss left)",
 
 	"symbols.seven-elements.elemental_infusion.elemental_attunment": "✨",
+	"symbols.seven-elements.elemental_attribute.seven-elements.moonsign": "☽",
 
 	"seven-elements.element.physical": "Physical",
 	"seven-elements.element.pyro": "Pyro",
@@ -134,6 +135,8 @@
 	"reaction.seven-elements.crystallize": "Crystallize",
 	"reaction.seven-elements.hyperbloom": "Hyperbloom",
 	"reaction.seven-elements.burgeon": "Burgeon",
+
+	"elemental_attribute.seven-elements.moonsign": "Moonsign",
 
 	"container.seven-elements.infusion_table": "Infusion Table",
 	"container.seven-elements.infusion_table.infuse": "Infuse",

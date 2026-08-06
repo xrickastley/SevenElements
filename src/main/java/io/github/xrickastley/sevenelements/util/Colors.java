@@ -21,4 +21,10 @@ public interface Colors {
 	public static final Color SUPERCONDUCT = Color.fromRGBAHex("#bcb0ff");
 	public static final Color SHATTER = Color.fromRGBAHex("#cfffff");
 	public static final Color CRYSTALLIZE = Color.fromRGBAHex("#f79c00");
+
+	public static final Color LUNAR_CHARGED = Color.fromRGBAHex("#ad8ade");
+	public static final Color LUNAR_BLOOM = Color.fromRGBAHex("#9dfc83");
+	public static final Color LUNAR_CRYSTALLIZE = Color.fromRGBAHex("#fccf90");
+
+	public static final Color MOONSIGN = Color.fromRGBAHex("#efc6ef");
 }

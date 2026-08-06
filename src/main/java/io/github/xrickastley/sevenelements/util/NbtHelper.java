@@ -1,5 +1,7 @@
 package io.github.xrickastley.sevenelements.util;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
@@ -13,9 +15,23 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryOps;
+import net.minecraft.registry.RegistryOps.RegistryInfo;
+import net.minecraft.registry.RegistryOps.RegistryInfoGetter;
 import net.minecraft.registry.RegistryWrapper;
 
 public final class NbtHelper {
+	/**
+	 * A registry info getter instance for static registries.
+	 * 
+	 * <p>Use this along with {@link RegistryOps#of} to create a dynamic ops instance that can
+	 * serialize and deserialize entries of static registries.
+	 */
+	public static final RegistryInfoGetter STATIC_REGISTRY_LOOKUP = new StaticRegistryInfoGetter();
+
 	private static final Logger LOGGER = SevenElements.sublogger();
 
 	private NbtHelper() {}
@@ -27,7 +43,7 @@ public final class NbtHelper {
 	public static <T> T get(NbtCompound nbt, String key, Codec<T> codec, @Nullable RegistryWrapper.WrapperLookup registry) {
 		final DynamicOps<NbtElement> dynamicOps = registry != null
 			? registry.getOps(NbtOps.INSTANCE)
-			: NbtOps.INSTANCE;
+			: RegistryOps.of(NbtOps.INSTANCE, NbtHelper.STATIC_REGISTRY_LOOKUP);
 
 		return codec
 			.parse(dynamicOps, nbt.get(key))
@@ -52,7 +68,7 @@ public final class NbtHelper {
 	public static <T> void put(NbtCompound nbt, String key, Codec<T> codec, T value, @Nullable RegistryWrapper.WrapperLookup registry) {
 		final DynamicOps<NbtElement> dynamicOps = registry != null
 			? registry.getOps(NbtOps.INSTANCE)
-			: NbtOps.INSTANCE;
+			: RegistryOps.of(NbtOps.INSTANCE, NbtHelper.STATIC_REGISTRY_LOOKUP);
 
 		nbt.put(
 			key, 
@@ -69,5 +85,20 @@ public final class NbtHelper {
 
 	public static <T> void putOptional(NbtCompound nbt, String key, Codec<T> codec, Optional<T> value, @Nullable RegistryWrapper.WrapperLookup registry) {
 		value.ifPresent(v -> NbtHelper.put(nbt, key, codec, v, registry));
+	}
+
+	private static final class StaticRegistryInfoGetter implements RegistryOps.RegistryInfoGetter {
+		private final Map<RegistryKey<? extends Registry<?>>, Optional<? extends RegistryOps.RegistryInfo<?>>> cache = new HashMap<>();
+
+		@Override
+		@SuppressWarnings("unchecked")
+		public <T> Optional<RegistryInfo<T>> getRegistryInfo(RegistryKey<? extends Registry<? extends T>> registryRef) {
+			return (Optional<RegistryInfo<T>>) cache.computeIfAbsent(
+				registryRef, 
+				ref -> Optional
+					.ofNullable((Registry<T>) Registries.REGISTRIES.get(ClassInstanceUtil.castOrNull(ref, RegistryKey.class)))
+					.map(registry -> new RegistryInfo<T>(registry.getEntryOwner(), registry.getReadOnlyWrapper(), registry.getLifecycle()))
+			);
+		}
 	}
 }

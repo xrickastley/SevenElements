@@ -2,6 +2,7 @@ package io.github.xrickastley.sevenelements.registry;
 
 import com.mojang.serialization.Lifecycle;
 
+import io.github.xrickastley.sevenelements.element.ElementalAttribute;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 
 import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
@@ -12,6 +13,7 @@ import net.minecraft.registry.SimpleRegistry;
 
 public final class SevenElementsRegistries {
 	public static final Registry<ElementalReaction> ELEMENTAL_REACTION = createRegistry(SevenElementsRegistryKeys.ELEMENTAL_REACTION);
+	public static final Registry<ElementalAttribute> ELEMENTAL_ATTRIBUTE = createRegistry(SevenElementsRegistryKeys.ELEMENTAL_ATTRIBUTE);
 
 	public static void load() {}
 

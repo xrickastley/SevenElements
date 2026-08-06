@@ -72,7 +72,7 @@ public abstract class LivingEntityAndPlayerEntityMixin
 		final boolean isCrit = source.getAttacker() instanceof final PlayerEntity player
 			&& ((IPlayerEntity) player).sevenelements$isCrit(eds);
 
-		final Style style = eds.getElementalApplication().getElement().getTextStyle();
+		final Style style = eds.getElementalApplication().getAttributes().stream().reduce(eds.getElementalApplication().getElement().getTextStyle(), (s, a) -> a.applyStyle(s, eds.getElementalApplication().getElement()), Style::withParent);
 		final ShowElementalDamageS2CPayload showElementalDMGPacket = new ShowElementalDamageS2CPayload(pos, wholeDamage, isCrit, style);
 
 		for (final ServerPlayerEntity player : PlayerLookup.tracking(this)) {
