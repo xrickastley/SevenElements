@@ -1,6 +1,7 @@
 package io.github.xrickastley.sevenelements.element.reaction.base;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import org.jetbrains.annotations.ApiStatus;
@@ -28,6 +29,8 @@ public abstract class TickingElementalReaction extends ElementalReaction {
 	@ApiStatus.Internal
 	public static void tickAllFor(LivingEntity entity) {
 		TickingElementalReaction.INSTANCES
+			.stream()
+			.sorted(Comparator.comparingInt(ElementalReaction::getReactionPriority).reversed())
 			.forEach(Functions.withArgument(TickingElementalReaction::tickFor, entity));
 	}
 
@@ -48,7 +51,6 @@ public abstract class TickingElementalReaction extends ElementalReaction {
 	}
 
 	protected final void triggerCooldownFor(LivingEntity entity) {
-
 		this.getReactionData(entity).triggerCooldown();
 	}
 

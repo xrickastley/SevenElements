@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -432,7 +433,7 @@ public final class ElementComponentImpl implements ElementComponent {
 			.findFirst();
 
 		boolean applyElementAsAura = true;
-		final Set<ElementalReaction> triggeredReactions = new LinkedHashSet<>();
+		final Map<ElementalReaction, ElementalReaction> triggeredReactions = new LinkedHashMap<>();
 
 		while (optional.isPresent() && (application.getCurrentGauge() > 0 || optional.get().isTriggerable(owner))) {
 			final ElementalReaction reaction = optional.get();
@@ -441,7 +442,7 @@ public final class ElementComponentImpl implements ElementComponent {
 
 			applyElementAsAura = applyElementAsAura && reaction.shouldApplyResultAsAura();
 
-			triggeredReactions.add(reaction);
+			triggeredReactions.put(reaction.getReactionKey(), reaction);
 
 			if (reaction.shouldEndReactionTrigger()) break;
 
@@ -450,11 +451,11 @@ public final class ElementComponentImpl implements ElementComponent {
 
 			optional = this
 				.getTriggerableReactions(priority, application)
-				.filter(r -> !triggeredReactions.contains(r) && !reaction.preventsReaction(r))
+				.filter(r -> !triggeredReactions.containsKey(r) && !reaction.preventsReaction(r))
 				.findFirst();
 		}
 
-		final Optional<ElementalReaction> firstReaction = triggeredReactions.stream().findFirst();
+		final Optional<ElementalReaction> firstReaction = triggeredReactions.values().stream().findFirst();
 
 		firstReaction.ifPresent(reaction -> this.lastReaction = new LastReaction(reaction, this.owner.getWorld().getTime()));
 
@@ -467,7 +468,7 @@ public final class ElementComponentImpl implements ElementComponent {
 			holder.set(null);
 		}
 
-		return triggeredReactions;
+		return new LinkedHashSet<>(triggeredReactions.values());
 	}
 
 

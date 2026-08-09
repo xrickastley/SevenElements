@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -20,6 +21,7 @@ import io.github.xrickastley.sevenelements.annotation.Sealed;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
+import io.github.xrickastley.sevenelements.element.ElementalAttribute;
 import io.github.xrickastley.sevenelements.element.reaction.base.AdditiveElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.base.AmplifyingElementalReaction;
 import io.github.xrickastley.sevenelements.events.ReactionTriggerContext;
@@ -30,7 +32,9 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.networking.ShowElementalReactionS2CPayload;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
+import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
+
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
@@ -58,6 +62,7 @@ public abstract class ElementalReaction {
 	protected final double reactionMultiplier;
 	protected final ReactionElement auraElement;
 	protected final ReactionElement triggeringElement;
+	protected final ElementalReaction reactionKey;
 	protected final int priority;
 	protected final boolean reversible;
 	protected final boolean applyResultAsAura;
@@ -65,6 +70,7 @@ public abstract class ElementalReaction {
 	protected final boolean preventsPriorityUpgrade;
 	protected final Set<Identifier> preventsReactionsAfter;
 	protected final List<Element> reactionDisplayOrder;
+	protected final BiPredicate<ElementalApplication, ElementalApplication> condition;
 
 	protected ElementalReaction(Settings settings) {
 		if (settings.triggeringElement == null || settings.triggeringElement.element == null)
@@ -79,12 +85,14 @@ public abstract class ElementalReaction {
 		this.reactionMultiplier = settings.reactionMultiplier;
 		this.auraElement = settings.auraElement;
 		this.triggeringElement = settings.triggeringElement;
+		this.reactionKey = JavaScriptUtil.nullishCoalesing(settings.reactionKey, this);
 		this.priority = settings.priority;
 		this.reversible = settings.reversible;
 		this.applyResultAsAura = settings.applyResultAsAura;
 		this.endsReactionTrigger = settings.endsReactionTrigger;
 		this.preventsPriorityUpgrade = settings.preventsPriorityUpgrade;
 		this.preventsReactionsAfter = settings.preventsReactionsAfter;
+		this.condition = settings.condition;
 
 		final Stream<Element> reactionDisplayOrder = settings.reactionDisplayOrder.isEmpty()
 			? Stream.of(ClassInstanceUtil.mapOrNull(settings.auraElement, ReactionElement::element), ClassInstanceUtil.mapOrNull(settings.triggeringElement, ReactionElement::element))
@@ -181,6 +189,10 @@ public abstract class ElementalReaction {
 			* this.getBonusReactionMultiplier(origin));
 	}
 
+	public final ElementalReaction getReactionKey() {
+		return this.reactionKey;
+	}
+
 	public final List<Element> getReactionDisplayOrder() {
 		return this.reactionDisplayOrder;
 	}
@@ -260,11 +272,13 @@ public abstract class ElementalReaction {
 		final ElementalApplication auraElement = component.getElementalApplication(this.auraElement.element);
 		final ElementalApplication trigElement = component.getElementalApplication(this.triggeringElement.element);
 
-		return reversible
-			// Any of the elements can be an Aura element.
-			? auraElement != null && trigElement != null && !auraElement.isEmpty() && !trigElement.isEmpty()
-			// The aura element must STRICTLY be an Aura element.
-			: auraElement != null && trigElement != null && auraElement.isAuraElement() && !auraElement.isEmpty() && !trigElement.isEmpty();
+		return auraElement != null 
+			&& trigElement != null 
+			&& !auraElement.isEmpty() 
+			&& !trigElement.isEmpty()
+			// reversible, if not reversible, if aura element.
+			&& (reversible || auraElement.isAuraElement())
+			&& this.condition.test(auraElement, trigElement);
 	}
 
 	public final boolean trigger(LivingEntity entity) {
@@ -380,8 +394,10 @@ public abstract class ElementalReaction {
 		private boolean applyResultAsAura = false;
 		private boolean endsReactionTrigger = false;
 		private boolean preventsPriorityUpgrade = false;
+		private ElementalReaction reactionKey;
 		private Set<Identifier> preventsReactionsAfter = new HashSet<>();
 		private List<Element> reactionDisplayOrder = new ArrayList<>();
+		private BiPredicate<ElementalApplication, ElementalApplication> condition = (a, b) -> true;
 
 		public Settings(String name, Identifier id, @Nullable Text text) {
 			this.name = name;
@@ -494,6 +510,22 @@ public abstract class ElementalReaction {
 		
 		private Settings triggeringElement(Element element, OptionalInt priority) {
 			this.triggeringElement = new ReactionElement(element, priority);
+
+			return this;
+		}
+
+		/**
+		 * Sets the key of this reaction.
+		 * 
+		 * <p>Reactions are grouped under the same key: if a reaction with a specified key 
+		 * {@code k} is triggered, all other reactions with the same key cannot be triggered.
+		 * 
+		 * <p>When unspecified, the key will be the instance of the elemental reaction itself.
+		 * 
+		 * @param key The key for this elemental reaction.
+		 */
+		public Settings reactionKey(ElementalReaction key) {
+			this.reactionKey = key;
 
 			return this;
 		}
@@ -684,6 +716,17 @@ public abstract class ElementalReaction {
 			return this;
 		}
 
+		/**
+		 * Sets the extra condition required for this reaction to be triggered.
+		 * 
+		 * @param condition The extra condition for this elemental reaction.
+		 */
+		public Settings condition(BiPredicate<ElementalApplication, ElementalApplication> condition) {
+			this.condition = condition;
+
+			return this;
+		}
+
 		public Element getAuraElement() {
 			return auraElement.element;
 		}
@@ -725,6 +768,34 @@ public abstract class ElementalReaction {
 
 		public double getElementalMasteryBonus(int elementalMastery) {
 			return scale * (elementalMastery / (elementalMastery + this.halfMax));
+		}
+	}
+
+	protected static final class Predicates {
+		@SafeVarargs
+		public static final BiPredicate<ElementalApplication, ElementalApplication> and(BiPredicate<ElementalApplication, ElementalApplication>... predicates) {
+			return (a, b) -> Stream.of(predicates).allMatch(predicate -> predicate.test(a, b));
+		}
+		
+		@SafeVarargs
+		public static final BiPredicate<ElementalApplication, ElementalApplication> or(BiPredicate<ElementalApplication, ElementalApplication>... predicates) {
+			return (a, b) -> Stream.of(predicates).anyMatch(predicate -> predicate.test(a, b));
+		}
+		
+		public static final BiPredicate<ElementalApplication, ElementalApplication> not(BiPredicate<ElementalApplication, ElementalApplication> predicate) {
+			return (a, b) -> !predicate.test(a, b);
+		}
+
+		public static final BiPredicate<ElementalApplication, ElementalApplication> andOfBoth(Predicate<ElementalApplication> predicate) {
+			return (a, b) -> predicate.test(a) && predicate.test(b);
+		}
+
+		public static final BiPredicate<ElementalApplication, ElementalApplication> anyOfBoth(Predicate<ElementalApplication> predicate) {
+			return (a, b) -> predicate.test(a) || predicate.test(b);
+		}
+
+		public static final BiPredicate<ElementalApplication, ElementalApplication> hasAttribute(ElementalAttribute attribute) {
+			return Predicates.anyOfBoth(application -> application != null && application.hasAttribute(attribute));
 		}
 	}
 }
