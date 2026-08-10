@@ -1,5 +1,6 @@
 package io.github.xrickastley.sevenelements.util;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -26,7 +27,7 @@ import net.minecraft.registry.RegistryOps.RegistryInfo;
 import net.minecraft.registry.RegistryOps.RegistryInfoGetter;
 import net.minecraft.registry.RegistryWrapper;
 
-public final class NbtHelper {
+public final class DataHelper {
 	/**
 	 * A registry info getter instance for static registries.
 	 * 
@@ -37,16 +38,16 @@ public final class NbtHelper {
 
 	private static final Logger LOGGER = SevenElements.sublogger();
 
-	private NbtHelper() {}
+	private DataHelper() {}
 
 	public static <T> T get(NbtCompound nbt, String key, Codec<T> codec) {
-		return NbtHelper.get(nbt, key, codec, null);
+		return DataHelper.get(nbt, key, codec, null);
 	}
 
 	public static <T> T get(NbtCompound nbt, String key, Codec<T> codec, @Nullable RegistryWrapper.WrapperLookup registry) {
 		final DynamicOps<NbtElement> dynamicOps = registry != null
 			? registry.getOps(NbtOps.INSTANCE)
-			: RegistryOps.of(NbtOps.INSTANCE, NbtHelper.STATIC_REGISTRY_LOOKUP);
+			: RegistryOps.of(NbtOps.INSTANCE, DataHelper.STATIC_REGISTRY_LOOKUP);
 
 		return codec
 			.parse(dynamicOps, nbt.get(key))
@@ -55,12 +56,12 @@ public final class NbtHelper {
 	}
 
 	public static <T> Optional<T> getOptional(NbtCompound nbt, String key, Codec<T> codec) {
-		return NbtHelper.getOptional(nbt, key, codec, null);
+		return DataHelper.getOptional(nbt, key, codec, null);
 	}
 
 	public static <T> Optional<T> getOptional(NbtCompound nbt, String key, Codec<T> codec, @Nullable RegistryWrapper.WrapperLookup registry) {
 		return nbt.contains(key)
-			? Optional.of(NbtHelper.get(nbt, key, codec, registry))
+			? Optional.of(DataHelper.get(nbt, key, codec, registry))
 			: Optional.empty();
 	}
 
@@ -71,13 +72,13 @@ public final class NbtHelper {
 	}
 
 	public static <T> void put(NbtCompound nbt, String key, Codec<T> codec, T value) {
-		NbtHelper.put(nbt, key, codec, value, null);
+		DataHelper.put(nbt, key, codec, value, null);
 	}
 
 	public static <T> void put(NbtCompound nbt, String key, Codec<T> codec, T value, @Nullable RegistryWrapper.WrapperLookup registry) {
 		final DynamicOps<NbtElement> dynamicOps = registry != null
 			? registry.getOps(NbtOps.INSTANCE)
-			: RegistryOps.of(NbtOps.INSTANCE, NbtHelper.STATIC_REGISTRY_LOOKUP);
+			: RegistryOps.of(NbtOps.INSTANCE, DataHelper.STATIC_REGISTRY_LOOKUP);
 
 		nbt.put(
 			key, 
@@ -94,15 +95,43 @@ public final class NbtHelper {
 	}
 
 	public static <T> void putOptional(NbtCompound nbt, String key, Codec<T> codec, @Nullable T value) {
-		NbtHelper.putOptional(nbt, key, codec, Optional.ofNullable(value), null);
+		DataHelper.putOptional(nbt, key, codec, Optional.ofNullable(value), null);
 	}
 
 	public static <T> void putOptional(NbtCompound nbt, String key, Codec<T> codec, @Nullable T value, @Nullable RegistryWrapper.WrapperLookup registry) {
-		NbtHelper.putOptional(nbt, key, codec, Optional.ofNullable(value), registry);
+		DataHelper.putOptional(nbt, key, codec, Optional.ofNullable(value), registry);
 	}
 
 	public static <T> void putOptional(NbtCompound nbt, String key, Codec<T> codec, Optional<T> value, @Nullable RegistryWrapper.WrapperLookup registry) {
-		value.ifPresent(v -> NbtHelper.put(nbt, key, codec, v, registry));
+		value.ifPresent(v -> DataHelper.put(nbt, key, codec, v, registry));
+	}
+
+	public static <E, T extends Collection<E>> void overwrite(NbtCompound nbt, String key, Codec<T> codec, T collection) {
+		DataHelper.overwrite(nbt, key, codec, collection, null);
+	}
+
+	public static <E, T extends Collection<E>> void overwrite(NbtCompound nbt, String key, Codec<T> codec, T collection, @Nullable RegistryWrapper.WrapperLookup registry) {
+		if (!nbt.contains(key))
+			return;
+
+		final T newColl = DataHelper.get(nbt, key, codec, registry);
+
+		collection.clear();
+		collection.addAll(newColl);
+	}
+
+	public static <K, V, T extends Map<K, V>> void overwrite(NbtCompound nbt, String key, Codec<T> codec, T map) {
+		DataHelper.overwrite(nbt, key, codec, map, null);
+	}
+
+	public static <K, V, T extends Map<K, V>> void overwrite(NbtCompound nbt, String key, Codec<T> codec, T map, @Nullable RegistryWrapper.WrapperLookup registry) {
+		if (!nbt.contains(key))
+			return;
+
+		final T newMap = DataHelper.get(nbt, key, codec, registry);
+
+		map.clear();
+		map.putAll(newMap);
 	}
 
 	private static final class StaticRegistryInfoGetter implements RegistryOps.RegistryInfoGetter {

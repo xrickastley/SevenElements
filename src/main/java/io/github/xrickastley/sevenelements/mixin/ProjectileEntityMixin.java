@@ -10,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
@@ -20,15 +19,14 @@ import io.github.xrickastley.sevenelements.interfaces.InfusableProjectile;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
+import io.github.xrickastley.sevenelements.util.DataHelper;
 
 import net.minecraft.entity.Ownable;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.registry.RegistryOps;
+import net.minecraft.registry.DynamicRegistryManager;
 
 @Mixin(ProjectileEntity.class)
 public abstract class ProjectileEntityMixin
@@ -45,25 +43,10 @@ public abstract class ProjectileEntityMixin
 		at = @At("TAIL")
 	)
 	public void writeStacksToNbt(NbtCompound nbt, CallbackInfo ci) {
-		final RegistryOps<NbtElement> registryOps = this.getWorld().getRegistryManager().getOps(NbtOps.INSTANCE);
+		final DynamicRegistryManager registries = this.getWorld().getRegistryManager();
 
-		if (this.sevenelements$originStack != null) {
-			final NbtElement componentNbt = ItemStack.CODEC
-				.encodeStart(registryOps, this.sevenelements$originStack)
-				.resultOrPartial(SevenElements.sublogger()::error)
-				.orElseThrow();
-
-			nbt.put("seven-elements:origin_stack", componentNbt);
-		}
-
-		if (this.sevenelements$projectileStack != null) {
-			final NbtElement componentNbt = ItemStack.CODEC
-				.encodeStart(registryOps, this.sevenelements$projectileStack)
-				.resultOrPartial(SevenElements.sublogger()::error)
-				.orElseThrow();
-
-			nbt.put("seven-elements:projectile_stack", componentNbt);
-		}
+		DataHelper.putOptional(nbt, "seven-elements:origin_stack", ItemStack.CODEC, this.sevenelements$originStack, registries);
+		DataHelper.putOptional(nbt, "seven-elements:projectile_stack", ItemStack.CODEC, this.sevenelements$projectileStack, registries);
 	}
 
 	@Inject(
@@ -71,21 +54,15 @@ public abstract class ProjectileEntityMixin
 		at = @At("TAIL")
 	)
 	public void readStacksFromNbt(NbtCompound nbt, CallbackInfo ci) {
-		final RegistryOps<NbtElement> registryOps = this.getWorld().getRegistryManager().getOps(NbtOps.INSTANCE);
+		final DynamicRegistryManager registries = this.getWorld().getRegistryManager();
 
-		if (nbt.contains("seven-elements:origin_stack")) {
-			this.sevenelements$originStack = ItemStack.CODEC
-				.parse(registryOps, nbt.get("seven-elements:origin_stack"))
-				.resultOrPartial(SevenElements.sublogger()::error)
-				.orElseThrow();
-		}
+		this.sevenelements$originStack = DataHelper
+			.getOptional(nbt, "seven-elements:origin_stack", ItemStack.CODEC, registries)
+			.orElse(this.sevenelements$originStack);
 
-		if (nbt.contains("seven-elements:projectile_stack")) {
-			this.sevenelements$projectileStack = ItemStack.CODEC
-				.parse(registryOps, nbt.get("seven-elements:projectile_stack"))
-				.resultOrPartial(SevenElements.sublogger()::error)
-				.orElseThrow();
-		}
+		this.sevenelements$projectileStack = DataHelper
+			.getOptional(nbt, "seven-elements:projectile_stack", ItemStack.CODEC, registries)
+			.orElse(this.sevenelements$projectileStack);
 	}
 
 	@Override

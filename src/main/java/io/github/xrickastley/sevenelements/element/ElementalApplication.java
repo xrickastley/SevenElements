@@ -23,7 +23,7 @@ import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperati
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
-import io.github.xrickastley.sevenelements.util.NbtHelper;
+import io.github.xrickastley.sevenelements.util.DataHelper;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
 import net.minecraft.entity.LivingEntity;
@@ -134,8 +134,8 @@ public final class ElementalApplication {
 	 * @param syncedAt The world time this Elemental Application was last synced at.
 	 */
 	public static ElementalApplication readData(LivingEntity entity, NbtCompound nbt, long syncedAt) {
-		final Element element = NbtHelper.get(nbt, "Element", Element.CODEC);
-		final Set<ElementalAttribute> attributes = Set.copyOf(NbtHelper.getOptional(nbt, "Attributes", Codec.list(ElementalAttribute.NON_ENTRY_REGISTRY_CODEC)).orElseGet(List::of));
+		final Element element = DataHelper.get(nbt, "Element", Element.CODEC);
+		final Set<ElementalAttribute> attributes = Set.copyOf(DataHelper.getOptional(nbt, "Attributes", Codec.list(ElementalAttribute.NON_ENTRY_REGISTRY_CODEC)).orElseGet(List::of));
 		final UUID uuid = nbt.getUuid("UUID");
 		final double gaugeUnits = nbt.getDouble("GaugeUnits");
 		final double currentGauge = nbt.getDouble("CurrentGauge");

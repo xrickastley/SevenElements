@@ -23,7 +23,7 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.NbtHelper;
+import io.github.xrickastley.sevenelements.util.DataHelper;
 import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
 import io.netty.buffer.ByteBuf;
 
@@ -163,20 +163,20 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	public void writeCustomDataToNbt(NbtCompound nbt) {
 		super.writeCustomDataToNbt(nbt);
 
-		NbtHelper.put(nbt, "Type", Type.CODEC, this.getDataTracker().get(TYPE));
+		DataHelper.put(nbt, "Type", Type.CODEC, this.getDataTracker().get(TYPE));
 		nbt.putBoolean("Direct", this.direct);
-		NbtHelper.putOptional(nbt, NbtCompound::putUuid, "Target", this.target);
-		NbtHelper.put(nbt, "Owners", Uuids.LINKED_SET_CODEC, this.owners);
+		DataHelper.putOptional(nbt, NbtCompound::putUuid, "Target", this.target);
+		DataHelper.put(nbt, "Owners", Uuids.LINKED_SET_CODEC, this.owners);
 	}
 
 	@Override
 	public void readCustomDataFromNbt(NbtCompound nbt) {
 		super.readCustomDataFromNbt(nbt);
 
-		this.setDendroCoreType(NbtHelper.get(nbt, "Type", Type.CODEC));
+		this.setDendroCoreType(DataHelper.get(nbt, "Type", Type.CODEC));
 		this.direct = nbt.getBoolean("Direct");
-		this.target = NbtHelper.getOptional(nbt, NbtCompound::getUuid, "Target");
-		this.owners = NbtHelper.get(nbt, "Owners", Uuids.LINKED_SET_CODEC);
+		this.target = DataHelper.getOptional(nbt, NbtCompound::getUuid, "Target");
+		this.owners = DataHelper.get(nbt, "Owners", Uuids.LINKED_SET_CODEC);
 	}
 
 	private void doHyperbloom() {

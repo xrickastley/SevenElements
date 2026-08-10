@@ -1,7 +1,10 @@
 package io.github.xrickastley.sevenelements.component;
 
-import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
+import com.mojang.serialization.Codec;
 
+import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
+import io.github.xrickastley.sevenelements.util.DataHelper;
+import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -10,6 +13,11 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.math.MathHelper;
 
 public final class FrozenEffectComponentImpl implements FrozenEffectComponent {
+	private static final Codec<EntityPose> ENTITY_POSE_CODEC = Codec.withAlternative(
+		Codec.INT.xmap(i -> EntityPose.INDEX_TO_VALUE.apply(i), EntityPose::getIndex),
+		EnumCodec.byConstant(EntityPose.class)
+	);
+
 	private final LivingEntity owner;
 	private boolean isFrozen = false;
 	private boolean hadNoAi = false;
@@ -29,7 +37,7 @@ public final class FrozenEffectComponentImpl implements FrozenEffectComponent {
 	public void readFromNbt(NbtCompound tag, RegistryWrapper.WrapperLookup registry) {
 		this.isFrozen = tag.getBoolean("IsFrozen");
 		this.hadNoAi = tag.getBoolean("HadNoAi");
-		this.forcePose = EntityPose.valueOf(tag.getString("ForcePose"));
+		this.forcePose = DataHelper.get(tag, "ForcePose", ENTITY_POSE_CODEC);
 		this.forceHeadYaw = tag.getFloat("ForceHeadYaw");
 		this.forceBodyYaw = tag.getFloat("ForceBodyYaw");
 		this.forcePitch = tag.getFloat("ForcePitch");
@@ -42,7 +50,7 @@ public final class FrozenEffectComponentImpl implements FrozenEffectComponent {
 	public void writeToNbt(NbtCompound tag, RegistryWrapper.WrapperLookup registry) {
 		tag.putBoolean("IsFrozen", this.isFrozen);
 		tag.putBoolean("HadNoAi", this.hadNoAi);
-		tag.putString("ForcePose", this.forcePose.toString());
+		DataHelper.put(tag, "ForcePose", ENTITY_POSE_CODEC, this.forcePose);
 		tag.putFloat("ForceHeadYaw", this.forceHeadYaw);
 		tag.putFloat("ForceBodyYaw", this.forceBodyYaw);
 		tag.putFloat("ForcePitch", this.forcePitch);

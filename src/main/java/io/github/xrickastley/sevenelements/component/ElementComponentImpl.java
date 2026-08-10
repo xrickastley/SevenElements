@@ -38,7 +38,7 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.Array;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
-import io.github.xrickastley.sevenelements.util.NbtHelper;
+import io.github.xrickastley.sevenelements.util.DataHelper;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -229,23 +229,18 @@ public final class ElementComponentImpl implements ElementComponent {
 
 		tag.put("AppliedElements", list);
 		tag.putLong("SyncedAt", owner.getWorld().getTime());
-		
-		NbtHelper.put(tag, "TickedReactionData", CustomCodecs.TICKED_REACTION_DATA, this.tickedReactionData, registry);
-		NbtHelper.put(tag, "FreezeDecay", FreezeDecayHandler.CODEC, this.freezeDecayHandler, registry);
-		NbtHelper.putOptional(tag, "LastReaction", LastReaction.CODEC, Optional.ofNullable(this.lastReaction), registry);
-		NbtHelper.putOptional(tag, "CrystallizeShield", CrystallizeShield.CODEC, Optional.ofNullable(crystallizeShield), registry);
-		NbtHelper.put(tag, "PityHolders", CustomCodecs.MECHANIC_PITY_HOLDER, this.mechanicPityHolder, registry);
+		DataHelper.put(tag, "TickedReactionData", CustomCodecs.TICKED_REACTION_DATA, this.tickedReactionData, registry);
+		DataHelper.put(tag, "FreezeDecay", FreezeDecayHandler.CODEC, this.freezeDecayHandler, registry);
+		DataHelper.putOptional(tag, "LastReaction", LastReaction.CODEC, Optional.ofNullable(this.lastReaction), registry);
+		DataHelper.putOptional(tag, "CrystallizeShield", CrystallizeShield.CODEC, Optional.ofNullable(crystallizeShield), registry);
+		DataHelper.put(tag, "PityHolders", CustomCodecs.MECHANIC_PITY_HOLDER, this.mechanicPityHolder, registry);
 	}
 
 	@Override
 	public void readFromNbt(NbtCompound tag, RegistryWrapper.WrapperLookup registry) {
-		this.tickedReactionData.clear();
-		NbtHelper
-			.getOptional(tag, "TickedReactionData", CustomCodecs.TICKED_REACTION_DATA, registry)
-			.ifPresent(this.tickedReactionData::putAll);
-
-		this.lastReaction = NbtHelper.getOptional(tag, "LastReaction", LastReaction.CODEC, registry).orElse(null);
-		this.crystallizeShield = NbtHelper.getOptional(tag, "CrystallizeShield", CrystallizeShield.CODEC, registry).orElse(null);
+		DataHelper.overwrite(tag, "TickedReactionData", CustomCodecs.TICKED_REACTION_DATA, this.tickedReactionData, registry);
+		this.lastReaction = DataHelper.getOptional(tag, "LastReaction", LastReaction.CODEC, registry).orElse(null);
+		this.crystallizeShield = DataHelper.getOptional(tag, "CrystallizeShield", CrystallizeShield.CODEC, registry).orElse(null);
 
 		final NbtList list = tag.getList("AppliedElements", NbtElement.COMPOUND_TYPE);
 		final long syncedAt = tag.getLong("SyncedAt");
@@ -276,14 +271,11 @@ public final class ElementComponentImpl implements ElementComponent {
 
 		this.freezeDecayHandler.attemptSync(
 			this,
-			NbtHelper.get(tag, "FreezeDecay", FreezeDecayHandler.CODEC, registry),
+			DataHelper.get(tag, "FreezeDecay", FreezeDecayHandler.CODEC, registry),
 			this.owner.getWorld().getTime() - syncedAt
 		);
 		
-		this.mechanicPityHolder.clear();
-		NbtHelper
-			.getOptional(tag, "PityHolders", CustomCodecs.MECHANIC_PITY_HOLDER, registry)
-			.ifPresent(this.mechanicPityHolder::putAll);
+		DataHelper.overwrite(tag, "PityHolders", CustomCodecs.MECHANIC_PITY_HOLDER, this.mechanicPityHolder, registry);
  	}
 
 	@Override

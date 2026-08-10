@@ -15,7 +15,7 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
-import io.github.xrickastley.sevenelements.util.NbtHelper;
+import io.github.xrickastley.sevenelements.util.DataHelper;
 
 import net.minecraft.entity.AnimationState;
 import net.minecraft.entity.Entity;
@@ -91,18 +91,18 @@ public final class CrystallizeShardEntity
 	@Override
 	public void writeCustomDataToNbt(NbtCompound nbt) {
 		nbt.putDouble("ShieldHealth", this.shieldHealth);
-		NbtHelper.putOptional(nbt, "Element", Element.CODEC, this.dataTracker.get(ELEMENT));
-		NbtHelper.putOptional(nbt, NbtCompound::putUuid, "Owner", this.ownerUuid);
+		DataHelper.putOptional(nbt, "Element", Element.CODEC, this.dataTracker.get(ELEMENT));
+		DataHelper.putOptional(nbt, NbtCompound::putUuid, "Owner", this.ownerUuid);
 	}
 
 	@Override
 	public void readCustomDataFromNbt(NbtCompound nbt) {
 		this.shieldHealth = nbt.getDouble("ShieldHealth");
 
-		NbtHelper.getOptional(nbt, "Element", Element.CODEC)
+		DataHelper.getOptional(nbt, "Element", Element.CODEC)
 			.ifPresent(e -> this.dataTracker.set(ELEMENT, e));
 
-		this.ownerUuid = NbtHelper.getOptional(nbt, NbtCompound::getUuid, "Owner");
+		this.ownerUuid = DataHelper.getOptional(nbt, NbtCompound::getUuid, "Owner");
 	}
 
 	@Override
