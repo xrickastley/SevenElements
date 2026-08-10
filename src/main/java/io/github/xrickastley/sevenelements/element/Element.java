@@ -2,7 +2,6 @@ package io.github.xrickastley.sevenelements.element;
 
 import com.google.common.base.Predicates;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -24,6 +23,7 @@ import io.github.xrickastley.sevenelements.util.Color;
 import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
+import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
@@ -36,7 +36,6 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
@@ -143,19 +142,11 @@ public enum Element {
 			.link(new Link(Element.DENDRO))
 	);
 
-	public static final Codec<Element> CODEC = Codecs.NON_EMPTY_STRING.comapFlatMap(Element::validate, Element::toString);
+	public static final Codec<Element> CODEC = EnumCodec.byLenientConstant(Element.class);
 
 	private final Identifier id;
 	private final ElementSettings settings;
 	private final List<Link> linkedElements;
-
-	private static DataResult<Element> validate(String element) {
-		try {
-			return DataResult.success(Element.valueOf(element.toUpperCase()));
-		} catch (IllegalArgumentException e) {
-			return DataResult.error(() -> "Not a valid Element: " + element + " " + e.getMessage());
-		}
-	}
 
 	@ApiStatus.Internal
 	static Stream<Element> getLinkedElementsFor(ElementalApplication application, boolean isGaugeDecay) {
