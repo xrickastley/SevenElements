@@ -173,7 +173,7 @@ public abstract class LivingEntityMixin
 		order = Integer.MIN_VALUE // Infusions need to be considered before other DMG effects.
 	)
 	private DamageSource applyElementalInfusions(DamageSource source) {
-		return ElementComponent.applyElementalInfusions(source, ClassInstanceUtil.cast(this));
+		return ElementComponent.applyElementalInfusions(source);
 	}
 
 	@ModifyVariable(

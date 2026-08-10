@@ -6,77 +6,103 @@ import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
 
-import io.github.xrickastley.sevenelements.SevenElements;
-import io.github.xrickastley.sevenelements.annotation.ExpectedEnvironment;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
+import io.github.xrickastley.sevenelements.entity.data.SevenElementsTrackedDataHandlerRegistry;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
+import io.github.xrickastley.sevenelements.util.NbtHelper;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.AnimationState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.Ownable;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.DataTracker.Builder;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.world.World;
 
-// Should technically extend Entity, but extends LivingEntity instead to NOT deal with more Networking and Spawn Packets.
-public final class CrystallizeShardEntity extends SevenElementsEntity {
+public final class CrystallizeShardEntity 
+	extends SevenElementsEntity
+	implements Ownable
+{
+	private static final int PICKUP_DELAY = 10;
+	private static final int OWNER_PRIORITY_DURATION = 150;
+	private static final int MAX_DURATION = 150;
+
+	private static final TrackedData<Element> ELEMENT = DataTracker.registerData(CrystallizeShardEntity.class, SevenElementsTrackedDataHandlerRegistry.ELEMENT);
+
 	public final AnimationState idleAnimationState = new AnimationState();
 	private double shieldHealth;
-	private @Nullable Element element;
-	private @Nullable UUID owner;
+	private @Nullable LivingEntity owner;
+	private @Nullable UUID ownerUuid;
 
-	CrystallizeShardEntity(EntityType<? extends LivingEntity> entityType, World world) {
+	CrystallizeShardEntity(EntityType<? extends Entity> entityType, World world) {
 		this(entityType, world, null, ElementalReactions.PYRO_CRYSTALLIZE.getReactionStrength(world), null);
 	}
 
-	public CrystallizeShardEntity(EntityType<? extends LivingEntity> entityType, World world, Element element, double shieldHealth) {
+	public CrystallizeShardEntity(EntityType<? extends Entity> entityType, World world, Element element, double shieldHealth) {
 		this(entityType, world, element, shieldHealth, null);
 	}
 
-	public CrystallizeShardEntity(EntityType<? extends LivingEntity> entityType, World world, Element element, double shieldHealth, @Nullable LivingEntity owner) {
+	public CrystallizeShardEntity(EntityType<? extends Entity> entityType, World world, Element element, double shieldHealth, @Nullable LivingEntity owner) {
 		super(entityType, world);
 
 		this.shieldHealth = shieldHealth;
-		this.element = this.getWorld().isClient ? null : JavaScriptUtil.nullishCoalesing(element, Element.GEO);
-		this.owner = ClassInstanceUtil.mapOrNull(owner, LivingEntity::getUuid);
+		this.owner = owner;
+		this.ownerUuid = ClassInstanceUtil.mapOrNull(owner, LivingEntity::getUuid);
+
+		this.getDataTracker()
+			.set(ELEMENT, JavaScriptUtil.nullishCoalesing(element, Element.GEO));
+	}
+
+	/**
+	 * Gets the element of this {@code CrystallizeShardEntity}.
+	 */
+	public @Nullable Element getElement() {
+		return this.getDataTracker().get(ELEMENT);
+	}
+
+	@Override
+	public int getMaxDuration() {
+		return CrystallizeShardEntity.MAX_DURATION;
+	}
+
+	@Override
+	public @Nullable LivingEntity getOwner() {
+		if (this.owner == null)
+			this.owner = this.getEntityFromUuid(this.ownerUuid, LivingEntity.class);
+		
+		return this.owner;
+	}
+
+	@Override
+	protected void initDataTracker(Builder builder) {
+		builder.add(ELEMENT, Element.GEO);
 	}
 
 	@Override
 	public void writeCustomDataToNbt(NbtCompound nbt) {
-		super.writeCustomDataToNbt(nbt);
-
 		nbt.putDouble("ShieldHealth", this.shieldHealth);
-
-		if (this.element != null) nbt.putString("Element", this.element.toString());
-
-		if (this.owner != null) nbt.putUuid("Owner", this.owner);
+		NbtHelper.putOptional(nbt, "Element", Element.CODEC, this.dataTracker.get(ELEMENT));
+		NbtHelper.putOptional(nbt, NbtCompound::putUuid, "Owner", this.ownerUuid);
 	}
 
 	@Override
 	public void readCustomDataFromNbt(NbtCompound nbt) {
-		super.readCustomDataFromNbt(nbt);
-
 		this.shieldHealth = nbt.getDouble("ShieldHealth");
 
-		if (nbt.contains("Element")) this.element = Element.valueOf(nbt.getString("Element"));
+		NbtHelper.getOptional(nbt, "Element", Element.CODEC)
+			.ifPresent(e -> this.dataTracker.set(ELEMENT, e));
 
-		if (nbt.contains("Owner")) this.owner = nbt.getUuid("Owner");
+		this.ownerUuid = NbtHelper.getOptional(nbt, NbtCompound::getUuid, "Owner");
 	}
 
 	@Override
@@ -86,7 +112,6 @@ public final class CrystallizeShardEntity extends SevenElementsEntity {
 		this.idleAnimationState.startIfNotRunning(this.age);
 
 		this.checkCrystallizeShield();
-		this.syncToPlayers();
 	}
 
 	@Override
@@ -94,47 +119,19 @@ public final class CrystallizeShardEntity extends SevenElementsEntity {
 		return other instanceof CrystallizeShardEntity;
 	}
 
-	/**
-	 * Gets the element of this {@code CrystallizeShardEntity}.
-	 *
-	 * <p>This is guaranteed to only be nullable <b>if</b> the world is on the client, as the 
-	 * element is considered {@code null} until the sync packet is received from the server.
-	 *
-	 * <p>While the element is considered {@code null}, the Crystallize Shard is not rendered.
-	 */
-	@ExpectedEnvironment(EnvType.SERVER)
-	public @Nullable Element getElement() {
-		return this.getWorld().isClient
-			? element
-			: JavaScriptUtil.nullishCoalesing(element, Element.GEO);
-	}
-
-	public void syncFromPacket(SyncCrystallizeShardTypeS2CPayload packet) {
-		this.element = packet.element;
-	}
-
-	public void syncToPlayers() {
-		if (!(this.getWorld() instanceof ServerWorld)) return;
-
-		final SyncCrystallizeShardTypeS2CPayload packet = new SyncCrystallizeShardTypeS2CPayload(this.getId(), this.element);
-
-		for (final ServerPlayerEntity otherPlayer : PlayerLookup.tracking(this))
-			ServerPlayNetworking.send(otherPlayer, packet);
-	}
-
 	private void checkCrystallizeShield() {
-		if (this.getWorld().isClient || this.age < 10) return;
+		if (this.getWorld().isClient || this.age < PICKUP_DELAY) return;
 
-		final List<LivingEntity> entities = ElementalReaction.getEntitiesInAoE(this, 1.0, e -> !(e instanceof SevenElementsEntity || e.getType().isIn(SevenElementsEntityTypeTags.IGNORED_TARGETS)));
-		final @Nullable LivingEntity owner = this.getEntityFromUUID(this.owner);
+		final List<LivingEntity> entities = ElementalReaction.getEntitiesInAoE(this, 1.0, e -> !e.getType().isIn(SevenElementsEntityTypeTags.IGNORED_TARGETS));
+		final @Nullable LivingEntity owner = this.getOwner();
 
 		@Nullable LivingEntity target = null;
 
-		if (this.age > 300) {
+		if (this.age > MAX_DURATION) {
 			this.remove(RemovalReason.KILLED);
-		} else if (this.age <= 150 && entities.contains(owner)) {
+		} else if (this.age <= OWNER_PRIORITY_DURATION && entities.contains(owner)) {
 			target = owner;
-		} else if (this.owner == null || this.age > 150) {
+		} else if (this.owner == null || this.age > OWNER_PRIORITY_DURATION) {
 			target = entities
 				.stream()
 				.min(Comparator.comparingDouble(this::distanceTo))
@@ -145,44 +142,11 @@ public final class CrystallizeShardEntity extends SevenElementsEntity {
 
 		final ElementComponent component = ElementComponent.KEY.get(target);
 
-		component.setCrystallizeShield(element, this.shieldHealth);
+		component.setCrystallizeShield(this.dataTracker.get(ELEMENT), this.shieldHealth);
 
 		this.getWorld()
 			.playSound(null, this.getBlockPos(), SevenElementsSoundEvents.CRYSTALLIZE_SHIELD, SoundCategory.PLAYERS, 1.0f, 1.0f);
 
 		this.remove(RemovalReason.KILLED);
-	}
-
-	static {
-		ElementComponent.denyElementsFor(CrystallizeShardEntity.class);
-	}
-
-	public static class SyncCrystallizeShardTypeS2CPayload implements CustomPayload {
-		public static final CustomPayload.Id<SyncCrystallizeShardTypeS2CPayload> ID = new CustomPayload.Id<>(
-			SevenElements.identifier("s2c/sync_crystallize_shard_type")
-		);
-
-		public static final PacketCodec<RegistryByteBuf, SyncCrystallizeShardTypeS2CPayload> CODEC = PacketCodec.tuple(
-			PacketCodecs.INTEGER, SyncCrystallizeShardTypeS2CPayload::entityId,
-			PacketCodecs.codec(Element.CODEC), inst -> inst.element,
-			SyncCrystallizeShardTypeS2CPayload::new
-		);
-
-		private final int entityId;
-		private final Element element;
-
-		private SyncCrystallizeShardTypeS2CPayload(int entityId, Element element) {
-			this.entityId = entityId;
-			this.element = element;
-		}
-
-		@Override
-		public Id<? extends CustomPayload> getId() {
-			return ID;
-		}
-
-		public int entityId() {
-			return entityId;
-		}
 	}
 }

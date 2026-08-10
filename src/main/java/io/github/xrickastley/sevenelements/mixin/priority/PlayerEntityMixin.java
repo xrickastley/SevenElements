@@ -47,8 +47,6 @@ public abstract class PlayerEntityMixin extends LivingEntity {
 		)
 	)
 	public DamageSource applyPlayerElementalInfusions(DamageSource source, @Local(argsOnly = true) Entity target) {
-		return target instanceof final LivingEntity livingTarget
-			? ElementComponent.applyElementalInfusions(source, livingTarget).shouldInfuse(false)
-			: source;
+		return ElementComponent.applyElementalInfusions(source).shouldInfuse(false);
 	}
 }

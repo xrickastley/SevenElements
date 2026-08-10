@@ -78,7 +78,9 @@ public final class ElementComponentImpl implements ElementComponent {
 
 	@ApiStatus.Internal
 	public static <T extends LivingEntity> boolean canApplyElement(Class<T> entityClass) {
-		return !ElementComponentImpl.DENIED_ENTITIES.contains(entityClass);
+		return ElementComponentImpl.DENIED_ENTITIES
+			.stream()
+			.noneMatch(c -> c.isAssignableFrom(entityClass));
 	}
 
 	@Override

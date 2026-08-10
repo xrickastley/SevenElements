@@ -18,7 +18,6 @@ import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.InternalCooldownType;
-import io.github.xrickastley.sevenelements.entity.CrystallizeShardEntity;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.interfaces.IEntity;
 import io.github.xrickastley.sevenelements.item.ElementalAttunementSmithingTemplateItem;
@@ -75,19 +74,6 @@ public abstract class EntityMixin implements IEntity {
 				.gaugeUnits(this.getWorld().getGameRules().getBoolean(SevenElementsGameRules.ELECTRO_FROM_LIGHTNING) ? 2.0 : 0),
 			InternalCooldownContext.ofType(null, "seven-elements:natural_environment", InternalCooldownType.INTERVAL_ONLY).forced()
 		);
-	}
-
-	@Inject(
-		method = "setPos",
-		at = @At("TAIL")
-	)
-	private void syncOnPosChangeIfCrystallizeShard(double x, double y, double z, CallbackInfo ci) {
-		final CrystallizeShardEntity crystallizeShard = ClassInstanceUtil.castOrNull(this, CrystallizeShardEntity.class);
-
-		if (crystallizeShard == null) return;
-
-		// Sync after pos change, that way PlayerTracking.lookup properly works.
-		crystallizeShard.syncToPlayers();
 	}
 
 	@ModifyReturnValue(

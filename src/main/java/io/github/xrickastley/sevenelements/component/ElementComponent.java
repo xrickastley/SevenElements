@@ -61,7 +61,7 @@ public sealed interface ElementComponent
 		ElementComponentImpl.INFUSION_FUNCTIONS.put(priority, new InfusionFunction(infusionFn, priority));
 	}
 
-	public static ElementalDamageSource applyElementalInfusions(DamageSource source, LivingEntity target) {
+	public static ElementalDamageSource applyElementalInfusions(DamageSource source) {
 		if (source instanceof final ElementalDamageSource eds && (eds.getElementalApplication().getElement() != Element.PHYSICAL || !eds.shouldInfuse())) return eds;
 
 		return ElementComponentImpl.INFUSION_FUNCTIONS

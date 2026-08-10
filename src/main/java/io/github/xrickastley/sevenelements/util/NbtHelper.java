@@ -3,7 +3,9 @@ package io.github.xrickastley.sevenelements.util;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiFunction;
 
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -11,6 +13,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
 
 import io.github.xrickastley.sevenelements.SevenElements;
+import io.github.xrickastley.sevenelements.util.functions.TriConsumer;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
@@ -61,6 +64,12 @@ public final class NbtHelper {
 			: Optional.empty();
 	}
 
+	public static <T> @Nullable T getOptional(NbtCompound nbt, BiFunction<NbtCompound, String, T> getter, String key) {
+		return nbt.contains(key)
+			? getter.apply(nbt, key)
+			: null;
+	}
+
 	public static <T> void put(NbtCompound nbt, String key, Codec<T> codec, T value) {
 		NbtHelper.put(nbt, key, codec, value, null);
 	}
@@ -79,8 +88,17 @@ public final class NbtHelper {
 		);
 	}
 
-	public static <T> void putOptional(NbtCompound nbt, String key, Codec<T> codec, Optional<T> value) {
-		NbtHelper.putOptional(nbt, key, codec, value, null);
+	public static <T> void putOptional(NbtCompound nbt, TriConsumer<NbtCompound, String, @NotNull T> setter, String key, @Nullable T value) {
+		if (value != null)
+			setter.accept(nbt, key, value);
+	}
+
+	public static <T> void putOptional(NbtCompound nbt, String key, Codec<T> codec, @Nullable T value) {
+		NbtHelper.putOptional(nbt, key, codec, Optional.ofNullable(value), null);
+	}
+
+	public static <T> void putOptional(NbtCompound nbt, String key, Codec<T> codec, @Nullable T value, @Nullable RegistryWrapper.WrapperLookup registry) {
+		NbtHelper.putOptional(nbt, key, codec, Optional.ofNullable(value), registry);
 	}
 
 	public static <T> void putOptional(NbtCompound nbt, String key, Codec<T> codec, Optional<T> value, @Nullable RegistryWrapper.WrapperLookup registry) {

@@ -43,7 +43,8 @@ public abstract sealed class AbstractDendroCoreElementalReaction
 
 	@Override
 	protected void onReaction(LivingEntity entity, @Nullable ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		if (!(entity instanceof final DendroCoreEntity dendroCore)) throw new ClassCastException("This reaction may only be triggered on a Dendro Core! Provided entity: " + entity);
+		if (!(entity instanceof final DendroCoreEntity dendroCore))
+			throw new ClassCastException("This reaction may only be triggered on a Dendro Core! Provided entity: " + entity);
 
 		this.onReaction(dendroCore, origin);
 	}

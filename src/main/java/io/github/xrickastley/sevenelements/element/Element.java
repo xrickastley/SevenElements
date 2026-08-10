@@ -24,11 +24,14 @@ import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringNbtReader;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleType;
 import net.minecraft.particle.ParticleTypes;
@@ -143,6 +146,7 @@ public enum Element {
 	);
 
 	public static final Codec<Element> CODEC = EnumCodec.byLenientConstant(Element.class);
+	public static final PacketCodec<ByteBuf, Element> PACKET_CODEC = PacketCodecs.codec(Element.CODEC);
 
 	private final Identifier id;
 	private final ElementSettings settings;

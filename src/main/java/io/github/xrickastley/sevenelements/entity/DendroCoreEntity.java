@@ -2,16 +2,16 @@ package io.github.xrickastley.sevenelements.entity;
 
 import com.mojang.serialization.Codec;
 
-import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
+import java.util.Set;
 import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
 
-import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
@@ -23,42 +23,44 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.Functions;
-import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
+import io.github.xrickastley.sevenelements.util.NbtHelper;
 import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
+import io.netty.buffer.ByteBuf;
 
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandler;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.data.DataTracker.Builder;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtHelper;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-// Should technically extend Entity, but extends LivingEntity instead to NOT deal with more Networking and Spawn Packets.
-public final class DendroCoreEntity extends SevenElementsEntity {
+// Should technically extend Entity, but extends LivingEntity instead since reactions are triggerable on it.
+public final class DendroCoreEntity extends SevenElementsLivingEntity {
+	private static final int MAX_DURATION = 120;
 	private static final double SPRAWLING_SHOT_SPEED = 0.75;
 	private static final double SPRAWLING_SHOT_GRAVITY = -0.05;
 	private static final double SPRAWLING_SHOT_RADIUS = 24;
 	private static final int SPRAWLING_SHOT_DELAY = 6;
 	private static final double DENDRO_CORES_IN_RADIUS = 64;
 
-	private List<UUID> owners;
+	private static final TrackedData<Type> TYPE = DataTracker.registerData(DendroCoreEntity.class, Type.DATA_HANDLER);
+
+	private Set<UUID> owners;
 	private @Nullable UUID target;
-	private Type type = Type.NORMAL;
 	private boolean exploded = false;
 	private int hyperbloomAge = 0;
 	private int curTicksInHitbox = 0;
@@ -71,12 +73,34 @@ public final class DendroCoreEntity extends SevenElementsEntity {
 	public DendroCoreEntity(EntityType<? extends LivingEntity> entityType, World world, @Nullable LivingEntity owner) {
 		super(entityType, world);
 
-		this.owners = new ArrayList<>();
+		this.owners = new LinkedHashSet<>();
 		if (owner != null) this.owners.add(owner.getUuid());
 	}
 
+	public static DefaultAttributeContainer.Builder createDendroCoreAttributes() {
+		return LivingEntity.createLivingAttributes()
+			.add(EntityAttributes.GENERIC_MAX_HEALTH, 1);
+	}
+
+	private boolean isDendroCoreType(DendroCoreEntity.Type type) {
+		return this.getDendroCoreType() == type;
+	}
+
+	private DendroCoreEntity.Type getDendroCoreType() {
+		return this.getDataTracker().get(TYPE);
+	}
+
+	private void setDendroCoreType(DendroCoreEntity.Type type) {
+		this.getDataTracker().set(TYPE, type);
+	}
+
+	@Override
+	public int getMaxDuration() {
+		return DendroCoreEntity.MAX_DURATION;
+	}
+
 	public DendroCoreEntity setOwner(LivingEntity owner) {
-		this.owners = new ArrayList<>();
+		this.owners = new LinkedHashSet<>();
 
 		if (owner != null) this.owners.add(owner.getUuid());
 
@@ -90,9 +114,9 @@ public final class DendroCoreEntity extends SevenElementsEntity {
 	}
 
 	public void setAsHyperbloom() {
-		if (this.type != Type.NORMAL) throw new IllegalStateException("This DendroCoreEntity has already been transformed! Type: " + this.type);
+		if (!this.isDendroCoreType(Type.NORMAL)) throw new IllegalStateException("This DendroCoreEntity has already been transformed! Type: " + this.getDendroCoreType());
 
-		this.type = Type.HYPERBLOOM;
+		this.setDendroCoreType(Type.HYPERBLOOM);
 		this.hyperbloomAge = this.age;
 		this.noClip = true;
 		this.setNoGravity(true);
@@ -100,78 +124,59 @@ public final class DendroCoreEntity extends SevenElementsEntity {
 		final @Nullable LivingEntity target = ElementalReaction
 			.getEntitiesInAoE(this, DendroCoreEntity.SPRAWLING_SHOT_RADIUS)
 			.stream()
-			.filter(e -> !(this.owners.contains(e.getUuid()) || e.isDead() || e instanceof SevenElementsEntity || e.getType().isIn(SevenElementsEntityTypeTags.IGNORED_TARGETS) || e.isInCreativeMode()))
+			.filter(e -> !(this.owners.contains(e.getUuid()) || e.isDead() || e.getType().isIn(SevenElementsEntityTypeTags.IGNORED_TARGETS) || e.isInCreativeMode()))
 			.min(Comparator.comparing(e -> e.squaredDistanceTo(this)))
 			.orElse(null);
 
 		if (target == null) return;
 
 		this.target = target.getUuid();
-		this.sendStateUpdate();
 	}
 
 	public void setAsBurgeon() {
-		if (this.type != Type.NORMAL) throw new IllegalStateException("This DendroCoreEntity has already been transformed! Type: " + this.type);
+		if (!this.isDendroCoreType(Type.NORMAL)) throw new IllegalStateException("This DendroCoreEntity has already been transformed! Type: " + this.getDendroCoreType());
 
-		this.type = Type.BURGEON;
+		this.setDendroCoreType(Type.BURGEON);
 		this.explode(ElementalReactions.BURGEON.getReactionStrength(this.getRecentOwner(), this.getWorld()));
 	}
 
 	public boolean isNormal() {
-		return this.type == Type.NORMAL;
+		return this.isDendroCoreType(Type.NORMAL);
 	}
 
 	public boolean isHyperbloom() {
-		return this.type == Type.HYPERBLOOM;
+		return this.isDendroCoreType(Type.HYPERBLOOM);
 	}
 
 	public boolean isBurgeon() {
-		return this.type == Type.BURGEON;
+		return this.isDendroCoreType(Type.BURGEON);
+	}
+
+	@Override
+	protected void initDataTracker(Builder builder) {
+		super.initDataTracker(builder);
+
+		builder.add(TYPE, Type.NORMAL);
 	}
 
 	@Override
 	public void writeCustomDataToNbt(NbtCompound nbt) {
 		super.writeCustomDataToNbt(nbt);
 
-		nbt.putString("Type", this.type.toString());
+		NbtHelper.put(nbt, "Type", Type.CODEC, this.getDataTracker().get(TYPE));
 		nbt.putBoolean("Direct", this.direct);
-
-		if (target != null) nbt.putUuid("Target", target);
-
-		final NbtList list = new NbtList();
-
-		this.owners.forEach(
-			Functions.consumer(Functions.compose(NbtHelper::fromUuid, list::add))
-		);
-
-		nbt.put("Owners", list);
+		NbtHelper.putOptional(nbt, NbtCompound::putUuid, "Target", this.target);
+		NbtHelper.put(nbt, "Owners", Uuids.LINKED_SET_CODEC, this.owners);
 	}
 
 	@Override
 	public void readCustomDataFromNbt(NbtCompound nbt) {
 		super.readCustomDataFromNbt(nbt);
 
-		this.type = JavaScriptUtil.nullishCoalesing(
-			nbt.contains("Type")
-				? Type.valueOf(nbt.getString("Type"))
-				: null,
-			Type.NORMAL
-		);
-
-		this.target = nbt.contains("Target")
-			? nbt.getUuid("Target")
-			: null;
-
-		this.direct = nbt.contains("Direct")
-			? nbt.getBoolean("Direct")
-			: false;
-
-		this.owners.clear();
-
-		nbt.getList("Owners", NbtElement.LIST_TYPE)
-			.forEach(
-				Functions.consumer(Functions.compose(NbtHelper::toUuid, this.owners::add))
-			);
+		this.setDendroCoreType(NbtHelper.get(nbt, "Type", Type.CODEC));
+		this.direct = nbt.getBoolean("Direct");
+		this.target = NbtHelper.getOptional(nbt, NbtCompound::getUuid, "Target");
+		this.owners = NbtHelper.get(nbt, "Owners", Uuids.LINKED_SET_CODEC);
 	}
 
 	private void doHyperbloom() {
@@ -227,7 +232,7 @@ public final class DendroCoreEntity extends SevenElementsEntity {
 
 	@Override
 	public boolean damage(DamageSource source, float amount) {
-		source = ElementComponent.applyElementalInfusions(source, this);
+		source = ElementComponent.applyElementalInfusions(source);
 
 		if (!(source instanceof final ElementalDamageSource eds) || !this.isNormal()) return false;
 
@@ -250,17 +255,12 @@ public final class DendroCoreEntity extends SevenElementsEntity {
 
 		if (this.age == 1) this.removeOldDendroCores();
 
-		if (this.type == Type.HYPERBLOOM) this.doHyperbloom();
+		if (this.isDendroCoreType(Type.HYPERBLOOM)) this.doHyperbloom();
 
-		if (this.age >= 120 && type != Type.HYPERBLOOM) {
+		if (this.age >= 120 && !this.isDendroCoreType(Type.HYPERBLOOM)) {
 			this.explode(ElementalReactions.DENDRO_BLOOM.getReactionStrength(this.getRecentOwner(), this.getWorld()));
 			this.remove(RemovalReason.KILLED);
 		}
-	}
-
-	public void syncFromPacket(SyncDendroCoreStateS2CPayload packet) {
-		this.type = packet.type;
-		this.age = packet.age;
 	}
 
 	private void removeOldDendroCores() {
@@ -283,7 +283,6 @@ public final class DendroCoreEntity extends SevenElementsEntity {
 
 		this.exploded = true;
 		this.age = 117;
-		this.sendStateUpdate();
 
 		final @Nullable LivingEntity recentOwner = this.getRecentOwner();
 
@@ -304,7 +303,7 @@ public final class DendroCoreEntity extends SevenElementsEntity {
 
 	private @Nullable LivingEntity getRecentOwner() {
 		return !owners.isEmpty() && this.getWorld() instanceof ServerWorld
-			? this.getEntityFromUUID(owners.get(owners.size() - 1))
+			? this.getEntityFromUuid(owners.stream().reduce((f, s) -> s).get(), LivingEntity.class)
 			: null;
 	}
 
@@ -326,66 +325,15 @@ public final class DendroCoreEntity extends SevenElementsEntity {
 		).shouldApplyDMGBonus(false);
 	}
 
-	private void sendStateUpdate() {
-		if (this.getWorld().isClient) return;
-
-		final SyncDendroCoreStateS2CPayload packet = new SyncDendroCoreStateS2CPayload(this);
-
-		for (final ServerPlayerEntity otherPlayer : PlayerLookup.tracking(this))
-			ServerPlayNetworking.send(otherPlayer, packet);
-	}
-
 	static {
-		ElementComponent.denyElementsFor(DendroCoreEntity.class);
+		TrackedDataHandlerRegistry.register(Type.DATA_HANDLER);
 	}
 
 	private static enum Type {
 		NORMAL, HYPERBLOOM, BURGEON;
 
 		private static final Codec<Type> CODEC = EnumCodec.byConstant(Type.class);
-	}
-
-	public static class SyncDendroCoreStateS2CPayload implements CustomPayload {
-		public static final CustomPayload.Id<SyncDendroCoreStateS2CPayload> ID = new CustomPayload.Id<>(
-			SevenElements.identifier("s2c/sync_dendro_core_state")
-		);
-
-		public static final PacketCodec<RegistryByteBuf, SyncDendroCoreStateS2CPayload> CODEC = PacketCodec.tuple(
-			PacketCodecs.INTEGER, SyncDendroCoreStateS2CPayload::entityId,
-			PacketCodecs.INTEGER, SyncDendroCoreStateS2CPayload::age,
-			PacketCodecs.codec(DendroCoreEntity.Type.CODEC), SyncDendroCoreStateS2CPayload::type,
-			SyncDendroCoreStateS2CPayload::new
-		);
-
-		private final int entityId;
-		private final int age;
-		private final DendroCoreEntity.Type type;
-
-		public SyncDendroCoreStateS2CPayload(final DendroCoreEntity dendroCore) {
-			this(dendroCore.getId(), dendroCore.age, dendroCore.type);
-		}
-
-		private SyncDendroCoreStateS2CPayload(int entityId, int age, DendroCoreEntity.Type type) {
-			this.entityId = entityId;
-			this.age = age;
-			this.type = type;
-		}
-
-		public int entityId() {
-			return this.entityId;
-		}
-
-		private int age() {
-			return this.age;
-		}
-
-		public DendroCoreEntity.Type type() {
-			return type;
-		}
-
-		@Override
-		public Id<? extends CustomPayload> getId() {
-			return ID;
-		}
+		private static final PacketCodec<ByteBuf, Type> PACKET_CODEC = PacketCodecs.codec(Type.CODEC);
+		private static final TrackedDataHandler<Type> DATA_HANDLER = TrackedDataHandler.create(Type.PACKET_CODEC);
 	}
 }
