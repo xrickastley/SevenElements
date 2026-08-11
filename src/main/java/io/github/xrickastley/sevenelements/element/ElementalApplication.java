@@ -1,12 +1,13 @@
 package io.github.xrickastley.sevenelements.element;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import java.text.DecimalFormat;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -16,26 +17,33 @@ import java.util.stream.Stream;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.events.ElementEvents;
-import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException.Operation;
 import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException;
+import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException.Operation;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
+import io.github.xrickastley.sevenelements.util.DataHelper;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
-import io.github.xrickastley.sevenelements.util.DataHelper;
 import io.github.xrickastley.sevenelements.util.TextHelper;
-
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
 
 /**
  * A class representing an Elemental Application for an entity.
  */
 public final class ElementalApplication {
+	private static final int MAX_ORIGIN_TICKS = 200;
 	private static final DecimalFormat GAUGE_UNIT_FORMAT = new DecimalFormat("0.0");
 
 	private final Element element;
@@ -44,6 +52,7 @@ public final class ElementalApplication {
 	private final boolean isAura;
 	private final UUID uuid;
 	private final Set<ElementalAttribute> attributes;
+	private final Map<LivingEntity, Long> originEntities;
 	private double gaugeUnits;
 	private double currentGauge;
 	private final double initialDecayRate;
@@ -61,6 +70,7 @@ public final class ElementalApplication {
 		this.uuid = uuid;
 		this.attributes = attributes;
 
+		this.originEntities = new LinkedHashMap<>();
 		this.gaugeUnits = gaugeUnits;
 		this.currentGauge = this.getInitialGauge();
 		this.initialDecayRate = this.element.getDurationFunction().getDecayRate(this);
@@ -118,33 +128,37 @@ public final class ElementalApplication {
 	/**
 	 * {@return an elemental application created from the provided nbt}
 	 * 
-	 * @param entity The entity to create an Elemental Application for.
+	 * @param owner The entity to create an Elemental Application for.
 	 * @param nbt The NBT to create the Elemental Application from.
 	 * @param syncedAt The world time this Elemental Application was last synced at.
 	 */
-	public static ElementalApplication readData(LivingEntity entity, NbtCompound nbt) {
-		return ElementalApplication.readData(entity, nbt, entity.getWorld().getTime());
+	public static ElementalApplication readData(LivingEntity owner, NbtCompound nbt) {
+		return ElementalApplication.readData(owner, nbt, owner.getWorld().getTime());
 	}
 
 	/**
 	 * {@return an elemental application created from the provided nbt}
 	 * 
-	 * @param entity The entity to create an Elemental Application for.
+	 * @param owner The entity to create an Elemental Application for.
 	 * @param nbt The NBT to create the Elemental Application from.
 	 * @param syncedAt The world time this Elemental Application was last synced at.
 	 */
-	public static ElementalApplication readData(LivingEntity entity, NbtCompound nbt, long syncedAt) {
+	public static ElementalApplication readData(LivingEntity owner, NbtCompound nbt, long syncedAt) {
 		final Element element = DataHelper.get(nbt, "Element", Element.CODEC);
 		final Set<ElementalAttribute> attributes = Set.copyOf(DataHelper.getOptional(nbt, "Attributes", Codec.list(ElementalAttribute.NON_ENTRY_REGISTRY_CODEC)).orElseGet(List::of));
 		final UUID uuid = nbt.getUuid("UUID");
+		final Map<LivingEntity, Long> originEntities = DataHelper.getOptional(nbt, "OriginEntities", CustomCodecs.getOriginEntitiesCodec(owner.getWorld())).orElseGet(Map::of);
 		final double gaugeUnits = nbt.getDouble("GaugeUnits");
 		final double currentGauge = nbt.getDouble("CurrentGauge");
 		final boolean isAura = nbt.getBoolean("IsAura");
 		final boolean isFromAttack = nbt.getBoolean("IsFromAttack");
 
-		final ElementalApplication application = new ElementalApplication(entity, element, attributes, uuid, gaugeUnits, isFromAttack, isAura);
+		final ElementalApplication application = new ElementalApplication(owner, element, attributes, uuid, gaugeUnits, isFromAttack, isAura);
 
-		final double syncedGaugeDeduction = Math.max(entity.getWorld().getTime() - syncedAt, 0) * application.getDecayRate();
+		application.originEntities.clear();
+		application.originEntities.putAll(originEntities);
+
+		final double syncedGaugeDeduction = Math.max(owner.getWorld().getTime() - syncedAt, 0) * application.getDecayRate();
 		application.currentGauge = MathHelper.clamp(currentGauge - syncedGaugeDeduction, 0, application.gaugeUnits);
 		application.appliedAt = nbt.getLong("AppliedAt");
 
@@ -177,6 +191,29 @@ public final class ElementalApplication {
 	 */
 	public final UUID getUuid() {
 		return this.uuid;
+	}
+
+	/**
+	 * {@return the set of entities that applied this element recently}
+	 * 
+	 * <p>This includes other entities when this element is <i>reapplied</i> by a different entity.
+	 */
+	public final Set<LivingEntity> getOriginEntities() {
+		return Collections.unmodifiableSet(this.originEntities.keySet());
+	}
+
+	/**
+	 * {@return the origin of this elemental application}
+	 * 
+	 * <p>This is the most recent living entity that applied the element, if one exists.
+	 */
+	public final @Nullable LivingEntity getOrigin() {
+		return this.originEntities
+			.entrySet()
+			.stream()
+			.max(Map.Entry.comparingByValue())
+			.map(Map.Entry::getKey)
+			.orElse(null);
 	}
 
 	/**
@@ -296,6 +333,18 @@ public final class ElementalApplication {
 	}
 
 	/**
+	 * Adds an origin entity to this elemental application.
+	 * @param origin The origin entity to add to this elemental application.
+	 */
+	@ApiStatus.Internal
+	public final ElementalApplication addOriginEntity(LivingEntity origin) {
+		if (origin != null)
+			this.originEntities.put(origin, origin.getWorld().getTime());
+
+		return this;
+	}
+
+	/**
 	 * Reduces the amount of gauge units in this elemental application, then returns the final 
 	 * amount of gauge units reduced.
 	 * 
@@ -325,6 +374,29 @@ public final class ElementalApplication {
 
 	public final void tick() {
 		this.reduceGauge(this.getDecayRate(), true);
+		this.clearOriginEntities();
+	}
+
+	private final void clearOriginEntities() {
+		if (this.originEntities.size() < 1)
+			return;
+
+		final Comparator<Map.Entry<LivingEntity, Long>> comparator = Map.Entry.comparingByValue();
+		final Iterator<Map.Entry<LivingEntity, Long>> iterator = this.originEntities.entrySet().iterator();
+		Map.Entry<LivingEntity, Long> max = null;
+
+		while (iterator.hasNext()) {
+			final Map.Entry<LivingEntity, Long> entry = iterator.next();
+
+			if (max == null || comparator.compare(max, entry) > 0)
+				max = entry;
+
+			if (entry.getValue() + MAX_ORIGIN_TICKS < this.getOwner().getWorld().getTime())
+				iterator.remove();
+		}
+
+		if (this.originEntities.isEmpty())
+			this.originEntities.put(max.getKey(), max.getValue());
 	}
 
 	/**
@@ -348,12 +420,23 @@ public final class ElementalApplication {
 
 		final Element.RefreshMode refreshMode = this.element.getRefreshMode();
 
+		this.mergeOriginEntities(application.originEntities);
 		this.gaugeUnits = refreshMode.refreshGaugeUnits(this.gaugeUnits, application.gaugeUnits);
 		this.currentGauge = refreshMode.refreshCurrentGauge(this, application);
 
 		ElementEvents.REAPPLIED.invoker().onElementReapplied(this);
 
 		ElementComponent.sync(this.owner);
+	}
+
+	private final void mergeOriginEntities(Map<LivingEntity, Long> originEntities) {
+		final Map<LivingEntity, Long> current = this.originEntities;
+		final Map<LivingEntity, Long> joining = new LinkedHashMap<>(originEntities);
+
+		for (final Map.Entry<LivingEntity, Long> entry : current.entrySet())
+			current.merge(entry.getKey(), JavaScriptUtil.nullishCoalesing(joining.remove(entry.getKey()), Long.MIN_VALUE), Long::max);
+
+		this.originEntities.putAll(joining);
 	}
 
 	/**
@@ -366,8 +449,10 @@ public final class ElementalApplication {
 
 		final ElementalApplication auraApp = new ElementalApplication(this.owner, this.element, this.attributes, UUID.randomUUID(), this.gaugeUnits, this.isFromAttack, true);
 
-		final double possibleAuraTax = auraApp.gaugeUnits - auraApp.getInitialGauge();
+		auraApp.originEntities.clear();
+		auraApp.originEntities.putAll(this.originEntities);
 
+		final double possibleAuraTax = auraApp.gaugeUnits - auraApp.getInitialGauge();
 		auraApp.currentGauge = Math.max(0, this.currentGauge - possibleAuraTax);
 		auraApp.appliedAt = this.appliedAt;		
 
@@ -380,6 +465,8 @@ public final class ElementalApplication {
 	public final ElementalApplication copy() {
 		final ElementalApplication copy = new ElementalApplication(this.owner, this.element, this.attributes, UUID.randomUUID(), this.gaugeUnits, this.isFromAttack, this.isAura);
 
+		copy.originEntities.clear();
+		copy.originEntities.putAll(this.originEntities);
 		copy.currentGauge = this.currentGauge;
 		copy.appliedAt = this.appliedAt;	
 
@@ -396,6 +483,7 @@ public final class ElementalApplication {
 		nbt.putUuid("UUID", uuid);
 		nbt.putBoolean("IsAura", this.isAura);
 		nbt.putBoolean("IsFromAttack", this.isFromAttack);
+		DataHelper.put(nbt, "OriginEntities", CustomCodecs.getOriginEntitiesCodec(this.owner.getWorld()), this.originEntities);
 		nbt.putDouble("GaugeUnits", this.gaugeUnits);
 		nbt.putDouble("CurrentGauge", this.currentGauge);
 		nbt.putLong("AppliedAt", this.appliedAt);
@@ -414,6 +502,8 @@ public final class ElementalApplication {
 		if (application.element != this.element)
 			throw new ElementalApplicationOperationException(Operation.REAPPLICATION_INVALID_ELEMENT, this, application);
 
+		this.originEntities.clear();
+		this.originEntities.putAll(application.originEntities);
 		this.currentGauge = application.currentGauge;
 		this.gaugeUnits = application.gaugeUnits;
 		this.appliedAt = application.appliedAt;
@@ -431,6 +521,73 @@ public final class ElementalApplication {
 			this.isFromAttack,
 			this.isAura
 		);
+	}
+
+
+
+	private static final class CustomCodecs {
+		private static final Codec<Map<UUID, Long>> ORIGIN_ENTITIES
+			 = Codec
+			 	.list(OriginEntity.CODEC)
+				.xmap(
+					list -> list
+						.stream()
+						.collect(Collectors.toMap(
+							OriginEntity::uuid,
+							OriginEntity::appliedAt,
+							Long::max,
+							LinkedHashMap::new
+						
+						)),
+					map -> map
+						.entrySet()
+						.stream()
+						.map(entry -> new OriginEntity(entry.getKey(), entry.getValue()))
+						.toList()
+				);
+
+		private static Codec<Map<LivingEntity, Long>> getOriginEntitiesCodec(World world) {
+			return CustomCodecs.ORIGIN_ENTITIES.xmap(
+				map -> map
+					.entrySet()
+					.stream()
+					.<Map.Entry<LivingEntity, Long>>mapMulti((entry, consumer) -> {
+						final ServerWorld serverWorld = ClassInstanceUtil.castOrNull(world, ServerWorld.class);
+					
+						if (serverWorld == null)
+							return;
+					
+						final LivingEntity entity = ClassInstanceUtil.castOrNull(serverWorld.getEntity(entry.getKey()), LivingEntity.class);	
+
+						if (entity == null)
+							return;
+					
+						consumer.accept(Map.entry(entity, entry.getValue()));
+					})
+					.collect(Collectors.toMap(
+					    Map.Entry::getKey,
+					    Map.Entry::getValue,
+					    (a, b) -> a,
+					    LinkedHashMap::new
+					)),
+				map -> map
+					.entrySet()
+					.stream()
+					.collect(Collectors.toMap(
+					    Functions.compose(Map.Entry::getKey, Entity::getUuid),
+					    Map.Entry::getValue,
+					    (a, b) -> a,
+					    LinkedHashMap::new
+					))
+			);
+		}
+
+		private static final record OriginEntity(UUID uuid, long appliedAt) {
+			private static final Codec<OriginEntity> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				Uuids.INT_STREAM_CODEC.fieldOf("UUID").forGetter(OriginEntity::uuid),
+				Codec.LONG.fieldOf("AppliedAt").forGetter(OriginEntity::appliedAt)
+			).apply(instance, OriginEntity::new));
+		}
 	}
 
 	public static sealed class Builder permits ImmutableBuilder {
@@ -616,7 +773,7 @@ public final class ElementalApplication {
 		}
 
 		/**
-		 * {@return returns a new, unique elemental application for the provided owner}
+		 * {@return a new, unique elemental application for the provided owner}
 		 * 
 		 * @param owner The entity this elemental application builder will be applied to.
 		 */

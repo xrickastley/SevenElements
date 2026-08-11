@@ -31,7 +31,7 @@ public final class QuickenElementalReaction extends ElementalReaction {
 		ElementComponent.KEY
 			.get(entity)
 			.addElementalApplicationDirect(
-				ElementalApplication.create(entity, Element.QUICKEN, quickenAuraGauge, false)
+				ElementalApplication.create(entity, Element.QUICKEN, quickenAuraGauge, false).addOriginEntity(origin)
 			);
 	}
 }

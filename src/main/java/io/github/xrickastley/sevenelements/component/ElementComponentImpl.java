@@ -171,6 +171,8 @@ public final class ElementComponentImpl implements ElementComponent {
 		// The elemental application is empty.
 		if (application.isEmpty()) return Collections.emptyList();
 
+		application.addOriginEntity(icdContext.getOrigin());
+
 		// The Element is still in ICD.
 		if (!this.canApplyElement(application.getElement(), icdContext, true)) return Collections.emptyList();
 
