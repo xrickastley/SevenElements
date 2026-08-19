@@ -49,6 +49,11 @@ public abstract sealed class AbstractBurningElementalReaction
 	}
 
 	@Override
+	public boolean isTriggerableWithoutCooldown(LivingEntity entity) {
+		return this.isTriggerable(entity);
+	}
+
+	@Override
 	public final Identifier getDataKey() {
 		return AbstractBurningElementalReaction.DATA_KEY;
 	}

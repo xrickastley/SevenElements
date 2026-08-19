@@ -54,6 +54,7 @@ public final class LunarChargedElementalReaction extends TickingElementalReactio
 			&& !this.isOnCooldownFor(entity);
 	}
 
+	@Override
 	public boolean isTriggerableWithoutCooldown(LivingEntity entity) {
 		final ElementComponent component = ElementComponent.KEY.get(entity);
 

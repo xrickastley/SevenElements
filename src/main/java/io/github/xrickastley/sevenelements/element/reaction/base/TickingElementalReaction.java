@@ -1,10 +1,17 @@
 package io.github.xrickastley.sevenelements.element.reaction.base;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 
 import org.jetbrains.annotations.ApiStatus;
+
+import com.google.common.collect.Multimap;
+import com.google.common.collect.MultimapBuilder;
+import com.google.common.collect.Multimaps;
 
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.component.ElementComponent.TickedReactionData;
@@ -28,16 +35,45 @@ public abstract class TickingElementalReaction extends ElementalReaction {
 
 	@ApiStatus.Internal
 	public static void tickAllFor(LivingEntity entity) {
-		TickingElementalReaction.INSTANCES
+		final Multimap<Identifier, TickingElementalReaction> multimap = TickingElementalReaction.INSTANCES
 			.stream()
-			.sorted(Comparator.comparingInt(ElementalReaction::getReactionPriority).reversed())
-			.forEach(Functions.withArgument(TickingElementalReaction::tickFor, entity));
+			.collect(Multimaps.toMultimap(
+				TickingElementalReaction::getDataKey,
+				Function.identity(),
+				() -> MultimapBuilder
+					.hashKeys()
+					.treeSetValues(Comparator.comparingInt(ElementalReaction::getReactionPriority).reversed())
+					.build()
+			));
+
+		for (final Map.Entry<Identifier, Collection<TickingElementalReaction>> entry : multimap.asMap().entrySet()) {
+			entry
+				.getValue()
+				.stream()
+				.filter(Functions.withArgument(TickingElementalReaction::isTriggerableWithoutCooldown, entity))
+				.findFirst()
+				.ifPresent(Functions.withArgument(TickingElementalReaction::tickFor, entity));
+		}
 	}
 
 	public final int getCooldown() {
 		return this.cooldown;
 	}
 
+	/**
+	 * Whether this elemental reaction is triggerable, without considering the cooldown.
+	 * @param entity The entity to trigger this reaction on.
+	 */
+	public abstract boolean isTriggerableWithoutCooldown(LivingEntity entity);
+
+	/**
+	 * {@return the data key of this ticking elemental reaction}
+	 * 
+	 * <p>The data key determines which reactions are grouped together. Reactions with the same
+	 * data key will share cooldown values, and only a <b>single</b> reaction out of all other
+	 * reactions is ticked, determined by the reaction with the highest priority that has the
+	 * return value of {@link #isTriggerableWithoutCooldown()} as {@code true}.
+	 */
 	public abstract Identifier getDataKey();
 
 	protected abstract void tickFor(LivingEntity entity);

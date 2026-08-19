@@ -43,10 +43,15 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 
 	@Override
 	public boolean isTriggerable(LivingEntity entity) {
+		return this.isTriggerableWithoutCooldown(entity)
+			&& !this.isOnCooldownFor(entity);
+	}
+
+	@Override
+	public boolean isTriggerableWithoutCooldown(LivingEntity entity) {
 		final ElementComponent component = ElementComponent.KEY.get(entity);
 
 		return super.isTriggerable(entity)
-			&& !this.isOnCooldownFor(entity)
 			&& !component.hasElementalApplication(Element.FREEZE);
 	}
 
@@ -57,7 +62,7 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 
 	@Override
 	public void tickFor(LivingEntity entity) {
-		if (entity.getWorld().isClient || entity.isDead() || ((LunarChargedElementalReaction) ElementalReactions.LUNAR_CHARGED).isTriggerableWithoutCooldown(entity))
+		if (entity.getWorld().isClient || entity.isDead())
 			return;
 
 		if (this.triggerWithDataOrigin(entity))
