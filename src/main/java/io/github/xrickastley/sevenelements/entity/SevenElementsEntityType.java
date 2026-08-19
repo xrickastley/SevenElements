@@ -12,22 +12,29 @@ import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 
-public class SevenElementsEntityTypes {
+public class SevenElementsEntityType {
 	public static final EntityType<DendroCoreEntity> DENDRO_CORE = EntityType.Builder
 		.<DendroCoreEntity>create(DendroCoreEntity::new, SpawnGroup.MISC)
 		.dimensions(0.3125f, 0.4296875f)
-		.maxTrackingRange(64)
+		.maxTrackingRange(4)
 		.build();
 
 	public static final EntityType<CrystallizeShardEntity> CRYSTALLIZE_SHARD = EntityType.Builder
 		.<CrystallizeShardEntity>create(CrystallizeShardEntity::new, SpawnGroup.MISC)
 		.dimensions(0.3125f, 0.875f)
-		.maxTrackingRange(64)
+		.maxTrackingRange(4)
+		.build();
+
+	public static final EntityType<LunarThundercloudEntity> LUNAR_THUNDERCLOUD = EntityType.Builder
+		.<LunarThundercloudEntity>create(LunarThundercloudEntity::new, SpawnGroup.MISC)
+		.maxTrackingRange(4)
+		.trackingTickInterval(1)
 		.build();
 
 	public static void register() {
-		register("dendro_core", SevenElementsEntityTypes.DENDRO_CORE, DendroCoreEntity::createDendroCoreAttributes);
-		register("crystallize_shard", SevenElementsEntityTypes.CRYSTALLIZE_SHARD);
+		register("dendro_core", SevenElementsEntityType.DENDRO_CORE, DendroCoreEntity::createDendroCoreAttributes);
+		register("crystallize_shard", SevenElementsEntityType.CRYSTALLIZE_SHARD);
+		register("lunar_thundercloud", SevenElementsEntityType.LUNAR_THUNDERCLOUD);
 	}
 
 	private static <T extends LivingEntity> void register(String id, EntityType<T> entityType, Supplier<DefaultAttributeContainer.Builder> builderSupplier) {

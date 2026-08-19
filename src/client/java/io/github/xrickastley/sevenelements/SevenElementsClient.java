@@ -3,7 +3,7 @@ package io.github.xrickastley.sevenelements;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.github.xrickastley.sevenelements.entity.SevenElementsEntityTypes;
+import io.github.xrickastley.sevenelements.entity.SevenElementsEntityType;
 import io.github.xrickastley.sevenelements.gui.screen.ingame.ElementalInfusionScreen;
 import io.github.xrickastley.sevenelements.networking.SevenElementsPacketsS2C;
 import io.github.xrickastley.sevenelements.networking.SyncBossBarEntityPayloadHandler;
@@ -25,6 +25,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
+import net.minecraft.client.render.entity.EmptyEntityRenderer;
 import net.minecraft.text.Text;
 
 import me.shedaniel.autoconfig.AutoConfig;
@@ -51,8 +52,9 @@ public class SevenElementsClient implements ClientModInitializer {
 		WorldRenderEvents.END.register(SevenElementsClient.WORLD_TEXT_RENDERER::render);
 		ClientTickEvents.START_WORLD_TICK.register(SevenElementsClient.WORLD_TEXT_RENDERER::tick);
 
-		EntityRendererRegistry.register(SevenElementsEntityTypes.DENDRO_CORE, DendroCoreEntityRenderer::new);
-		EntityRendererRegistry.register(SevenElementsEntityTypes.CRYSTALLIZE_SHARD, CrystallizeShardEntityRenderer::new);
+		EntityRendererRegistry.register(SevenElementsEntityType.DENDRO_CORE, DendroCoreEntityRenderer::new);
+		EntityRendererRegistry.register(SevenElementsEntityType.CRYSTALLIZE_SHARD, CrystallizeShardEntityRenderer::new);
+		EntityRendererRegistry.register(SevenElementsEntityType.LUNAR_THUNDERCLOUD, EmptyEntityRenderer::new);
 		EntityModelLayerRegistry.registerModelLayer(DendroCoreEntityModel.MODEL_LAYER, DendroCoreEntityModel::getTexturedModelData);
 		EntityModelLayerRegistry.registerModelLayer(CrystallizeShardEntityModel.MODEL_LAYER, CrystallizeShardEntityModel::getTexturedModelData);
 

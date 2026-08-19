@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.OptionalInt;
@@ -32,6 +34,7 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.networking.ShowElementalReactionS2CPayload;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
+import io.github.xrickastley.sevenelements.util.CritMultiplierContext;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
@@ -118,12 +121,14 @@ public abstract class ElementalReaction {
 		return getEntitiesInAoE(target, radius, e -> true);
 	}
 
-	public static List<LivingEntity> getEntitiesInAoE(Entity target, double radius, Predicate<LivingEntity> filter) {
-		final List<LivingEntity> targets = target
-			.getWorld()
-			.getNonSpectatingEntities(LivingEntity.class, Box.of(target.getLerpedPos(1f), radius * 2, radius * 2, radius * 2));
+	public static List<LivingEntity> getEntitiesInAoE(Entity target, double radius, Predicate<? extends LivingEntity> filter) {
+		return ElementalReaction.getEntitiesInAoE(target.getLerpedPos(1f), target.getWorld(), radius, filter);
+	}
 
-		targets.removeIf(entity -> entity.squaredDistanceTo(target) >= radius * radius || filter.negate().test(entity));
+	public static List<LivingEntity> getEntitiesInAoE(Vec3d pos, World world, double radius, Predicate<? extends LivingEntity> filter) {
+		final List<LivingEntity> targets = world.getNonSpectatingEntities(LivingEntity.class, Box.of(pos, radius * 2, radius * 2, radius * 2));
+
+		targets.removeIf(entity -> entity.squaredDistanceTo(pos) >= radius * radius || !filter.test(ClassInstanceUtil.cast(entity)));
 
 		return targets;
 	}
@@ -187,6 +192,30 @@ public abstract class ElementalReaction {
 	public float getReactionStrength(@Nullable Entity origin, World world) {
 		return (float) (this.getReactionMultiplier() * ElementalReaction.getLevelMultiplier(world)
 			* this.getBonusReactionMultiplier(origin));
+	}
+
+	public final SpecialReactionStrengthContext getIndirectSpecialReactionStrength(Set<? extends LivingEntity> originEntities, World world) {
+		final Iterator<Double> dmgMultiplierIt = List.of(0.6, 0.3, 0.05, 0.05).iterator();
+
+		return originEntities
+			.stream()
+			.map(origin -> this.getSingleIndirectSpecialReactionStrength(origin, world))
+			.sorted(Comparator.reverseOrder())
+			.limit(4)
+			.map(context -> context.applyMultiplier(dmgMultiplierIt.next()))
+			.reduce((a, b) -> new SpecialReactionStrengthContext(a.strength + b.strength, a.isCrit))
+			.orElse(this.getSingleIndirectSpecialReactionStrength(null, world));
+	}
+
+	private final SpecialReactionStrengthContext getSingleIndirectSpecialReactionStrength(LivingEntity origin, World world) {
+		final CritMultiplierContext critContext = CritMultiplierContext.create(origin);
+
+		return new SpecialReactionStrengthContext(
+			this.getReactionMultiplier() * ElementalReaction.getLevelMultiplier(world)
+				* this.getBonusReactionMultiplier(origin)
+				* critContext.multiplier(), 
+			critContext.isCrit()
+		);
 	}
 
 	public final ElementalReaction getReactionKey() {
@@ -335,6 +364,16 @@ public abstract class ElementalReaction {
 		triggeringElement.reduceGauge(reducedGauge);
 
 		return reducedGauge;
+	}
+
+	protected final Set<LivingEntity> getOriginEntities(final @Nullable LivingEntity origin, final ElementalApplication auraElement, final ElementalApplication triggeringElement) {
+		final Set<LivingEntity> originEntities = new LinkedHashSet<>();
+
+		originEntities.add(origin);
+		ClassInstanceUtil.ifPresentMapped(auraElement, ElementalApplication::getOriginEntities, originEntities::addAll);
+		ClassInstanceUtil.ifPresentMapped(triggeringElement, ElementalApplication::getOriginEntities, originEntities::addAll);
+
+		return originEntities;
 	}
 
 	protected final void onTrigger(LivingEntity entity, ElementalApplication auraElement, @NotNull ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
@@ -742,10 +781,26 @@ public abstract class ElementalReaction {
 		}
 	}
 
+	protected static record SpecialReactionStrengthContext(float strength, boolean isCrit) implements Comparable<SpecialReactionStrengthContext> {
+		SpecialReactionStrengthContext(double strength, boolean isCrit) {
+			this((float) strength, isCrit);
+		}
+
+		public SpecialReactionStrengthContext applyMultiplier(double multiplier) {
+			return new SpecialReactionStrengthContext(this.strength * multiplier, isCrit);
+		}
+
+		@Override
+		public int compareTo(SpecialReactionStrengthContext o) {
+			return Float.compare(this.strength, o.strength);
+		}
+	}
+
 	protected static enum Type {
 		TRANSFORMATIVE(16, 2000),
 		AMPLIFYING(2.78, 1400),
 		ADDITIVE(5, 1200),
+		SPECIAL(6, 2000),
 		SHIELD(4.44, 1400);
 
 		private final double scale;

@@ -57,6 +57,10 @@ public class ElementalReactions {
 	// Dendro Core Reaction: Explodes the Dendro Core and deals increased AoE Dendro DMG.
 	public static final ElementalReaction BURGEON = new BurgeonElementalReaction();
 
+	/* Lunar Reactions */
+	// Creates a thundercloud, dealing DoT Electro DMG to nearby entities.
+	public static final ElementalReaction LUNAR_CHARGED = new LunarChargedElementalReaction();
+
 	public static void register() {
 		register(ElementalReactions.CRYO_MELT);
 		register(ElementalReactions.HYDRO_VAPORIZE);
@@ -90,6 +94,8 @@ public class ElementalReactions {
 		register(ElementalReactions.FROZEN_CRYSTALLIZE);
 		register(ElementalReactions.HYPERBLOOM);
 		register(ElementalReactions.BURGEON);
+
+		register(ElementalReactions.LUNAR_CHARGED);
 	}
 
 	private static void register(ElementalReaction reaction) {

@@ -3,14 +3,13 @@ package io.github.xrickastley.sevenelements.element.reaction;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.entity.CrystallizeShardEntity;
-import io.github.xrickastley.sevenelements.entity.SevenElementsEntityTypes;
+import io.github.xrickastley.sevenelements.entity.SevenElementsEntityType;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.MathHelper2;
 
@@ -54,7 +53,7 @@ public abstract sealed class AbstractCrystallizeElementalReaction
 		if (!(world instanceof final ServerWorld serverWorld)) return;
 
 		final Vec3d spawnPos = this.clampToGround(entity.getWorld(), this.toAbsolutePos(entity, new Vec3d(0, 0, 1)));
-		final CrystallizeShardEntity crystallizeShard = new CrystallizeShardEntity(SevenElementsEntityTypes.CRYSTALLIZE_SHARD, serverWorld, this.shieldElement, this.getReactionStrength(origin, entity.getWorld()), origin);
+		final CrystallizeShardEntity crystallizeShard = new CrystallizeShardEntity(SevenElementsEntityType.CRYSTALLIZE_SHARD, serverWorld, this.shieldElement, this.getReactionStrength(origin, entity.getWorld()), origin);
 
 		crystallizeShard.setPosition(spawnPos);
 		serverWorld.spawnNewEntityAndPassengers(crystallizeShard);
@@ -85,37 +84,11 @@ public abstract sealed class AbstractCrystallizeElementalReaction
 		final BlockState blockState = world.getBlockState(originPos);
 
 		final Optional<BlockPos> blockPos = AIR_BLOCKS.contains(blockState.getBlock())
-			? this.scan(world, originPos, new Vec3i(0, -1, 0), Functions.composePredicate(BlockState::getBlock, AIR_BLOCKS::contains), bp -> bp.getY() >= world.getBottomY()).map(bp -> bp.add(0, 1, 0))
-			: this.scan(world, originPos, new Vec3i(0, +1, 0), Functions.composePredicate(BlockState::getBlock, Predicate.not(AIR_BLOCKS::contains)), bp -> bp.getY() <= world.getTopY());
+			? MathHelper2.scan(world, originPos, new Vec3i(0, -1, 0), Functions.composePredicate(BlockState::getBlock, AIR_BLOCKS::contains), bp -> bp.getY() >= world.getBottomY()).map(bp -> bp.add(0, 1, 0))
+			: MathHelper2.scan(world, originPos, new Vec3i(0, +1, 0), Functions.composePredicate(BlockState::getBlock, Predicate.not(AIR_BLOCKS::contains)), bp -> bp.getY() <= world.getTopY());
 
 		final BlockPos finalBlockPos = blockPos.orElse(originPos);
 
 		return new Vec3d(pos.x, finalBlockPos.getY(), pos.z);
-	}
-
-	/**
-	 * Starting from the specified {@code initialBlockPos}, continuously scan by shfiting the
-	 * {@code initialBlockPos} by {@code shift} until the {@code Block} at the shifted pos
-	 * fulfills the {@code blockPredicate} or until {@code posPredicate} returns {@code false}.
-	 *
-	 * <p>Returns either an {@code Optional} containing the {@code BlockPos} such that
-	 * {@code blockPredicate.test(world.getBlockState(blockPos))} returns {@code false} or an empty
-	 * {@code Optional} when {@code posPredicate.test(blockPos)} prematurely returns {@code false}.
-	 *
-	 * @param world The world.
-	 * @param originPos The origin block pos.
-	 * @param shift How much to shift by per iteration.
-	 * @param blockPredicate The condition that must be fulfilled by the block at the specified position.
-	 * @param posPredicate The condition that must be fulfilled for a next iteration to execute.
-	 */
-	private Optional<BlockPos> scan(final World world, final BlockPos originPos, final Vec3i shift, final Predicate<BlockState> blockPredicate, final Predicate<BlockPos> posPredicate) {
-		return Stream
-			.iterate(
-				originPos,
-				posPredicate,
-				blockPos -> blockPos.add(shift)
-			)
-			.filter(Predicate.not(Functions.composePredicate(world::getBlockState, blockPredicate)))
-			.findFirst();
 	}
 }

@@ -26,7 +26,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Pair;
 
 public final class ElectroChargedElementalReaction extends TickingElementalReaction {
-	private static final Identifier DATA_KEY = SevenElements.identifier("electro-charged");
+	static final Identifier DATA_KEY = SevenElements.identifier("electro-charged");
 
 	ElectroChargedElementalReaction() {
 		super(
@@ -45,12 +45,7 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 	public boolean isTriggerable(LivingEntity entity) {
 		final ElementComponent component = ElementComponent.KEY.get(entity);
 
-		final ElementalApplication applicationAE = component.getElementalApplication(auraElement.element());
-		final ElementalApplication applicationTE = component.getElementalApplication(triggeringElement.element());
-
-		// We need both Elements to exist for Electro-Charged.
-		return applicationAE != null && !applicationAE.isEmpty()
-			&& applicationTE != null && !applicationTE.isEmpty()
+		return super.isTriggerable(entity)
 			&& !this.isOnCooldownFor(entity)
 			&& !component.hasElementalApplication(Element.FREEZE);
 	}
@@ -62,7 +57,7 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 
 	@Override
 	public void tickFor(LivingEntity entity) {
-		if (entity.getWorld().isClient || entity.isDead())
+		if (entity.getWorld().isClient || entity.isDead() || ((LunarChargedElementalReaction) ElementalReactions.LUNAR_CHARGED).isTriggerableWithoutCooldown(entity))
 			return;
 
 		if (this.triggerWithDataOrigin(entity))

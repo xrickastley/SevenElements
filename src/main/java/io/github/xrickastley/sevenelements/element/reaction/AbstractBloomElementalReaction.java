@@ -4,7 +4,7 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.entity.DendroCoreEntity;
-import io.github.xrickastley.sevenelements.entity.SevenElementsEntityTypes;
+import io.github.xrickastley.sevenelements.entity.SevenElementsEntityType;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -27,7 +27,7 @@ public abstract sealed class AbstractBloomElementalReaction
 
 		if (!(world instanceof final ServerWorld serverWorld)) return;
 
-		final DendroCoreEntity dendroCore = new DendroCoreEntity(SevenElementsEntityTypes.DENDRO_CORE, serverWorld, origin);
+		final DendroCoreEntity dendroCore = new DendroCoreEntity(SevenElementsEntityType.DENDRO_CORE, serverWorld, origin);
 		dendroCore.setPosition(entity.getPos());
 
 		serverWorld.spawnNewEntityAndPassengers(dendroCore);

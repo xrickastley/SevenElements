@@ -4,8 +4,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import io.github.xrickastley.sevenelements.SevenElements;
-
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -22,8 +21,8 @@ public record ShowElectroChargeS2CPayload(int mainEntity, List<Integer> otherEnt
 		ShowElectroChargeS2CPayload::new
 	);
 
-	public ShowElectroChargeS2CPayload(LivingEntity mainEntity, List<LivingEntity> otherEntities) {
-		this(mainEntity.getId(), otherEntities.stream().map(LivingEntity::getId).collect(Collectors.toList()));
+	public ShowElectroChargeS2CPayload(Entity mainEntity, List<? extends Entity> otherEntities) {
+		this(mainEntity.getId(), otherEntities.stream().map(Entity::getId).collect(Collectors.toList()));
 	}
 
 	@Override

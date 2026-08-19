@@ -11,14 +11,34 @@ import net.minecraft.entity.damage.DamageSource;
 public class DamageSourceMixin implements IDamageSource {
 	@Unique
 	private boolean sevenelements$displayDamage = true;
+	@Unique
+	private boolean sevenelements$isCrit = false;
 
+	@Unique
 	@Override
-	public void sevenelements$shouldDisplayDamage(boolean display) {
+	public DamageSource sevenelements$shouldDisplayDamage(boolean display) {
 		this.sevenelements$displayDamage = display;
+
+		return (DamageSource)(Object) this;
 	}
 
+	@Unique
+	@Override
+	public DamageSource sevenelements$isCrit(boolean isCrit) {
+		this.sevenelements$isCrit = isCrit;
+
+		return (DamageSource)(Object) this;
+	}
+
+	@Unique
 	@Override
 	public boolean sevenelements$displayDamage() {
 		return sevenelements$displayDamage;
+	}
+
+	@Unique
+	@Override
+	public boolean sevenelements$isCrit() {
+		return this.sevenelements$isCrit;
 	}
 }

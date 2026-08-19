@@ -69,8 +69,8 @@ public abstract class LivingEntityAndPlayerEntityMixin
 		this.sevenelements$subdamage -= wholeDamage;
 
 		final Vec3d pos = TextHelper.getRandomTextPosFor(this);
-		final boolean isCrit = source.getAttacker() instanceof final PlayerEntity player
-			&& ((IPlayerEntity) player).sevenelements$isCrit(eds);
+		final boolean isCrit = source.sevenelements$isCrit()
+			|| (source.getAttacker() instanceof final PlayerEntity player && ((IPlayerEntity) player).sevenelements$isCrit(eds));
 
 		final Style style = eds.getElementalApplication().getAttributes().stream().reduce(eds.getElementalApplication().getElement().getTextStyle(), (s, a) -> a.applyStyle(s, eds.getElementalApplication().getElement()), Style::withParent);
 		final ShowElementalDamageS2CPayload showElementalDMGPacket = new ShowElementalDamageS2CPayload(pos, wholeDamage, isCrit, style);

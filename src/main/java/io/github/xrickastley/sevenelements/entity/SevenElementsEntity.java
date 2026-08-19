@@ -7,7 +7,9 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /**
@@ -17,15 +19,29 @@ import net.minecraft.world.World;
 public abstract sealed class SevenElementsEntity
 	extends Entity
 	implements ISevenElementsEntity
-	permits CrystallizeShardEntity
+	permits CrystallizeShardEntity, LunarThundercloudEntity
 {
 	protected SevenElementsEntity(EntityType<? extends Entity> entityType, World world) {
 		super(entityType, world);
 	}
 
 	@Override
+	public void tick() {
+		super.tick();
+
+		final Vec3d newPos = this.getPos().add(this.getVelocity());
+
+		this.setPos(newPos.x, newPos.y, newPos.z);
+	}
+
+	@Override
 	public int getAge() {
 		return this.age;
+	}
+
+	@Override
+	protected double getGravity() {
+		return EntityAttributes.GENERIC_GRAVITY.value().getDefaultValue();
 	}
 
 	protected final @Nullable Entity getEntityFromUuid(UUID uuid) {

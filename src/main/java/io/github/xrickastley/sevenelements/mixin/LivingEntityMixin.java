@@ -1,9 +1,5 @@
 package io.github.xrickastley.sevenelements.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.llamalad7.mixinextras.sugar.Local;
-
 import java.util.Map;
 import java.util.function.Predicate;
 
@@ -18,6 +14,10 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.sugar.Local;
+
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.component.interfaces.AttributeModifyingComponent;
 import io.github.xrickastley.sevenelements.effect.ElementalStatusEffect;
@@ -31,8 +31,8 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.interfaces.ILivingEntity;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypeTags;
+import io.github.xrickastley.sevenelements.util.CritMultiplierContext;
 import io.github.xrickastley.sevenelements.util.Functions;
-
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -252,5 +252,18 @@ public abstract class LivingEntityMixin
 	protected boolean sevenelements$modifyKnockback(boolean doesKnockback, Entity entity) {
 		return doesKnockback
 			&& !(entity instanceof final LivingEntity livingEntity && ElementComponent.KEY.get(livingEntity).reducedCrystallizeShield());
+	}
+
+	@Override
+	public CritMultiplierContext sevenelements$generateCritMultiplierContext() {
+		final boolean isCrit = this.getRandom().nextDouble() < (this.getAttributeValue(SevenElementsAttributes.CRITICAL_RATE) / 100);
+		final double multiplier = isCrit ? this.sevenelements$getCritMultiplier() : 0;
+
+		return new CritMultiplierContext(1 + multiplier, isCrit);
+	}
+
+	@Override
+	public double sevenelements$getCritMultiplier() {
+		return this.getAttributeValue(SevenElementsAttributes.CRITICAL_DAMAGE) / 100.0;
 	}
 }

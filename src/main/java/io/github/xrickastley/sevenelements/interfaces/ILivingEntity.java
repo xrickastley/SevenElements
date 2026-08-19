@@ -2,6 +2,7 @@ package io.github.xrickastley.sevenelements.interfaces;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.xrickastley.sevenelements.util.CritMultiplierContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -40,4 +41,40 @@ public interface ILivingEntity {
 	 * {@link LivingEntity#applyDamage LivingEntity#applyDamage}.
 	 */
 	default void sevenelements$setBlockedByCrystallizeShield(boolean blocked) {}
+
+	/**
+	 * Generates and returns the critical multiplier.
+	 * 
+	 * <p>A value of {@code 0} may be <b>intentionally</b> returned if the critical rate check 
+	 * fails. Otherwise, a number representing the multiplier is returned. To get the actual
+	 * multiplier, use {@link ILivingEntity#sevenelements$getCritMultiplier()}.
+	 * 
+	 * @see ILivingEntity#sevenelements$getCritMultiplier()
+	 */
+	default double sevenelements$generateCritMultiplier() {
+		return this.sevenelements$generateCritMultiplierContext().multiplier();
+	}
+
+	/**
+	 * Generates and returns a critical multiplier context.
+	 * 
+	 * <p>A value of {@code 0} may be <b>intentionally</b> returned if the critical rate check 
+	 * fails. Otherwise, a number representing the multiplier is returned. To get the actual
+	 * multiplier, use {@link ILivingEntity#sevenelements$getCritMultiplier()}.
+	 * 
+	 * @see ILivingEntity#sevenelements$getCritMultiplier()
+	 */
+	default CritMultiplierContext sevenelements$generateCritMultiplierContext() {
+		throw new AssertionError("Implemented by mixin");
+	}
+
+	/**
+	 * Returns the entity's critical damage multiplier.
+	 * 
+	 * <p>For player entities, this will <b>not</b> factor in the 50% critical damage provided
+	 * by Minecraft's combat system when performing a critical hit.
+	 */
+	default double sevenelements$getCritMultiplier() {
+		throw new AssertionError("Implemented by mixin");
+	}
 }

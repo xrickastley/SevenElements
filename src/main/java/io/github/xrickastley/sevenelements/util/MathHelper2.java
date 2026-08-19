@@ -1,7 +1,14 @@
 package io.github.xrickastley.sevenelements.util;
 
+import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
+
+import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.World;
 
 public final class MathHelper2 {
 	public static double endOffset(double value, double offset, double start, double end) {
@@ -34,6 +41,35 @@ public final class MathHelper2 {
 	 */
 	public static BlockPos asBlockPos(Vec3d pos) {
 		return new BlockPos((int) Math.floor(pos.x), (int) Math.floor(pos.y), (int) Math.floor(pos.z));
+	}
+
+	/**
+	 * Starting from the specified {@code initialBlockPos}, continuously scan by shfiting the
+	 * {@code initialBlockPos} by {@code shift} until the {@code Block} at the shifted pos
+	 * fulfills the {@code blockPredicate} or until {@code posPredicate} returns {@code false}.
+	 *
+	 * <p>Returns either an {@code Optional} containing the {@code BlockPos} such that
+	 * {@code blockPredicate.test(world.getBlockState(blockPos))} returns {@code false} or an empty
+	 * {@code Optional} when {@code posPredicate.test(blockPos)} prematurely returns {@code false}.
+	 *
+	 * @param world The world.
+	 * @param originPos The origin block pos.
+	 * @param shift How much to shift by per iteration.
+	 * @param blockPredicate The condition that must be fulfilled by the block at the specified position.
+	 * @param posPredicate The condition that must be fulfilled for a next iteration to execute.
+	 */
+	public static Optional<BlockPos> scan(final World world, final BlockPos originPos, final Vec3i shift, final Predicate<BlockState> blockPredicate, final Predicate<BlockPos> posPredicate) {
+		if (!blockPredicate.test(world.getBlockState(originPos)))
+			return Optional.of(originPos);
+
+		return Stream
+			.iterate(
+				originPos,
+				posPredicate,
+				blockPos -> blockPos.add(shift)
+			)
+			.filter(Predicate.not(Functions.composePredicate(world::getBlockState, blockPredicate)))
+			.findFirst();
 	}
 
 	public static boolean inRange(double value, double start, double end) {
