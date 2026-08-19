@@ -449,7 +449,7 @@ public enum Element {
 		public static final PriorityFunction NONE = PriorityFunction.constant(0);
 		public static final PriorityFunction BASE = PriorityFunction.constant(1);
 		public static final PriorityFunction HYDRO = PriorityFunction.mapped(application -> {
-			return application != null && Optional.ofNullable(ElementComponent.KEY.get(application.getOwner()).getElementalApplication(Element.FREEZE)).map(ElementalApplication::getAppliedAt).orElse(-1L) <= application.getAppliedAt()
+			return application != null && Optional.ofNullable(ElementComponent.KEY.get(application.getOwner()).getElementalApplication(Element.FREEZE)).map(ElementalApplication::getAppliedAt).orElse(-1L) >= application.getAppliedAt()
 				? PriorityFunction.FREEZE
 				: PriorityFunction.BASE;
 		});
