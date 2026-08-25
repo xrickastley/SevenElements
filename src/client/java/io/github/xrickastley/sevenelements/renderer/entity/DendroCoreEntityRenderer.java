@@ -28,7 +28,9 @@ public class DendroCoreEntityRenderer extends LivingEntityRenderer<DendroCoreEnt
 	}
 
 	public Identifier getTexture(DendroCoreEntity entity) {
-		return SevenElements.identifier("textures/entity/dendro_core/dendro_core.png");
+		return entity.isMoonfruit()
+			? SevenElements.identifier("textures/entity/dendro_core/moonfruit_core.png")
+			: SevenElements.identifier("textures/entity/dendro_core/dendro_core.png");
 	}
 
 	@Override

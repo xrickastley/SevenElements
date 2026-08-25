@@ -19,6 +19,7 @@ public class SevenElementsParticleTypes {
 	// Directly ported from Minecraft 1.21.5 to Minecraft 1.21
 	public static final ParticleType<EntityEffectParticleEffect> TINTED_LEAVES = register("tinted_leaves", false, EntityEffectParticleEffect::createCodec, EntityEffectParticleEffect::createPacketCodec);
 	public static final SimpleParticleType LUNAR_THUNDERCLOUDS = register("lunar_thunderclouds", true);
+	public static final SimpleParticleType MOONFRUIT_INFUSION = register("moonfruit_infusion", true);
 
 	public static void register() {}
 

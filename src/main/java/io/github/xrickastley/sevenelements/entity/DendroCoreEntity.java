@@ -15,10 +15,12 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
+import io.github.xrickastley.sevenelements.element.ElementalAttributes;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
+import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
@@ -26,7 +28,6 @@ import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.DataHelper;
 import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
 import io.netty.buffer.ByteBuf;
-
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -34,10 +35,10 @@ import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.DataTracker.Builder;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandler;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.data.DataTracker.Builder;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -58,6 +59,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	private static final double DENDRO_CORES_IN_RADIUS = 64;
 
 	private static final TrackedData<Type> TYPE = DataTracker.registerData(DendroCoreEntity.class, Type.DATA_HANDLER);
+	private static final TrackedData<Boolean> IS_MOONFRUIT = DataTracker.registerData(DendroCoreEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
 	private Set<UUID> owners;
 	private @Nullable UUID target;
@@ -87,11 +89,11 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	}
 
 	private DendroCoreEntity.Type getDendroCoreType() {
-		return this.getDataTracker().get(TYPE);
+		return this.getDataTracker().get(DendroCoreEntity.TYPE);
 	}
 
 	private void setDendroCoreType(DendroCoreEntity.Type type) {
-		this.getDataTracker().set(TYPE, type);
+		this.getDataTracker().set(DendroCoreEntity.TYPE, type);
 	}
 
 	@Override
@@ -152,31 +154,38 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		return this.isDendroCoreType(Type.BURGEON);
 	}
 
+	public boolean isMoonfruit() {
+		return this.getDataTracker().get(DendroCoreEntity.IS_MOONFRUIT);
+	}
+
 	@Override
 	protected void initDataTracker(Builder builder) {
 		super.initDataTracker(builder);
 
-		builder.add(TYPE, Type.NORMAL);
+		builder.add(DendroCoreEntity.TYPE, Type.NORMAL);
+		builder.add(DendroCoreEntity.IS_MOONFRUIT, false);
 	}
 
 	@Override
 	public void writeCustomDataToNbt(NbtCompound nbt) {
 		super.writeCustomDataToNbt(nbt);
 
-		DataHelper.put(nbt, "Type", Type.CODEC, this.getDataTracker().get(TYPE));
+		DataHelper.put(nbt, "Type", Type.CODEC, this.getDendroCoreType());
 		nbt.putBoolean("Direct", this.direct);
 		DataHelper.putOptional(nbt, NbtCompound::putUuid, "Target", this.target);
 		DataHelper.put(nbt, "Owners", Uuids.LINKED_SET_CODEC, this.owners);
+		nbt.putBoolean("IsMoonfruit", this.isMoonfruit());
 	}
 
 	@Override
 	public void readCustomDataFromNbt(NbtCompound nbt) {
 		super.readCustomDataFromNbt(nbt);
 
-		this.setDendroCoreType(DataHelper.get(nbt, "Type", Type.CODEC));
+		this.setDendroCoreType(DataHelper.getOptional(nbt, "Type", Type.CODEC).orElse(this.getDendroCoreType()));
 		this.direct = nbt.getBoolean("Direct");
 		this.target = DataHelper.getOptional(nbt, NbtCompound::getUuid, "Target");
-		this.owners = DataHelper.get(nbt, "Owners", Uuids.LINKED_SET_CODEC);
+		this.owners = DataHelper.getOptional(nbt, "Owners", Uuids.LINKED_SET_CODEC).orElse(this.owners);
+		this.getDataTracker().set(DendroCoreEntity.IS_MOONFRUIT, nbt.getBoolean("IsMoonfruit"));
 	}
 
 	private void doHyperbloom() {
@@ -232,6 +241,22 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 
 	@Override
 	public boolean damage(DamageSource source, float amount) {
+		if (!(this.getWorld() instanceof final ServerWorld world))
+			return false;
+
+		if (source.getAttacker() != null && source.isDirect() && !this.isMoonfruit()) {
+			final boolean consumeVerdantDew = ElementComponent.KEY.get(source.getAttacker()).getVerdantDew().consume();
+		
+			this.getDataTracker().set(DendroCoreEntity.IS_MOONFRUIT, consumeVerdantDew);
+
+			if (consumeVerdantDew) {
+				world.playSound(null, this.getBlockPos(), SevenElementsSoundEvents.MOONFRUIT_CORE_TRANSFORM, SoundCategory.PLAYERS, 1.0f, 1.0f);
+
+				for (int i = 0; i < 25; i++)
+					world.spawnParticles(SevenElementsParticleTypes.MOONFRUIT_INFUSION, this.getX(), this.getBodyY(0.5), this.getZ(), 0, this.getId(), 0f, 0f, 1f);
+			}
+		}
+
 		source = ElementComponent.applyElementalInfusions(source);
 
 		if (!(source instanceof final ElementalDamageSource eds) || !this.isNormal()) return false;
@@ -314,13 +339,18 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	}
 
 	private ElementalDamageSource createDamageSource(final LivingEntity target, final LivingEntity recentOwner) {
+		final ElementalApplication.Builder app = ElementalApplication.builder()
+			.element(Element.DENDRO)
+			.gaugeUnits(0.0);
+		
+		if (this.isMoonfruit())
+			app.attributes(ElementalAttributes.MOONSIGN);
+
 		return new ElementalDamageSource(
 			this.getWorld()
 				.getDamageSources()
 				.create(SevenElementsDamageTypes.DENDRO_CORE, this, recentOwner),
-			ElementalApplication.builder()
-				.element(Element.DENDRO)
-				.gaugeUnits(0.0),
+			app,
 			InternalCooldownContext.ofNone(recentOwner)
 		).shouldApplyDMGBonus(false);
 	}
