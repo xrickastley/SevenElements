@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 
 public abstract sealed class AbstractBloomElementalReaction
 	extends ElementalReaction
-	permits DendroBloomElementalReaction, HydroBloomElementalReaction, QuickenBloomElementalReaction
+	permits AbstractLunarBloomElementalReaction, DendroBloomElementalReaction, HydroBloomElementalReaction, QuickenBloomElementalReaction
 {
 	AbstractBloomElementalReaction(Settings settings) {
 		super(

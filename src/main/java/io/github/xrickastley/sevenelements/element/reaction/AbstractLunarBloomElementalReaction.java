@@ -1,0 +1,35 @@
+package io.github.xrickastley.sevenelements.element.reaction;
+
+import org.jetbrains.annotations.Nullable;
+
+import io.github.xrickastley.sevenelements.component.ElementComponent;
+import io.github.xrickastley.sevenelements.element.ElementalApplication;
+import io.github.xrickastley.sevenelements.element.ElementalAttributes;
+import net.minecraft.entity.LivingEntity;
+
+public abstract sealed class AbstractLunarBloomElementalReaction
+	extends AbstractBloomElementalReaction
+	permits LunarDendroBloomElementalReaction, LunarHydroBloomElementalReaction, LunarQuickenBloomElementalReaction
+{
+	AbstractLunarBloomElementalReaction(Settings settings) {
+		super(
+			settings
+				.reactionMultiplier(1.0)
+				.reactionPriority(1)
+				.condition(Predicates.hasAttribute(ElementalAttributes.MOONSIGN))
+		);
+	}
+
+	@Override
+	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		super.onReaction(entity, auraElement, triggeringElement, reducedGauge, origin);
+
+		for (final LivingEntity origin2 : this.getOriginEntities(origin, auraElement, triggeringElement)) {
+			ElementComponent.KEY.get(origin2)
+				.getVerdantDew()
+				.resetDuration();
+
+			ElementComponent.sync(origin2);
+		}
+	}
+}

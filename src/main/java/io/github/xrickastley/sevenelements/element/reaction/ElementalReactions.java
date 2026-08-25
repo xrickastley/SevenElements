@@ -60,6 +60,10 @@ public class ElementalReactions {
 	/* Lunar Reactions */
 	// Creates a thundercloud, dealing DoT Electro DMG to nearby entities.
 	public static final ElementalReaction LUNAR_CHARGED = new LunarChargedElementalReaction();
+	// Creates a Dendro Core at the source, and charges Verdant Dew to all origin entities.
+	public static final ElementalReaction LUNAR_DENDRO_BLOOM = new LunarDendroBloomElementalReaction();
+	public static final ElementalReaction LUNAR_HYDRO_BLOOM = new LunarHydroBloomElementalReaction();
+	public static final ElementalReaction LUNAR_QUICKEN_BLOOM = new LunarQuickenBloomElementalReaction();
 
 	public static void register() {
 		register(ElementalReactions.CRYO_MELT);
@@ -96,6 +100,9 @@ public class ElementalReactions {
 		register(ElementalReactions.BURGEON);
 
 		register(ElementalReactions.LUNAR_CHARGED);
+		register(ElementalReactions.LUNAR_DENDRO_BLOOM);
+		register(ElementalReactions.LUNAR_HYDRO_BLOOM);
+		register(ElementalReactions.LUNAR_QUICKEN_BLOOM);
 	}
 
 	private static void register(ElementalReaction reaction) {

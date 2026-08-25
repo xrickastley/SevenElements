@@ -37,8 +37,8 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.Array;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.DataHelper;
+import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -61,15 +61,20 @@ public final class ElementComponentImpl implements ElementComponent {
 	static final Map<Integer, InfusionFunction> INFUSION_FUNCTIONS = new HashMap<>();
 
 	private final LivingEntity owner;
-	private final Map<Element, ElementHolder> elementHolders = new ConcurrentHashMap<>();
-	private final Map<Identifier, Integer> mechanicPityHolder = new ConcurrentHashMap<>();
-	private final Map<Identifier, TickedReactionData> tickedReactionData = new ConcurrentHashMap<>();
+	private final Map<Element, ElementHolder> elementHolders;
+	private final Map<Identifier, Integer> mechanicPityHolder;
+	private final Map<Identifier, TickedReactionData> tickedReactionData;
 	private final FreezeDecayHandler freezeDecayHandler;
+	private final VerdantDew verdantDew;
 	@Nullable LastReaction lastReaction = null;
 	@Nullable CrystallizeShield crystallizeShield = null;
 
 	public ElementComponentImpl(LivingEntity owner) {
 		this.owner = owner;
+		this.elementHolders = new ConcurrentHashMap<>();
+		this.mechanicPityHolder = new ConcurrentHashMap<>();
+		this.tickedReactionData = new ConcurrentHashMap<>();
+		this.verdantDew = new VerdantDew();
 		this.freezeDecayHandler = new FreezeDecayHandler();
 
 		for (final Element element : Element.values()) 
@@ -91,6 +96,11 @@ public final class ElementComponentImpl implements ElementComponent {
 		final TickedReactionData data = this.tickedReactionData.computeIfAbsent(tickingReaction.getDataKey(), r -> TickedReactionData.empty());
 
 		return new TickedReactionData.View(data, tickingReaction, this);
+	}
+
+	@Override
+	public VerdantDew getVerdantDew() {
+		return this.verdantDew;
 	}
 
 	@Override
@@ -236,6 +246,7 @@ public final class ElementComponentImpl implements ElementComponent {
 		DataHelper.putOptional(tag, "LastReaction", LastReaction.CODEC, Optional.ofNullable(this.lastReaction), registry);
 		DataHelper.putOptional(tag, "CrystallizeShield", CrystallizeShield.CODEC, Optional.ofNullable(crystallizeShield), registry);
 		DataHelper.put(tag, "PityHolders", CustomCodecs.MECHANIC_PITY_HOLDER, this.mechanicPityHolder, registry);
+		DataHelper.put(tag, "VerdantDew", VerdantDew.CODEC, this.verdantDew, registry);
 	}
 
 	@Override
@@ -278,6 +289,7 @@ public final class ElementComponentImpl implements ElementComponent {
 		);
 		
 		DataHelper.overwrite(tag, "PityHolders", CustomCodecs.MECHANIC_PITY_HOLDER, this.mechanicPityHolder, registry);
+		DataHelper.getOptional(tag, "VerdantDew", VerdantDew.CODEC, registry).ifPresent(this.verdantDew::readFromInstance);
  	}
 
 	@Override
@@ -294,6 +306,7 @@ public final class ElementComponentImpl implements ElementComponent {
 			crystallizeShield.tick(this);
 
 		this.freezeDecayHandler.tick(this);
+		this.verdantDew.tick(this);
 	}
 
 	private void removeConsumedElements() {
@@ -447,7 +460,7 @@ public final class ElementComponentImpl implements ElementComponent {
 
 			optional = this
 				.getTriggerableReactions(priority, application)
-				.filter(r -> !triggeredReactions.containsKey(r) && !reaction.preventsReaction(r))
+				.filter(r -> !triggeredReactions.containsKey(r.getReactionKey()) && !reaction.preventsReaction(r))
 				.findFirst();
 		}
 

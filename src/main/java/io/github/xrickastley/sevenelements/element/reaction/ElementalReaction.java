@@ -369,7 +369,7 @@ public abstract class ElementalReaction {
 	protected final Set<LivingEntity> getOriginEntities(final @Nullable LivingEntity origin, final ElementalApplication auraElement, final ElementalApplication triggeringElement) {
 		final Set<LivingEntity> originEntities = new LinkedHashSet<>();
 
-		originEntities.add(origin);
+		if (origin != null) originEntities.add(origin);
 		ClassInstanceUtil.ifPresentMapped(auraElement, ElementalApplication::getOriginEntities, originEntities::addAll);
 		ClassInstanceUtil.ifPresentMapped(triggeringElement, ElementalApplication::getOriginEntities, originEntities::addAll);
 

@@ -66,6 +66,47 @@ public final class ClassInstanceUtil {
 	}
 
 	/**
+	 * If {@code obj} is not {@code null}, calls {@code ifPresent} with the value of {@code obj}. 
+	 * Otherwise, calls {@code ifAbsent}.
+	 *
+	 * @param <T> The type of the object.
+	 * @param <R> The type of the result.
+	 * @param obj The possibly null object.
+	 * @param ifPresent A function that takes an instance of {@code T} and returns {@code R}, if 
+	 * {@code obj} is not {@code null}.
+	 * @param ifAbsent A supplier returning an instance of {@code R}, to be computed if {@code obj}
+	 * is {@code null}.
+	 *
+	 * @return the result of calling {@code ifPresent} with {@code obj} if the object itself is not
+	 * {@code null}, the result of {@code ifAbsent} otherwise.
+	 */
+	public static <T, R> R compute(@Nullable T obj, Function<T, R> ifPresent, Supplier<R> ifAbsent) {
+		return obj != null
+			? ifPresent.apply(obj)
+			: ifAbsent.get();
+	}
+
+	/**
+	 * If {@code obj} is not {@code null}, calls {@code ifPresent} with the value of {@code obj}. 
+	 * Otherwise, returns the value of {@code ifAbsent}.
+	 *
+	 * @param <T> The type of the object.
+	 * @param <R> The type of the result.
+	 * @param obj The possibly null object.
+	 * @param ifPresent A function that takes an instance of {@code T} and returns {@code R}, if 
+	 * {@code obj} is not {@code null}.
+	 * @param ifAbsent An instance of {@code R}, returned if {@code obj} is {@code null}.
+	 *
+	 * @return the result of calling {@code ifPresent} with {@code obj} if the object itself is not
+	 * {@code null}, {@code ifAbsent} otherwise.
+	 */
+	public static <T, R> R compute(@Nullable T obj, Function<T, R> ifPresent, R ifAbsent) {
+		return obj != null
+			? ifPresent.apply(obj)
+			: ifAbsent;
+	}
+
+	/**
 	 * If {@code obj} is {@code null}, returns the result of calling {@code ifAbsent}. Otherwise,
 	 * returns {@code obj}.
 	 *

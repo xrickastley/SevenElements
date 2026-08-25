@@ -92,6 +92,8 @@ public sealed interface ElementComponent
 
 	public TickedReactionData.View getTickedReactionData(ElementalReaction reaction);
 
+	public VerdantDew getVerdantDew();
+
 	/**
 	 * Gets the current decay time modifier for the Freeze aura.
 	 *
@@ -354,6 +356,82 @@ public sealed interface ElementComponent
 			public final double amount() {
 				return this.amount;
 			}
+		}
+	}
+
+	public static final class VerdantDew {
+		private static final int MAX_DURATION = 50;
+		private static final int MAX_PROGRESS = 50;
+		public static final int MAX_VERDANT_DEW = 3;
+
+		static final Codec<VerdantDew> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+			Codec.INT.fieldOf("Duration").forGetter(i -> i.duration),
+			Codec.INT.fieldOf("Progress").forGetter(i -> i.progress),
+			Codec.INT.fieldOf("Amount").forGetter(i -> i.amount)
+		).apply(instance, VerdantDew::new));
+
+		private int duration;
+		private int progress;
+		private int amount;
+		private int prevAmount;
+
+		VerdantDew() {}
+
+		private VerdantDew(int duration, int progress, int amount) {
+			this.duration = duration;
+			this.progress = progress;
+			this.amount = amount;
+		}
+
+		public int getAmount() {
+			return this.amount;
+		}
+
+		public boolean consume() {
+			if (this.amount < 1)
+				return false;
+
+			this.amount -= 1;
+
+			return true;
+		}
+
+		public double getAmountProgress(float delta) {
+			return Math.min(this.amount + ((this.progress + (this.duration > 0 ? delta : 0)) / (double) VerdantDew.MAX_PROGRESS), 3);
+		}
+
+		public void resetDuration() {
+			this.duration = VerdantDew.MAX_DURATION;
+		}
+
+		void tick(ElementComponentImpl component) {
+			if (this.amount >= VerdantDew.MAX_VERDANT_DEW && (this.duration > 0 || this.progress > 0)) {
+				this.duration = 0;
+				this.progress = 0;
+			}
+
+			if (this.prevAmount != this.amount)
+				ElementComponent.KEY.sync(component.getOwner());
+
+			if (this.duration <= 0 || this.amount >= VerdantDew.MAX_VERDANT_DEW)
+				return;
+
+			this.duration--;
+			this.progress++;
+
+			if (this.progress >= VerdantDew.MAX_PROGRESS) {
+				this.amount++;
+				this.progress -= VerdantDew.MAX_PROGRESS;
+			}
+
+			this.prevAmount = this.amount;
+		}
+
+		void readFromInstance(VerdantDew instance) {
+			this.duration = instance.duration;
+			this.progress = instance.progress;
+			this.amount = instance.amount;
+			this.prevAmount = instance.amount;
 		}
 	}
 

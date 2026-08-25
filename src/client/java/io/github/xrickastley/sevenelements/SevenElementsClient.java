@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import io.github.xrickastley.sevenelements.entity.SevenElementsEntityType;
+import io.github.xrickastley.sevenelements.gui.hud.VerdantDewHudElement;
 import io.github.xrickastley.sevenelements.gui.screen.ingame.ElementalInfusionScreen;
 import io.github.xrickastley.sevenelements.networking.SevenElementsPacketsS2C;
 import io.github.xrickastley.sevenelements.networking.SyncBossBarEntityPayloadHandler;
@@ -16,11 +17,12 @@ import io.github.xrickastley.sevenelements.renderer.entity.model.DendroCoreEntit
 import io.github.xrickastley.sevenelements.renderer.genshin.SpecialEffectsRenderer;
 import io.github.xrickastley.sevenelements.screen.SevenElementsScreenHandlers;
 import io.github.xrickastley.sevenelements.util.ClientConfig;
-
+import io.github.xrickastley.sevenelements.util.Util;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -64,6 +66,11 @@ public class SevenElementsClient implements ClientModInitializer {
 		AutoConfig.register(ClientConfig.class, GsonConfigSerializer::new);
 
 		HandledScreens.register(SevenElementsScreenHandlers.ELEMENTAL_INFUSION_SCREEN_HANDLER, ElementalInfusionScreen::new);
+
+		Util.pass(new VerdantDewHudElement(),
+			HudRenderCallback.EVENT::register,
+			ClientTickEvents.START_WORLD_TICK::register
+		);
 	}
 
 	public void overrideSidedImpl() {
