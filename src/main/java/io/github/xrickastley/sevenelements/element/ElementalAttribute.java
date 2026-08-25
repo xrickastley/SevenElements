@@ -89,13 +89,17 @@ public final class ElementalAttribute {
 		return Sets.intersection(this.conflicts, otherAttributes);
 	}
 
+	public boolean canApply(ElementalApplication application) {
+		return !this.hasConflicts(application.getAttributeSet()) && this.validElements.contains(application.getElement());
+	}
+
 	public boolean canApply(ElementalApplication.Builder application) {
 		return !this.hasConflicts(application.getAttributes()) && this.validElements.contains(application.getElement());
 	}
 
-	void validate(ElementalApplication.Builder application) {
-		if (!this.validElements.contains(application.getElement()))
-			throw new IllegalArgumentException("The '" + application.getElement().getString() + "' element is invalid for the '" + this.getId() + "' elemental attribute");
+	void validate(Element element) {
+		if (!this.validElements.contains(element))
+			throw new IllegalArgumentException("The '" + element.getString() + "' element is invalid for the '" + this.getId() + "' elemental attribute");
 	}
 
 	public static final class Builder {

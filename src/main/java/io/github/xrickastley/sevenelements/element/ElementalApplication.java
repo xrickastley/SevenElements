@@ -6,11 +6,13 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -68,7 +70,9 @@ public final class ElementalApplication {
 		this.isAura = isAura;
 		this.isFromAttack = isFromAttack;
 		this.uuid = uuid;
-		this.attributes = attributes;
+
+		ElementalApplication.validateAttributes(this, attributes, (a, i) -> a.validate(i.getElement()));
+		this.attributes = new LinkedHashSet<>(attributes);
 
 		this.originEntities = new LinkedHashMap<>();
 		this.gaugeUnits = gaugeUnits;
@@ -110,6 +114,28 @@ public final class ElementalApplication {
 	 */
 	public static ElementalApplication create(LivingEntity owner, Element element, double gaugeUnits, boolean isFromAttack, Set<ElementalAttribute> attributes) {
 		return new ElementalApplication(owner, element, Set.copyOf(attributes), UUID.randomUUID(), gaugeUnits, isFromAttack);
+	}
+
+	private static <T> void validateAttributes(T instance, Set<ElementalAttribute> attributes, BiConsumer<ElementalAttribute, T> validator) {
+		final IllegalArgumentException aggregate = new IllegalArgumentException("One or more elemental attributes have conflicts!");
+	
+		for (final ElementalAttribute attribute : attributes) {
+			final Set<ElementalAttribute> conflicts = attribute.getConflicts(attributes);
+		
+			if (!conflicts.isEmpty())
+				aggregate.addSuppressed(
+					new IllegalArgumentException("The elemental attribute '" + attribute.getId() + "' conflicts with other provided attributes: " + conflicts.stream().map(Functions.compose(ElementalAttribute::getId, Identifier::toString)).collect(Collectors.joining(", ")))
+				);
+			
+			try {
+				validator.accept(attribute, instance);
+			} catch (Exception e) {
+				aggregate.addSuppressed(e);
+			}
+		}
+	
+		if (aggregate.getSuppressed().length > 0)
+			throw aggregate;
 	}
 
 	/**
@@ -332,6 +358,10 @@ public final class ElementalApplication {
 		return this.attributes.contains(attribute);
 	}
 
+	final Set<ElementalAttribute> getAttributeSet() {
+		return Set.copyOf(this.attributes);
+	}
+
 	/**
 	 * Adds an origin entity to this elemental application.
 	 * @param origin The origin entity to add to this elemental application.
@@ -421,12 +451,21 @@ public final class ElementalApplication {
 		final Element.RefreshMode refreshMode = this.element.getRefreshMode();
 
 		this.mergeOriginEntities(application.originEntities);
+
+		if (!application.isEmpty())
+			this.mergeAttributes(application.attributes);
+		
 		this.gaugeUnits = refreshMode.refreshGaugeUnits(this.gaugeUnits, application.gaugeUnits);
 		this.currentGauge = refreshMode.refreshCurrentGauge(this, application);
 
 		ElementEvents.REAPPLIED.invoker().onElementReapplied(this);
 
 		ElementComponent.sync(this.owner);
+	}
+
+	private final void mergeAttributes(Set<ElementalAttribute> attributes) {
+		for (final ElementalAttribute attribute : attributes)
+			if (attribute.canApply(this)) this.attributes.add(attribute);
 	}
 
 	private final void mergeOriginEntities(Map<LivingEntity, Long> originEntities) {
@@ -629,28 +668,6 @@ public final class ElementalApplication {
 			);
 		}
 
-		private void validateAttributes() {
-			final IllegalArgumentException aggregate = new IllegalArgumentException("One or more elemental attributes have conflicts!");
-
-			for (final ElementalAttribute attribute : this.attributes) {
-				final Set<ElementalAttribute> conflicts = attribute.getConflicts(this.attributes);
-
-				if (!conflicts.isEmpty())
-					aggregate.addSuppressed(
-						new IllegalArgumentException("The elemental attribute '" + attribute.getId() + "' conflicts with other provided attributes: " + conflicts.stream().map(Functions.compose(ElementalAttribute::getId, Identifier::toString)).collect(Collectors.joining(", ")))
-					);
-
-				try {
-					attribute.validate(this);
-				} catch (Exception e) {
-					aggregate.addSuppressed(e);
-				}
-			}
-
-			if (aggregate.getSuppressed().length > 0)
-				throw aggregate;
-		}
-
 		public Element getElement() {
 			return this.element;
 		}
@@ -779,7 +796,7 @@ public final class ElementalApplication {
 		 */
 		public final ElementalApplication build(final LivingEntity owner) {
 			Objects.requireNonNull(this.element, "The builder field \"element\" is required!");
-			this.validateAttributes();
+			ElementalApplication.validateAttributes(this, this.attributes, (a, i) -> a.validate(i.getElement()));
 
 			return new ElementalApplication(owner, this.element, this.attributes, UUID.randomUUID(), this.gaugeUnits, this.isFromAttack);
 		}
