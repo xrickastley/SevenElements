@@ -59,6 +59,11 @@ public abstract sealed class AbstractBurningElementalReaction
 	}
 
 	@Override
+	protected boolean shouldTickFor(LivingEntity entity) {
+		return ElementComponent.KEY.get(entity).hasElementalApplication(Element.BURNING);
+	}
+
+	@Override
 	protected final void tickFor(LivingEntity entity) {
 		final ElementComponent component = ElementComponent.KEY.get(entity);
 

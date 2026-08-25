@@ -50,7 +50,7 @@ public abstract class TickingElementalReaction extends ElementalReaction {
 			entry
 				.getValue()
 				.stream()
-				.filter(Functions.withArgument(TickingElementalReaction::isTriggerableWithoutCooldown, entity))
+				.filter(Functions.withArgument(TickingElementalReaction::shouldTickFor, entity))
 				.findFirst()
 				.ifPresent(Functions.withArgument(TickingElementalReaction::tickFor, entity));
 		}
@@ -75,6 +75,14 @@ public abstract class TickingElementalReaction extends ElementalReaction {
 	 * return value of {@link #isTriggerableWithoutCooldown()} as {@code true}.
 	 */
 	public abstract Identifier getDataKey();
+
+	/**
+	 * Whether this elemental reaction should be ticked for {@code entity}.
+	 * @param entity The entity to tick this reaction for.
+	 */
+	protected boolean shouldTickFor(LivingEntity entity) {
+		return this.isTriggerableWithoutCooldown(entity);
+	}
 
 	protected abstract void tickFor(LivingEntity entity);
 
