@@ -19,7 +19,7 @@ import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.SinglePartEntityModelWithChildTransform;
 import net.minecraft.client.util.math.MatrixStack;
 
-public class CrystallizeShardEntityModel extends SinglePartEntityModelWithChildTransform<CrystallizeShardEntity> {
+public final class CrystallizeShardEntityModel extends SinglePartEntityModelWithChildTransform<CrystallizeShardEntity> {
 	public static final EntityModelLayer MODEL_LAYER = new EntityModelLayer(SevenElements.identifier("crystallize_shard"), "crystal");
 
 	private final ModelPart root;

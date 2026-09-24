@@ -13,7 +13,7 @@ import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 
-public class CrystallizeShardEntityRenderer extends SevenElementsEntityRenderer<CrystallizeShardEntity, EntityModel<CrystallizeShardEntity>> {
+public final class CrystallizeShardEntityRenderer extends SevenElementsEntityRenderer<CrystallizeShardEntity, EntityModel<CrystallizeShardEntity>> {
 	private static final Set<Element> VALID_ELEMENTS = Set.of(Element.PYRO, Element.HYDRO, Element.ELECTRO, Element.CRYO, Element.GEO);
 
 	public CrystallizeShardEntityRenderer(EntityRendererFactory.Context context) {

@@ -1,9 +1,7 @@
 package io.github.xrickastley.sevenelements.entity;
 
 import java.util.Comparator;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.Queue;
 import java.util.function.Predicate;
 
 import org.jetbrains.annotations.ApiStatus;
@@ -40,7 +38,8 @@ import net.minecraft.world.World;
 public final class LunarThundercloudEntity extends SevenElementsEntity {
 	private static final int MAX_DURATION = 120;
 	public static final int MAX_SUBRADIUS = 12;
-	private static final int MAX_FOR_RADIUS = 32;
+	private static final int MAX_RADIUS = 32;
+	private static final int MAX_FOR_RADIUS = 1;
 	private static final int DISTANCE_FROM_GROUND = 5;
 	private static final double LENIENCY_MULTIPLIER = 0.2;
 	private static final double MAX_SPEED = 0.5;
@@ -57,7 +56,7 @@ public final class LunarThundercloudEntity extends SevenElementsEntity {
 
 	@ApiStatus.Internal
 	public static final LunarThundercloudEntity createOrMove(ServerWorld world, LivingEntity target) {
-		final List<LunarThundercloudEntity> thunderclouds = world.getNonSpectatingEntities(LunarThundercloudEntity.class, Box.of(target.getLerpedPos(1f), MAX_FOR_RADIUS * 2, MAX_FOR_RADIUS * 2, MAX_FOR_RADIUS * 2));
+		final List<LunarThundercloudEntity> thunderclouds = world.getNonSpectatingEntities(LunarThundercloudEntity.class, Box.of(target.getLerpedPos(1f), MAX_RADIUS * 2, MAX_RADIUS * 2, MAX_RADIUS * 2));
 		final boolean forceRespawn = thunderclouds
 			.stream()
 			.allMatch(t -> t.distanceTo(target) > MAX_SUBRADIUS);
@@ -131,7 +130,7 @@ public final class LunarThundercloudEntity extends SevenElementsEntity {
 	public void tick() {
 		super.tick();
 
-		this.killOldThunderclouds();
+		this.killOldEntities(LunarThundercloudEntity.MAX_RADIUS, LunarThundercloudEntity.MAX_FOR_RADIUS);
 		this.duration++;
 
 		if (this.getWorld().isClient) {
@@ -181,29 +180,13 @@ public final class LunarThundercloudEntity extends SevenElementsEntity {
 			this.trigger();
 	}
 
-	private void killOldThunderclouds() {
-		if (!(this.getWorld() instanceof ServerWorld)) return;
-
-		final Box box = Box.of(this.getLerpedPos(1f), LunarThundercloudEntity.MAX_FOR_RADIUS, LunarThundercloudEntity.MAX_FOR_RADIUS, LunarThundercloudEntity.MAX_FOR_RADIUS);
-		final List<LunarThundercloudEntity> thunderclouds = this.getWorld().getEntitiesByClass(LunarThundercloudEntity.class, box, Predicates.alwaysTrue());
-
-		if (thunderclouds.size() <= 1) return;
-
-		thunderclouds.sort(Comparator.comparing(LunarThundercloudEntity::getAge).reversed());
-
-		final Queue<LunarThundercloudEntity> queue = new LinkedList<>(thunderclouds);
-
-		while (queue.peek() != null && queue.size() > 5)
-			queue.remove().kill();
-	}
-
 	public void reset() {
 		this.duration = 0;
 	}
 
 	@Override
 	protected double getGravity() {
-		return 0.5;
+		return 0;
 	}
 
 	private void setBaseTargetPos(Vec3d pos) {

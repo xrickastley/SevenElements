@@ -1,10 +1,5 @@
 {
 	"values": [
-		"seven-elements:dendro_core",
-		"seven-elements:electro-charged",
-		"seven-elements:overloaded",
-		"seven-elements:shatter",
-		"seven-elements:superconduct",
-		"seven-elements:swirl"
+		"#seven-elements:elemental_reaction"
 	]
 }

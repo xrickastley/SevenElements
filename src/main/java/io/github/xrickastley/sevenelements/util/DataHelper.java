@@ -15,6 +15,8 @@ import com.mojang.serialization.DynamicOps;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.util.functions.TriConsumer;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
@@ -102,6 +104,10 @@ public final class DataHelper {
 		DataHelper.putOptional(nbt, key, codec, Optional.ofNullable(value), registry);
 	}
 
+	public static <T> void putOptional(NbtCompound nbt, String key, Codec<T> codec, Optional<T> value) {
+		value.ifPresent(v -> DataHelper.put(nbt, key, codec, v, null));
+	}
+
 	public static <T> void putOptional(NbtCompound nbt, String key, Codec<T> codec, Optional<T> value, @Nullable RegistryWrapper.WrapperLookup registry) {
 		value.ifPresent(v -> DataHelper.put(nbt, key, codec, v, registry));
 	}
@@ -132,6 +138,19 @@ public final class DataHelper {
 
 		map.clear();
 		map.putAll(newMap);
+	}
+
+	public static <K, V, T> void overwrite(NbtCompound nbt, String key, Codec<T> codec, DataTracker dataTracker, TrackedData<T> trackedData) {
+		DataHelper.overwrite(nbt, key, codec, dataTracker, trackedData, null);
+	}
+
+	public static <K, V, T> void overwrite(NbtCompound nbt, String key, Codec<T> codec, DataTracker dataTracker, TrackedData<T> trackedData, @Nullable RegistryWrapper.WrapperLookup registry) {
+		if (!nbt.contains(key))
+			return;
+
+		final T newData = DataHelper.get(nbt, key, codec, registry);
+
+		dataTracker.set(trackedData, newData);
 	}
 
 	private static final class StaticRegistryInfoGetter implements RegistryOps.RegistryInfoGetter {

@@ -10,10 +10,10 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.component.ElementComponent.VerdantDew;
+import io.github.xrickastley.sevenelements.component.ElementalAttributeComponent;
+import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalAttributes;
-import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
-import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Ease;
 import io.github.xrickastley.sevenelements.util.ScreenRescaler;
 
@@ -101,8 +101,8 @@ public class VerdantDewHudElement implements HudRenderCallback, StartWorldTick {
 	}
 
 	private boolean isVerdantDewRelevantForStack(double verdantDew, ItemStack stack) {
-		return ClassInstanceUtil.compute(stack.get(SevenElementsComponents.ELEMENTAL_ATTRIBUTE_COMPONENT), c -> c.attribute() == ElementalAttributes.MOONSIGN, false)
-			&& (verdantDew > 0 || ClassInstanceUtil.compute(stack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT), c -> c.getElement() == Element.DENDRO, false));
+		return ElementalAttributeComponent.hasAttribute(stack, ElementalAttributes.MOONSIGN)
+			&& (verdantDew > 0 || ElementalInfusionComponent.hasInfusion(stack, Element.DENDRO));
 	}
 
 	private void renderStandard(DrawContext drawContext, RenderTickCounter tickCounter) {

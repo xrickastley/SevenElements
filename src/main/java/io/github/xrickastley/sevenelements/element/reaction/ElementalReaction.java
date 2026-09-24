@@ -32,6 +32,7 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.networking.ShowElementalReactionS2CPayload;
+import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.CritMultiplierContext;
@@ -137,6 +138,13 @@ public abstract class ElementalReaction {
 		return Comparator
 			.<ElementalReaction>comparingInt(reaction -> reaction.getElementPriority(triggeringElement))
 			.thenComparing(Comparator.<ElementalReaction>comparingInt(reaction -> reaction.getReactionPriority()).reversed());
+	}
+
+	public static boolean isValidTarget(Entity entity) {
+		return entity instanceof final LivingEntity livingEntity
+			&& !livingEntity.isDead() 
+			&& !livingEntity.getType().isIn(SevenElementsEntityTypeTags.IGNORED_TARGETS) 
+			&& !livingEntity.isInCreativeMode();
 	}
 
 	public boolean hasElement(Element element) {
@@ -775,13 +783,7 @@ public abstract class ElementalReaction {
 		}
 	}
 
-	protected static record ReactionElement(Element element, OptionalInt priority) {
-		ReactionElement(Element element) {
-			this(element, OptionalInt.empty());
-		}
-	}
-
-	protected static record SpecialReactionStrengthContext(float strength, boolean isCrit) implements Comparable<SpecialReactionStrengthContext> {
+	public static record SpecialReactionStrengthContext(float strength, boolean isCrit) implements Comparable<SpecialReactionStrengthContext> {
 		SpecialReactionStrengthContext(double strength, boolean isCrit) {
 			this((float) strength, isCrit);
 		}
@@ -793,6 +795,12 @@ public abstract class ElementalReaction {
 		@Override
 		public int compareTo(SpecialReactionStrengthContext o) {
 			return Float.compare(this.strength, o.strength);
+		}
+	}
+
+	protected static record ReactionElement(Element element, OptionalInt priority) {
+		ReactionElement(Element element) {
+			this(element, OptionalInt.empty());
 		}
 	}
 

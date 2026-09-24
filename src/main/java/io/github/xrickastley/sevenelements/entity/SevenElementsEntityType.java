@@ -28,13 +28,26 @@ public class SevenElementsEntityType {
 	public static final EntityType<LunarThundercloudEntity> LUNAR_THUNDERCLOUD = EntityType.Builder
 		.<LunarThundercloudEntity>create(LunarThundercloudEntity::new, SpawnGroup.MISC)
 		.maxTrackingRange(4)
-		.trackingTickInterval(1)
+		.build();
+
+	public static final EntityType<MoondriftFormationEntity> MOONDRIFT_FORMATION = EntityType.Builder
+		.<MoondriftFormationEntity>create(MoondriftFormationEntity::new, SpawnGroup.MISC)
+		.maxTrackingRange(4)
+		.build();
+
+	public static final EntityType<MoondriftRockEntity> MOONDRIFT_ROCK = EntityType.Builder
+		.<MoondriftRockEntity>create(MoondriftRockEntity::new, SpawnGroup.MISC)
+		.dimensions(0.5F, 0.5F)
+		.eyeHeight(0.13F)
+		.maxTrackingRange(4)
 		.build();
 
 	public static void register() {
 		register("dendro_core", SevenElementsEntityType.DENDRO_CORE, DendroCoreEntity::createDendroCoreAttributes);
 		register("crystallize_shard", SevenElementsEntityType.CRYSTALLIZE_SHARD);
 		register("lunar_thundercloud", SevenElementsEntityType.LUNAR_THUNDERCLOUD);
+		register("moondrift_formation", SevenElementsEntityType.MOONDRIFT_FORMATION);
+		register("moondrift_rock", SevenElementsEntityType.MOONDRIFT_ROCK);
 	}
 
 	private static <T extends LivingEntity> void register(String id, EntityType<T> entityType, Supplier<DefaultAttributeContainer.Builder> builderSupplier) {

@@ -65,6 +65,11 @@ public record ElementalAttunementComponent(Element element) implements Attribute
 		return stack.contains(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT);
 	}
 
+	public static boolean hasAttunement(ItemStack stack, Element element) {
+		return ElementalAttunementComponent.hasAttunement(stack)
+			&& stack.get(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT).element == element;
+	}
+
 	public static boolean isValidForAttunement(Element element) {
 		return element != Element.PHYSICAL
 			&& SevenElementsAttributes.hasElementalAttribute(element);

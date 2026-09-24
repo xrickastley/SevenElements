@@ -12,6 +12,7 @@ import io.github.xrickastley.sevenelements.command.ElementArgumentType;
 import io.github.xrickastley.sevenelements.command.ElementCommand;
 import io.github.xrickastley.sevenelements.command.InternalCooldownTagType;
 import io.github.xrickastley.sevenelements.element.InternalCooldownType;
+import io.github.xrickastley.sevenelements.events.TickEvents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsFactories;
 import io.github.xrickastley.sevenelements.registry.SevenElementsPayloadsS2C;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistryKeys;
@@ -22,6 +23,7 @@ import io.github.xrickastley.sevenelements.registry.dynamic.DynamicRegistryLoadE
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.serialize.ConstantArgumentSerializer;
 import net.minecraft.registry.Registry;
@@ -71,6 +73,9 @@ public class SevenElements implements ModInitializer {
 			InternalCooldownTagType.class,
 			ConstantArgumentSerializer.of(InternalCooldownTagType::new)
 		);
+
+		ServerTickEvents.START_WORLD_TICK.register(TickEvents.START_WORLD_TICK.invoker()::onStartTick);
+		ServerTickEvents.END_WORLD_TICK.register(TickEvents.END_WORLD_TICK.invoker()::onEndTick);
 	}
 
 	public static double getServerTickDelta(World world) {

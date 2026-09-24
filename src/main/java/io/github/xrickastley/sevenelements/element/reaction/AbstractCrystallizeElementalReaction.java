@@ -19,8 +19,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
@@ -52,31 +50,11 @@ public abstract sealed class AbstractCrystallizeElementalReaction
 
 		if (!(world instanceof final ServerWorld serverWorld)) return;
 
-		final Vec3d spawnPos = this.clampToGround(entity.getWorld(), this.toAbsolutePos(entity, new Vec3d(0, 0, 1)));
+		final Vec3d spawnPos = this.clampToGround(entity.getWorld(), MathHelper2.absoluteFromLooking(entity, new Vec3d(0, 0, 1)));
 		final CrystallizeShardEntity crystallizeShard = new CrystallizeShardEntity(SevenElementsEntityType.CRYSTALLIZE_SHARD, serverWorld, this.shieldElement, this.getReactionStrength(origin, entity.getWorld()), origin);
 
 		crystallizeShard.setPosition(spawnPos);
 		serverWorld.spawnNewEntityAndPassengers(crystallizeShard);
-	}
-
-	// Taken from LookingPosArgument#toAbsolutePos
-	private Vec3d toAbsolutePos(final LivingEntity entity, final Vec3d lookingPos) {
-		final Vec2f vec2f = entity.getRotationClient();
-		final Vec3d vec3d = entity.getPos();
-
-		float f = MathHelper.cos((vec2f.y + 90.0F) * 0.017453292F);
-		float g = MathHelper.sin((vec2f.y + 90.0F) * 0.017453292F);
-		float h = MathHelper.cos(-vec2f.x * 0.017453292F);
-		float i = MathHelper.sin(-vec2f.x * 0.017453292F);
-		float j = MathHelper.cos((-vec2f.x + 90.0F) * 0.017453292F);
-		float k = MathHelper.sin((-vec2f.x + 90.0F) * 0.017453292F);
-		Vec3d vec3d2 = new Vec3d(f * h, i, g * h);
-		Vec3d vec3d3 = new Vec3d(f * j, k, g * j);
-		Vec3d vec3d4 = vec3d2.crossProduct(vec3d3).multiply(-1.0);
-		double d = vec3d2.x * lookingPos.z + vec3d3.x * lookingPos.y + vec3d4.x * lookingPos.x;
-		double e = vec3d2.y * lookingPos.z + vec3d3.y * lookingPos.y + vec3d4.y * lookingPos.x;
-		double l = vec3d2.z * lookingPos.z + vec3d3.z * lookingPos.y + vec3d4.z * lookingPos.x;
-		return new Vec3d(vec3d.x + d, vec3d.y + e, vec3d.z + l);
 	}
 
 	private Vec3d clampToGround(World world, Vec3d pos) {

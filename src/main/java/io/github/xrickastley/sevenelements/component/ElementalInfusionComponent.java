@@ -122,6 +122,11 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 		);
 	}
 
+	public static boolean hasInfusion(ItemStack stack, Element element) {
+		return ElementalInfusionComponent.hasInfusion(stack)
+			&& stack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT).elementalInfusion.getElement() == element;
+	}
+
 	public static ElementalInfusionComponent ofNone() {
 		return new ElementalInfusionComponent(null, null);
 	}

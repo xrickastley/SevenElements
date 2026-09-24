@@ -64,6 +64,8 @@ public class ElementalReactions {
 	public static final ElementalReaction LUNAR_DENDRO_BLOOM = new LunarDendroBloomElementalReaction();
 	public static final ElementalReaction LUNAR_HYDRO_BLOOM = new LunarHydroBloomElementalReaction();
 	public static final ElementalReaction LUNAR_QUICKEN_BLOOM = new LunarQuickenBloomElementalReaction();
+	// Creates Moondrifts at the source, and on the third trigger, resonates and initiates Moondrift Harmony
+	public static final ElementalReaction LUNAR_CRYSTALLIZE = new LunarHydroCrystallizeElementalReaction();
 
 	public static void register() {
 		register(ElementalReactions.CRYO_MELT);
@@ -103,6 +105,7 @@ public class ElementalReactions {
 		register(ElementalReactions.LUNAR_DENDRO_BLOOM);
 		register(ElementalReactions.LUNAR_HYDRO_BLOOM);
 		register(ElementalReactions.LUNAR_QUICKEN_BLOOM);
+		register(ElementalReactions.LUNAR_CRYSTALLIZE);
 	}
 
 	private static void register(ElementalReaction reaction) {

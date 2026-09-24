@@ -23,11 +23,11 @@ import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
 import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
-import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.DataHelper;
 import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
 import io.netty.buffer.ByteBuf;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -101,7 +101,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		return DendroCoreEntity.MAX_DURATION;
 	}
 
-	public DendroCoreEntity setOwner(LivingEntity owner) {
+	public DendroCoreEntity setOwner(@Nullable LivingEntity owner) {
 		this.owners = new LinkedHashSet<>();
 
 		if (owner != null) this.owners.add(owner.getUuid());
@@ -109,7 +109,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		return this;
 	}
 
-	public DendroCoreEntity addOwner(LivingEntity owner) {
+	public DendroCoreEntity addOwner(@Nullable LivingEntity owner) {
 		if (owner != null) this.owners.add(owner.getUuid());
 
 		return this;
@@ -126,7 +126,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		final @Nullable LivingEntity target = ElementalReaction
 			.getEntitiesInAoE(this, DendroCoreEntity.SPRAWLING_SHOT_RADIUS)
 			.stream()
-			.filter(e -> !(this.owners.contains(e.getUuid()) || e.isDead() || e.getType().isIn(SevenElementsEntityTypeTags.IGNORED_TARGETS) || e.isInCreativeMode()))
+			.filter(e -> !this.owners.contains(e.getUuid()) && ElementalReaction.isValidTarget(e))
 			.min(Comparator.comparing(e -> e.squaredDistanceTo(this)))
 			.orElse(null);
 
@@ -181,7 +181,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	public void readCustomDataFromNbt(NbtCompound nbt) {
 		super.readCustomDataFromNbt(nbt);
 
-		this.setDendroCoreType(DataHelper.getOptional(nbt, "Type", Type.CODEC).orElse(this.getDendroCoreType()));
+		DataHelper.overwrite(nbt, "Type", Type.CODEC, this.getDataTracker(), DendroCoreEntity.TYPE);
 		this.direct = nbt.getBoolean("Direct");
 		this.target = DataHelper.getOptional(nbt, NbtCompound::getUuid, "Target");
 		this.owners = DataHelper.getOptional(nbt, "Owners", Uuids.LINKED_SET_CODEC).orElse(this.owners);
@@ -244,8 +244,8 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		if (!(this.getWorld() instanceof final ServerWorld world))
 			return false;
 
-		if (source.getAttacker() != null && source.isDirect() && !this.isMoonfruit()) {
-			final boolean consumeVerdantDew = ElementComponent.KEY.get(source.getAttacker()).getVerdantDew().consume();
+		if (source.getAttacker() instanceof final LivingEntity attacker && source.isDirect() && !this.isMoonfruit()) {
+			final boolean consumeVerdantDew = ElementComponent.KEY.get(attacker).getVerdantDew().consume();
 		
 			this.getDataTracker().set(DendroCoreEntity.IS_MOONFRUIT, consumeVerdantDew);
 
@@ -255,6 +255,8 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 				for (int i = 0; i < 25; i++)
 					world.spawnParticles(SevenElementsParticleTypes.MOONFRUIT_INFUSION, this.getX(), this.getBodyY(0.5), this.getZ(), 0, this.getId(), 0f, 0f, 1f);
 			}
+
+			this.addOwner(attacker);
 		}
 
 		source = ElementComponent.applyElementalInfusions(source);

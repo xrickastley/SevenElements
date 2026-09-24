@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import io.github.xrickastley.sevenelements.entity.SevenElementsEntityType;
+import io.github.xrickastley.sevenelements.events.TickEvents;
 import io.github.xrickastley.sevenelements.gui.hud.VerdantDewHudElement;
 import io.github.xrickastley.sevenelements.gui.screen.ingame.ElementalInfusionScreen;
 import io.github.xrickastley.sevenelements.networking.SevenElementsPacketsS2C;
@@ -12,12 +13,16 @@ import io.github.xrickastley.sevenelements.particle.SevenElementsClientParticleF
 import io.github.xrickastley.sevenelements.renderer.WorldTextRenderer;
 import io.github.xrickastley.sevenelements.renderer.entity.CrystallizeShardEntityRenderer;
 import io.github.xrickastley.sevenelements.renderer.entity.DendroCoreEntityRenderer;
+import io.github.xrickastley.sevenelements.renderer.entity.MoondriftFormationEntityRenderer;
+import io.github.xrickastley.sevenelements.renderer.entity.MoondriftRockEntityRenderer;
 import io.github.xrickastley.sevenelements.renderer.entity.model.CrystallizeShardEntityModel;
 import io.github.xrickastley.sevenelements.renderer.entity.model.DendroCoreEntityModel;
+import io.github.xrickastley.sevenelements.renderer.entity.model.SingleMoondriftFormationEntityModel;
 import io.github.xrickastley.sevenelements.renderer.genshin.SpecialEffectsRenderer;
 import io.github.xrickastley.sevenelements.screen.SevenElementsScreenHandlers;
 import io.github.xrickastley.sevenelements.util.ClientConfig;
 import io.github.xrickastley.sevenelements.util.Util;
+
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
@@ -54,11 +59,18 @@ public class SevenElementsClient implements ClientModInitializer {
 		WorldRenderEvents.END.register(SevenElementsClient.WORLD_TEXT_RENDERER::render);
 		ClientTickEvents.START_WORLD_TICK.register(SevenElementsClient.WORLD_TEXT_RENDERER::tick);
 
+		ClientTickEvents.START_WORLD_TICK.register(TickEvents.START_WORLD_TICK.invoker()::onStartTick);
+		ClientTickEvents.END_WORLD_TICK.register(TickEvents.END_WORLD_TICK.invoker()::onEndTick);
+
 		EntityRendererRegistry.register(SevenElementsEntityType.DENDRO_CORE, DendroCoreEntityRenderer::new);
 		EntityRendererRegistry.register(SevenElementsEntityType.CRYSTALLIZE_SHARD, CrystallizeShardEntityRenderer::new);
 		EntityRendererRegistry.register(SevenElementsEntityType.LUNAR_THUNDERCLOUD, EmptyEntityRenderer::new);
+		EntityRendererRegistry.register(SevenElementsEntityType.MOONDRIFT_FORMATION, MoondriftFormationEntityRenderer::new);
+		EntityRendererRegistry.register(SevenElementsEntityType.MOONDRIFT_ROCK, MoondriftRockEntityRenderer::new);
+		
 		EntityModelLayerRegistry.registerModelLayer(DendroCoreEntityModel.MODEL_LAYER, DendroCoreEntityModel::getTexturedModelData);
 		EntityModelLayerRegistry.registerModelLayer(CrystallizeShardEntityModel.MODEL_LAYER, CrystallizeShardEntityModel::getTexturedModelData);
+		EntityModelLayerRegistry.registerModelLayer(SingleMoondriftFormationEntityModel.MODEL_LAYER, SingleMoondriftFormationEntityModel::getTexturedModelData);
 
 		SevenElementsPacketsS2C.register();
 		SevenElementsClientParticleFactory.register();
@@ -71,9 +83,11 @@ public class SevenElementsClient implements ClientModInitializer {
 			HudRenderCallback.EVENT::register,
 			ClientTickEvents.START_WORLD_TICK::register
 		);
+
+		this.overrideSidedImpl();
 	}
 
-	public void overrideSidedImpl() {
+	private void overrideSidedImpl() {
 		SevenElementsSidedImpl.WRAP_LINES = (text, width) -> {
 			final TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
 
