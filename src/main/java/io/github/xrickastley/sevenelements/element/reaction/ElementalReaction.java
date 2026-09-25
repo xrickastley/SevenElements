@@ -25,8 +25,8 @@ import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalAttribute;
-import io.github.xrickastley.sevenelements.element.reaction.base.AdditiveElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.base.AmplifyingElementalReaction;
+import io.github.xrickastley.sevenelements.element.reaction.base.ModifiesReactionStrength;
 import io.github.xrickastley.sevenelements.events.ReactionTriggerContext;
 import io.github.xrickastley.sevenelements.events.ReactionTriggered;
 import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
@@ -201,9 +201,11 @@ public abstract class ElementalReaction {
 		return this.getReactionStrength(world, null);
 	}
 
-	@Sealed({ AdditiveElementalReaction.class, AmplifyingElementalReaction.class })
-	public float getReactionStrength(World world, @Nullable Entity origin) {
-		return (float) (this.getReactionCoefficient(world, origin) * ElementalReaction.getLevelMultiplier(world)
+	@Sealed({ AmplifyingElementalReaction.class })
+	public final float getReactionStrength(World world, @Nullable Entity origin) {
+		return this instanceof final ModifiesReactionStrength reaction
+			? reaction.getCustomReactionStrength(world, origin)
+			: (float) (this.getReactionCoefficient(world, origin) * ElementalReaction.getLevelMultiplier(world)
 			* this.getBonusReactionMultiplier(origin));
 	}
 

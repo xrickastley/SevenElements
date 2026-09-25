@@ -21,11 +21,6 @@ public non-sealed abstract class AdditiveElementalReaction
 	}
 
 	@Override
-	public final float getReactionStrength(World world, @Nullable Entity origin) {
-		return super.getReactionStrength(world, origin);
-	}
-
-	@Override
 	public final float modifyDamage(float damage, World world, @Nullable Entity origin) {
 		return damage + this.getReactionStrength(world, origin);
 	}

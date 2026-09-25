@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 
 public non-sealed abstract class AmplifyingElementalReaction
 	extends ElementalReaction
-	implements DamageModifyingReaction
+	implements DamageModifyingReaction, ModifiesReactionStrength
 {
 	protected AmplifyingElementalReaction(Settings settings) {
 		super(
@@ -21,7 +21,7 @@ public non-sealed abstract class AmplifyingElementalReaction
 	}
 
 	@Override
-	public final float getReactionStrength(World world, @Nullable Entity origin) {
+	public final float getCustomReactionStrength(World world, @Nullable Entity origin) {
 		return (float) (this.getReactionCoefficient(world, origin) * this.getBonusReactionMultiplier(origin));
 	}
 
