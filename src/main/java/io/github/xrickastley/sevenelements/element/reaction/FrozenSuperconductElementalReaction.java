@@ -8,7 +8,7 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 public final class FrozenSuperconductElementalReaction extends AbstractSuperconductElementalReaction {
 	FrozenSuperconductElementalReaction() {
 		super(
-			new Settings("Superconduct", SevenElements.identifier("superconduct_frozen"), TextHelper.reaction("reaction.seven-elements.superconduct", Colors.SUPERCONDUCT))
+			new Settings(SevenElements.identifier("superconduct/frozen"), TextHelper.reaction("reaction.seven-elements.superconduct", Colors.SUPERCONDUCT))
 				.reactionConsumption(1.0)
 				.auraElement(Element.FREEZE, 2)
 				.triggeringElement(Element.ELECTRO, 7)

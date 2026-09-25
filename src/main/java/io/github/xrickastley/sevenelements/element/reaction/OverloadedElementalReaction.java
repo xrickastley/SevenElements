@@ -25,7 +25,7 @@ import net.minecraft.world.explosion.ExplosionBehavior;
 public class OverloadedElementalReaction extends ElementalReaction {
 	OverloadedElementalReaction() {
 		super(
-			new Settings("Overloaded", SevenElements.identifier("overloaded"), TextHelper.reaction("reaction.seven-elements.overloaded", Colors.OVERLOADED))
+			new Settings(SevenElements.identifier("overloaded"), TextHelper.reaction("reaction.seven-elements.overloaded", Colors.OVERLOADED))
 				.reactionConsumption(1.0)
 				.reactionCoefficient(2.75)
 				.auraElement(Element.PYRO, 2)

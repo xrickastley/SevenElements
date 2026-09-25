@@ -8,7 +8,7 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 public final class ElectroSwirlElementalReaction extends AbstractSwirlElementalReaction {
 	ElectroSwirlElementalReaction() {
 		super(
-			new Settings("Swirl", SevenElements.identifier("swirl_electro"), TextHelper.reaction("reaction.seven-elements.swirl", Colors.ANEMO))
+			new Settings(SevenElements.identifier("swirl/electro"), TextHelper.reaction("reaction.seven-elements.swirl", Colors.ANEMO))
 				.reactionConsumption(0.5)
 				.auraElement(Element.ELECTRO, 4)
 				.triggeringElement(Element.ANEMO, 1)

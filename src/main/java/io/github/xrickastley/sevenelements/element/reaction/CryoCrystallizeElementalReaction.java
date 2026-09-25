@@ -8,7 +8,7 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 public final class CryoCrystallizeElementalReaction extends AbstractCrystallizeElementalReaction {
 	CryoCrystallizeElementalReaction() {
 		super(
-			new Settings("Crystallize", SevenElements.identifier("crystallize_cryo"), TextHelper.reaction("reaction.seven-elements.crystallize", Colors.CRYSTALLIZE))
+			new Settings(SevenElements.identifier("crystallize/cryo"), TextHelper.reaction("reaction.seven-elements.crystallize", Colors.CRYSTALLIZE))
 				.reactionConsumption(0.5)
 				.auraElement(Element.CRYO)
 				.triggeringElement(Element.GEO, 5)

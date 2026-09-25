@@ -15,7 +15,7 @@ import net.minecraft.server.world.ServerWorld;
 public class LunarHydroCrystallizeElementalReaction extends ElementalReaction {
 	LunarHydroCrystallizeElementalReaction() {
 		super(
-			new Settings("Lunar-Crystallize", SevenElements.identifier("lunar-crystallize_hydro"), TextHelper.specialReaction("reaction.seven-elements.lunar-crystallize", Colors.LUNAR_CRYSTALLIZE))
+			new Settings(SevenElements.identifier("lunar-crystallize/hydro"), TextHelper.specialReaction("reaction.seven-elements.lunar-crystallize", Colors.LUNAR_CRYSTALLIZE))
 				.type(Type.SPECIAL)
 				.reactionConsumption(0.5)
 				.reactionCoefficient(1.5)

@@ -8,11 +8,11 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 public final class HydroBloomElementalReaction extends AbstractBloomElementalReaction {
 	HydroBloomElementalReaction() {
 		super(
-			new Settings("Bloom", SevenElements.identifier("bloom_hydro"), TextHelper.reaction("reaction.seven-elements.bloom", Colors.QUICKEN))
+			new Settings(SevenElements.identifier("bloom/hydro"), TextHelper.reaction("reaction.seven-elements.bloom", Colors.QUICKEN))
 				.reactionConsumption(0.5)
 				.auraElement(Element.DENDRO)
 				.triggeringElement(Element.HYDRO, 4)
-				.preventsReactionsAfter(SevenElements.identifier("spread"), SevenElements.identifier("bloom_quicken"))
+				.preventsReactionsAfter(SevenElements.identifier("spread"), SevenElements.identifier("bloom/quicken"))
 		);
 	}
 }

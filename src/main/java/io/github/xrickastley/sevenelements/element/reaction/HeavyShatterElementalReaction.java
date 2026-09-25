@@ -13,7 +13,7 @@ import net.minecraft.registry.Registries;
 public final class HeavyShatterElementalReaction extends AbstractShatterElementalReaction {
 	HeavyShatterElementalReaction() {
 		super(
-			new Settings("Shatter", SevenElements.identifier("shatter_heavy"), TextHelper.reaction("reaction.seven-elements.shatter", Colors.SHATTER))
+			new Settings(SevenElements.identifier("shatter/heavy"), TextHelper.reaction("reaction.seven-elements.shatter", Colors.SHATTER))
 				.reactionConsumption(0)
 				.auraElement(Element.FREEZE)
 				.triggeringElement(Element.PHYSICAL, 0)

@@ -15,12 +15,12 @@ import net.minecraft.entity.LivingEntity;
 public final class FrozenElementalReaction extends ElementalReaction {
 	FrozenElementalReaction() {
 		super(
-			new Settings("Frozen", SevenElements.identifier("frozen"), TextHelper.reaction("reaction.seven-elements.frozen", Colors.FREEZE))
+			new Settings(SevenElements.identifier("frozen"), TextHelper.reaction("reaction.seven-elements.frozen", Colors.FREEZE))
 				.reactionConsumption(1)
 				.auraElement(Element.CRYO, 4)
 				.triggeringElement(Element.HYDRO, 3)
 				.reversible()
-				.preventsReactionsAfter(SevenElements.identifier("shatter_geo"), SevenElements.identifier("shatter_heavy"))
+				.preventsReactionsAfter(SevenElements.identifier("shatter/geo"), SevenElements.identifier("shatter/heavy"))
 		);
 	}
 

@@ -8,7 +8,7 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 public final class PyroCrystallizeElementalReaction extends AbstractCrystallizeElementalReaction {
 	PyroCrystallizeElementalReaction() {
 		super(
-			new Settings("Crystallize", SevenElements.identifier("crystallize_pyro"), TextHelper.reaction("reaction.seven-elements.crystallize", Colors.CRYSTALLIZE))
+			new Settings(SevenElements.identifier("crystallize/pyro"), TextHelper.reaction("reaction.seven-elements.crystallize", Colors.CRYSTALLIZE))
 				.reactionConsumption(0.5)
 				.auraElement(Element.PYRO)
 				.triggeringElement(Element.GEO, 3)

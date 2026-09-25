@@ -9,7 +9,7 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 public final class AggravateElementalReaction extends AdditiveElementalReaction {
 	AggravateElementalReaction() {
 		super(
-			new Settings("Aggravate", SevenElements.identifier("aggravate"), TextHelper.reaction("reaction.seven-elements.aggravate", Colors.ELECTRO))
+			new Settings(SevenElements.identifier("aggravate"), TextHelper.reaction("reaction.seven-elements.aggravate", Colors.ELECTRO))
 				.reactionConsumption(0)
 				.reactionCoefficient(1.15)
 				.auraElement(Element.QUICKEN)

@@ -13,7 +13,7 @@ import net.minecraft.entity.LivingEntity;
 public final class HyperbloomElementalReaction extends AbstractDendroCoreElementalReaction {
 	HyperbloomElementalReaction() {
 		super(
-			new Settings("Hyperbloom", SevenElements.identifier("hyperbloom"), TextHelper.reaction("reaction.seven-elements.hyperbloom", Colors.ELECTRO))
+			new Settings(SevenElements.identifier("hyperbloom"), TextHelper.reaction("reaction.seven-elements.hyperbloom", Colors.ELECTRO))
 				.reactionCoefficient(3.0)
 				.triggeringElement(Element.ELECTRO)
 		);

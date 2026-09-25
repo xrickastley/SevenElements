@@ -8,7 +8,7 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 public final class QuickenBloomElementalReaction extends AbstractBloomElementalReaction {
 	QuickenBloomElementalReaction() {
 		super(
-			new Settings("Bloom", SevenElements.identifier("bloom_quicken"), TextHelper.reaction("reaction.seven-elements.bloom", Colors.QUICKEN))
+			new Settings( SevenElements.identifier("bloom/quicken"), TextHelper.reaction("reaction.seven-elements.bloom", Colors.QUICKEN))
 				.reactionConsumption(2.0)
 				.auraElement(Element.QUICKEN)
 				.triggeringElement(Element.HYDRO, 4)

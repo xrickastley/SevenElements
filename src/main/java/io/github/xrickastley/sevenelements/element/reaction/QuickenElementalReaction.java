@@ -14,7 +14,7 @@ import net.minecraft.entity.LivingEntity;
 public final class QuickenElementalReaction extends ElementalReaction {
 	QuickenElementalReaction() {
 		super(
-			new Settings("Quicken", SevenElements.identifier("quicken"), TextHelper.reaction("reaction.seven-elements.quicken", Colors.QUICKEN))
+			new Settings(SevenElements.identifier("quicken"), TextHelper.reaction("reaction.seven-elements.quicken", Colors.QUICKEN))
 				.reactionConsumption(1.0)
 				.auraElement(Element.DENDRO, 2)
 				.triggeringElement(Element.ELECTRO, 8)

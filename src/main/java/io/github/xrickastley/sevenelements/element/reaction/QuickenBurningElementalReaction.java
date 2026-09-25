@@ -8,7 +8,7 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 public final class QuickenBurningElementalReaction extends AbstractBurningElementalReaction {
 	QuickenBurningElementalReaction() {
 		super(
-			new Settings("Burning", SevenElements.identifier("burning_quicken"), TextHelper.reaction("reaction.seven-elements.burning", Colors.PYRO))
+			new Settings(SevenElements.identifier("burning/quicken"), TextHelper.reaction("reaction.seven-elements.burning", Colors.PYRO))
 				.reactionConsumption(0) // Coefficient: 0 since Burning is "special", removes itself when Dendro is gone/by natural causes.
 				.auraElement(Element.QUICKEN)
 				.triggeringElement(Element.PYRO, 6)

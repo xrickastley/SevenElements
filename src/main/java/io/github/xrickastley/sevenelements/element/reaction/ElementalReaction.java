@@ -59,7 +59,6 @@ import net.minecraft.world.World;
 public abstract class ElementalReaction {
 	private final RegistryEntry.Reference<ElementalReaction> registryEntry = SevenElementsRegistries.ELEMENTAL_REACTION.createEntry(this);
 
-	protected final String name;
 	protected final Identifier id;
 	protected final @Nullable Text text;
 	protected final Type type;
@@ -81,7 +80,6 @@ public abstract class ElementalReaction {
 		if (settings.triggeringElement == null || settings.triggeringElement.element == null)
 			throw new IllegalArgumentException("A triggering element must be specified for an elemental reaction!");
 
-		this.name = settings.name;
 		this.id = settings.id;
 		this.text = settings.text;
 
@@ -435,7 +433,6 @@ public abstract class ElementalReaction {
 	}
 
 	public static final class Settings {
-		private final String name;
 		private final Identifier id;
 		private final @Nullable Text text;
 		private Type type = Type.TRANSFORMATIVE;
@@ -453,8 +450,15 @@ public abstract class ElementalReaction {
 		private List<Element> reactionDisplayOrder = new ArrayList<>();
 		private BiPredicate<ElementalApplication, ElementalApplication> condition = (a, b) -> true;
 
+		/**
+		 * @deprecated `name` has been removed. Use the new constructor.
+		 */
+		@Deprecated(forRemoval = true)
 		public Settings(String name, Identifier id, @Nullable Text text) {
-			this.name = name;
+			this(id, text);
+		}
+
+		public Settings(Identifier id, @Nullable Text text) {
 			this.id = id;
 			this.text = text;
 		}

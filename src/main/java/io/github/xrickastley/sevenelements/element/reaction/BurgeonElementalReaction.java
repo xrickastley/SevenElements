@@ -13,7 +13,7 @@ import net.minecraft.entity.LivingEntity;
 public final class BurgeonElementalReaction extends AbstractDendroCoreElementalReaction {
 	BurgeonElementalReaction() {
 		super(
-			new Settings("Burgeon", SevenElements.identifier("burgeon"), TextHelper.reaction("reaction.seven-elements.burgeon", Colors.PYRO))
+			new Settings(SevenElements.identifier("burgeon"), TextHelper.reaction("reaction.seven-elements.burgeon", Colors.PYRO))
 				.reactionCoefficient(3.0)
 				.triggeringElement(Element.PYRO)
 		);

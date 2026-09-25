@@ -12,12 +12,12 @@ public abstract sealed class AbstractPyroMeltElementalReaction
 {
 	AbstractPyroMeltElementalReaction(String name, String idPath, Element auraElement) {
 		super(
-			new Settings(name, SevenElements.identifier(idPath), TextHelper.reaction("reaction.seven-elements.melt", Colors.PYRO_AMPLIFY))
+			new Settings(SevenElements.identifier(idPath), TextHelper.reaction("reaction.seven-elements.melt", Colors.PYRO_AMPLIFY))
 				.reactionConsumption(2.0)
 				.reactionCoefficient(2.0)
 				.auraElement(auraElement)
 				.triggeringElement(Element.PYRO, 5)
-				.preventsReactionsAfter(SevenElements.identifier("vaporize_pyro"), SevenElements.identifier("melt_pyro-frozen"))
+				.preventsReactionsAfter(SevenElements.identifier("vaporize/pyro"), SevenElements.identifier("melt/pyro/frozen"))
 		);
 	}
 }

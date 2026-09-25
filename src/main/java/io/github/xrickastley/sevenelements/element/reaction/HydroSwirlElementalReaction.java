@@ -8,7 +8,7 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 public final class HydroSwirlElementalReaction extends AbstractSwirlElementalReaction {
 	HydroSwirlElementalReaction() {
 		super(
-			new Settings("Swirl", SevenElements.identifier("swirl_hydro"), TextHelper.reaction("reaction.seven-elements.swirl", Colors.ANEMO))
+			new Settings(SevenElements.identifier("swirl/hydro"), TextHelper.reaction("reaction.seven-elements.swirl", Colors.ANEMO))
 				.reactionConsumption(0.5)
 				.auraElement(Element.HYDRO, 2)
 				.triggeringElement(Element.ANEMO, 3)

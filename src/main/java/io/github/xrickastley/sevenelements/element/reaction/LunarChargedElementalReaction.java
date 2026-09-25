@@ -33,7 +33,7 @@ import net.minecraft.util.Pair;
 public final class LunarChargedElementalReaction extends TickingElementalReaction {
 	LunarChargedElementalReaction() {
 		super(
-			new Settings("Lunar-Charged", SevenElements.identifier("lunar-charged"), TextHelper.specialReaction("reaction.seven-elements.lunar-charged", Colors.LUNAR_CHARGED))
+			new Settings(SevenElements.identifier("lunar-charged"), TextHelper.specialReaction("reaction.seven-elements.lunar-charged", Colors.LUNAR_CHARGED))
 				.type(Type.SPECIAL)
 				.reactionConsumption(0)
 				.reactionCoefficient(3.0)

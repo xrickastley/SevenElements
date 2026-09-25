@@ -9,7 +9,7 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 public final class SpreadElementalReaction extends AdditiveElementalReaction {
 	SpreadElementalReaction() {
 		super(
-			new Settings("Spread", SevenElements.identifier("spread"), TextHelper.reaction("reaction.seven-elements.spread", Colors.QUICKEN))
+			new Settings(SevenElements.identifier("spread"), TextHelper.reaction("reaction.seven-elements.spread", Colors.QUICKEN))
 				.reactionConsumption(0)
 				.reactionCoefficient(1.25)
 				.auraElement(Element.QUICKEN)

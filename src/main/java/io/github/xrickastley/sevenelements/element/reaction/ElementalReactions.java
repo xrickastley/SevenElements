@@ -7,14 +7,14 @@ import net.minecraft.registry.Registry;
 public class ElementalReactions {
 	// Also known as Reverse Melt, amplifies Cryo DMG by 1.5x
 	public static final ElementalReaction CRYO_MELT = new CryoMeltElementalReaction();
-	// Also known as Forward Vaporize, amplifies Hydro DMG by 2x
-	public static final ElementalReaction HYDRO_VAPORIZE = new HydroVaporizeElementalReaction();
 	// Also known as Forward Melt, with the Cryo aura. Amplifies Pyro DMG by 2x
 	public static final ElementalReaction PYRO_CRYO_MELT = new PyroCryoMeltElementalReaction();
 	// Also known as Forward Melt, with the Frozen aura. Amplifies Pyro DMG by 2x
 	public static final ElementalReaction PYRO_FROZEN_MELT = new PyroFrozenMeltElementalReaction();
 	// Also known as Reverse Vaporize, amplifies Pyro DMG by 1.5x
 	public static final ElementalReaction PYRO_VAPORIZE = new PyroVaporizeElementalReaction();
+	// Also known as Forward Vaporize, amplifies Hydro DMG by 2x
+	public static final ElementalReaction HYDRO_VAPORIZE = new HydroVaporizeElementalReaction();
 	// Keeps the entity in place, preventing movement, attacks and actions.
 	public static final ElementalReaction FROZEN = new FrozenElementalReaction();
 	// Deals DoT Electro DMG to the target and nearby entities.

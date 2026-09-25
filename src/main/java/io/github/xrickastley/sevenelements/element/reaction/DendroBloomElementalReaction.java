@@ -8,7 +8,7 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 public final class DendroBloomElementalReaction extends AbstractBloomElementalReaction {
 	DendroBloomElementalReaction() {
 		super(
-			new Settings("Bloom", SevenElements.identifier("bloom_dendro"), TextHelper.reaction("reaction.seven-elements.bloom", Colors.QUICKEN))
+			new Settings(SevenElements.identifier("bloom/dendro"), TextHelper.reaction("reaction.seven-elements.bloom", Colors.QUICKEN))
 				.reactionConsumption(2)
 				.auraElement(Element.HYDRO)
 				.triggeringElement(Element.DENDRO, 4)

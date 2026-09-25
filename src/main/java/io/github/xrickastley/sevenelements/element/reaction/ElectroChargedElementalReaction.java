@@ -30,7 +30,7 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 
 	ElectroChargedElementalReaction() {
 		super(
-			new Settings("Electro-Charged", SevenElements.identifier("electro-charged"), TextHelper.reaction("reaction.seven-elements.electro-charged", Colors.ELECTRO_CHARGED))
+			new Settings(SevenElements.identifier("electro-charged"), TextHelper.reaction("reaction.seven-elements.electro-charged", Colors.ELECTRO_CHARGED))
 				.reactionConsumption(0)
 				.reactionCoefficient(2.0)
 				.auraElement(Element.ELECTRO, 5)

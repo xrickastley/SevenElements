@@ -9,7 +9,7 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 public final class PyroVaporizeElementalReaction extends AmplifyingElementalReaction {
 	PyroVaporizeElementalReaction() {
 		super(
-			new Settings("Vaporize", SevenElements.identifier("vaporize_pyro"), TextHelper.reaction("reaction.seven-elements.vaporize", Colors.PYRO_AMPLIFY))
+			new Settings(SevenElements.identifier("vaporize/pyro"), TextHelper.reaction("reaction.seven-elements.vaporize", Colors.PYRO_AMPLIFY))
 				.reactionConsumption(0.5)
 				.reactionCoefficient(1.5)
 				.auraElement(Element.HYDRO)
