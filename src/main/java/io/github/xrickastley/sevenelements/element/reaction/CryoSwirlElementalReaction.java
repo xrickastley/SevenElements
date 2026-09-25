@@ -11,7 +11,7 @@ public final class CryoSwirlElementalReaction extends AbstractSwirlElementalReac
 	CryoSwirlElementalReaction() {
 		super(
 			new Settings("Swirl", SevenElements.identifier("swirl_cryo"), TextHelper.reaction("reaction.seven-elements.swirl", Colors.ANEMO))
-				.reactionCoefficient(0.5)
+				.reactionConsumption(0.5)
 				.auraElement(Element.CRYO, 3)
 				.triggeringElement(Element.ANEMO, 4)
 				.reversible()

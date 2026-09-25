@@ -219,7 +219,7 @@ public abstract class LivingEntityMixin
 			.<DamageModifyingReaction>mapMulti((reaction, mapper) ->
 				ClassInstanceUtil.ifInstanceOfAnd(reaction, DamageModifyingReaction.class, Functions.composePredicate(DamageModifyingReaction::getPhase, Phase.BASE::equals), mapper)
 			)
-			.reduce(amount, (acc, reaction) -> reaction.modifyDamage(source.getAttacker(), this.getWorld(), acc), Float::sum);
+			.reduce(amount, (acc, reaction) -> reaction.modifyDamage(acc, this.getWorld(), source.getAttacker()), Float::sum);
 
 		return SevenElementsAttributes.modifyDamage(ClassInstanceUtil.cast(this), eds, amount);
 	}
@@ -240,6 +240,6 @@ public abstract class LivingEntityMixin
 				// Yes this does make multiple amplifying reactions multiplicative instead of additive with each other, but that's unknown information at this point (and unused) so it won't really matter implementation wise.
 				ClassInstanceUtil.ifInstanceOfAnd(reaction, DamageModifyingReaction.class, Functions.composePredicate(DamageModifyingReaction::getPhase, Phase.TOTAL::equals), mapper)
 			)
-			.reduce(amount, (acc, reaction) -> reaction.modifyDamage(source.getAttacker(), this.getWorld(), acc), Float::sum);
+			.reduce(amount, (acc, reaction) -> reaction.modifyDamage(acc, this.getWorld(), source.getAttacker()), Float::sum);
 	}
 }

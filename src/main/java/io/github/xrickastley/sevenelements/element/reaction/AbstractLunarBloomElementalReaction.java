@@ -14,15 +14,15 @@ public abstract sealed class AbstractLunarBloomElementalReaction
 	AbstractLunarBloomElementalReaction(Settings settings) {
 		super(
 			settings
-				.reactionMultiplier(1.0)
+				.reactionCoefficient(1.0)
 				.reactionPriority(1)
 				.condition(Predicates.hasAttribute(ElementalAttributes.MOONSIGN))
 		);
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		super.onReaction(entity, auraElement, triggeringElement, reducedGauge, origin);
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		super.onReaction(target, auraElement, triggeringElement, reducedGauge, origin);
 
 		for (final LivingEntity origin2 : this.getOriginEntities(origin, auraElement, triggeringElement)) {
 			ElementComponent.KEY.get(origin2)

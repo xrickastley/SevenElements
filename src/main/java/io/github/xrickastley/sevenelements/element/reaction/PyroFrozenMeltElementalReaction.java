@@ -14,12 +14,12 @@ public final class PyroFrozenMeltElementalReaction extends AbstractPyroMeltEleme
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		super.onReaction(entity, auraElement, triggeringElement, reducedGauge, origin);
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		super.onReaction(target, auraElement, triggeringElement, reducedGauge, origin);
 
 		// The Aura element is always Freeze since "Freeze" Melt is a non-reversable Forward reaction.
 		// Remove frozen effect upon all depletion of gauge units.
 		if (auraElement.getGaugeUnits() <= 0.0)
-			entity.removeStatusEffect(SevenElementsStatusEffects.FROZEN);
+			target.removeStatusEffect(SevenElementsStatusEffects.FROZEN);
 	}
 }

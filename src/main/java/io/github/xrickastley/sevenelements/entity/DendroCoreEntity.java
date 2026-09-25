@@ -139,7 +139,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		if (!this.isDendroCoreType(Type.NORMAL)) throw new IllegalStateException("This DendroCoreEntity has already been transformed! Type: " + this.getDendroCoreType());
 
 		this.setDendroCoreType(Type.BURGEON);
-		this.explode(ElementalReactions.BURGEON.getReactionStrength(this.getRecentOwner(), this.getWorld()));
+		this.explode(ElementalReactions.BURGEON.getReactionStrength(this.getWorld(), this.getRecentOwner()));
 	}
 
 	public boolean isNormal() {
@@ -221,7 +221,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 			if (this.curTicksInHitbox < DendroCoreEntity.SPRAWLING_SHOT_DELAY) return;
 
 			for (final Entity target2 : ElementalReaction.getEntitiesInAoE(target, 1.0, e -> !owners.contains(e.getUuid())))
-				target2.damage(this.createDamageSource(target), ElementalReactions.HYPERBLOOM.getReactionStrength(this.getRecentOwner(), this.getWorld()));
+				target2.damage(this.createDamageSource(target), ElementalReactions.HYPERBLOOM.getReactionStrength(this.getWorld(), this.getRecentOwner()));
 
 			this.remove(RemovalReason.KILLED);
 
@@ -236,7 +236,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 
 	@Override
 	public void kill() {
-		this.explode(ElementalReactions.DENDRO_BLOOM.getReactionStrength(this.getRecentOwner(), this.getWorld()));
+		this.explode(ElementalReactions.DENDRO_BLOOM.getReactionStrength(this.getWorld(), this.getRecentOwner()));
 	}
 
 	@Override
@@ -285,7 +285,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		if (this.isDendroCoreType(Type.HYPERBLOOM)) this.doHyperbloom();
 
 		if (this.age >= 120 && !this.isDendroCoreType(Type.HYPERBLOOM)) {
-			this.explode(ElementalReactions.DENDRO_BLOOM.getReactionStrength(this.getRecentOwner(), this.getWorld()));
+			this.explode(ElementalReactions.DENDRO_BLOOM.getReactionStrength(this.getWorld(), this.getRecentOwner()));
 			this.remove(RemovalReason.KILLED);
 		}
 	}

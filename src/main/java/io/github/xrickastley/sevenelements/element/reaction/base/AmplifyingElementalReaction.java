@@ -21,13 +21,13 @@ public non-sealed abstract class AmplifyingElementalReaction
 	}
 
 	@Override
-	public final float getReactionStrength(@Nullable Entity origin, World world) {
-		return (float) (this.getReactionMultiplier() * this.getBonusReactionMultiplier(origin));
+	public final float getReactionStrength(World world, @Nullable Entity origin) {
+		return (float) (this.getReactionCoefficient(world, origin) * this.getBonusReactionMultiplier(origin));
 	}
 
 	@Override
-	public final float modifyDamage(@Nullable Entity origin, World world, float damage) {
-		return damage * this.getReactionStrength(origin, world);
+	public final float modifyDamage(float damage, World world, @Nullable Entity origin) {
+		return damage * this.getReactionStrength(world, origin);
 	}
 
 	@Override
@@ -36,5 +36,5 @@ public non-sealed abstract class AmplifyingElementalReaction
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {}
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {}
 }

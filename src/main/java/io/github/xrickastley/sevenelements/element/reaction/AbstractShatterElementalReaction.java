@@ -28,7 +28,7 @@ public abstract sealed class AbstractShatterElementalReaction
 	AbstractShatterElementalReaction(Settings settings) {
 		super(
 			settings
-				.reactionMultiplier(3.0)
+				.reactionCoefficient(3.0)
 		);
 	}
 
@@ -46,20 +46,20 @@ public abstract sealed class AbstractShatterElementalReaction
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		final float damage = this.getReactionStrength(origin, entity.getWorld());
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		final float damage = this.getReactionStrength(target.getWorld(), origin);
 		final ElementalDamageSource source = new ElementalDamageSource(
-			entity
+			target
 				.getDamageSources()
 				.create(SevenElementsDamageTypes.SHATTER, origin),
 			ElementalApplication.builder()
 				.element(Element.PHYSICAL)
 				.gaugeUnits(0)
 				.isFromAttack(false),
-			InternalCooldownContext.ofNone(entity)
+			InternalCooldownContext.ofNone(target)
 		).shouldApplyDMGBonus(false).shouldInfuse(false);
 
-		entity.damage(source, damage);
-		entity.removeStatusEffect(SevenElementsStatusEffects.FROZEN);
+		target.damage(source, damage);
+		target.removeStatusEffect(SevenElementsStatusEffects.FROZEN);
 	}
 }

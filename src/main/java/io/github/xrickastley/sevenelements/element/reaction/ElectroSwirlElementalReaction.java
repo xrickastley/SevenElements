@@ -9,7 +9,7 @@ public final class ElectroSwirlElementalReaction extends AbstractSwirlElementalR
 	ElectroSwirlElementalReaction() {
 		super(
 			new Settings("Swirl", SevenElements.identifier("swirl_electro"), TextHelper.reaction("reaction.seven-elements.swirl", Colors.ANEMO))
-				.reactionCoefficient(0.5)
+				.reactionConsumption(0.5)
 				.auraElement(Element.ELECTRO, 4)
 				.triggeringElement(Element.ANEMO, 1)
 				.reversible()

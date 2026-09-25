@@ -17,18 +17,18 @@ public abstract sealed class AbstractBloomElementalReaction
 	AbstractBloomElementalReaction(Settings settings) {
 		super(
 			settings
-				.reactionMultiplier(2.0)
+				.reactionCoefficient(2.0)
 		);
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		final World world = entity.getWorld();
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		final World world = target.getWorld();
 
 		if (!(world instanceof final ServerWorld serverWorld)) return;
 
 		final DendroCoreEntity dendroCore = new DendroCoreEntity(SevenElementsEntityType.DENDRO_CORE, serverWorld, origin);
-		dendroCore.setPosition(entity.getPos());
+		dendroCore.setPosition(target.getPos());
 
 		serverWorld.spawnNewEntityAndPassengers(dendroCore);
 	}

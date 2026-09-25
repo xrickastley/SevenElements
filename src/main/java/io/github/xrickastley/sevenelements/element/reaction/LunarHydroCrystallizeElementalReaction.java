@@ -17,8 +17,8 @@ public class LunarHydroCrystallizeElementalReaction extends ElementalReaction {
 		super(
 			new Settings("Lunar-Crystallize", SevenElements.identifier("lunar-crystallize_hydro"), TextHelper.specialReaction("reaction.seven-elements.lunar-crystallize", Colors.LUNAR_CRYSTALLIZE))
 				.type(Type.SPECIAL)
-				.reactionCoefficient(0.5)
-				.reactionMultiplier(1.5)
+				.reactionConsumption(0.5)
+				.reactionCoefficient(1.5)
 				.auraElement(Element.HYDRO)
 				.triggeringElement(Element.GEO, 4)
 				.reactionKey(ElementalReactions.HYDRO_CRYSTALLIZE)
@@ -28,11 +28,11 @@ public class LunarHydroCrystallizeElementalReaction extends ElementalReaction {
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		if (!(entity.getWorld() instanceof final ServerWorld world)) return;
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		if (!(target.getWorld() instanceof final ServerWorld world)) return;
 
 		MoondriftFormationEntity
-			.getOrCreate(world, entity)
-			.trigger(entity, this.getOriginEntities(origin, auraElement, triggeringElement));
+			.getOrCreate(world, target)
+			.trigger(target, this.getOriginEntities(origin, auraElement, triggeringElement));
 	}
 }

@@ -10,8 +10,8 @@ public final class SpreadElementalReaction extends AdditiveElementalReaction {
 	SpreadElementalReaction() {
 		super(
 			new Settings("Spread", SevenElements.identifier("spread"), TextHelper.reaction("reaction.seven-elements.spread", Colors.QUICKEN))
-				.reactionCoefficient(0)
-				.reactionMultiplier(1.25)
+				.reactionConsumption(0)
+				.reactionCoefficient(1.25)
 				.auraElement(Element.QUICKEN)
 				.triggeringElement(Element.DENDRO, 1)
 				.applyResultAsAura()

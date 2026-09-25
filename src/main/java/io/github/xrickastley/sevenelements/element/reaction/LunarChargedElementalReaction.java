@@ -35,8 +35,8 @@ public final class LunarChargedElementalReaction extends TickingElementalReactio
 		super(
 			new Settings("Lunar-Charged", SevenElements.identifier("lunar-charged"), TextHelper.specialReaction("reaction.seven-elements.lunar-charged", Colors.LUNAR_CHARGED))
 				.type(Type.SPECIAL)
-				.reactionCoefficient(0)
-				.reactionMultiplier(3.0)
+				.reactionConsumption(0)
+				.reactionCoefficient(3.0)
 				.auraElement(Element.ELECTRO, 5)
 				.triggeringElement(Element.HYDRO, 6)
 				.reactionKey(ElementalReactions.ELECTRO_CHARGED)
@@ -95,15 +95,15 @@ public final class LunarChargedElementalReaction extends TickingElementalReactio
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		if (!(entity.getWorld() instanceof final ServerWorld world))
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		if (!(target.getWorld() instanceof final ServerWorld world))
 			return;
 
-		final TickedReactionData.View data = this.getReactionData(entity);
+		final TickedReactionData.View data = this.getReactionData(target);
 
 		data.setOrRetainOrigin(origin);
 
-		final LunarThundercloudEntity thundercloud = LunarThundercloudEntity.createOrMove(world, entity);
+		final LunarThundercloudEntity thundercloud = LunarThundercloudEntity.createOrMove(world, target);
 
 		thundercloud.reset();
 		
@@ -122,10 +122,10 @@ public final class LunarChargedElementalReaction extends TickingElementalReactio
 		).shouldApplyDMGBonus(false);
 		source.sevenelements$isCrit(strengthContext.isCrit());
 	
-		entity.damage(source, strengthContext.strength());
+		target.damage(source, strengthContext.strength());
 	
-		this.triggerCooldownFor(entity);
-		this.sendDisplayPacket(thundercloud, List.of(entity));
+		this.triggerCooldownFor(target);
+		this.sendDisplayPacket(thundercloud, List.of(target));
 	}
 
 	public void sendDisplayPacket(LunarThundercloudEntity thundercloud, List<LivingEntity> targets) {

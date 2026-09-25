@@ -9,7 +9,7 @@ public final class HydroCrystallizeElementalReaction extends AbstractCrystallize
 	HydroCrystallizeElementalReaction() {
 		super(
 			new Settings("Crystallize", SevenElements.identifier("crystallize_hydro"), TextHelper.reaction("reaction.seven-elements.crystallize", Colors.CRYSTALLIZE))
-				.reactionCoefficient(0.5)
+				.reactionConsumption(0.5)
 				.auraElement(Element.HYDRO)
 				.triggeringElement(Element.GEO, 4)
 		);

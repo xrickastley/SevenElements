@@ -9,7 +9,7 @@ public final class LunarDendroBloomElementalReaction extends AbstractLunarBloomE
 	LunarDendroBloomElementalReaction() {
 		super(
 			new Settings("Lunar-Bloom", SevenElements.identifier("lunar-bloom_dendro"), TextHelper.specialReaction("reaction.seven-elements.lunar-bloom", Colors.LUNAR_BLOOM))
-				.reactionCoefficient(2)
+				.reactionConsumption(2)
 				.auraElement(Element.HYDRO)
 				.triggeringElement(Element.DENDRO, 4)
 				.reactionKey(ElementalReactions.DENDRO_BLOOM)

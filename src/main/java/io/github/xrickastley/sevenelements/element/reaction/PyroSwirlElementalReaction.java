@@ -9,7 +9,7 @@ public final class PyroSwirlElementalReaction extends AbstractSwirlElementalReac
 	PyroSwirlElementalReaction() {
 		super(
 			new Settings("Swirl", SevenElements.identifier("swirl_pyro"), TextHelper.reaction("reaction.seven-elements.swirl", Colors.ANEMO))
-				.reactionCoefficient(0.5)
+				.reactionConsumption(0.5)
 				.auraElement(Element.PYRO, 3)
 				.triggeringElement(Element.ANEMO, 2)
 				.reversible()

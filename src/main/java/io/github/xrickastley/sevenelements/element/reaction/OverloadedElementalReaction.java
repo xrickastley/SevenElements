@@ -26,8 +26,8 @@ public class OverloadedElementalReaction extends ElementalReaction {
 	OverloadedElementalReaction() {
 		super(
 			new Settings("Overloaded", SevenElements.identifier("overloaded"), TextHelper.reaction("reaction.seven-elements.overloaded", Colors.OVERLOADED))
-				.reactionCoefficient(1.0)
-				.reactionMultiplier(2.75)
+				.reactionConsumption(1.0)
+				.reactionCoefficient(2.75)
 				.auraElement(Element.PYRO, 2)
 				.triggeringElement(Element.ELECTRO, 3)
 				.reversible()
@@ -35,14 +35,14 @@ public class OverloadedElementalReaction extends ElementalReaction {
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		final World world = entity.getWorld();
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		final World world = target.getWorld();
 
 		if (world.isClient) return;
 
-		final double x = entity.getX();
-		final double y = entity.getY();
-		final double z = entity.getZ();
+		final double x = target.getX();
+		final double y = target.getY();
+		final double z = target.getZ();
 		final float power = 3;
 
 		final NonEntityDamagingExplosion explosion = new NonEntityDamagingExplosion(
@@ -91,20 +91,22 @@ public class OverloadedElementalReaction extends ElementalReaction {
 	}
 
 	private void damage(Entity entity, @Nullable Entity origin) {
+		if (!(entity instanceof final LivingEntity target)) return;
+
 		final ElementalDamageSource source = new ElementalDamageSource(
-			entity
+			target
 				.getDamageSources()
 				.create(SevenElementsDamageTypes.OVERLOADED, origin),
 			ElementalApplication.builder()
 				.element(Element.PYRO)
 				.gaugeUnits(0),
-			InternalCooldownContext.ofNone(entity)
+			InternalCooldownContext.ofNone(target)
 		).shouldApplyDMGBonus(false);
 
-		float amount = this.getReactionStrength(origin, entity.getWorld());
+		float amount = this.getReactionStrength(target.getWorld(), origin);
 
-		if (entity == origin) amount = 0;
+		if (target == origin) amount = 0;
 
-		entity.damage(source, amount);
+		target.damage(source, amount);
 	}
 }

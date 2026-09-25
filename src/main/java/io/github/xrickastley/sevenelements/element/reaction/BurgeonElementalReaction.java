@@ -14,7 +14,7 @@ public final class BurgeonElementalReaction extends AbstractDendroCoreElementalR
 	BurgeonElementalReaction() {
 		super(
 			new Settings("Burgeon", SevenElements.identifier("burgeon"), TextHelper.reaction("reaction.seven-elements.burgeon", Colors.PYRO))
-				.reactionMultiplier(3.0)
+				.reactionCoefficient(3.0)
 				.triggeringElement(Element.PYRO)
 		);
 	}

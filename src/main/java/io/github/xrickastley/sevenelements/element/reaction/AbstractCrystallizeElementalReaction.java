@@ -38,20 +38,20 @@ public abstract sealed class AbstractCrystallizeElementalReaction
 	AbstractCrystallizeElementalReaction(Settings settings, Element shieldElement) {
 		super(
 			settings
-				.reactionMultiplier(1.0)
+				.reactionCoefficient(1.0)
 		);
 
 		this.shieldElement = shieldElement;
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		final World world = entity.getWorld();
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		final World world = target.getWorld();
 
 		if (!(world instanceof final ServerWorld serverWorld)) return;
 
-		final Vec3d spawnPos = this.clampToGround(entity.getWorld(), MathHelper2.absoluteFromLooking(entity, new Vec3d(0, 0, 1)));
-		final CrystallizeShardEntity crystallizeShard = new CrystallizeShardEntity(SevenElementsEntityType.CRYSTALLIZE_SHARD, serverWorld, this.shieldElement, this.getReactionStrength(origin, entity.getWorld()), origin);
+		final Vec3d spawnPos = this.clampToGround(target.getWorld(), MathHelper2.absoluteFromLooking(target, new Vec3d(0, 0, 1)));
+		final CrystallizeShardEntity crystallizeShard = new CrystallizeShardEntity(SevenElementsEntityType.CRYSTALLIZE_SHARD, serverWorld, this.shieldElement, this.getReactionStrength(target.getWorld(), origin), origin);
 
 		crystallizeShard.setPosition(spawnPos);
 		serverWorld.spawnNewEntityAndPassengers(crystallizeShard);

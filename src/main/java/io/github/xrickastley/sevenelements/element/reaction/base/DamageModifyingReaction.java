@@ -9,15 +9,15 @@ import net.minecraft.world.World;
 public sealed interface DamageModifyingReaction
 	permits AdditiveElementalReaction, AmplifyingElementalReaction
 {
-	default float modifyDamage(@NotNull Entity origin, float damage) {
-		return this.modifyDamage(origin, origin.getWorld(), damage);
+	default float modifyDamage(float damage, @NotNull Entity origin) {
+		return this.modifyDamage(damage, origin.getWorld(), origin);
 	}
 
-	default float modifyDamage(World world, float damage) {
-		return this.modifyDamage(null, world, damage);
+	default float modifyDamage(float damage, World world) {
+		return this.modifyDamage(damage, world, null);
 	}
 
-	public float modifyDamage(@Nullable Entity origin, World world, float damage);
+	public float modifyDamage(float damage, World world, @Nullable Entity origin);
 
 	public Phase getPhase();
 

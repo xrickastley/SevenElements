@@ -31,8 +31,8 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 	ElectroChargedElementalReaction() {
 		super(
 			new Settings("Electro-Charged", SevenElements.identifier("electro-charged"), TextHelper.reaction("reaction.seven-elements.electro-charged", Colors.ELECTRO_CHARGED))
-				.reactionCoefficient(0)
-				.reactionMultiplier(2.0)
+				.reactionConsumption(0)
+				.reactionCoefficient(2.0)
 				.auraElement(Element.ELECTRO, 5)
 				.triggeringElement(Element.HYDRO, 6)
 				.reversible()
@@ -86,23 +86,23 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		final TickedReactionData.View data = this.getReactionData(entity);
+	protected void onReaction(LivingEntity mainTarget, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		final TickedReactionData.View data = this.getReactionData(mainTarget);
 
 		data.setOrRetainOrigin(origin);
 
 		final Predicate<LivingEntity> predicate = e -> {
-			return (e == entity || ElementComponent.KEY.get(e).hasElementalApplication(Element.HYDRO)) && !this.isOnCooldownFor(e);
+			return (e == mainTarget || ElementComponent.KEY.get(e).hasElementalApplication(Element.HYDRO)) && !this.isOnCooldownFor(e);
 		};
 
-		final List<LivingEntity> targets = ElementalReaction.getEntitiesInAoE(entity, 2.5, predicate);
+		final List<LivingEntity> targets = ElementalReaction.getEntitiesInAoE(mainTarget, 2.5, predicate);
 
 		for (final LivingEntity target : targets) {
-			final float damage = this.getReactionStrength(origin, entity.getWorld());
+			final float damage = this.getReactionStrength(mainTarget.getWorld(), origin);
 			final ElementalDamageSource source = new ElementalDamageSource(
-				entity
+				mainTarget
 					.getDamageSources()
-					.create(SevenElementsDamageTypes.ELECTRO_CHARGED, entity, origin),
+					.create(SevenElementsDamageTypes.ELECTRO_CHARGED, mainTarget, origin),
 				ElementalApplication.builder()
 					.element(Element.ELECTRO)
 					.gaugeUnits(0),
@@ -114,7 +114,7 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 			this.triggerCooldownFor(target);
 		}
 
-		this.sendDisplayPacket(entity, targets);
+		this.sendDisplayPacket(mainTarget, targets);
 	}
 
 	private void sendDisplayPacket(LivingEntity mainTarget, List<LivingEntity> otherTargets) {

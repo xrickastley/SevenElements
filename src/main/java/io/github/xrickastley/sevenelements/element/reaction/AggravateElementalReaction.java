@@ -10,8 +10,8 @@ public final class AggravateElementalReaction extends AdditiveElementalReaction 
 	AggravateElementalReaction() {
 		super(
 			new Settings("Aggravate", SevenElements.identifier("aggravate"), TextHelper.reaction("reaction.seven-elements.aggravate", Colors.ELECTRO))
-				.reactionCoefficient(0)
-				.reactionMultiplier(1.15)
+				.reactionConsumption(0)
+				.reactionCoefficient(1.15)
 				.auraElement(Element.QUICKEN)
 				.triggeringElement(Element.ELECTRO, 2)
 				.applyResultAsAura()

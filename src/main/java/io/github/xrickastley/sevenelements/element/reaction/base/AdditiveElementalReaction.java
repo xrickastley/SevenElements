@@ -21,13 +21,13 @@ public non-sealed abstract class AdditiveElementalReaction
 	}
 
 	@Override
-	public final float getReactionStrength(@Nullable Entity origin, World world) {
-		return super.getReactionStrength(origin, world);
+	public final float getReactionStrength(World world, @Nullable Entity origin) {
+		return super.getReactionStrength(world, origin);
 	}
 
 	@Override
-	public final float modifyDamage(@Nullable Entity origin, World world, float damage) {
-		return damage + this.getReactionStrength(origin, world);
+	public final float modifyDamage(float damage, World world, @Nullable Entity origin) {
+		return damage + this.getReactionStrength(world, origin);
 	}
 
 	@Override
@@ -36,5 +36,5 @@ public non-sealed abstract class AdditiveElementalReaction
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {}
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {}
 }

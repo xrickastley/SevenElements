@@ -9,7 +9,7 @@ public final class DendroBloomElementalReaction extends AbstractBloomElementalRe
 	DendroBloomElementalReaction() {
 		super(
 			new Settings("Bloom", SevenElements.identifier("bloom_dendro"), TextHelper.reaction("reaction.seven-elements.bloom", Colors.QUICKEN))
-				.reactionCoefficient(2)
+				.reactionConsumption(2)
 				.auraElement(Element.HYDRO)
 				.triggeringElement(Element.DENDRO, 4)
 		);

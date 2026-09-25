@@ -19,16 +19,16 @@ public abstract sealed class AbstractSuperconductElementalReaction
 	AbstractSuperconductElementalReaction(Settings settings) {
 		super(
 			settings
-				.reactionMultiplier(1.5)
+				.reactionCoefficient(1.5)
 		);
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(entity, 3, t -> t != origin)) {
-			final float damage = this.getReactionStrength(origin, entity.getWorld());
+	protected void onReaction(LivingEntity mainTarget, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(mainTarget, 3, t -> t != origin)) {
+			final float damage = this.getReactionStrength(mainTarget.getWorld(), origin);
 			final ElementalDamageSource source = new ElementalDamageSource(
-				entity
+				mainTarget
 					.getDamageSources()
 					.create(SevenElementsDamageTypes.SUPERCONDUCT, origin),
 				ElementalApplication.builder()

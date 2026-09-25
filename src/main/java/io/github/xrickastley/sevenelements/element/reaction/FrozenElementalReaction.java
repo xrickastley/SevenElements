@@ -16,7 +16,7 @@ public final class FrozenElementalReaction extends ElementalReaction {
 	FrozenElementalReaction() {
 		super(
 			new Settings("Frozen", SevenElements.identifier("frozen"), TextHelper.reaction("reaction.seven-elements.frozen", Colors.FREEZE))
-				.reactionCoefficient(1)
+				.reactionConsumption(1)
 				.auraElement(Element.CRYO, 4)
 				.triggeringElement(Element.HYDRO, 3)
 				.reversible()
@@ -25,12 +25,12 @@ public final class FrozenElementalReaction extends ElementalReaction {
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
 		// Gauge_FreezeAura = 2 * min(Gauge_OriginAura, Gauge_TriggerElement)
 		final double freezeAuraGauge = reducedGauge;
 
-		final ElementalApplication application = ElementalApplication.create(entity, Element.FREEZE, freezeAuraGauge, false).addOriginEntity(origin);
-		final ElementComponent component = ElementComponent.KEY.get(entity);
+		final ElementalApplication application = ElementalApplication.create(target, Element.FREEZE, freezeAuraGauge, false).addOriginEntity(origin);
+		final ElementComponent component = ElementComponent.KEY.get(target);
 
 		component.addElementalApplicationDirect(application);
 

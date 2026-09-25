@@ -15,7 +15,7 @@ public final class QuickenElementalReaction extends ElementalReaction {
 	QuickenElementalReaction() {
 		super(
 			new Settings("Quicken", SevenElements.identifier("quicken"), TextHelper.reaction("reaction.seven-elements.quicken", Colors.QUICKEN))
-				.reactionCoefficient(1.0)
+				.reactionConsumption(1.0)
 				.auraElement(Element.DENDRO, 2)
 				.triggeringElement(Element.ELECTRO, 8)
 				.reversible()
@@ -25,13 +25,13 @@ public final class QuickenElementalReaction extends ElementalReaction {
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
 		final double quickenAuraGauge = Math.min(auraElement.getCurrentGauge() + reducedGauge, triggeringElement.getCurrentGauge() + reducedGauge);
 
 		ElementComponent.KEY
-			.get(entity)
+			.get(target)
 			.addElementalApplicationDirect(
-				ElementalApplication.create(entity, Element.QUICKEN, quickenAuraGauge, false).addOriginEntity(origin)
+				ElementalApplication.create(target, Element.QUICKEN, quickenAuraGauge, false).addOriginEntity(origin)
 			);
 	}
 }

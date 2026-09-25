@@ -9,7 +9,7 @@ public final class FrozenSuperconductElementalReaction extends AbstractSupercond
 	FrozenSuperconductElementalReaction() {
 		super(
 			new Settings("Superconduct", SevenElements.identifier("superconduct_frozen"), TextHelper.reaction("reaction.seven-elements.superconduct", Colors.SUPERCONDUCT))
-				.reactionCoefficient(1.0)
+				.reactionConsumption(1.0)
 				.auraElement(Element.FREEZE, 2)
 				.triggeringElement(Element.ELECTRO, 7)
 				.reversible()

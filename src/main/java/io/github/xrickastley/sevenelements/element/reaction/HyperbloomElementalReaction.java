@@ -14,7 +14,7 @@ public final class HyperbloomElementalReaction extends AbstractDendroCoreElement
 	HyperbloomElementalReaction() {
 		super(
 			new Settings("Hyperbloom", SevenElements.identifier("hyperbloom"), TextHelper.reaction("reaction.seven-elements.hyperbloom", Colors.ELECTRO))
-				.reactionMultiplier(3.0)
+				.reactionCoefficient(3.0)
 				.triggeringElement(Element.ELECTRO)
 		);
 	}

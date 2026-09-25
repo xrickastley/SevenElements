@@ -77,7 +77,7 @@ public abstract sealed class AbstractSwirlElementalReaction
 	private AbstractSwirlElementalReaction(Settings settings, Element swirlElement, boolean elementalAbsorptionOnly) {
 		super(
 			settings
-				.reactionMultiplier(0.6)
+				.reactionCoefficient(0.6)
 		);
 
 		this.swirlElement = swirlElement;
@@ -85,7 +85,7 @@ public abstract sealed class AbstractSwirlElementalReaction
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+	protected void onReaction(LivingEntity mainTarget, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
 		final double gaugeOriginAura = auraElement.getCurrentGauge() + reducedGauge;
 		final double gaugeAnemo = triggeringElement.getCurrentGauge() + reducedGauge;
 
@@ -95,9 +95,9 @@ public abstract sealed class AbstractSwirlElementalReaction
 
 		final double gaugeSwirlAttack = ((gaugeReaction - 0.04) * 1.25) + 1;
 
-		for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(entity, 6, t -> t != origin)) {
-			final float damage = !elementalAbsorptionOnly || target == entity
-				? this.getReactionStrength(origin, entity.getWorld())
+		for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(mainTarget, 6, t -> t != origin)) {
+			final float damage = !elementalAbsorptionOnly || target == mainTarget
+				? this.getReactionStrength(mainTarget.getWorld(), origin)
 				: 0f;
 
 			/*
@@ -107,12 +107,12 @@ public abstract sealed class AbstractSwirlElementalReaction
 			 */
 
 			final ElementalDamageSource source = new ElementalDamageSource(
-				entity
+				mainTarget
 					.getDamageSources()
 					.create(SevenElementsDamageTypes.SWIRL, origin),
 				ElementalApplication.builder()
 					.element(swirlElement)
-					.gaugeUnits(target == entity ? 0f : gaugeSwirlAttack)
+					.gaugeUnits(target == mainTarget ? 0f : gaugeSwirlAttack)
 					.isFromAttack(true),
 				InternalCooldownContext.ofNone(origin)
 			).shouldApplyDMGBonus(false);

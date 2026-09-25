@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -62,8 +63,8 @@ public abstract class ElementalReaction {
 	protected final Identifier id;
 	protected final @Nullable Text text;
 	protected final Type type;
-	protected final double reactionCoefficient;
-	protected final double reactionMultiplier;
+	protected final double reactionConsumption;
+	protected final ReactionCoefficientProvider reactionCoefficient;
 	protected final ReactionElement auraElement;
 	protected final ReactionElement triggeringElement;
 	protected final ElementalReaction reactionKey;
@@ -85,8 +86,8 @@ public abstract class ElementalReaction {
 		this.text = settings.text;
 
 		this.type = settings.type;
+		this.reactionConsumption = settings.reactionConsumption;
 		this.reactionCoefficient = settings.reactionCoefficient;
-		this.reactionMultiplier = settings.reactionMultiplier;
 		this.auraElement = settings.auraElement;
 		this.triggeringElement = settings.triggeringElement;
 		this.reactionKey = JavaScriptUtil.nullishCoalesing(settings.reactionKey, this);
@@ -180,8 +181,12 @@ public abstract class ElementalReaction {
 		return text;
 	}
 
-	public final double getReactionMultiplier() {
-		return this.reactionMultiplier;
+	public final double getReactionCoefficient() {
+		return this.reactionCoefficient.get(null, null);
+	}
+
+	public final double getReactionCoefficient(World world, Entity origin) {
+		return this.reactionCoefficient.get(world, origin);
 	}
 
 	public final double getBonusReactionMultiplier(@Nullable Entity origin) {
@@ -189,16 +194,16 @@ public abstract class ElementalReaction {
 	}
 
 	public final float getReactionStrength(@NotNull Entity origin) {
-		return this.getReactionStrength(origin, origin.getWorld());
+		return this.getReactionStrength(origin.getWorld(), origin);
 	}
 
 	public final float getReactionStrength(World world) {
-		return this.getReactionStrength(null, world);
+		return this.getReactionStrength(world, null);
 	}
 
 	@Sealed({ AdditiveElementalReaction.class, AmplifyingElementalReaction.class })
-	public float getReactionStrength(@Nullable Entity origin, World world) {
-		return (float) (this.getReactionMultiplier() * ElementalReaction.getLevelMultiplier(world)
+	public float getReactionStrength(World world, @Nullable Entity origin) {
+		return (float) (this.getReactionCoefficient(world, origin) * ElementalReaction.getLevelMultiplier(world)
 			* this.getBonusReactionMultiplier(origin));
 	}
 
@@ -219,7 +224,7 @@ public abstract class ElementalReaction {
 		final CritMultiplierContext critContext = CritMultiplierContext.create(origin);
 
 		return new SpecialReactionStrengthContext(
-			this.getReactionMultiplier() * ElementalReaction.getLevelMultiplier(world)
+			this.getReactionCoefficient(world, origin) * ElementalReaction.getLevelMultiplier(world)
 				* this.getBonusReactionMultiplier(origin)
 				* critContext.multiplier(), 
 			critContext.isCrit()
@@ -368,7 +373,7 @@ public abstract class ElementalReaction {
 	 * @param triggeringElement The triggering element.
 	 */
 	protected double reduceElementalGauges(final ElementalApplication auraElement, final @NotNull ElementalApplication triggeringElement) {
-		final double reducedGauge = auraElement.reduceGauge(reactionCoefficient * triggeringElement.getCurrentGauge());
+		final double reducedGauge = auraElement.reduceGauge(reactionConsumption * triggeringElement.getCurrentGauge());
 		triggeringElement.reduceGauge(reducedGauge);
 
 		return reducedGauge;
@@ -404,13 +409,13 @@ public abstract class ElementalReaction {
 	 * The function to execute after the Elemental Reaction has been triggered, executed after both
 	 * elements have reacted and have been reduced.
 	 * 
-	 * @param entity The {@code LivingEntity} this Elemental Reaction was triggered on.
+	 * @param target The {@code LivingEntity} this Elemental Reaction was triggered on.
 	 * @param auraElement The aura element that triggered this reaction.
 	 * @param triggeringElement The triggering element that reacted with the aura element.
 	 * @param reducedGauge The gauge units reduced from both Elements.
 	 * @param origin The {@code LivingEntity} that triggered this Elemental Reaction.
 	 */
-	protected abstract void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin);
+	protected abstract void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin);
 
 	protected final void displayReaction(LivingEntity target) {
 		if (target.getWorld().isClient) return;
@@ -432,8 +437,8 @@ public abstract class ElementalReaction {
 		private final Identifier id;
 		private final @Nullable Text text;
 		private Type type = Type.TRANSFORMATIVE;
-		private double reactionCoefficient = 1.0;
-		private double reactionMultiplier = 1.0;
+		private double reactionConsumption = 1.0;
+		private ReactionCoefficientProvider reactionCoefficient = new ReactionCoefficientProvider(1.0);
 		private ReactionElement auraElement;
 		private ReactionElement triggeringElement;
 		private int priority = 0;
@@ -467,28 +472,39 @@ public abstract class ElementalReaction {
 		}
 
 		/**
-		 * Sets the reaction coefficient of the Elemental Reaction.
+		 * Sets the gauge consumption of the Elemental Reaction.
 		 *
 		 * <p>This is a multiplier that dictates how many gauge units are consumed from both the
 		 * aura and triggering elements.
 		 *
-		 * @param reactionCoefficient The reaction coefficient of the Elemental Reaction.
+		 * @param reactionConsumption The gauge consumption of the Elemental Reaction.
 		 */
-		public Settings reactionCoefficient(double reactionCoefficient) {
-			this.reactionCoefficient = reactionCoefficient;
+		public Settings reactionConsumption(double reactionConsumption) {
+			this.reactionConsumption = reactionConsumption;
 
 			return this;
 		}
 
 		/**
-		 * Sets the reaction multiplier of the Elemental Reaction.
+		 * Sets the reaction coefficient of the Elemental Reaction.
 		 *
 		 * <p>This is a multiplier that dictates how <i>strong</i> the effects of a reaction are.
 		 *
-		 * @param reactionMultiplier The reaction multiplier of the Elemental Reaction.
+		 * @param reactionCoefficient The reaction coefficient of the Elemental Reaction.
 		 */
-		public Settings reactionMultiplier(double reactionMultiplier) {
-			this.reactionMultiplier = reactionMultiplier;
+		public Settings reactionCoefficient(double reactionCoefficient) {
+			return this.reactionCoefficient(new ReactionCoefficientProvider(reactionCoefficient));
+		}
+
+		/**
+		 * Sets the reaction coefficient of the Elemental Reaction.
+		 *
+		 * <p>This is a multiplier that dictates how <i>strong</i> the effects of a reaction are.
+		 *
+		 * @param coefficientProvider The reaction coefficient of the Elemental Reaction.
+		 */
+		public Settings reactionCoefficient(ReactionCoefficientProvider coefficientProvider) {
+			this.reactionCoefficient = coefficientProvider;
 
 			return this;
 		}
@@ -795,6 +811,39 @@ public abstract class ElementalReaction {
 		@Override
 		public int compareTo(SpecialReactionStrengthContext o) {
 			return Float.compare(this.strength, o.strength);
+		}
+	}
+
+	protected static class ReactionCoefficientProvider {
+		private final double base;
+		private final @Nullable BiFunction<World, Entity, Double> customProvider;
+
+		protected ReactionCoefficientProvider(double base) {
+			this(base, null);
+		}
+
+		protected ReactionCoefficientProvider(double base, @Nullable BiFunction<World, Entity, Double> customProvider) {
+			this.base = base;
+			this.customProvider = customProvider;
+		}
+
+		/**
+		 * Gets the reaction coefficient.
+		 * 
+		 * <p>If {@code world} and {@code origin} are both supplied, gets the custom reaction
+		 * coefficient, whose value may vary.
+		 * 
+		 * <p>Otherwise, gets the base reaction coefficient, which is the "standard" reaction
+		 * coefficient of the elemental reaction.
+		 * 
+		 * @param world The world this elemental reaction is triggered in.
+		 * @param origin The origin of this elemental reaction.
+		 * @return
+		 */
+		public double get(@Nullable World world, @Nullable Entity origin) {
+			return this.customProvider != null && (world == null || origin == null)
+				? this.customProvider.apply(world, origin)
+				: this.base;
 		}
 	}
 

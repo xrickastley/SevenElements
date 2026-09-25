@@ -31,7 +31,7 @@ public abstract sealed class AbstractBurningElementalReaction
 	AbstractBurningElementalReaction(Settings settings) {
 		super(
 			settings
-				.reactionMultiplier(0.25),
+				.reactionCoefficient(0.25),
 			5
 		);
 	}
@@ -76,7 +76,7 @@ public abstract sealed class AbstractBurningElementalReaction
 		final TickedReactionData.View data = this.getReactionData(entity);
 	
 		for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(entity, 1, Predicate.not(this::isOnCooldownFor))) {
-			final float damage = ElementalReactions.BURNING.getReactionStrength(data.getOrigin(), entity.getWorld());
+			final float damage = ElementalReactions.BURNING.getReactionStrength(entity.getWorld(), data.getOrigin());
 			final ElementalDamageSource source = new ElementalDamageSource(
 				entity
 					.getDamageSources()
@@ -96,16 +96,16 @@ public abstract sealed class AbstractBurningElementalReaction
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		final ElementComponent component = ElementComponent.KEY.get(entity);
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		final ElementComponent component = ElementComponent.KEY.get(target);
 		final InternalCooldownContext context = InternalCooldownContext.ofType(origin, "seven-elements:reactions/burning", AbstractBurningElementalReaction.BURNING_PYRO_ICD);
 		final ElementHolder holder = component.getElementHolder(Element.PYRO);
-		final TickedReactionData.View data = this.getReactionData(entity);
+		final TickedReactionData.View data = this.getReactionData(target);
 
 		if (context.hasOrigin() && context.getInternalCooldown(holder).handleInternalCooldown()) 
-			component.addElementalApplicationDirect(ElementalApplication.create(entity, Element.PYRO, 1.0, true).addOriginEntity(origin));
+			component.addElementalApplicationDirect(ElementalApplication.create(target, Element.PYRO, 1.0, true).addOriginEntity(origin));
 
-		component.addElementalApplicationDirect(ElementalApplication.create(entity, Element.BURNING, 2.0, false).addOriginEntity(origin));
+		component.addElementalApplicationDirect(ElementalApplication.create(target, Element.BURNING, 2.0, false).addOriginEntity(origin));
 
 		data.triggerCooldown();
 		data.setOrRetainOrigin(origin);

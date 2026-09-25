@@ -9,7 +9,7 @@ public final class BurningElementalReaction extends AbstractBurningElementalReac
 	BurningElementalReaction() {
 		super(
 			new Settings("Burning", SevenElements.identifier("burning"), TextHelper.reaction("reaction.seven-elements.burning", Colors.PYRO))
-				.reactionCoefficient(0) // Coefficient: 0 since Burning is "special", removes itself when Dendro is gone/by natural causes.
+				.reactionConsumption(0) // Coefficient: 0 since Burning is "special", removes itself when Dendro is gone/by natural causes.
 				.auraElement(Element.DENDRO, 3)
 				.triggeringElement(Element.PYRO, 6)
 				.reversible()

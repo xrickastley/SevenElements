@@ -14,7 +14,7 @@ public final class HeavyShatterElementalReaction extends AbstractShatterElementa
 	HeavyShatterElementalReaction() {
 		super(
 			new Settings("Shatter", SevenElements.identifier("shatter_heavy"), TextHelper.reaction("reaction.seven-elements.shatter", Colors.SHATTER))
-				.reactionCoefficient(0)
+				.reactionConsumption(0)
 				.auraElement(Element.FREEZE)
 				.triggeringElement(Element.PHYSICAL, 0)
 		);
