@@ -16,8 +16,14 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier;
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.EntityContext;
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierCondition;
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.component.ElementComponentImpl;
+import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
 import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
 import io.github.xrickastley.sevenelements.util.Color;
 import io.github.xrickastley.sevenelements.util.Colors;
@@ -26,6 +32,7 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.NbtOps;
@@ -35,6 +42,7 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleType;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
@@ -45,11 +53,14 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
 public enum Element {
-	// Only here for Attribute Identification. Other than that, this serves no use, since Physical isn't really an Element.
+	// Only here to serve as a damage alignment. Other than that, this serves no use, since Physical isn't really an Element.
 	PHYSICAL(
 		SevenElements.identifier("physical"),
 		ElementSettings.create()
 			.color(Colors.PHYSICAL)
+			.damageModifier(ElementalDamageModifier.baseBuilder(SevenElementsAttributes.PHYSICAL_DMG_BONUS, SevenElementsAttributes.PHYSICAL_RES))
+			.damageBonusAttribute(SevenElementsAttributes.PHYSICAL_DMG_BONUS)
+			.resistanceAttribute(SevenElementsAttributes.PHYSICAL_RES)
 			.canBeAura(false)
 			.bypassesCooldown(true)
 	),
@@ -58,6 +69,9 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/pyro.png"))
 			.color(Colors.PYRO)
+			.damageModifier(ElementalDamageModifier.baseBuilder(SevenElementsAttributes.PYRO_DMG_BONUS, SevenElementsAttributes.PYRO_RES))
+			.damageBonusAttribute(SevenElementsAttributes.PYRO_DMG_BONUS)
+			.resistanceAttribute(SevenElementsAttributes.PYRO_RES)
 			.priority(PriorityFunction.BASE)
 			.refreshMode(RefreshMode.GREATER)
 			.decayInheritance(false)
@@ -68,6 +82,9 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/hydro.png"))
 			.color(Colors.HYDRO)
+			.damageModifier(ElementalDamageModifier.baseBuilder(SevenElementsAttributes.HYDRO_DMG_BONUS, SevenElementsAttributes.HYDRO_RES))
+			.damageBonusAttribute(SevenElementsAttributes.HYDRO_DMG_BONUS)
+			.resistanceAttribute(SevenElementsAttributes.HYDRO_RES)
 			.priority(PriorityFunction.HYDRO)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.FALLING_WATER, new Vec3d(0, 0.75, 0), new Vec3d(0.25, 0.25, 0.25), 0.025, 2))
 	),
@@ -76,6 +93,9 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/anemo.png"))
 			.color(Colors.ANEMO)
+			.damageModifier(ElementalDamageModifier.baseBuilder(SevenElementsAttributes.ANEMO_DMG_BONUS, SevenElementsAttributes.ANEMO_RES))
+			.damageBonusAttribute(SevenElementsAttributes.ANEMO_DMG_BONUS)
+			.resistanceAttribute(SevenElementsAttributes.ANEMO_RES)
 			.priority(PriorityFunction.BASE)
 			.canBeAura(false)
 	),
@@ -84,6 +104,25 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/electro.png"))
 			.color(Colors.ELECTRO)
+			.damageModifier(
+				ElementalDamageModifier.builder()
+					.addProvided(ModifierType.BASE_REACTION_COEFFICIENT,
+						ModifierCondition.requireAttribute(ElementalAttributes.MOONSIGN),
+						ElementalReactions.LUNAR_CHARGED::getReactionCoefficient, EntityContext.ATTACKER
+					)
+					.addAttribute(ModifierType.DMG_BONUS,
+						ModifierCondition.not(ModifierCondition.requireAttribute(ElementalAttributes.MOONSIGN)),
+						SevenElementsAttributes.ELECTRO_DMG_BONUS, EntityContext.ATTACKER
+					)
+					.addProvided(ModifierType.REACTION_DMG_BONUS,
+						ModifierCondition.requireAttribute(ElementalAttributes.MOONSIGN),
+						ElementalReactions.LUNAR_CHARGED::getBonusReactionMultiplier, EntityContext.ATTACKER
+					)
+					.addAttribute(ModifierType.ELEVATION, SevenElementsAttributes.ELEVATION)
+					.addAttribute(ModifierType.RES, SevenElementsAttributes.ELECTRO_RES, EntityContext.TARGET)
+			)
+			.damageBonusAttribute(SevenElementsAttributes.ELECTRO_DMG_BONUS)
+			.resistanceAttribute(SevenElementsAttributes.ELECTRO_RES)
 			.priority(PriorityFunction.BASE)
 	),
 	DENDRO(
@@ -91,6 +130,26 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/dendro.png"))
 			.color(Colors.DENDRO)
+			.damageModifier(
+				ElementalDamageModifier.builder()
+					.addProvided(ModifierType.BASE_REACTION_COEFFICIENT,
+						ModifierCondition.requireAttribute(ElementalAttributes.MOONSIGN),
+						ElementalReactions.LUNAR_DENDRO_BLOOM::getReactionCoefficient, EntityContext.ATTACKER
+					)
+					.addAttribute(ModifierType.DMG_BONUS,
+						ModifierCondition.not(ModifierCondition.requireAttribute(ElementalAttributes.MOONSIGN)),
+						SevenElementsAttributes.DENDRO_DMG_BONUS, EntityContext.ATTACKER
+					)
+					.addProvided(ModifierType.REACTION_DMG_BONUS,
+						ModifierCondition.requireAttribute(ElementalAttributes.MOONSIGN),
+						ElementalReactions.LUNAR_DENDRO_BLOOM::getBonusReactionMultiplier, EntityContext.ATTACKER
+					)
+					.addAttribute(ModifierType.ELEVATION, SevenElementsAttributes.ELEVATION)
+					.addAttribute(ModifierType.RES, SevenElementsAttributes.DENDRO_RES, EntityContext.TARGET)
+			)
+			.damageModifier(ElementalDamageModifier.baseBuilder(SevenElementsAttributes.PHYSICAL_DMG_BONUS, SevenElementsAttributes.PHYSICAL_RES))
+			.damageBonusAttribute(SevenElementsAttributes.DENDRO_DMG_BONUS)
+			.resistanceAttribute(SevenElementsAttributes.DENDRO_RES)
 			.priority(PriorityFunction.BASE)
 			.decayRate(DecayFunction.CONSUMED_BY_BURNING)
 			.particleRenderer(new ParticleRenderer(SevenElementsParticleTypes.TINTED_LEAVES, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.01, 2, "{color: [0, 1, 0, 1]}"))
@@ -100,6 +159,9 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/cryo.png"))
 			.color(Colors.CRYO)
+			.damageModifier(ElementalDamageModifier.baseBuilder(SevenElementsAttributes.CRYO_DMG_BONUS, SevenElementsAttributes.CRYO_RES))
+			.damageBonusAttribute(SevenElementsAttributes.CRYO_DMG_BONUS)
+			.resistanceAttribute(SevenElementsAttributes.CRYO_RES)
 			.priority(PriorityFunction.BASE)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.SNOWFLAKE, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.01, 2))
 	),
@@ -108,6 +170,25 @@ public enum Element {
 		ElementSettings.create()
 			.texture(SevenElements.identifier("textures/element/geo.png"))
 			.color(Colors.GEO)
+			.damageModifier(
+				ElementalDamageModifier.builder()
+					.addProvided(ModifierType.BASE_REACTION_COEFFICIENT,
+						ModifierCondition.requireAttribute(ElementalAttributes.MOONSIGN),
+						ElementalReactions.LUNAR_CRYSTALLIZE::getReactionCoefficient, EntityContext.ATTACKER
+					)
+					.addAttribute(ModifierType.DMG_BONUS,
+						ModifierCondition.not(ModifierCondition.requireAttribute(ElementalAttributes.MOONSIGN)),
+						SevenElementsAttributes.GEO_DMG_BONUS, EntityContext.ATTACKER
+					)
+					.addProvided(ModifierType.REACTION_DMG_BONUS,
+						ModifierCondition.requireAttribute(ElementalAttributes.MOONSIGN),
+						ElementalReactions.LUNAR_CRYSTALLIZE::getBonusReactionMultiplier, EntityContext.ATTACKER
+					)
+					.addAttribute(ModifierType.ELEVATION, SevenElementsAttributes.ELEVATION)
+					.addAttribute(ModifierType.RES, SevenElementsAttributes.GEO_RES, EntityContext.TARGET)
+			)
+			.damageBonusAttribute(SevenElementsAttributes.GEO_DMG_BONUS)
+			.resistanceAttribute(SevenElementsAttributes.GEO_RES)
 			.priority(PriorityFunction.BASE)
 			.canBeAura(false)
 	),
@@ -151,6 +232,7 @@ public enum Element {
 
 	private final Identifier id;
 	private final ElementSettings settings;
+	private final ElementalDamageModifier damageModifier;
 	private final List<Link> linkedElements;
 
 	@ApiStatus.Internal
@@ -164,6 +246,7 @@ public enum Element {
 	private Element(Identifier id, ElementSettings settings) {
 		this.id = id;
 		this.settings = settings;
+		this.damageModifier = settings.damageModifier.build();
 		this.linkedElements = new ArrayList<>();
 
 		if (settings.link == null) return;
@@ -199,12 +282,34 @@ public enum Element {
 			.withColor(this.settings.color.asTextColor());
 	}
 
-	public PriorityFunction getPriorityFunction() {
-		return this.settings.priority;
+	public ElementalDamageModifier getDamageModifier() {
+		return this.damageModifier;
 	}
 
-	public boolean canBeAura() {
-		return settings.canBeAura;
+	/**
+	 * Gets the registry entry of the {@link EntityAttribute} that refers to the DMG Bonus% 
+	 * attribute of this element.
+	 * 
+	 * This is guaranteed to be not null for elements that are used in DMG types, and is 
+	 * nullable for elements that are mainly auras (e.g. Freeze, Quicken, Burning).
+	 */
+	public RegistryEntry<EntityAttribute> getDamageBonusAttribute() {
+		return this.settings.damageBonusAttribute;
+	}
+
+	/**
+	 * Gets the registry entry of the {@link EntityAttribute} that refers to the RES% attribute of
+	 * this element.
+	 * 
+	 * This is guaranteed to be not null for elements that are used in DMG types, and is 
+	 * nullable for elements that are mainly auras (e.g. Freeze, Quicken, Burning).
+	 */
+	public RegistryEntry<EntityAttribute> getResistanceAttribute() {
+		return this.settings.resistanceAttribute;
+	}
+
+	public PriorityFunction getPriorityFunction() {
+		return this.settings.priority;
 	}
 
 	public DurationFunction getDurationFunction() {
@@ -217,6 +322,10 @@ public enum Element {
 
 	public RefreshMode getRefreshMode() {
 		return settings.refreshMode;
+	}
+
+	public boolean canBeAura() {
+		return settings.canBeAura;
 	}
 
 	public boolean hasDecayInheritance() {
@@ -261,6 +370,9 @@ public enum Element {
 	private static class ElementSettings {
 		private Identifier texture;
 		private Color color;
+		private ElementalDamageModifier.Builder damageModifier = ElementalDamageModifier.builder();
+		private RegistryEntry<EntityAttribute> damageBonusAttribute;
+		private RegistryEntry<EntityAttribute> resistanceAttribute;
 		private PriorityFunction priority = PriorityFunction.NONE;
 		private DurationFunction duration = DurationFunction.BASE;
 		private @Nullable DecayFunction decayRate = null;
@@ -301,6 +413,41 @@ public enum Element {
 		 */
 		public ElementSettings color(Color color) {
 			this.color = color;
+
+			return this;
+		}
+
+		/**
+		 * Sets the damage modifiers of this element.
+		 *
+		 * @param damageModifier The builder containing the damage modifiers of this element.
+		 */
+		public ElementSettings damageModifier(@NotNull ElementalDamageModifier.Builder damageModifier) {
+			this.damageModifier = damageModifier;
+
+			return this;
+		}
+
+		/**
+		 * Sets the damage bonus attribute of this element.
+		 *
+		 * @param attribute The registry entry of the entity attribute that refers to the DMG 
+		 * Bonus% attribute of this element.
+		 */
+		public ElementSettings damageBonusAttribute(@NotNull RegistryEntry<EntityAttribute> attribute) {
+			this.damageBonusAttribute = attribute;
+
+			return this;
+		}
+
+		/**
+		 * Sets the resistance attribute modifiers of this element.
+		 *
+		 * @param attribute The registry entry of the entity attribute that refers to the RES%
+		 * attribute of this element.
+		 */
+		public ElementSettings resistanceAttribute(@NotNull RegistryEntry<EntityAttribute> attribute) {
+			this.resistanceAttribute = attribute;
 
 			return this;
 		}

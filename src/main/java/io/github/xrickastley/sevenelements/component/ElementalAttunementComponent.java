@@ -12,8 +12,6 @@ import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.interfaces.AttributeModifyingComponent;
 import io.github.xrickastley.sevenelements.component.interfaces.ElementModifyingComponent;
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes.ModifierType;
-import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
@@ -72,7 +70,8 @@ public record ElementalAttunementComponent(Element element) implements Attribute
 
 	public static boolean isValidForAttunement(Element element) {
 		return element != Element.PHYSICAL
-			&& SevenElementsAttributes.hasElementalAttribute(element);
+			&& element.getDamageBonusAttribute() != null
+			&& element.getResistanceAttribute() != null;
 	}
 
 	@Override
@@ -81,9 +80,9 @@ public record ElementalAttunementComponent(Element element) implements Attribute
 
 		if (itemStack.getItem() instanceof final ArmorItem armor) {
 			if (slot == AttributeModifierSlot.forEquipmentSlot(armor.getSlotType()))
-				attributeMultimap.put(SevenElementsAttributes.getElementalAttribute(element, ModifierType.RES), this.createAttributeModifier(slot, 15, Operation.ADD_VALUE));
+				attributeMultimap.put(element.getResistanceAttribute(), this.createAttributeModifier(slot, 15, Operation.ADD_VALUE));
 		} else if (slot == AttributeModifierSlot.MAINHAND) {
-			attributeMultimap.put(SevenElementsAttributes.getElementalAttribute(element, ModifierType.DMG_BONUS), this.createAttributeModifier(slot, 50, Operation.ADD_VALUE));
+			attributeMultimap.put(element.getDamageBonusAttribute(), this.createAttributeModifier(slot, 50, Operation.ADD_VALUE));
 		}
 
 		return attributeMultimap;

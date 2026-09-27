@@ -12,6 +12,7 @@ import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
@@ -354,7 +355,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 				.create(SevenElementsDamageTypes.DENDRO_CORE, this, recentOwner),
 			app,
 			InternalCooldownContext.ofNone(recentOwner)
-		).shouldApplyDMGBonus(false);
+		).disableModifierTypes(ModifierType.DMG_BONUS);
 	}
 
 	static {

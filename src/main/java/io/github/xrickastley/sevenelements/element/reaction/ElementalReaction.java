@@ -21,6 +21,7 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.advancement.criterion.SevenElementsCriteria;
 import io.github.xrickastley.sevenelements.annotation.Sealed;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
@@ -29,7 +30,6 @@ import io.github.xrickastley.sevenelements.element.reaction.base.AmplifyingEleme
 import io.github.xrickastley.sevenelements.element.reaction.base.ModifiesReactionStrength;
 import io.github.xrickastley.sevenelements.events.ReactionTriggerContext;
 import io.github.xrickastley.sevenelements.events.ReactionTriggered;
-import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.networking.ShowElementalReactionS2CPayload;
@@ -181,6 +181,10 @@ public abstract class ElementalReaction {
 
 	public final double getReactionCoefficient() {
 		return this.reactionCoefficient.get(null, null);
+	}
+
+	public final double getReactionCoefficient(Entity origin) {
+		return this.reactionCoefficient.get(ClassInstanceUtil.mapOrNull(origin, Entity::getWorld), origin);
 	}
 
 	public final double getReactionCoefficient(World world, Entity origin) {

@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.component.ElementComponent.TickedReactionData;
 import io.github.xrickastley.sevenelements.element.Element;
@@ -107,7 +108,7 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 					.element(Element.ELECTRO)
 					.gaugeUnits(0),
 				InternalCooldownContext.ofNone(origin)
-			).shouldApplyDMGBonus(false);
+			).disableModifierTypes(ModifierType.DMG_BONUS);
 
 			target.damage(source, damage);
 

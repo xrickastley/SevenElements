@@ -6,6 +6,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.component.ElementComponent.TickedReactionData;
 import io.github.xrickastley.sevenelements.element.Element;
@@ -85,7 +86,7 @@ public abstract sealed class AbstractBurningElementalReaction
 					.element(Element.PYRO)
 					.gaugeUnits(1),
 				InternalCooldownContext.ofType(entity, "seven-elements:reactions/burning", AbstractBurningElementalReaction.BURNING_PYRO_ICD)
-			).shouldApplyDMGBonus(false);
+			).disableModifierTypes(ModifierType.DMG_BONUS);
 		
 			target.damage(source, damage);
 			target.setOnFire(true);

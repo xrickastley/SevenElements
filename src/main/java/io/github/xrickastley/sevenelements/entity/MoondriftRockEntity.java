@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalAttributes;
@@ -129,7 +130,7 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 				.gaugeUnits(0.0)
 				.attributes(ElementalAttributes.MOONSIGN),
 			InternalCooldownContext.ofNone(this)
-		).shouldApplyDMGBonus(false);
+		).disableModifierTypes(ModifierType.DMG_BONUS, ModifierType.BASE_REACTION_COEFFICIENT, ModifierType.REACTION_DMG_BONUS);
 		source.sevenelements$isCrit(strengthContext.isCrit());
 
 		target.damage(source, strengthContext.strength());

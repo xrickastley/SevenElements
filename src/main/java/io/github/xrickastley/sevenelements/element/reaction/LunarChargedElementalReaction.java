@@ -8,6 +8,7 @@ import java.util.Set;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.component.ElementComponent.TickedReactionData;
 import io.github.xrickastley.sevenelements.element.Element;
@@ -119,7 +120,7 @@ public final class LunarChargedElementalReaction extends TickingElementalReactio
 				.gaugeUnits(0)
 				.attributes(ElementalAttributes.MOONSIGN),
 			InternalCooldownContext.ofNone(origin)
-		).shouldApplyDMGBonus(false);
+		).disableModifierTypes(ModifierType.DMG_BONUS, ModifierType.BASE_REACTION_COEFFICIENT, ModifierType.REACTION_DMG_BONUS);
 		source.sevenelements$isCrit(strengthContext.isCrit());
 	
 		target.damage(source, strengthContext.strength());

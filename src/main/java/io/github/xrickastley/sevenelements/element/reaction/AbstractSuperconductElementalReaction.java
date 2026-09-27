@@ -2,6 +2,7 @@ package io.github.xrickastley.sevenelements.element.reaction;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
@@ -35,7 +36,7 @@ public abstract sealed class AbstractSuperconductElementalReaction
 					.element(Element.CRYO)
 					.gaugeUnits(0),
 				InternalCooldownContext.ofNone(origin)
-			).shouldApplyDMGBonus(false);
+			).disableModifierTypes(ModifierType.DMG_BONUS);
 
 			target.damage(source, damage);
 			target.addStatusEffect(new StatusEffectInstance(SevenElementsStatusEffects.SUPERCONDUCT, 240, 0, false, true), origin);

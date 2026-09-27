@@ -2,6 +2,7 @@ package io.github.xrickastley.sevenelements.element.reaction;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
@@ -115,7 +116,7 @@ public abstract sealed class AbstractSwirlElementalReaction
 					.gaugeUnits(target == mainTarget ? 0f : gaugeSwirlAttack)
 					.isFromAttack(true),
 				InternalCooldownContext.ofNone(origin)
-			).shouldApplyDMGBonus(false);
+			).disableModifierTypes(ModifierType.DMG_BONUS);
 
 			target.damage(source, damage);
 		}

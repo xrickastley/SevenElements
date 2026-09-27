@@ -2,6 +2,7 @@ package io.github.xrickastley.sevenelements.element.reaction;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 import io.github.xrickastley.sevenelements.element.Element;
@@ -59,7 +60,7 @@ public abstract sealed class AbstractShatterElementalReaction
 				.gaugeUnits(0)
 				.isFromAttack(false),
 			InternalCooldownContext.ofNone(target)
-		).shouldApplyDMGBonus(false).shouldInfuse(false);
+		).disableModifierTypes(ModifierType.DMG_BONUS).shouldInfuse(false);
 
 		target.damage(source, damage);
 		target.removeStatusEffect(SevenElementsStatusEffects.FROZEN);

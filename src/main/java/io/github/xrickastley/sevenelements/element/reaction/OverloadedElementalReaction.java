@@ -3,6 +3,7 @@ package io.github.xrickastley.sevenelements.element.reaction;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
@@ -101,7 +102,7 @@ public class OverloadedElementalReaction extends ElementalReaction {
 				.element(Element.PYRO)
 				.gaugeUnits(0),
 			InternalCooldownContext.ofNone(target)
-		).shouldApplyDMGBonus(false);
+		).disableModifierTypes(ModifierType.DMG_BONUS);
 
 		float amount = this.getReactionStrength(target.getWorld(), origin);
 

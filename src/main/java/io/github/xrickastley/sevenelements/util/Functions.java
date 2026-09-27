@@ -8,6 +8,9 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
+import io.github.xrickastley.sevenelements.util.functions.QuadConsumer;
+import io.github.xrickastley.sevenelements.util.functions.QuadFunction;
+import io.github.xrickastley.sevenelements.util.functions.QuadPredicate;
 import io.github.xrickastley.sevenelements.util.functions.TriConsumer;
 import io.github.xrickastley.sevenelements.util.functions.TriFunction;
 import io.github.xrickastley.sevenelements.util.functions.TriPredicate;
@@ -89,6 +92,10 @@ public final class Functions {
 		return t -> fn.apply(t, u, v);
 	}
 
+	public static <T, U, V, W, R> Function<T, R> withArgument(QuadFunction<T, U, V, W, R> fn, U u, V v, W w) {
+		return t -> fn.apply(t, u, v, w);
+	}
+
 	public static <T, U> Consumer<T> withArgument(BiConsumer<T, U> fn, U value) {
 		return t -> fn.accept(t, value);
 	}
@@ -97,11 +104,19 @@ public final class Functions {
 		return t -> fn.accept(t, u, v);
 	}
 
+	public static <T, U, V, W> Consumer<T> withArgument(QuadConsumer<T, U, V, W> fn, U u, V v, W w) {
+		return t -> fn.accept(t, u, v, w);
+	}
+
 	public static <T, U> Predicate<T> withArgument(BiPredicate<T, U> fn, U value) {
 		return t -> fn.test(t, value);
 	}
 
 	public static <T, U, V> Predicate<T> withArgument(TriPredicate<T, U, V> fn, U u, V v) {
 		return t -> fn.test(t, u, v);
+	}
+
+	public static <T, U, V, W> Predicate<T> withArgument(QuadPredicate<T, U, V, W> fn, U u, V v, W w) {
+		return t -> fn.test(t, u, v, w);
 	}
 }

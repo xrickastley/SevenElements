@@ -24,7 +24,6 @@ import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.base.DamageModifyingReaction.Phase;
-import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.element.reaction.base.DamageModifyingReaction;
 import io.github.xrickastley.sevenelements.interfaces.ILivingEntity;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
@@ -201,7 +200,11 @@ public abstract class LivingEntityMixin
 			)
 			.reduce(amount, (acc, reaction) -> reaction.modifyDamage(acc, this.getWorld(), source.getAttacker()), Float::sum);
 
-		return SevenElementsAttributes.modifyDamage(ClassInstanceUtil.cast(this), eds, amount);
+		return eds
+			.getElementalApplication()
+			.getElement()
+			.getDamageModifier()
+			.modifyDamage(ClassInstanceUtil.cast(this), eds, amount);
 	}
 
 	@ModifyVariable(

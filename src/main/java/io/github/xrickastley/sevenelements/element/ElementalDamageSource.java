@@ -1,7 +1,11 @@
 package io.github.xrickastley.sevenelements.element;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import org.jetbrains.annotations.Nullable;
 
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
 import io.github.xrickastley.sevenelements.interfaces.DamageSourceWrapper;
 
 import net.minecraft.entity.Entity;
@@ -17,8 +21,7 @@ public final class ElementalDamageSource
 	private final @Nullable DamageSource original;
 	private final ElementalApplication.Builder application;
 	private final InternalCooldownContext internalCooldown;
-	private boolean applyDMGBonus = true;
-	private boolean applyRES = true;
+	private final Set<ModifierType> appliedModifiers = new HashSet<>(Set.of(ModifierType.values()));
 	private boolean shouldInfuse = true;
 
 	/**
@@ -144,25 +147,55 @@ public final class ElementalDamageSource
 	}
 
 	/**
-	 * Sets whether the Elemental DMG Bonus% should be included in the DMG calculation for this
+	 * Disables damage modifier types from being applied to the damage associated with this
 	 * {@code ElementalDamageSource}.
 	 */
-	public ElementalDamageSource shouldApplyDMGBonus(boolean dmgBonus) {
-		this.applyDMGBonus = dmgBonus;
+	public ElementalDamageSource disableModifierTypes(ModifierType... modifierTypes) {
+		for (final ModifierType type : modifierTypes)
+			this.appliedModifiers.remove(type);
 
 		return this;
 	}
 
 	/**
-	 * Sets whether the Elemental RES% should be included in the DMG calculation for this
+	 * Enables damage modifier types to be applied to the damage associated with this
 	 * {@code ElementalDamageSource}.
 	 */
-	public ElementalDamageSource shouldApplyRES(boolean res) {
-		this.applyRES = res;
+	public ElementalDamageSource enableModifierTypes(ModifierType... modifierTypes) {
+		for (final ModifierType type : modifierTypes)
+			this.appliedModifiers.add(type);
 
 		return this;
 	}
 
+	/**
+	 * Sets whether the Elemental DMG Bonus% should be included in the DMG calculation for this
+	 * {@code ElementalDamageSource}.
+	 * 
+	 * @deprecated Use either {@link ElementalDamageSource#removeDamageModifiers()} or 
+	 * {@link ElementalDamageSource#addDamageModifiers()} instead.
+	 */
+	@Deprecated
+	public ElementalDamageSource shouldApplyDMGBonus(boolean dmgBonus) {
+		return dmgBonus
+			? this.enableModifierTypes(ModifierType.DMG_BONUS)
+			: this.disableModifierTypes(ModifierType.DMG_BONUS);
+	}
+
+	/**
+	 * Sets whether the Elemental RES% should be included in the DMG calculation for this
+	 * {@code ElementalDamageSource}.
+	 * 
+	 * @deprecated Use either {@link ElementalDamageSource#removeDamageModifiers()} or 
+	 * {@link ElementalDamageSource#addDamageModifiers()} instead.
+	 */
+	@Deprecated
+	public ElementalDamageSource shouldApplyRES(boolean res) {
+		return res
+			? this.enableModifierTypes(ModifierType.RES)
+			: this.disableModifierTypes(ModifierType.RES);
+	}
+	
 	/**
 	 * Sets whether this {@code ElementalDamageSource} should be infusable with another Element,
 	 * given that its Element is of the {@link Element#PHYSICAL} element.
@@ -190,12 +223,8 @@ public final class ElementalDamageSource
 		return this.original;
 	}
 
-	public boolean applyDMGBonus() {
-		return this.applyDMGBonus;
-	}
-
-	public boolean applyRES() {
-		return this.applyRES;
+	public boolean shouldApplyModifier(ModifierType type) {
+		return this.appliedModifiers.contains(type);
 	}
 
 	public boolean shouldInfuse() {
