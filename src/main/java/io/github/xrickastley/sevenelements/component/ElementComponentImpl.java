@@ -178,8 +178,8 @@ public final class ElementComponentImpl implements ElementComponent {
 		// Only do this on the server || Only do this when doElements is true.
 		if (application.getOwner().getWorld().isClient || !application.getOwner().getWorld().getGameRules().getBoolean(SevenElementsGameRules.DO_ELEMENTS)) return Collections.emptyList();
 
-		// The elemental application is empty.
-		if (application.isEmpty()) return Collections.emptyList();
+		// The elemental application is empty (excludes Physical).
+		if (application.getElement() != Element.PHYSICAL && application.isEmpty()) return Collections.emptyList();
 
 		application.addOriginEntity(icdContext.getOrigin());
 
@@ -371,13 +371,17 @@ public final class ElementComponentImpl implements ElementComponent {
 	 * @return {@code true} if the Elemental Application was "reapplied", {@code false} otherwise.
 	 */
 	private boolean attemptReapply(ElementalApplication application) {
+		if (application.getElement() == Element.PHYSICAL) 
+			return false;
+
 		final ElementalApplication currentApplication = this.getElementalApplication(application.getElement());
 
-		if (currentApplication != null && !currentApplication.isEmpty() && application.getElement().canBeAura()) {
-			currentApplication.reapply(application);
+		if (currentApplication == null || currentApplication.isEmpty() || !application.getElement().canBeAura())
+			return false;
+		
+		currentApplication.reapply(application);
 
-			return true;
-		} else return false;
+		return true;
 	}
 
 	/**
@@ -422,8 +426,11 @@ public final class ElementComponentImpl implements ElementComponent {
 	 * @param origin The origin of the {@link ElementalApplication}.
 	 */
 	private Set<ElementalReaction> triggerReactions(ElementalApplication application, @Nullable LivingEntity origin) {
-		final Optional<Integer> optionalPriority = this.getHighestElementPriority();
+		Optional<Integer> optionalPriority = this.getHighestElementPriority();
 		final ElementHolder holder = this.getElementHolder(application.getElement());
+
+		if (application.getElement() == Element.PHYSICAL)
+			optionalPriority = Optional.of(Element.PHYSICAL.getPriorityFunction().getPriority(application));
 
 		// No element (no priority = no element)? Apply it as an Elemental Aura.
 		if (optionalPriority.isEmpty()) {

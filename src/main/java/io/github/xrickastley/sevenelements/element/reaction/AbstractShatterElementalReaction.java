@@ -29,6 +29,7 @@ public abstract sealed class AbstractShatterElementalReaction
 		super(
 			settings
 				.reactionCoefficient(3.0)
+				.reactionPriority(Integer.MAX_VALUE)
 		);
 	}
 

@@ -51,6 +51,7 @@ public enum Element {
 		ElementSettings.create()
 			.color(Colors.PHYSICAL)
 			.canBeAura(false)
+			.bypassesCooldown(true)
 	),
 	PYRO(
 		SevenElements.identifier("pyro"),

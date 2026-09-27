@@ -105,7 +105,10 @@ public final class ElementalDamageSource
 			ElementalApplication.builder()
 				.element(Element.PHYSICAL)
 				.gaugeUnits(0.0),
-			InternalCooldownContext.ofNone()
+			source.getAttacker() != null 
+				// Physical element anyways, ICD is not needed.
+				? InternalCooldownContext.ofNone(source.getAttacker())
+				: InternalCooldownContext.ofNone()
 		);
 	}
 

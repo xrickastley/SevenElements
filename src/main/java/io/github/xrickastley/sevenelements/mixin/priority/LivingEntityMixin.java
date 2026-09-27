@@ -19,15 +19,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import io.github.xrickastley.sevenelements.component.ElementComponent;
-import io.github.xrickastley.sevenelements.component.ElementComponentImpl;
 import io.github.xrickastley.sevenelements.effect.ElementalStatusEffect;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
-import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
 import io.github.xrickastley.sevenelements.element.reaction.base.DamageModifyingReaction.Phase;
-import io.github.xrickastley.sevenelements.element.reaction.base.DamageModifyingReaction;
 import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
+import io.github.xrickastley.sevenelements.element.reaction.base.DamageModifyingReaction;
 import io.github.xrickastley.sevenelements.interfaces.ILivingEntity;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.FilteredIterator;
@@ -193,26 +191,8 @@ public abstract class LivingEntityMixin
 		) return amount;
 
 		final ElementalDamageSource eds = ElementalDamageSource.create(source);
-
-		final ElementComponentImpl component = (ElementComponentImpl) ElementComponent.KEY.get(this);
+		final ElementComponent component = ElementComponent.KEY.get(this);
 		this.sevenelements$reactions = new ArrayList<>(component.applyFromDamageSource(eds));
-
-		final @Nullable ElementalReaction lastReaction = this.sevenelements$reactions.isEmpty()
-			? null
-			: this.sevenelements$reactions.getLast();
-
-		final boolean doShatter = !this.sevenelements$reactions.contains(ElementalReactions.GEO_SHATTER)
-			&& !this.sevenelements$reactions.contains(ElementalReactions.SHATTER)
-			&& ElementalReactions.SHATTER.isTriggerable(this)
-			&& (lastReaction == null || !lastReaction.preventsReaction(ElementalReactions.SHATTER));
-
-		if (doShatter) {
-			this.sevenelements$reactions.add(ElementalReactions.SHATTER);
-
-			component.setLastReaction(ElementalReactions.SHATTER);
-
-			ElementalReactions.SHATTER.trigger(ClassInstanceUtil.cast(this), ClassInstanceUtil.castOrNull(source.getAttacker(), LivingEntity.class));
-		}
 
 		amount = this.sevenelements$reactions
 			.stream()
