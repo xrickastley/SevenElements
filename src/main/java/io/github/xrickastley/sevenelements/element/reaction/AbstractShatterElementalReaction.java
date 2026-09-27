@@ -28,6 +28,7 @@ public abstract sealed class AbstractShatterElementalReaction
 	AbstractShatterElementalReaction(Settings settings) {
 		super(
 			settings
+				.reactionConsumption(8.0)
 				.reactionCoefficient(3.0)
 				.reactionPriority(Integer.MAX_VALUE)
 		);
@@ -43,7 +44,7 @@ public abstract sealed class AbstractShatterElementalReaction
 
 	@Override
 	protected double reduceElementalGauges(ElementalApplication auraElement, ElementalApplication triggeringElement) {
-		return auraElement.reduceGauge(Double.MAX_VALUE);
+		return auraElement.reduceGauge(this.reactionConsumption);
 	}
 
 	@Override

@@ -8,7 +8,6 @@ import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.registry.Registries;
 
 public final class HeavyShatterElementalReaction extends AbstractShatterElementalReaction {
 	HeavyShatterElementalReaction() {
@@ -26,8 +25,6 @@ public final class HeavyShatterElementalReaction extends AbstractShatterElementa
 			&& entity.sevenelements$getPlannedAttacker() instanceof final LivingEntity attacker
 			&& entity.sevenelements$getPlannedDamageSource() != null
 			&& entity.sevenelements$getPlannedDamageSource().isDirect()
-			&& Registries.ITEM
-				.getEntry(attacker.getMainHandStack().getItem())
-				.isIn(SevenElementsItemTags.HEAVY_WEAPON);
+			&& attacker.getWeaponStack().isIn(SevenElementsItemTags.HEAVY_WEAPON);
 	}
 }
