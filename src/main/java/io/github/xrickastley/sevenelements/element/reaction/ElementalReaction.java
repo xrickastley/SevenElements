@@ -337,7 +337,19 @@ public abstract class ElementalReaction {
 
 		final double reducedGauge = this.reduceElementalGauges(auraElement, triggeringElement);
 
-		this.onTrigger(entity, auraElement, triggeringElement, reducedGauge, origin);
+		if (origin instanceof final ServerPlayerEntity player)
+			SevenElementsCriteria.REACTION_TRIGGERED.trigger(player, this, triggeringElement.getElement());
+
+		ReactionTriggered.EVENT
+			.invoker()
+			.onReactionTriggered(new ReactionTriggerContext(this, auraElement, triggeringElement, reducedGauge, entity, origin));
+
+		this.onReaction(entity, auraElement, triggeringElement, reducedGauge, origin);
+		this.displayReaction(entity);
+
+		entity
+			.getWorld()
+			.playSound(null, entity.getBlockPos(), SevenElementsSoundEvents.REACTION, SoundCategory.PLAYERS, 1.0f, 1.0f);
 
 		return true;
 	}
@@ -387,22 +399,6 @@ public abstract class ElementalReaction {
 		ClassInstanceUtil.ifPresentMapped(triggeringElement, ElementalApplication::getOriginEntities, originEntities::addAll);
 
 		return originEntities;
-	}
-
-	protected final void onTrigger(LivingEntity entity, ElementalApplication auraElement, @NotNull ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		this.onReaction(entity, auraElement, triggeringElement, reducedGauge, origin);
-		this.displayReaction(entity);
-
-		if (origin instanceof final ServerPlayerEntity player)
-			SevenElementsCriteria.REACTION_TRIGGERED.trigger(player, this, triggeringElement.getElement());
-
-		ReactionTriggered.EVENT
-			.invoker()
-			.onReactionTriggered(new ReactionTriggerContext(this, auraElement, triggeringElement, reducedGauge, entity, origin));
-
-		entity
-			.getWorld()
-			.playSound(null, entity.getBlockPos(), SevenElementsSoundEvents.REACTION, SoundCategory.PLAYERS, 1.0f, 1.0f);
 	}
 
 	/**
