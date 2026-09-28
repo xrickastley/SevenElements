@@ -9,11 +9,13 @@ import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
+import io.github.xrickastley.sevenelements.component.ElementalAttributeComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalAttributes;
@@ -21,6 +23,7 @@ import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
+import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction.SpecialReactionStrengthContext;
 import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
@@ -29,7 +32,6 @@ import io.github.xrickastley.sevenelements.util.DataHelper;
 import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
 import io.netty.buffer.ByteBuf;
 
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -140,7 +142,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		if (!this.isDendroCoreType(Type.NORMAL)) throw new IllegalStateException("This DendroCoreEntity has already been transformed! Type: " + this.getDendroCoreType());
 
 		this.setDendroCoreType(Type.BURGEON);
-		this.explode(ElementalReactions.BURGEON.getReactionStrength(this.getWorld(), this.getRecentOwner()));
+		this.explode(ElementalReactions.BURGEON);
 	}
 
 	public boolean isNormal() {
@@ -221,8 +223,8 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 
 			if (this.curTicksInHitbox < DendroCoreEntity.SPRAWLING_SHOT_DELAY) return;
 
-			for (final Entity target2 : ElementalReaction.getEntitiesInAoE(target, 1.0, e -> !owners.contains(e.getUuid())))
-				target2.damage(this.createDamageSource(target), ElementalReactions.HYPERBLOOM.getReactionStrength(this.getWorld(), this.getRecentOwner()));
+			for (final LivingEntity target2 : ElementalReaction.getEntitiesInAoE(target, 1.0, e -> !owners.contains(e.getUuid())))
+				this.damageTarget(target2, ElementalReactions.HYPERBLOOM);
 
 			this.remove(RemovalReason.KILLED);
 
@@ -237,7 +239,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 
 	@Override
 	public void kill() {
-		this.explode(ElementalReactions.DENDRO_BLOOM.getReactionStrength(this.getWorld(), this.getRecentOwner()));
+		this.explode(ElementalReactions.DENDRO_BLOOM);
 	}
 
 	@Override
@@ -245,7 +247,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		if (!(this.getWorld() instanceof final ServerWorld world))
 			return false;
 
-		if (source.getAttacker() instanceof final LivingEntity attacker && source.isDirect() && !this.isMoonfruit()) {
+		if (source.getAttacker() instanceof final LivingEntity attacker && source.isDirect() && ElementalAttributeComponent.hasAttribute(attacker.getWeaponStack(), ElementalAttributes.MOONSIGN) && !this.isMoonfruit()) {
 			final boolean consumeVerdantDew = ElementComponent.KEY.get(attacker).getVerdantDew().consume();
 		
 			this.getDataTracker().set(DendroCoreEntity.IS_MOONFRUIT, consumeVerdantDew);
@@ -286,7 +288,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		if (this.isDendroCoreType(Type.HYPERBLOOM)) this.doHyperbloom();
 
 		if (this.age >= 120 && !this.isDendroCoreType(Type.HYPERBLOOM)) {
-			this.explode(ElementalReactions.DENDRO_BLOOM.getReactionStrength(this.getWorld(), this.getRecentOwner()));
+			this.explode(ElementalReactions.DENDRO_BLOOM);
 			this.remove(RemovalReason.KILLED);
 		}
 	}
@@ -306,27 +308,34 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		while (queue.peek() != null && queue.size() > 5) queue.remove().kill();
 	}
 
-	private boolean explode(final float damage) {
+	private boolean explode(final ElementalReaction asReaction) {
 		if (this.exploded) return false;
 
 		this.exploded = true;
 		this.age = 117;
 
-		final @Nullable LivingEntity recentOwner = this.getRecentOwner();
-
-		for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(this, 5.0)) {
-			if (target instanceof DendroCoreEntity) continue;
-
-			final ElementalDamageSource source = this.createDamageSource(target, recentOwner);
-			final float damageMultiplier = this.owners.contains(target.getUuid()) ? 0.02f : 1f;
-
-			target.damage(source, damage * damageMultiplier);
-		}
+		for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(this, 5.0))
+			this.damageTarget(target, asReaction);
 
 		this.getWorld()
 			.playSound(null, this.getBlockPos(), SevenElementsSoundEvents.DENDRO_CORE_EXPLOSION, SoundCategory.PLAYERS, 0.5f, 1.0f);
 
 		return true;
+	}
+
+	private void damageTarget(LivingEntity target, ElementalReaction mainReaction) {
+		final @Nullable LivingEntity recentOwner = this.getRecentOwner();
+
+		final ElementalDamageSource source = this.createDamageSource(target, recentOwner);
+		final SpecialReactionStrengthContext damageContext = this.isMoonfruit()
+			? ElementalReaction.getIndirectSpecialMultiReactionStrength(this.getOwners(), this.getWorld(), mainReaction, ElementalReactions.LUNAR_DENDRO_BLOOM)
+			: new SpecialReactionStrengthContext(mainReaction.getReactionStrength(this.getWorld(), recentOwner), false);
+
+		final float damageMultiplier = this.owners.contains(target.getUuid()) ? 0.02f : 1f;
+
+		source.sevenelements$isCrit(damageContext.isCrit());
+
+		target.damage(source, damageContext.strength() * damageMultiplier);
 	}
 
 	private @Nullable LivingEntity getRecentOwner() {
@@ -335,10 +344,11 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 			: null;
 	}
 
-	private ElementalDamageSource createDamageSource(final LivingEntity target) {
-		final @Nullable LivingEntity recentOwner = this.getRecentOwner();
-
-		return this.createDamageSource(target, recentOwner);
+	private Set<LivingEntity> getOwners() {
+		return this.owners
+			.stream()
+			.<LivingEntity>mapMulti((uuid, consumer) -> ClassInstanceUtil.ifPresentMapped(uuid, u -> this.getEntityFromUuid(u, LivingEntity.class), consumer))
+			.collect(Collectors.toSet());
 	}
 
 	private ElementalDamageSource createDamageSource(final LivingEntity target, final LivingEntity recentOwner) {
@@ -355,7 +365,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 				.create(SevenElementsDamageTypes.DENDRO_CORE, this, recentOwner),
 			app,
 			InternalCooldownContext.ofNone(recentOwner)
-		).disableModifierTypes(ModifierType.DMG_BONUS);
+		).disableModifierTypes(ModifierType.DMG_BONUS, ModifierType.REACTION_DMG_BONUS);
 	}
 
 	static {

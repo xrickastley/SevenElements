@@ -3,6 +3,7 @@ package io.github.xrickastley.sevenelements.element.reaction;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
@@ -79,6 +80,7 @@ public abstract sealed class AbstractSwirlElementalReaction
 		super(
 			settings
 				.reactionCoefficient(0.6)
+				.reactionBonusAttributes(SevenElementsAttributes.SWIRL_DMG_BONUS)
 		);
 
 		this.swirlElement = swirlElement;

@@ -1,6 +1,7 @@
 package io.github.xrickastley.sevenelements.element.reaction;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -44,6 +45,7 @@ import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.TagKey;
@@ -66,6 +68,7 @@ public abstract class ElementalReaction {
 	protected final ReactionCoefficientProvider reactionCoefficient;
 	protected final ReactionElement auraElement;
 	protected final ReactionElement triggeringElement;
+	protected final Set<RegistryEntry<EntityAttribute>> reactionBonusAttributes;
 	protected final ElementalReaction reactionKey;
 	protected final int priority;
 	protected final boolean reversible;
@@ -88,6 +91,7 @@ public abstract class ElementalReaction {
 		this.reactionCoefficient = settings.reactionCoefficient;
 		this.auraElement = settings.auraElement;
 		this.triggeringElement = settings.triggeringElement;
+		this.reactionBonusAttributes = Set.copyOf(settings.reactionBonusAttributes);
 		this.reactionKey = JavaScriptUtil.nullishCoalesing(settings.reactionKey, this);
 		this.priority = settings.priority;
 		this.reversible = settings.reversible;
@@ -146,6 +150,35 @@ public abstract class ElementalReaction {
 			&& !livingEntity.isInCreativeMode();
 	}
 
+	@SafeVarargs
+	public static final SpecialReactionStrengthContext getIndirectSpecialMultiReactionStrength(Set<? extends LivingEntity> originEntities, World world, ElementalReaction mainReaction, ElementalReaction... otherReactions) {
+		final Iterator<Double> dmgMultiplierIt = List.of(0.6, 0.3, 0.05, 0.05).iterator();
+
+		return originEntities
+			.stream()
+			.map(origin -> getSingleIndirectSpecialMultiReactionStrength(origin, world, mainReaction, otherReactions))
+			.sorted(Comparator.reverseOrder())
+			.limit(4)
+			.map(context -> context.applyMultiplier(dmgMultiplierIt.next()))
+			.reduce((a, b) -> new SpecialReactionStrengthContext(a.strength + b.strength, a.isCrit))
+			.orElse(getSingleIndirectSpecialMultiReactionStrength(null, world, mainReaction, otherReactions));
+	}
+
+	private static final SpecialReactionStrengthContext getSingleIndirectSpecialMultiReactionStrength(LivingEntity origin, World world, ElementalReaction mainReaction, ElementalReaction... otherReactions) {
+		final CritMultiplierContext critContext = CritMultiplierContext.create(origin);
+		final double bonusReactionMultiplier = 1 + mainReaction.type.getElementalMasteryBonus(origin)
+			+ mainReaction.getReactionBonus(origin)
+			+ Stream.of(otherReactions)
+				.reduce(0.0, (acc, reaction) -> acc + reaction.getReactionBonus(origin), Double::sum);
+
+		return new SpecialReactionStrengthContext(
+			mainReaction.getReactionCoefficient(world, origin) * ElementalReaction.getLevelMultiplier(world)
+				* bonusReactionMultiplier
+				* critContext.multiplier(), 
+			critContext.isCrit()
+		);
+	}
+
 	public boolean hasElement(Element element) {
 		return element == this.auraElement.element || element == this.triggeringElement.element;
 	}
@@ -192,7 +225,18 @@ public abstract class ElementalReaction {
 	}
 
 	public final double getBonusReactionMultiplier(@Nullable Entity origin) {
-		return 1 + this.type.getElementalMasteryBonus(origin);
+		return 1 + this.type.getElementalMasteryBonus(origin) + this.getReactionBonus(origin);
+	}
+
+	private final double getReactionBonus(@Nullable Entity origin) {
+		if (!(origin instanceof final LivingEntity entity))
+			return 0.0;
+
+		return this.reactionBonusAttributes
+			.stream()
+			.map(attribute -> entity.getAttributeValue(attribute) / 100)
+			.reduce(Double::sum)
+			.orElse(0.0);
 	}
 
 	public final float getReactionStrength(@NotNull Entity origin) {
@@ -440,6 +484,8 @@ public abstract class ElementalReaction {
 		private ReactionCoefficientProvider reactionCoefficient = new ReactionCoefficientProvider(1.0);
 		private ReactionElement auraElement;
 		private ReactionElement triggeringElement;
+		private Set<RegistryEntry<EntityAttribute>> reactionBonusAttributes = new HashSet<>();
+		private boolean finalReactionBonusAttributes = false;
 		private int priority = 0;
 		private boolean reversible = false;
 		private boolean applyResultAsAura = false;
@@ -579,6 +625,42 @@ public abstract class ElementalReaction {
 		
 		private Settings triggeringElement(Element element, OptionalInt priority) {
 			this.triggeringElement = new ReactionElement(element, priority);
+
+			return this;
+		}
+
+		/**
+		 * Sets the entity attributes that serve as the DMG Bonus% multipliers of the Elemental 
+		 * Reaction.
+		 * 
+		 * <p>Note that the attributes <b>must</b> be represented in percent rather than decimal,
+		 * i.e. 100% = x1.00, 120% = x1.20.
+		 *  
+		 * @param attributes The entity attributes that serve as the DMG Bonus% multipliers of the
+		 * elemental reaction.
+		 */
+		@SafeVarargs
+		public final Settings reactionBonusAttributes(RegistryEntry<EntityAttribute>... attributes) {
+			if (!this.finalReactionBonusAttributes)
+				this.reactionBonusAttributes = Set.copyOf(Arrays.asList(attributes));
+
+			return this;
+		}
+
+		/**
+		 * Sets the entity attributes that serve as the DMG Bonus% multipliers of the Elemental 
+		 * Reaction, ignoring future calls.
+		 * 
+		 * <p>Note that the attributes <b>must</b> be represented in percent rather than decimal,
+		 * i.e. 100% = x1.00, 120% = x1.20.
+		 *  
+		 * @param attributes The entity attributes that serve as the DMG Bonus% multipliers of the
+		 * elemental reaction.
+		 */
+		@SafeVarargs
+		public final Settings reactionBonusAttributesFinal(RegistryEntry<EntityAttribute>... attributes) {
+			this.reactionBonusAttributes(attributes);
+			this.finalReactionBonusAttributes = true;
 
 			return this;
 		}

@@ -2,6 +2,7 @@ package io.github.xrickastley.sevenelements.element.reaction;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalAttributes;
@@ -17,6 +18,7 @@ public abstract sealed class AbstractLunarBloomElementalReaction
 				.reactionCoefficient(1.0)
 				.reactionPriority(1)
 				.condition(Predicates.hasAttribute(ElementalAttributes.MOONSIGN))
+				.reactionBonusAttributesFinal(SevenElementsAttributes.LUNAR_REACTION_DMG_BONUS, SevenElementsAttributes.LUNAR_BLOOM_DMG_BONUS)
 		);
 	}
 

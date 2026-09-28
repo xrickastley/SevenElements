@@ -3,6 +3,7 @@ package io.github.xrickastley.sevenelements.element.reaction;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 import io.github.xrickastley.sevenelements.element.Element;
@@ -31,6 +32,7 @@ public abstract sealed class AbstractShatterElementalReaction
 			settings
 				.reactionConsumption(8.0)
 				.reactionCoefficient(3.0)
+				.reactionBonusAttributes(SevenElementsAttributes.SHATTER_DMG_BONUS)
 				.reactionPriority(Integer.MAX_VALUE)
 		);
 	}

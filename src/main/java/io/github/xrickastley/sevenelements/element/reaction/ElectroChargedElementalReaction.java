@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.component.ElementComponent.TickedReactionData;
 import io.github.xrickastley.sevenelements.element.Element;
@@ -36,6 +37,7 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 				.reactionCoefficient(2.0)
 				.auraElement(Element.ELECTRO, 5)
 				.triggeringElement(Element.HYDRO, 6)
+				.reactionBonusAttributes(SevenElementsAttributes.ELECTRO_CHARGED_DMG_BONUS)
 				.reversible()
 				.applyResultAsAura(),
 			20

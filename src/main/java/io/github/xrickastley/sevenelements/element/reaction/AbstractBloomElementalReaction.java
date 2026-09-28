@@ -2,6 +2,7 @@ package io.github.xrickastley.sevenelements.element.reaction;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.entity.DendroCoreEntity;
 import io.github.xrickastley.sevenelements.entity.SevenElementsEntityType;
@@ -18,6 +19,7 @@ public abstract sealed class AbstractBloomElementalReaction
 		super(
 			settings
 				.reactionCoefficient(2.0)
+				.reactionBonusAttributes(SevenElementsAttributes.BLOOM_DMG_BONUS)
 		);
 	}
 

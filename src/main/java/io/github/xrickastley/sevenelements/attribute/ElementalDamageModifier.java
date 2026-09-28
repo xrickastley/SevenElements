@@ -1,6 +1,7 @@
 package io.github.xrickastley.sevenelements.attribute;
 
 import java.util.Collection;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -8,9 +9,7 @@ import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 
 import io.github.xrickastley.sevenelements.element.ElementalAttribute;
-import io.github.xrickastley.sevenelements.element.ElementalAttributes;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
-import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.functions.TriFunction;
 
@@ -40,43 +39,43 @@ public final class ElementalDamageModifier {
 		if (!(source.getAttacker() instanceof final LivingEntity attacker))
 			return amount;
 
-		double amountD = amount;
+		double damage = amount;
 
 		for (final ModifierType modifierType : ModifierType.values())
-			if (this.entryMultimap.containsKey(modifierType))
-				amountD = modifierType.applyModifier(attacker, target, source, this.entryMultimap.get(modifierType), amount);
+			if (this.entryMultimap.containsKey(modifierType) && source.shouldApplyModifier(modifierType))
+				damage = modifierType.applyModifier(attacker, target, source, this.entryMultimap.get(modifierType), damage);
 
-		return (float) amountD;
+		return (float) damage;
 	}
 
 	public static enum ModifierType {
 		BASE_REACTION_COEFFICIENT {
 			@Override
-			protected double applyModifier(LivingEntity attacker, LivingEntity target, ElementalDamageSource source, Collection<Entry> entries, float amount) {
-				return ModifierType.multiplicativeAttribute(attacker, target, source, entries, amount);
+			protected double applyModifier(LivingEntity attacker, LivingEntity target, ElementalDamageSource source, Collection<Entry> entries, double amount) {
+				return amount * ModifierType.sumEntriesOptional(attacker, target, source, entries).orElse(1.0);
 			}
 		},
 		REACTION_DMG_BONUS {
 			@Override
-			protected double applyModifier(LivingEntity attacker, LivingEntity target, ElementalDamageSource source, Collection<Entry> entries, float amount) {
-				return amount * ModifierType.sumEntries(attacker, target, source, entries);
+			protected double applyModifier(LivingEntity attacker, LivingEntity target, ElementalDamageSource source, Collection<Entry> entries, double amount) {
+				return amount * ModifierType.sumEntriesOptional(attacker, target, source, entries).orElse(1.0);
 			}
 		},
 		DMG_BONUS {
 			@Override
-			protected double applyModifier(LivingEntity attacker, LivingEntity target, ElementalDamageSource source, Collection<Entry> entries, float amount) {
+			protected double applyModifier(LivingEntity attacker, LivingEntity target, ElementalDamageSource source, Collection<Entry> entries, double amount) {
 				return ModifierType.multiplicativeAttribute(attacker, target, source, entries, amount);
 			}
 		},
 		ELEVATION {
 			@Override
-			protected double applyModifier(LivingEntity attacker, LivingEntity target, ElementalDamageSource source, Collection<Entry> entries, float amount) {
+			protected double applyModifier(LivingEntity attacker, LivingEntity target, ElementalDamageSource source, Collection<Entry> entries, double amount) {
 				return ModifierType.multiplicativeAttribute(attacker, target, source, entries, amount);
 			}
 		},
 		RES {
 			@Override
-			protected double applyModifier(LivingEntity attacker, LivingEntity target, ElementalDamageSource source, Collection<Entry> entries, float amount) {
+			protected double applyModifier(LivingEntity attacker, LivingEntity target, ElementalDamageSource source, Collection<Entry> entries, double amount) {
 				final double resistance = ModifierType.sumEntries(attacker, target, source, entries) / 100;
 				final double resMultiplier = resistance < 0
 					? 1 - (resistance / 2)
@@ -88,21 +87,25 @@ public final class ElementalDamageModifier {
 			}
 		};
 
-		private static double multiplicativeAttribute(LivingEntity attacker, LivingEntity target, ElementalDamageSource source, Collection<Entry> entries, float amount) {
-			return amount * (1 + ModifierType.sumEntries(attacker, target, source, entries));
+		private static double multiplicativeAttribute(LivingEntity attacker, LivingEntity target, ElementalDamageSource source, Collection<Entry> entries, double amount) {
+			return amount * (1 + (ModifierType.sumEntries(attacker, target, source, entries) / 100));
 		}
 
 		private static double sumEntries(LivingEntity attacker, LivingEntity target, ElementalDamageSource source, Collection<Entry> entries) {
+			return ModifierType.sumEntriesOptional(attacker, target, source, entries)
+				.orElse(0.0);
+		}
+
+		private static Optional<Double> sumEntriesOptional(LivingEntity attacker, LivingEntity target, ElementalDamageSource source, Collection<Entry> entries) {
 			return entries
 				.stream()
 				.distinct()
 				.filter(Functions.withArgument(Entry::canApplyEntry, attacker, target, source))
 				.map(Functions.withArgument(Entry::getModifierValue, attacker, target))
-				.reduce(Double::sum)
-				.orElse(0.0);
+				.reduce(Double::sum);
 		}
 
-		protected abstract double applyModifier(LivingEntity attacker, LivingEntity target, ElementalDamageSource source, Collection<Entry> entries, float amount);
+		protected abstract double applyModifier(LivingEntity attacker, LivingEntity target, ElementalDamageSource source, Collection<Entry> entries, double amount);
 	}
 
 	public static enum EntityContext {
@@ -259,29 +262,5 @@ public final class ElementalDamageModifier {
 		public static ModifierCondition requireAttribute(ElementalAttribute attribute) {
 			return (a, t, s) -> s.getElementalApplication().getAttributes().contains(attribute);
 		}
-	}
-
-	static {
-		ElementalDamageModifier.builder()
-			.addAttribute(ModifierType.DMG_BONUS, SevenElementsAttributes.PYRO_DMG_BONUS)
-			.addAttribute(ModifierType.ELEVATION, SevenElementsAttributes.ELEVATION)
-			.addAttribute(ModifierType.RES, SevenElementsAttributes.PYRO_RES, EntityContext.TARGET);
-
-			
-		ElementalDamageModifier.builder()
-			.addProvided(ModifierType.BASE_REACTION_COEFFICIENT,
-				ModifierCondition.requireAttribute(ElementalAttributes.MOONSIGN),
-				ElementalReactions.LUNAR_DENDRO_BLOOM::getReactionCoefficient, EntityContext.ATTACKER
-			)
-			.addAttribute(ModifierType.DMG_BONUS,
-				ModifierCondition.not(ModifierCondition.requireAttribute(ElementalAttributes.MOONSIGN)),
-				SevenElementsAttributes.DENDRO_DMG_BONUS, EntityContext.ATTACKER
-			)
-			.addProvided(ModifierType.REACTION_DMG_BONUS,
-				ModifierCondition.requireAttribute(ElementalAttributes.MOONSIGN),
-				ElementalReactions.LUNAR_DENDRO_BLOOM::getBonusReactionMultiplier, EntityContext.ATTACKER
-			)
-			.addAttribute(ModifierType.ELEVATION, SevenElementsAttributes.ELEVATION)
-			.addAttribute(ModifierType.RES, SevenElementsAttributes.DENDRO_RES, EntityContext.TARGET);
 	}
 }

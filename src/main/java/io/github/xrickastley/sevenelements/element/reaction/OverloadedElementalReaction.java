@@ -4,6 +4,7 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
@@ -31,6 +32,7 @@ public class OverloadedElementalReaction extends ElementalReaction {
 				.reactionCoefficient(2.75)
 				.auraElement(Element.PYRO, 2)
 				.triggeringElement(Element.ELECTRO, 3)
+				.reactionBonusAttributes(SevenElementsAttributes.OVERLOADED_DMG_BONUS)
 				.reversible()
 		);
 	}

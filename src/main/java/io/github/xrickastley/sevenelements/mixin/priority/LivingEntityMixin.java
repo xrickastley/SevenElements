@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifierRegistry;
 import io.github.xrickastley.sevenelements.component.ElementComponent;
 import io.github.xrickastley.sevenelements.effect.ElementalStatusEffect;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
@@ -200,11 +201,7 @@ public abstract class LivingEntityMixin
 			)
 			.reduce(amount, (acc, reaction) -> reaction.modifyDamage(acc, this.getWorld(), source.getAttacker()), Float::sum);
 
-		return eds
-			.getElementalApplication()
-			.getElement()
-			.getDamageModifier()
-			.modifyDamage(ClassInstanceUtil.cast(this), eds, amount);
+		return ElementalDamageModifierRegistry.modifyDamage(ClassInstanceUtil.cast(this), eds, amount);
 	}
 
 	@ModifyVariable(

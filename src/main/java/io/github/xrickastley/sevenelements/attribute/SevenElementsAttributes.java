@@ -21,38 +21,51 @@ import net.minecraft.registry.entry.RegistryEntry;
 public class SevenElementsAttributes {
 	private static final List<RegistryEntry<EntityAttribute>> ADDED_ATTRIBUTES = new ArrayList<>();
 	private static final Set<RegistryEntry<EntityAttribute>> MULTIPLICATIVE_LIKE_ATTRIBUTES = new HashSet<>();
-	private static boolean registered = false;
 
-	public static final RegistryEntry<EntityAttribute> PHYSICAL_DMG_BONUS = register("physical_dmg_bonus", createAttribute("Physical DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> PYRO_DMG_BONUS = register("pyro_dmg_bonus", createAttribute("Pyro DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> HYDRO_DMG_BONUS = register("hydro_dmg_bonus", createAttribute("Hydro DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> ANEMO_DMG_BONUS = register("anemo_dmg_bonus", createAttribute("Anemo DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> ELECTRO_DMG_BONUS = register("electro_dmg_bonus", createAttribute("Electro DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> DENDRO_DMG_BONUS = register("dendro_dmg_bonus", createAttribute("Dendro DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> CRYO_DMG_BONUS = register("cryo_dmg_bonus", createAttribute("Cryo DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> GEO_DMG_BONUS = register("geo_dmg_bonus", createAttribute("Geo DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> PHYSICAL_DMG_BONUS = register("physical_dmg_bonus", true, createAttribute("Physical DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> PYRO_DMG_BONUS = register("pyro_dmg_bonus", true, createAttribute("Pyro DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> HYDRO_DMG_BONUS = register("hydro_dmg_bonus", true, createAttribute("Hydro DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> ANEMO_DMG_BONUS = register("anemo_dmg_bonus", true, createAttribute("Anemo DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> ELECTRO_DMG_BONUS = register("electro_dmg_bonus", true, createAttribute("Electro DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> DENDRO_DMG_BONUS = register("dendro_dmg_bonus", true, createAttribute("Dendro DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> CRYO_DMG_BONUS = register("cryo_dmg_bonus", true, createAttribute("Cryo DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> GEO_DMG_BONUS = register("geo_dmg_bonus", true, createAttribute("Geo DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
 
-	public static final RegistryEntry<EntityAttribute> PHYSICAL_RES = register("physical_res", createAttribute("Physical RES%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> PYRO_RES = register("pyro_res", createAttribute("Pyro RES%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> HYDRO_RES = register("hydro_res", createAttribute("Hydro RES%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> ANEMO_RES = register("anemo_res", createAttribute("Anemo RES%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> ELECTRO_RES = register("electro_res", createAttribute("Electro RES%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> DENDRO_RES = register("dendro_res", createAttribute("Dendro RES%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> CRYO_RES = register("cryo_res", createAttribute("Cryo RES%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> GEO_RES = register("geo_res", createAttribute("Geo RES%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> MELT_DMG_BONUS = register("melt_dmg_bonus", true, createAttribute("Melt DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> VAPORIZE_DMG_BONUS = register("vaporize_dmg_bonus", true, createAttribute("Vaporize DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> ELECTRO_CHARGED_DMG_BONUS = register("electro-charged_dmg_bonus", true, createAttribute("Electro-Charged DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> OVERLOADED_DMG_BONUS = register("overloaded_dmg_bonus", true, createAttribute("Overloaded DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> SUPERCONDUCT_DMG_BONUS = register("superconduct_dmg_bonus", true, createAttribute("Superconduct DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> SHATTER_DMG_BONUS = register("shatter_dmg_bonus", true, createAttribute("Shatter DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> SPREAD_DMG_BONUS = register("spread_dmg_bonus", true, createAttribute("Spread DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> AGGRAVATE_DMG_BONUS = register("aggravate_dmg_bonus", true, createAttribute("Aggravate DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> BURNING_DMG_BONUS = register("burning_dmg_bonus", true, createAttribute("Burning DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> BLOOM_DMG_BONUS = register("bloom_dmg_bonus", true, createAttribute("Bloom DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> SWIRL_DMG_BONUS = register("swirl_dmg_bonus", true, createAttribute("Swirl DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> HYPERBLOOM_DMG_BONUS = register("hyperbloom_dmg_bonus", true, createAttribute("Hyperbloom DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> BURGEON_DMG_BONUS = register("burgeon_dmg_bonus", true, createAttribute("Burgeon DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> LUNAR_REACTION_DMG_BONUS = register("lunar_reaction_dmg_bonus", true, createAttribute("Lunar Reaction DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> LUNAR_CHARGED_DMG_BONUS = register("lunar-charged_dmg_bonus", true, createAttribute("Lunar-Charged DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> LUNAR_BLOOM_DMG_BONUS = register("lunar-bloom_dmg_bonus", true, createAttribute("Lunar-Bloom DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> LUNAR_CRYSTALLIZE_DMG_BONUS = register("lunar-crystallize_dmg_bonus", true, createAttribute("Lunar-Crystallize DMG Bonus%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
 
-	public static final RegistryEntry<EntityAttribute> ELEVATION = register("elevation", createAttribute("Elevation%", 0, 0, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> PHYSICAL_RES = register("physical_res", true, createAttribute("Physical RES%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> PYRO_RES = register("pyro_res", true, createAttribute("Pyro RES%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> HYDRO_RES = register("hydro_res", true, createAttribute("Hydro RES%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> ANEMO_RES = register("anemo_res", true, createAttribute("Anemo RES%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> ELECTRO_RES = register("electro_res", true, createAttribute("Electro RES%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> DENDRO_RES = register("dendro_res", true, createAttribute("Dendro RES%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> CRYO_RES = register("cryo_res", true, createAttribute("Cryo RES%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> GEO_RES = register("geo_res", true, createAttribute("Geo RES%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
 
-	public static final RegistryEntry<EntityAttribute> ELEMENTAL_MASTERY = register("elemental_mastery", createAttribute("Elemental Mastery", 0, 0, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> CRITICAL_RATE = register("critical_rate", createAttribute("CRIT Rate%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> CRITICAL_DAMAGE = register("critical_damage", createAttribute("CRIT DMG%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
-	public static final RegistryEntry<EntityAttribute> SHIELD_STRENGTH = register("shield_strength", createAttribute("Shield Strength%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> ELEVATION = register("elevation", true, createAttribute("Elevation%", 0, 0, Double.POSITIVE_INFINITY));
 
-	public static void register() {
-		if (registered) return;
+	public static final RegistryEntry<EntityAttribute> ELEMENTAL_MASTERY = register("elemental_mastery", false, createAttribute("Elemental Mastery", 0, 0, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> CRITICAL_RATE = register("critical_rate", true, createAttribute("CRIT Rate%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> CRITICAL_DAMAGE = register("critical_damage", true, createAttribute("CRIT DMG%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+	public static final RegistryEntry<EntityAttribute> SHIELD_STRENGTH = register("shield_strength", true, createAttribute("Shield Strength%", 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
 
-		registered = true;
-	}
+	public static void register() {}
 
 	/**
 	 * Modifies the provided damage, applying Resistances and DMG Bonus to it.
@@ -62,24 +75,21 @@ public class SevenElementsAttributes {
 	 * @return The modified amount of DMG that should be dealt.
 	 * @deprecated
 	 */
+	@Deprecated(forRemoval = true)
 	public static float modifyDamage(LivingEntity target, ElementalDamageSource source, float amount) {
-		return source
-			.getElementalApplication()
-			.getElement()
-			.getDamageModifier()
-			.modifyDamage(target, source, amount);
+		return ElementalDamageModifierRegistry.modifyDamage(target, source, amount);
 	}
 
 	public static DefaultAttributeContainer.Builder apply(DefaultAttributeContainer.Builder builder) {
-		// do this since Mod Load (registering) is delayed.
-		SevenElementsAttributes.register();
 		SevenElementsAttributes.ADDED_ATTRIBUTES.forEach(builder::add);
 
 		return builder;
 	}
 
-	public static void addMultiplicativeLikeAttributes(List<RegistryEntry<EntityAttribute>> attributes) {
-		SevenElementsAttributes.MULTIPLICATIVE_LIKE_ATTRIBUTES.addAll(attributes);
+	@SafeVarargs
+	public static void addMultiplicativeLikeAttributes(RegistryEntry<EntityAttribute>... attributes) {
+		for (final RegistryEntry<EntityAttribute> attribute : attributes)
+			SevenElementsAttributes.MULTIPLICATIVE_LIKE_ATTRIBUTES.add(attribute);
 	}
 
 	@ApiStatus.Internal
@@ -87,10 +97,13 @@ public class SevenElementsAttributes {
 		return SevenElementsAttributes.MULTIPLICATIVE_LIKE_ATTRIBUTES.contains(attribute);
 	}
 
-	private static RegistryEntry<EntityAttribute> register(String name, EntityAttribute attribute) {
+	private static RegistryEntry<EntityAttribute> register(String name, boolean isMultiplicativeLike, EntityAttribute attribute) {
 		final RegistryEntry<EntityAttribute> entry = Registry.registerReference(Registries.ATTRIBUTE, SevenElements.identifier(name), attribute);
 
 		SevenElementsAttributes.ADDED_ATTRIBUTES.add(entry);
+
+		if (isMultiplicativeLike)
+			SevenElementsAttributes.addMultiplicativeLikeAttributes(entry);
 
 		return entry;
 	}
@@ -98,31 +111,5 @@ public class SevenElementsAttributes {
 	private static EntityAttribute createAttribute(final String name, double base, double min, double max) {
 		return new ClampedEntityAttribute(name, base, min, max)
 			.setTracked(true);
-	}
-
-
-
-	static {
-		SevenElementsAttributes.addMultiplicativeLikeAttributes(List.of(
-			PHYSICAL_DMG_BONUS,
-			PYRO_DMG_BONUS,
-			HYDRO_DMG_BONUS,
-			ANEMO_DMG_BONUS,
-			ELECTRO_DMG_BONUS,
-			DENDRO_DMG_BONUS,
-			CRYO_DMG_BONUS,
-			GEO_DMG_BONUS,
-			PHYSICAL_RES,
-			PYRO_RES,
-			HYDRO_RES,
-			ANEMO_RES,
-			ELECTRO_RES,
-			DENDRO_RES,
-			CRYO_RES,
-			GEO_RES,
-			CRITICAL_RATE,
-			CRITICAL_DAMAGE,
-			SHIELD_STRENGTH
-		));
 	}
 }
