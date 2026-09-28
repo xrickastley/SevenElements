@@ -375,6 +375,14 @@ public final class ElementalApplication {
 	}
 
 	/**
+	 * Clears the gauge units in this elemental application, effectively making it a 0U 
+	 * application.
+	 */
+	public final void clearGauge() {
+		this.currentGauge = 0;
+	}
+
+	/**
 	 * Reduces the amount of gauge units in this elemental application, then returns the final 
 	 * amount of gauge units reduced.
 	 * 

@@ -11,7 +11,7 @@ import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementComponentImpl;
 import io.github.xrickastley.sevenelements.events.ElementEvents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
-
+import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import net.minecraft.entity.LivingEntity;
 
 public final class ElementHolder {
@@ -19,9 +19,8 @@ public final class ElementHolder {
 	private final LivingEntity owner;
 	final Map<UUID, InternalCooldownHolder> internalCooldowns = new ConcurrentHashMap<>();
 	private final Element element;
-	private boolean isTemporary;
 	private @Nullable ElementalApplication prev;
-	private @Nullable ElementalApplication application;
+	private final ElementalApplicationStack applicationStack;
 
 	@ApiStatus.Internal
 	public static ElementHolder of(final LivingEntity owner, final Element element) {
@@ -35,15 +34,18 @@ public final class ElementHolder {
 	private ElementHolder(final LivingEntity owner, final Element element, ElementalApplication application) {
 		this.owner = owner;
 		this.element = element;
-		this.application = this.shouldDoElements() ? application : null;
+		this.applicationStack = new ElementalApplicationStack();
+		
+		if (this.shouldDoElements())
+			this.applicationStack.set(application, false);
 	}
 
 	public boolean hasApplication() {
-		return application != null && !application.isEmpty();
+		return !this.applicationStack.isEmpty() && !this.applicationStack.get().isEmpty();
 	}
 
 	public boolean hasEmptyApplication() {
-		return application != null && application.isEmpty();
+		return !this.applicationStack.isEmpty() && this.applicationStack.get().isEmpty();
 	}
 
 	public Element getElement() {
@@ -51,17 +53,17 @@ public final class ElementHolder {
 	}
 
 	public @Nullable ElementalApplication get() {
-		return this.application;
+		return this.applicationStack.get();
 	}
 
 	public ElementalApplication getOrCreate(double gaugeUnits, boolean aura) {
 		if (!this.shouldDoElements()) 
 			throw new IllegalStateException("The Game Rule \"doElements\" is false! Check if you can apply elements through ElementHolder#shouldDoElements before calling this method!");
 
-		if (this.application == null) 
+		if (this.applicationStack.isEmpty()) 
 			this.set(ElementalApplication.create(owner, element, gaugeUnits, aura));
 
-		return this.application;
+		return this.applicationStack.get();
 	}
 
 	/**
@@ -98,29 +100,43 @@ public final class ElementHolder {
 		if (application != null && !application.isAuraElement() && !temporary)
 			throw new IllegalArgumentException("The provided elemental application must be an aura element! Use setTemporary() instead to temporarily expose the elemental application for elemental reactions!");
 
-		this.isTemporary = temporary;
-		this.application = application;
+		this.applicationStack.set(application, temporary);
 
 		if (temporary)
 			return;
 
 		if (prev != null && (application == null || application.isEmpty())) {
 			ElementEvents.REMOVED.invoker().onElementRemoved(prev);
-		} else if ((prev == null || prev.isEmpty()) && this.application != null) {
+		} else if ((prev == null || prev.isEmpty()) && this.applicationStack.getApplication() != null) {
 			ElementEvents.APPLIED.invoker().onElementApplied(application);
 		} else if (prev != null) {
 			ElementEvents.REFRESHED.invoker().onElementRefreshed(application, prev);
 		}
 
-		this.prev = this.application;
+		this.prev = this.applicationStack.getApplication();
+	}
+
+	/**
+	 * Sets an elemental application to this element holder, or reapplies the element if it already
+	 * exists.
+	 * 
+	 * @param application The elemental application to set to or refresh in this element holder.
+	 */
+	public void setOrReapply(ElementalApplication application) {
+		if (application == null || this.applicationStack.getApplication() == null) {
+			this.set(application);
+		} else {
+			this.applicationStack.getApplication().reapply(application);
+			this.setTemporary(null);
+		}
 	}
 
 	public void updateFromData(ElementalApplication application) {
 		if (application.getElement() != this.element)
 			return;
 
-		if (this.application != null && this.application.getUuid().equals(application.getUuid()))
-			this.application.updateFromData(application);
+		if (this.applicationStack.getApplication() != null && this.applicationStack.getApplication().getUuid().equals(application.getUuid()))
+			this.applicationStack.getApplication().updateFromData(application);
 		else
 			this.set(application.asAuraElement());
 	}
@@ -163,7 +179,7 @@ public final class ElementHolder {
 	}
 
 	public void reset() {
-		this.application = null;
+		this.applicationStack.clear();
 
 		this.internalCooldowns
 			.values()
@@ -171,19 +187,66 @@ public final class ElementHolder {
 	}
 
 	public void tick() {
-		if (this.isTemporary && !this.application.isAuraElement()) {
+		if (this.applicationStack.hasTemporary()) {
 			SevenElements.sublogger().warn("Unremoved temporary elemental application! It will automatically be set as an aura element!");
 
-			this.isTemporary = false;
-			if (this.element.canBeAura()) this.set(this.application.asAuraElement());
+			if (this.element.canBeAura()) 
+				this.applicationStack.shiftTemporary();
 		}
 
-		if (this.application == null)
+		if (this.applicationStack.get() == null)
 			return;
 
-		this.application.tick();
+		this.applicationStack.get().tick();
 
-		if (this.application.isEmpty())
+		if (this.applicationStack.get().isEmpty())
 			this.set(null);
+	}
+
+	private static final class ElementalApplicationStack {
+		private @Nullable ElementalApplication temporary;
+		private @Nullable ElementalApplication application;
+
+		public boolean isEmpty() {
+			return this.get() == null;
+		}
+
+		public boolean hasTemporary() {
+			return this.temporary != null;
+		}
+
+		public @Nullable ElementalApplication get() {
+			return JavaScriptUtil.nullishCoalesing(this.temporary, this.application);
+		}
+
+		public @Nullable ElementalApplication getApplication() {
+			return this.application;
+		}
+
+		public void set(ElementalApplication application, boolean isTemporary) {
+			if (isTemporary) {
+				this.temporary = application;
+			} else {
+				this.temporary = null;
+				this.application = application;
+			}
+		}
+
+		public void clear() {
+			this.temporary = null;
+			this.application = null;
+		}
+
+		public @Nullable ElementalApplication popTemporary() {
+			final @Nullable ElementalApplication temp = this.temporary;
+			
+			this.temporary = null;
+			
+			return temp;
+		}
+
+		public void shiftTemporary() {
+			this.set(this.popTemporary().asAuraElement(), false);
+		}
 	}
 }

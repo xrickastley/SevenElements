@@ -551,7 +551,7 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.addElementalApplication(Element.ELECTRO, 2.0);
 		context.expectReactionOrder(ElementalReactions.QUICKEN, ElementalReactions.AGGRAVATE);
 
-		context.addElementalApplication(Element.PYRO, 2.0);
+		context.addElementalApplication(Element.PYRO, 4.0);
 		context.expectReactionOrder(ElementalReactions.QUICKEN, ElementalReactions.AGGRAVATE, ElementalReactions.OVERLOADED, ElementalReactions.QUICKEN_BURNING);
 
 		context.killTestEntityAndEnd();

@@ -184,10 +184,8 @@ public final class ElementComponentImpl implements ElementComponent {
 		application.addOriginEntity(icdContext.getOrigin());
 
 		// The Element is still in ICD.
-		if (!this.canApplyElement(application.getElement(), icdContext, true)) return Collections.emptyList();
-
-		// Element has been reapplied, no reactions are triggered.
-		if (this.attemptReapply(application)) return Collections.emptyList();
+		if (!this.canApplyElement(application.getElement(), icdContext, true))
+			application.clearGauge();
 
 		final Set<ElementalReaction> triggeredReactions = this.triggerReactions(application, icdContext.getOrigin());
 
@@ -352,39 +350,6 @@ public final class ElementComponentImpl implements ElementComponent {
 	}
 
 	/**
-	 * Attempts to reapply an {@link ElementalApplication Elemental Application}.
-	 *
-	 * <p>This method returns whether the provided Elemental Application was "reapplied" in some 
-	 * way, where {@code true} means that the element has been "reapplied" and cannot be used in an
-	 * Elemental Reaction and {@code false} means that the element has not been "reapplied" and can
-	 * be used in an Elemental Reaction.
-	 *
-	 * <p>This method also does <b>not</b> guarantee that all Elemental Applications provided are
-	 * indeed reapplied to their respective Elements, as they can be discarded due to the current
-	 * Element priority.
-	 *
-	 * <p>Elements will <b>only</b> be reapplied if the Element in question has the same priority
-	 * as the current "highest element priority".
-	 *
-	 * @param application The {@code ElementalApplication} to reapply.
-	 *
-	 * @return {@code true} if the Elemental Application was "reapplied", {@code false} otherwise.
-	 */
-	private boolean attemptReapply(ElementalApplication application) {
-		if (application.getElement() == Element.PHYSICAL) 
-			return false;
-
-		final ElementalApplication currentApplication = this.getElementalApplication(application.getElement());
-
-		if (currentApplication == null || currentApplication.isEmpty() || !application.getElement().canBeAura())
-			return false;
-		
-		currentApplication.reapply(application);
-
-		return true;
-	}
-
-	/**
 	 * Triggers all possible Elemental Reactions.
 	 *
 	 * <p>Elemental Reactions adhere to the rules of Element priority, where only triggerable
@@ -478,10 +443,10 @@ public final class ElementComponentImpl implements ElementComponent {
 		final boolean canBeAura = holder.getElement().canBeAura();
 		final boolean hasTriggeredReactions = !triggeredReactions.isEmpty();
 
-		if (canBeAura && (!hasTriggeredReactions || applyElementAsAura)) {
-			holder.set(application.asAuraElement());
+		if (canBeAura && !application.isEmpty() && (!hasTriggeredReactions || applyElementAsAura)) {
+			holder.setOrReapply(application.asAuraElement());
 		} else {
-			holder.set(null);
+			holder.setTemporary(null);
 		}
 
 		return new LinkedHashSet<>(triggeredReactions.values());
