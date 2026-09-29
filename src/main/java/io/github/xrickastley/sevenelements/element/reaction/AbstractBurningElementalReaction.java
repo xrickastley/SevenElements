@@ -7,9 +7,9 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent.TickedReactionData;
 import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
-import io.github.xrickastley.sevenelements.component.ElementComponent;
-import io.github.xrickastley.sevenelements.component.ElementComponent.TickedReactionData;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementHolder;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;

@@ -3,7 +3,7 @@ package io.github.xrickastley.sevenelements.events;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import io.github.xrickastley.sevenelements.component.ElementComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import net.minecraft.entity.LivingEntity;

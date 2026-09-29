@@ -8,10 +8,10 @@ import org.joml.Vector3f;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import io.github.xrickastley.sevenelements.SevenElements;
-import io.github.xrickastley.sevenelements.component.ElementComponent;
-import io.github.xrickastley.sevenelements.component.ElementComponent.VerdantDew;
 import io.github.xrickastley.sevenelements.component.ElementalAttributeComponent;
 import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent.VerdantDew;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalAttributes;
 import io.github.xrickastley.sevenelements.util.Ease;

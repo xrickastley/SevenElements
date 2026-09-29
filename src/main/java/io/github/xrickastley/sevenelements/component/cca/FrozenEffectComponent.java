@@ -1,4 +1,4 @@
-package io.github.xrickastley.sevenelements.component;
+package io.github.xrickastley.sevenelements.component.cca;
 
 import org.ladysnake.cca.api.v3.component.ComponentKey;
 import org.ladysnake.cca.api.v3.component.ComponentRegistry;

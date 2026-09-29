@@ -11,8 +11,8 @@ import org.jetbrains.annotations.ApiStatus;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.advancement.criterion.SevenElementsCriteria;
-import io.github.xrickastley.sevenelements.component.ElementComponent;
-import io.github.xrickastley.sevenelements.component.ElementComponentImpl;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponentImpl;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.registry.SevenElementsBlockTags;
 import io.github.xrickastley.sevenelements.util.Functions;

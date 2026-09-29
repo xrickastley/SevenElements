@@ -1,4 +1,4 @@
-package io.github.xrickastley.sevenelements.component;
+package io.github.xrickastley.sevenelements.component.cca;
 
 import com.mojang.serialization.Codec;
 

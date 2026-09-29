@@ -1,4 +1,4 @@
-package io.github.xrickastley.sevenelements.component;
+package io.github.xrickastley.sevenelements.component.cca;
 
 import java.util.Comparator;
 import java.util.List;
@@ -17,7 +17,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
-import io.github.xrickastley.sevenelements.component.ElementComponentImpl.InfusionFunction;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponentImpl.InfusionFunction;
 import io.github.xrickastley.sevenelements.component.util.SyncAggregator;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementHolder;

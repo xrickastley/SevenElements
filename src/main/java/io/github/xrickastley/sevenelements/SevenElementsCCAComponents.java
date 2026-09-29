@@ -5,10 +5,10 @@ import org.ladysnake.cca.api.v3.entity.EntityComponentInitializer;
 import org.ladysnake.cca.api.v3.item.ItemComponentInitializer;
 import org.ladysnake.cca.api.v3.item.ItemComponentMigrationRegistry;
 
-import io.github.xrickastley.sevenelements.component.ElementComponent;
-import io.github.xrickastley.sevenelements.component.ElementComponentImpl;
-import io.github.xrickastley.sevenelements.component.FrozenEffectComponent;
-import io.github.xrickastley.sevenelements.component.FrozenEffectComponentImpl;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponentImpl;
+import io.github.xrickastley.sevenelements.component.cca.FrozenEffectComponent;
+import io.github.xrickastley.sevenelements.component.cca.FrozenEffectComponentImpl;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 
 import net.minecraft.entity.LivingEntity;
