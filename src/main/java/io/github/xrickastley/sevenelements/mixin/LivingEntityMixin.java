@@ -1,5 +1,11 @@
 package io.github.xrickastley.sevenelements.mixin;
 
+import com.llamalad7.mixinextras.expression.Definition;
+import com.llamalad7.mixinextras.expression.Expression;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.sugar.Local;
+
 import java.util.Map;
 import java.util.function.Predicate;
 
@@ -14,13 +20,10 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.llamalad7.mixinextras.sugar.Local;
-
 import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.component.interfaces.AttributeModifyingComponent;
+import io.github.xrickastley.sevenelements.component.states.StateTypes;
 import io.github.xrickastley.sevenelements.effect.ElementalStatusEffect;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementHolder;
@@ -33,6 +36,7 @@ import io.github.xrickastley.sevenelements.interfaces.ILivingEntity;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypeTags;
 import io.github.xrickastley.sevenelements.util.CritMultiplierContext;
 import io.github.xrickastley.sevenelements.util.Functions;
+
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -57,6 +61,9 @@ public abstract class LivingEntityMixin
 		super(entityType, world);
 		throw new AssertionError();
 	}
+
+	@Shadow 
+	protected boolean dead;
 
 	@Shadow
 	public abstract double getAttributeValue(RegistryEntry<EntityAttribute> attribute);
@@ -227,6 +234,27 @@ public abstract class LivingEntityMixin
 	)
 	private void applyAttributeModifyingComponents$2(CallbackInfoReturnable<Map<EquipmentSlot, ItemStack>> cir, @Local(ordinal = 0) ItemStack itemStack, @Local(ordinal = 0) EquipmentSlot slot) {
 		AttributeModifyingComponent.applyModifiers((LivingEntity)(Entity) this, AttributeModifierSlot.forEquipmentSlot(slot), itemStack);
+	}
+
+	@ModifyReturnValue(
+		method = "isDead",
+		at = @At("RETURN")
+	)
+	private boolean considerWildernessIsDead(boolean original) {
+		return (original && this.sevenelements$getSpecialStates().mapPresentState(StateTypes.WILDERNESS, s -> s.isTrulyDead(this), true))
+			|| this.dead;
+	}
+
+
+	@Definition(id = "getHealth", method = "Lnet/minecraft/entity/LivingEntity;getHealth()F")
+	@Expression("this.getHealth() > ?")
+	@ModifyExpressionValue(
+		method = "isAlive",
+		at = @At("MIXINEXTRAS:EXPRESSION")
+	)
+	private boolean considerWildernessIsDeadInIsAlive(boolean original) {
+		return original 
+			|| this.sevenelements$getSpecialStates().mapPresentState(StateTypes.WILDERNESS, s -> !s.isTrulyDead(this), false);
 	}
 
 	@Unique

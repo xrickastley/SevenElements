@@ -4,6 +4,8 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
 
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.minecraft.client.particle.CampfireSmokeParticle;
+import net.minecraft.client.particle.ConnectionParticle;
+import net.minecraft.client.particle.FlameParticle;
 
 public class SevenElementsClientParticleFactory {
 	public static void register() {
@@ -12,5 +14,7 @@ public class SevenElementsClientParticleFactory {
 		registry.register(SevenElementsParticleTypes.TINTED_LEAVES, LeavesParticle.TintedLeavesFactory::new);
 		registry.register(SevenElementsParticleTypes.LUNAR_THUNDERCLOUDS, CampfireSmokeParticle.CosySmokeFactory::new);
 		registry.register(SevenElementsParticleTypes.MOONFRUIT_INFUSION, MoonfruitInfusionParticle.Factory::new);
+		registry.register(SevenElementsParticleTypes.WILDERNESS_FLAME, FlameParticle.Factory::new);
+		registry.register(SevenElementsParticleTypes.CRESCENT_MOON, ConnectionParticle.EnchantFactory::new);
 	}
 }

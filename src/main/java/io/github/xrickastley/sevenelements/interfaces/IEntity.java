@@ -1,5 +1,6 @@
 package io.github.xrickastley.sevenelements.interfaces;
 
+import io.github.xrickastley.sevenelements.component.cca.SpecialStatesComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.registry.tag.TagKey;
@@ -19,5 +20,12 @@ public interface IEntity {
 	 */
 	default boolean sevenelements$isFullySubmergedIn(TagKey<Fluid> fluidTag) {
 		return false;
+	}
+
+	/**
+	 * {@return the special states of this entity}
+	 */
+	default SpecialStatesComponent sevenelements$getSpecialStates() {
+		throw new AssertionError();
 	}
 }

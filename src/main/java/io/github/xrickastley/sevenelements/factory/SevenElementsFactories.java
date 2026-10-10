@@ -3,6 +3,7 @@ package io.github.xrickastley.sevenelements.factory;
 import io.github.xrickastley.sevenelements.advancement.criterion.SevenElementsCriteria;
 import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.block.SevenElementsBlocks;
+import io.github.xrickastley.sevenelements.component.states.StateTypes;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 import io.github.xrickastley.sevenelements.element.ElementalAttributes;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
@@ -33,5 +34,6 @@ public class SevenElementsFactories {
 
 		ElementalReactions.register();
 		ElementalAttributes.register();
+		StateTypes.register();
 	}
 }

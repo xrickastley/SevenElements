@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import io.github.xrickastley.sevenelements.component.states.instances.MoonlightPurificationState;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.entity.DendroCoreEntity;
@@ -60,9 +61,11 @@ public abstract class LivingEntityAndPlayerEntityMixin
 		at = @At("TAIL")
 	)
 	private void elementDamageHandler(final DamageSource source, float amount, CallbackInfo ci) {
-		if (this.getWorld().isClient || !source.sevenelements$displayDamage() || (this.sevenelements$subdamage += amount) < 1) return;
-
 		final ElementalDamageSource eds = ElementalDamageSource.create(source);
+
+		MoonlightPurificationState.applyDamage((LivingEntity)(Entity) this, eds, amount);
+
+		if (this.getWorld().isClient || !source.sevenelements$displayDamage() || (this.sevenelements$subdamage += amount) < 1) return;
 
 		final float wholeDamage = (float) Math.floor(this.sevenelements$subdamage);
 

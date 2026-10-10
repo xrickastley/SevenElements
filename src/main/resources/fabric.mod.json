@@ -81,7 +81,8 @@
 		"cardinal-components": [
 			"seven-elements:elements",
 			"seven-elements:elemental_infusion",
-			"seven-elements:frozen_effect"
+			"seven-elements:frozen_effect",
+			"seven-elements:special_states"
 		]
 	}
 }

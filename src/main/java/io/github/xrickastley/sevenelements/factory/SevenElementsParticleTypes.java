@@ -20,6 +20,8 @@ public class SevenElementsParticleTypes {
 	public static final ParticleType<EntityEffectParticleEffect> TINTED_LEAVES = register("tinted_leaves", false, EntityEffectParticleEffect::createCodec, EntityEffectParticleEffect::createPacketCodec);
 	public static final SimpleParticleType LUNAR_THUNDERCLOUDS = register("lunar_thunderclouds", true);
 	public static final SimpleParticleType MOONFRUIT_INFUSION = register("moonfruit_infusion", true);
+	public static final SimpleParticleType WILDERNESS_FLAME = register("wilderness_flame", true);
+	public static final SimpleParticleType CRESCENT_MOON = register("crescent_moon", true);
 
 	public static void register() {}
 

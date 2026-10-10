@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import io.github.xrickastley.sevenelements.component.cca.SpecialStatesComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
@@ -100,5 +101,11 @@ public abstract class EntityMixin implements IEntity {
 				return fluidState.getHeight(world, blockPos) >= Math.min(1, end - y)
 					&& fluidState.isIn(fluidTag);
 			});
+	}
+
+	@Unique 
+	@Override 
+	public SpecialStatesComponent sevenelements$getSpecialStates() {
+		return SpecialStatesComponent.KEY.get(this);
 	}
 }

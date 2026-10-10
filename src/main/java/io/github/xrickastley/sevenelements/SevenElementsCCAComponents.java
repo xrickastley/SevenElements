@@ -9,8 +9,10 @@ import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponentImpl;
 import io.github.xrickastley.sevenelements.component.cca.FrozenEffectComponent;
 import io.github.xrickastley.sevenelements.component.cca.FrozenEffectComponentImpl;
+import io.github.xrickastley.sevenelements.component.cca.SpecialStatesComponentImpl;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 
 public class SevenElementsCCAComponents implements EntityComponentInitializer, ItemComponentInitializer {
@@ -18,6 +20,11 @@ public class SevenElementsCCAComponents implements EntityComponentInitializer, I
 	public void registerEntityComponentFactories(EntityComponentFactoryRegistry registry) {
 		registry.registerFor(LivingEntity.class, ElementComponent.KEY, ElementComponentImpl::new);
 		registry.registerFor(LivingEntity.class, FrozenEffectComponent.KEY, FrozenEffectComponentImpl::new);
+
+		registry
+			.beginRegistration(Entity.class, SpecialStatesComponentImpl.KEY)
+			.impl(SpecialStatesComponentImpl.class)
+			.end(SpecialStatesComponentImpl::new);
 	}
 
 	@Override
