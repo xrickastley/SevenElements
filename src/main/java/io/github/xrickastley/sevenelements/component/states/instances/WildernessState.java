@@ -1,10 +1,13 @@
 package io.github.xrickastley.sevenelements.component.states.instances;
 
+import java.util.List;
+
 import com.mojang.serialization.Codec;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.states.BaseState;
 import io.github.xrickastley.sevenelements.component.states.StateTypes;
+import io.github.xrickastley.sevenelements.events.ModifyLootTableDrops;
 import io.github.xrickastley.sevenelements.events.ServerMobEntityEvents;
 import io.github.xrickastley.sevenelements.events.ServerMobEntityEvents.Spawn;
 import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
@@ -18,6 +21,13 @@ import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributeModifier.Operation;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.loot.LootTable;
+import net.minecraft.loot.context.LootContext;
+import net.minecraft.loot.context.LootContextParameters;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
@@ -54,6 +64,23 @@ public record WildernessState() implements BaseState<LivingEntity> {
 
 		if (random < WildernessState.STATE_CHANCE)
 			mob.sevenelements$getSpecialStates().set(StateTypes.WILDERNESS, new WildernessState());
+	}
+
+	private static void modifyLootTableDrops(RegistryEntry<LootTable> entry, LootContext context, List<ItemStack> drops) {
+		final Entity mob = context.get(LootContextParameters.THIS_ENTITY);
+		
+		if (mob == null || !mob.sevenelements$getSpecialStates().contains(StateTypes.WILDERNESS) || entry.matchesId(WildernessState.LOOT_TABLE_ID))
+			return;
+
+		context
+			.getWorld()
+			.getServer()
+			.getReloadableRegistries()
+			.getRegistryManager()
+			.getOptionalWrapper(RegistryKeys.LOOT_TABLE)
+			.flatMap(wrapper -> wrapper.getOptional(RegistryKey.of(RegistryKeys.LOOT_TABLE, WildernessState.LOOT_TABLE_ID)))
+			.map(RegistryEntry::value)
+			.ifPresent(lootTable -> lootTable.generateUnprocessedLoot(context, drops::add));
 	}
 
 	public boolean isTrulyDead(Entity entity) {
@@ -138,5 +165,6 @@ public record WildernessState() implements BaseState<LivingEntity> {
 
 	static {
 		ServerMobEntityEvents.SPAWN.register(WildernessState::onMobSpawn);
+		ModifyLootTableDrops.EVENT.register(WildernessState::modifyLootTableDrops);
 	}
 }

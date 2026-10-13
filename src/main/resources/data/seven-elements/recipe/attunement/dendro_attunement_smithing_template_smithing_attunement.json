@@ -1,10 +1,10 @@
 {
-	"type": "seven-elements:smithing_attunement",
+	"type": "seven-elements:smithing_modification",
 	"addition": {
 		"item": "seven-elements:elemental_rune"
 	},
 	"base": {
-		"tag": "seven-elements:attunable_items"
+		"tag": "seven-elements:smithable/all"
 	},
 	"template": {
 		"item": "seven-elements:dendro_attunement_smithing_template"

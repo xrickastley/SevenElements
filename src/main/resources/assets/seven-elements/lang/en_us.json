@@ -66,6 +66,10 @@
 	"death.attack.swirl.item": "%1$s was swept away by the wind due to %2$s using %3$s",
 	"death.attack.swirl.player": "%1$s was swept away by the wind whilst trying to escape %2$s",
 
+	"death.attack.moondrift_rock": "%1$s was shot by kuuvahki-infused rocks",
+	"death.attack.moondrift_rock.item": "%1$s was shot by kuuvahki-infused rocks by %2$s using %3$s",
+	"death.attack.moondrift_rock.player": "%1$s was shot by kuuvahki-infused rocks whilst trying to escape %2$s",
+
 	"commands.bossbar.set.entity.success": "Custom bossbar %s now is now linked to %s",
 	"commands.bossbar.get.entity.success": "Custom bossbar %s is linked to entity %s",
 	"commands.bossbar.get.entity.none": "Custom bossbar %s is not linked to any entities",
@@ -151,6 +155,7 @@
 	
 	"item.seven-elements.infusion_table": "Infusion Table",
 	"item.seven-elements.elemental_rune": "Elemental Rune",
+	"item.seven-elements.teardrop_of_the_moon": "Teardrop of the Moon",
 	"item.seven-elements.elemental_attunement_smithing_template": "Elemental Attunement Smithing Template",
 	"item.seven-elements.pyro_attunement_smithing_template": "Smithing Template",
 	"item.seven-elements.hydro_attunement_smithing_template": "Smithing Template",
@@ -159,6 +164,7 @@
 	"item.seven-elements.dendro_attunement_smithing_template": "Smithing Template",
 	"item.seven-elements.cryo_attunement_smithing_template": "Smithing Template",
 	"item.seven-elements.geo_attunement_smithing_template": "Smithing Template",
+	"item.seven-elements.moonsign_enhancement_smithing_template": "Smithing Template",
 	
 	"item.seven-elements.elemental_attunement_smithing_template.tip": "A blank smithing template capable of holding immense elemental power.\n\nPerhaps keeping it in your inventory and attuning yourself to the elements might yield something...",
 
@@ -167,16 +173,25 @@
 	"item.seven-elements.smithing_template.elemental_attunement.base_slot_description": "Add a piece of armor or a weapon",
 	"item.seven-elements.smithing_template.elemental_attunement.ingredients": "Elemental Rune",
 
-	"elemental_attunement.seven-elements.pyro": "Pyro Elemental Attunement",
-	"elemental_attunement.seven-elements.hydro": "Hydro Elemental Attunement",
-	"elemental_attunement.seven-elements.anemo": "Anemo Elemental Attunement",
-	"elemental_attunement.seven-elements.electro": "Electro Elemental Attunement",
-	"elemental_attunement.seven-elements.dendro": "Dendro Elemental Attunement",
-	"elemental_attunement.seven-elements.cryo": "Cryo Elemental Attunement",
-	"elemental_attunement.seven-elements.geo": "Geo Elemental Attunement",
+	"item.seven-elements.smithing_template.elemental_attribute.applies_to": "Weapons",
+	"item.seven-elements.smithing_template.elemental_attribute.base_slot_description": "Add a weapon",
 
-	"tag.item.seven-elements.attunable_items": "Attunable Items",
-	"tag.item.seven-elements.heavy_weapon": "Heavy Weapon",
+	"item.seven-elements.smithing_template.elemental_attribute.seven-elements.moonsign.additions_slot_description": "Add Teardrop of the Moon",
+	"item.seven-elements.smithing_template.elemental_attribute.seven-elements.moonsign.ingredients": "Teardrop of the Moon",	
+	"item.seven-elements.smithing_template.elemental_attribute.seven-elements.moonsign.title": "Moonsign Enhancement",
+
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.pyro.title": "Pyro Elemental Attunement",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.hydro.title": "Hydro Elemental Attunement",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.anemo.title": "Anemo Elemental Attunement",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.electro.title": "Electro Elemental Attunement",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.dendro.title": "Dendro Elemental Attunement",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.cryo.title": "Cryo Elemental Attunement",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.geo.title": "Geo Elemental Attunement",
+
+	"tag.item.seven-elements.smithable.all": "Smithable Items (Seven Elements)",
+	"tag.item.seven-elements.smithable.armor": "Smithable Armor (Seven Elements)",
+	"tag.item.seven-elements.smithable.weapon": "Smithable Weapons (Seven Elements)",
+	"tag.item.seven-elements.heavy_weapon": "Heavy Weapon (Seven Elements)",
 
 	"subtitles.seven-elements.elemental_reaction": "Elemental Reaction is triggered",
 	"subtitles.seven-elements.entity.dendro_core.explode": "Dendro Core explodes",

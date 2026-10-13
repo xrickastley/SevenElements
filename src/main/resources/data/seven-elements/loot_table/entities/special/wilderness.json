@@ -19,7 +19,12 @@
 					"enchantment": "minecraft:looting"
 				}
 			],
-			"entries": []
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "seven-elements:moonsign_enhancement_smithing_template"
+				}
+			]
 		},
 		{
 			"rolls": 1.0,
@@ -39,7 +44,13 @@
 					"enchantment": "minecraft:looting"
 				}
 			],
-			"entries": []
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "seven-elements:teardrop_of_the_moon"
+				}
+			]
 		}
-	]
+	],
+	"random_sequence": "seven-elements:entities/special/wilderness"
 }

@@ -21,6 +21,8 @@
     "ItemStackMixin",
     "LivingEntityAndPlayerEntityMixin",
     "LivingEntityMixin",
+    "LootTableMixin",
+    "MobEntityMixin",
     "PersistentProjectileEntityMixin",
     "PlayerEntityMixin",
     "ProjectileEntityMixin",

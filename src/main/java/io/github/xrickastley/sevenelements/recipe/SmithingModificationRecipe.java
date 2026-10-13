@@ -21,12 +21,12 @@ import net.minecraft.recipe.input.SmithingRecipeInput;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.world.World;
 
-public class SmithingAttunementRecipe implements SmithingRecipe {
+public class SmithingModificationRecipe implements SmithingRecipe {
 	final Ingredient template;
 	final Ingredient base;
 	final Ingredient addition;
 
-	public SmithingAttunementRecipe(Ingredient template, Ingredient base, Ingredient addition) {
+	public SmithingModificationRecipe(Ingredient template, Ingredient base, Ingredient addition) {
 		this.template = template;
 		this.base = base;
 		this.addition = addition;
@@ -44,14 +44,12 @@ public class SmithingAttunementRecipe implements SmithingRecipe {
 		if (!(smithingRecipeInput.template().getItem() instanceof final SevenElementsSmithingTemplateItem template))
 			return ItemStack.EMPTY;
 
-		final ElementalAttunementComponent elementalAttunement = itemStack.get(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT);
-
-		if (elementalAttunement != null && elementalAttunement.element() == template.getElementalAttunement())
-			return ItemStack.EMPTY;
-
 		final ItemStack result = itemStack.copy();
+		
+		result.applyChanges(template.getComponentChanges());
 
-		ElementalAttunementComponent.applyAttunement(result, template.getElementalAttunement());
+		if (ItemStack.areEqual(result, itemStack))
+			return ItemStack.EMPTY;
 
 		return result;
 	}
@@ -82,7 +80,7 @@ public class SmithingAttunementRecipe implements SmithingRecipe {
 
 	@Override
 	public RecipeSerializer<?> getSerializer() {
-		return SevenElementsRecipeSerializer.SMITHING_ATTUNEMENT;
+		return SevenElementsRecipeSerializer.SMITHING_MODIFICATION;
 	}
 
 	@Override
@@ -91,37 +89,34 @@ public class SmithingAttunementRecipe implements SmithingRecipe {
 			.anyMatch(Ingredient::isEmpty);
 	}
 
-	public static class Serializer implements RecipeSerializer<SmithingAttunementRecipe> {
-		private static final MapCodec<SmithingAttunementRecipe> CODEC = RecordCodecBuilder.mapCodec(
-			instance -> instance.group(
-					Ingredient.ALLOW_EMPTY_CODEC.fieldOf("template").forGetter(recipe -> recipe.template),
-					Ingredient.ALLOW_EMPTY_CODEC.fieldOf("base").forGetter(recipe -> recipe.base),
-					Ingredient.ALLOW_EMPTY_CODEC.fieldOf("addition").forGetter(recipe -> recipe.addition)
-				)
-				.apply(instance, SmithingAttunementRecipe::new)
-		);
-		public static final PacketCodec<RegistryByteBuf, SmithingAttunementRecipe> PACKET_CODEC = PacketCodec.ofStatic(
-			SmithingAttunementRecipe.Serializer::write, SmithingAttunementRecipe.Serializer::read
+	public static class Serializer implements RecipeSerializer<SmithingModificationRecipe> {
+		private static final MapCodec<SmithingModificationRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+			Ingredient.ALLOW_EMPTY_CODEC.fieldOf("template").forGetter(recipe -> recipe.template),
+			Ingredient.ALLOW_EMPTY_CODEC.fieldOf("base").forGetter(recipe -> recipe.base),
+			Ingredient.ALLOW_EMPTY_CODEC.fieldOf("addition").forGetter(recipe -> recipe.addition)
+		).apply(instance, SmithingModificationRecipe::new));
+		public static final PacketCodec<RegistryByteBuf, SmithingModificationRecipe> PACKET_CODEC = PacketCodec.ofStatic(
+			SmithingModificationRecipe.Serializer::write, SmithingModificationRecipe.Serializer::read
 		);
 
 		@Override
-		public MapCodec<SmithingAttunementRecipe> codec() {
-			return CODEC;
+		public MapCodec<SmithingModificationRecipe> codec() {
+			return Serializer.CODEC;
 		}
 
 		@Override
-		public PacketCodec<RegistryByteBuf, SmithingAttunementRecipe> packetCodec() {
-			return PACKET_CODEC;
+		public PacketCodec<RegistryByteBuf, SmithingModificationRecipe> packetCodec() {
+			return Serializer.PACKET_CODEC;
 		}
 
-		private static SmithingAttunementRecipe read(RegistryByteBuf buf) {
+		private static SmithingModificationRecipe read(RegistryByteBuf buf) {
 			Ingredient ingredient = Ingredient.PACKET_CODEC.decode(buf);
 			Ingredient ingredient2 = Ingredient.PACKET_CODEC.decode(buf);
 			Ingredient ingredient3 = Ingredient.PACKET_CODEC.decode(buf);
-			return new SmithingAttunementRecipe(ingredient, ingredient2, ingredient3);
+			return new SmithingModificationRecipe(ingredient, ingredient2, ingredient3);
 		}
 
-		private static void write(RegistryByteBuf buf, SmithingAttunementRecipe recipe) {
+		private static void write(RegistryByteBuf buf, SmithingModificationRecipe recipe) {
 			Ingredient.PACKET_CODEC.encode(buf, recipe.template);
 			Ingredient.PACKET_CODEC.encode(buf, recipe.base);
 			Ingredient.PACKET_CODEC.encode(buf, recipe.addition);
