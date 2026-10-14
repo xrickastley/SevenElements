@@ -42,19 +42,34 @@ public final class DataHelper {
 
 	private DataHelper() {}
 
-	public static <T> T get(NbtCompound nbt, String key, Codec<T> codec) {
-		return DataHelper.get(nbt, key, codec, null);
-	}
-
-	public static <T> T get(NbtCompound nbt, String key, Codec<T> codec, @Nullable RegistryWrapper.WrapperLookup registry) {
+	private static <T> Optional<T> baseGet(NbtCompound nbt, String key, Codec<T> codec, @Nullable RegistryWrapper.WrapperLookup registry) {
 		final DynamicOps<NbtElement> dynamicOps = registry != null
 			? registry.getOps(NbtOps.INSTANCE)
 			: RegistryOps.of(NbtOps.INSTANCE, DataHelper.STATIC_REGISTRY_LOOKUP);
 
 		return codec
 			.parse(dynamicOps, nbt.get(key))
-			.resultOrPartial(LOGGER::error)
+			.resultOrPartial(LOGGER::error);
+	}
+
+	public static <T> T get(NbtCompound nbt, String key, Codec<T> codec) {
+		return DataHelper.get(nbt, key, codec, null);
+	}
+
+	public static <T> T get(NbtCompound nbt, String key, Codec<T> codec, @Nullable RegistryWrapper.WrapperLookup registry) {
+		return DataHelper
+			.baseGet(nbt, key, codec, registry)
 			.orElseThrow(() -> new NbtException("Expected valid value for required field: " + key));
+	}
+
+	public static <T> Optional<T> getStrictOptional(NbtCompound nbt, String key, Codec<T> codec) {
+		return DataHelper.getStrictOptional(nbt, key, codec, null);
+	}
+
+	public static <T> Optional<T> getStrictOptional(NbtCompound nbt, String key, Codec<T> codec, @Nullable RegistryWrapper.WrapperLookup registry) {
+		return nbt.contains(key)
+			? Optional.of(DataHelper.get(nbt, key, codec, registry))
+			: Optional.empty();
 	}
 
 	public static <T> Optional<T> getOptional(NbtCompound nbt, String key, Codec<T> codec) {
@@ -63,7 +78,7 @@ public final class DataHelper {
 
 	public static <T> Optional<T> getOptional(NbtCompound nbt, String key, Codec<T> codec, @Nullable RegistryWrapper.WrapperLookup registry) {
 		return nbt.contains(key)
-			? Optional.of(DataHelper.get(nbt, key, codec, registry))
+			? DataHelper.baseGet(nbt, key, codec, registry)
 			: Optional.empty();
 	}
 
