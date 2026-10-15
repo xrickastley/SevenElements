@@ -1,6 +1,6 @@
 package io.github.xrickastley.sevenelements.component.interfaces;
 
-import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
@@ -28,7 +28,7 @@ import net.minecraft.registry.entry.RegistryEntry;
  * always</b> be the same for the stack until it changes.
  */
 public interface AttributeModifyingComponent {
-	public HashMultimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> getModifiers(ItemStack stack, AttributeModifierSlot slot);
+	public Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> getModifiers(ItemStack stack, AttributeModifierSlot slot);
 
 	public static void applyModifiers(LivingEntity entity, AttributeModifierSlot slot, ItemStack stack) {
 		AttributeModifyingComponent
@@ -48,7 +48,7 @@ public interface AttributeModifyingComponent {
 			.forEach(attributes -> entity.getAttributes().removeModifiers(attributes));
 	}
 
-	private static Stream<HashMultimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier>> getModifiers(AttributeModifierSlot slot, ItemStack stack) {
+	private static Stream<Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier>> getModifiers(AttributeModifierSlot slot, ItemStack stack) {
 		return stack
 			.getComponents()
 			.stream()

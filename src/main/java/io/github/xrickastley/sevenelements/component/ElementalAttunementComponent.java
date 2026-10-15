@@ -1,6 +1,7 @@
 package io.github.xrickastley.sevenelements.component;
 
 import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 
@@ -75,7 +76,7 @@ public record ElementalAttunementComponent(Element element) implements Attribute
 	}
 
 	@Override
-	public HashMultimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> getModifiers(ItemStack itemStack, AttributeModifierSlot slot) {
+	public Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> getModifiers(ItemStack itemStack, AttributeModifierSlot slot) {
 		final HashMultimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> attributeMultimap = HashMultimap.create();
 
 		if (itemStack.getItem() instanceof final ArmorItem armor) {
