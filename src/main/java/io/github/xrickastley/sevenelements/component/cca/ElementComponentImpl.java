@@ -239,7 +239,6 @@ public final class ElementComponentImpl implements ElementComponent {
 			.forEach(application -> list.add(application.writeData()));
 
 		tag.put("AppliedElements", list);
-		tag.putLong("SyncedAt", owner.getWorld().getTime());
 		DataHelper.put(tag, "TickedReactionData", CustomCodecs.TICKED_REACTION_DATA, this.tickedReactionData, registry);
 		DataHelper.put(tag, "FreezeDecay", FreezeDecayHandler.CODEC, this.freezeDecayHandler, registry);
 		DataHelper.putOptional(tag, "LastReaction", LastReaction.CODEC, Optional.ofNullable(this.lastReaction), registry);
@@ -255,7 +254,6 @@ public final class ElementComponentImpl implements ElementComponent {
 		this.crystallizeShield = DataHelper.getOptional(tag, "CrystallizeShield", CrystallizeShield.CODEC, registry).orElse(null);
 
 		final NbtList list = tag.getList("AppliedElements", NbtElement.COMPOUND_TYPE);
-		final long syncedAt = tag.getLong("SyncedAt");
 
 		final Set<Element> currentElements = this.elementHolders
 			.values()
@@ -269,7 +267,7 @@ public final class ElementComponentImpl implements ElementComponent {
 		for (final NbtElement nbt : list) {
 			if (!(nbt instanceof final NbtCompound compound)) return;
 
-			final ElementalApplication application = ElementalApplication.readData(owner, compound, syncedAt);
+			final ElementalApplication application = ElementalApplication.readData(owner, compound);
 
 			this.getElementHolder(application.getElement())
 				.updateFromData(application);
@@ -281,12 +279,6 @@ public final class ElementComponentImpl implements ElementComponent {
 			.stream()
 			.forEach(element -> this.getElementHolder(element).set(null));
 
-		this.freezeDecayHandler.attemptSync(
-			this,
-			DataHelper.get(tag, "FreezeDecay", FreezeDecayHandler.CODEC, registry),
-			this.owner.getWorld().getTime() - syncedAt
-		);
-		
 		DataHelper.overwrite(tag, "PityHolders", CustomCodecs.MECHANIC_PITY_HOLDER, this.mechanicPityHolder, registry);
 		DataHelper.getOptional(tag, "VerdantDew", VerdantDew.CODEC, registry).ifPresent(this.verdantDew::readFromInstance);
  	}
@@ -539,19 +531,6 @@ public final class ElementComponentImpl implements ElementComponent {
 			this.unfreezeTicks = 0;
 
 			ElementComponent.sync(component.owner);
-		}
-
-		private FreezeDecayHandler attemptSync(final ElementComponentImpl component, final FreezeDecayHandler handler, long syncDiff) {
-			this.isFreezeReapplied = handler.isFreezeReapplied;
-			this.freezeReappliedAt = handler.freezeReappliedAt;
-			this.freezeTicks = handler.freezeTicks;
-
-			final @Nullable ElementalApplication freezeApp = component.getElementalApplication(Element.FREEZE);
-			final int syncUnfrozenTicks = JavaScriptUtil.nullishCoalesing(ClassInstanceUtil.mapOrNull(freezeApp, ElementalApplication::getRemainingTicks), 0);
-
-			this.unfreezeTicks += Math.max(0, syncDiff - syncUnfrozenTicks);
-
-			return this;
 		}
 
 		static {

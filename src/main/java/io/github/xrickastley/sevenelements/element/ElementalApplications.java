@@ -36,27 +36,13 @@ public class ElementalApplications {
 	 * Creates an Elemental Application from an NBT.
 	 * @param entity The entity to create an Elemental Application for.
 	 * @param nbt The NBT to create the Elemental Application from.
-	 * @deprecated Use {@link ElementalApplication#readData(LivingEntity, NbtCompound)} instead!
+	 * @deprecated Use {@link ElementalApplication#readData(LivingEntity, NbtCompound, long)} instead!
 	 */
 	@Deprecated(forRemoval = true)
 	public static ElementalApplication fromNbt(LivingEntity entity, NbtElement nbt) {
 		if (!(nbt instanceof final NbtCompound compound)) throw new ElementalApplicationOperationException(Operation.INVALID_NBT_DATA, null, null);
 
 		return ElementalApplication.readData(entity, compound);
-	}
-
-	/**
-	 * Creates an Elemental Application from an NBT.
-	 * @param entity The entity to create an Elemental Application for.
-	 * @param nbt The NBT to create the Elemental Application from.
-	 * @param syncedAt The world time this Elemental Application was last synced at.
-	 * @deprecated Use {@link ElementalApplication#readData(LivingEntity, NbtCompound, long)} instead!
-	 */
-	@Deprecated(forRemoval = true)
-	public static ElementalApplication fromNbt(LivingEntity entity, NbtElement nbt, long syncedAt) {
-		if (!(nbt instanceof final NbtCompound compound)) throw new ElementalApplicationOperationException(Operation.INVALID_NBT_DATA, null, null);
-
-		return ElementalApplication.readData(entity, compound, syncedAt);
 	}
 
 	/**

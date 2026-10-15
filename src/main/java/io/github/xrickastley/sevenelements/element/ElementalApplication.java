@@ -38,7 +38,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Uuids;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 /**
@@ -156,26 +155,13 @@ public final class ElementalApplication {
 	 * 
 	 * @param owner The entity to create an Elemental Application for.
 	 * @param nbt The NBT to create the Elemental Application from.
-	 * @param syncedAt The world time this Elemental Application was last synced at.
 	 */
 	public static ElementalApplication readData(LivingEntity owner, NbtCompound nbt) {
-		return ElementalApplication.readData(owner, nbt, owner.getWorld().getTime());
-	}
-
-	/**
-	 * {@return an elemental application created from the provided nbt}
-	 * 
-	 * @param owner The entity to create an Elemental Application for.
-	 * @param nbt The NBT to create the Elemental Application from.
-	 * @param syncedAt The world time this Elemental Application was last synced at.
-	 */
-	public static ElementalApplication readData(LivingEntity owner, NbtCompound nbt, long syncedAt) {
 		final Element element = DataHelper.get(nbt, "Element", Element.CODEC);
 		final Set<ElementalAttribute> attributes = Set.copyOf(DataHelper.getOptional(nbt, "Attributes", Codec.list(ElementalAttribute.NON_ENTRY_REGISTRY_CODEC)).orElseGet(List::of));
 		final UUID uuid = nbt.getUuid("UUID");
 		final Map<LivingEntity, Long> originEntities = DataHelper.getOptional(nbt, "OriginEntities", CustomCodecs.getOriginEntitiesCodec(owner.getWorld())).orElseGet(Map::of);
 		final double gaugeUnits = nbt.getDouble("GaugeUnits");
-		final double currentGauge = nbt.getDouble("CurrentGauge");
 		final boolean isAura = nbt.getBoolean("IsAura");
 		final boolean isFromAttack = nbt.getBoolean("IsFromAttack");
 
@@ -183,9 +169,7 @@ public final class ElementalApplication {
 
 		application.originEntities.clear();
 		application.originEntities.putAll(originEntities);
-
-		final double syncedGaugeDeduction = Math.max(owner.getWorld().getTime() - syncedAt, 0) * application.getDecayRate();
-		application.currentGauge = MathHelper.clamp(currentGauge - syncedGaugeDeduction, 0, application.gaugeUnits);
+		application.currentGauge = nbt.getDouble("CurrentGauge");
 		application.appliedAt = nbt.getLong("AppliedAt");
 
 		return application;
@@ -538,8 +522,8 @@ public final class ElementalApplication {
 		return nbt;
 	}
 
-	public final void updateFromData(NbtCompound compound, long syncedAt) {
-		this.updateFromData(ElementalApplication.readData(owner, compound, syncedAt));
+	public final void updateFromData(NbtCompound compound) {
+		this.updateFromData(ElementalApplication.readData(owner, compound));
 	}
 
 	public final void updateFromData(ElementalApplication application) {
