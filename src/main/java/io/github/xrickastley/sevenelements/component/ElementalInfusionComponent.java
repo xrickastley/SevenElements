@@ -13,6 +13,8 @@ import java.util.function.Consumer;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
+import io.github.xrickastley.sevenelements.SevenElements;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.component.interfaces.ElementModifyingComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
@@ -38,6 +40,7 @@ import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.Pair;
 import net.minecraft.world.World;
 
@@ -60,6 +63,18 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 		ElementalApplication.Builder.CODEC.fieldOf("elemental_infusion").forGetter(ElementalInfusionComponent::elementalInfusion),
 		InternalCooldownContext.Builder.CODEC.optionalFieldOf("internal_cooldown", InternalCooldownContext.Builder.ofNone()).forGetter(ElementalInfusionComponent::internalCooldown)
 	).apply(instance, ElementalInfusionComponent::new));
+
+	public static final Identifier BY_INFUSION_COMPONENT_PHASE
+		 = ElementComponent.addInfusionMethod(
+			SevenElements.identifier("by_infusion_component"),
+			ElementalInfusionComponent::applyInfusion
+		);
+
+	public static final Identifier BY_INNATE_INFUSION_PHASE
+		 = ElementComponent.addInfusionMethod(
+			SevenElements.identifier("by_innate_infusion"),
+			ElementalInfusionComponent::applyInnateInfusion
+		);
 
 	@ApiStatus.Internal
 	public static Pair<Element, Double> generateAndApplyInfusion(ItemStack stack, World world) {
@@ -259,5 +274,10 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 				.append(Text.translatable("item.seven-elements.components.elemental_infusion.type").formatted(Formatting.WHITE))
 				.append(icdType.getText(true).formatted(Formatting.DARK_GRAY))
 		);
+	}
+
+	static {
+		ElementComponent.INFUSION_METHOD.addPhaseOrdering(ElementalInfusionComponent.BY_INFUSION_COMPONENT_PHASE, ElementalInfusionComponent.BY_INNATE_INFUSION_PHASE);
+		ElementComponent.INFUSION_METHOD.addPhaseOrdering(ElementalInfusionComponent.BY_INNATE_INFUSION_PHASE, ElementComponent.InfusionMethods.BY_DAMAGE_TYPE_PHASE);
 	}
 }

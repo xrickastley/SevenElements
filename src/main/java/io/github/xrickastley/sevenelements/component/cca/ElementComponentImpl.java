@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -22,7 +21,6 @@ import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementHolder;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
@@ -40,12 +38,12 @@ import io.github.xrickastley.sevenelements.util.Array;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.DataHelper;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
+
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.decoration.ArmorStandEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
@@ -59,7 +57,6 @@ public final class ElementComponentImpl implements ElementComponent {
 	static final Set<Class<LivingEntity>> DENIED_ENTITIES = new HashSet<>();
 	static final Map<TagKey<EntityType<?>>, Element> ENTITY_TYPE_ELEMENT_MAP = new HashMap<>();
 	static final Map<TagKey<DamageType>, Element> DAMAGE_TYPE_ELEMENT_MAP = new HashMap<>();
-	static final Map<Integer, InfusionFunction> INFUSION_FUNCTIONS = new HashMap<>();
 
 	private final LivingEntity owner;
 	private final Map<Element, ElementHolder> elementHolders;
@@ -545,25 +542,6 @@ public final class ElementComponentImpl implements ElementComponent {
 		}
 	}
 
-	static class InfusionFunction implements Function<DamageSource, Optional<ElementalDamageSource>> {
-		private final Function<DamageSource, Optional<ElementalDamageSource>> infusionFn;
-		private final int priority;
-
-		InfusionFunction(Function<DamageSource, Optional<ElementalDamageSource>> infusionFn, int priority) {
-			this.infusionFn = infusionFn;
-			this.priority = priority;
-		}
-
-		@Override
-		public Optional<ElementalDamageSource> apply(DamageSource t) {
-			return this.infusionFn.apply(t);
-		}
-
-		public int getPriority() {
-			return this.priority;
-		}
-	}
-
 	static {
 		ElementComponent.denyElementsFor(ArmorStandEntity.class);
 
@@ -582,60 +560,5 @@ public final class ElementComponentImpl implements ElementComponent {
 		ElementComponentImpl.DAMAGE_TYPE_ELEMENT_MAP.put(SevenElementsDamageTypeTags.HAS_DENDRO_INFUSION, Element.DENDRO);
 		ElementComponentImpl.DAMAGE_TYPE_ELEMENT_MAP.put(SevenElementsDamageTypeTags.HAS_CRYO_INFUSION, Element.CRYO);
 		ElementComponentImpl.DAMAGE_TYPE_ELEMENT_MAP.put(SevenElementsDamageTypeTags.HAS_GEO_INFUSION, Element.GEO);
-
-		ElementComponent.addElementalInfusionMethod(ElementalInfusionComponent::applyInfusion, 1000);
-		ElementComponent.addElementalInfusionMethod(ElementalInfusionComponent::applyInnateInfusion, 950);
-		ElementComponent.addElementalInfusionMethod(ElementComponentImpl::attemptDamageTypeInfusions, 750);
-		ElementComponent.addElementalInfusionMethod(ElementComponentImpl::attemptEntityDamageInfusions, 500);
-		ElementComponent.addElementalInfusionMethod(ElementComponentImpl::attemptProjectileInfusions, 250);
-	}
-
-	private static Optional<ElementalDamageSource> attemptDamageTypeInfusions(DamageSource source) {
-		for (final var entry : ElementComponentImpl.DAMAGE_TYPE_ELEMENT_MAP.entrySet()) {
-			if (!source.isIn(entry.getKey())) continue;
-
-			return Optional.of(
-				new ElementalDamageSource(
-					source,
-					ElementalApplication.builder()
-						.element(entry.getValue())
-						.gaugeUnits(1.0),
-					source.getAttacker() instanceof final LivingEntity attacker
-						? InternalCooldownContext.ofDefault(attacker, "seven-elements:damage_infusion")
-						: InternalCooldownContext.ofNone()
-				)
-			);
-		}
-
-		return Optional.empty();
-	}
-
-	private static Optional<ElementalDamageSource> attemptEntityDamageInfusions(DamageSource source) {
-		if (!(source.getAttacker() instanceof final LivingEntity attacker)) return Optional.empty();
-
-		for (final var entry : ElementComponentImpl.ENTITY_TYPE_ELEMENT_MAP.entrySet()) {
-			if (!attacker.getType().isIn(entry.getKey())) continue;
-
-			return Optional.of(
-				new ElementalDamageSource(
-					source,
-					ElementalApplication.builder()
-						.element(entry.getValue())
-						.gaugeUnits(1.0),
-					InternalCooldownContext.ofDefault(attacker, "seven-elements:mob_attack")
-				)
-			);
-		}
-
-		return Optional.empty();
-	}
-
-	private static Optional<ElementalDamageSource> attemptProjectileInfusions(DamageSource source) {
-		// Projectiles are indirect DMG sources.
-		if (source.isDirect()) return Optional.empty();
-
-		return source.getSource() instanceof final ProjectileEntity projectile
-			? projectile.sevenelements$attemptInfusion(source)
-			: Optional.empty();
 	}
 }

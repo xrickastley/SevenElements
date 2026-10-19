@@ -1,9 +1,7 @@
 package io.github.xrickastley.sevenelements.component.cca;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
 
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
@@ -17,7 +15,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
-import io.github.xrickastley.sevenelements.component.cca.ElementComponentImpl.InfusionFunction;
 import io.github.xrickastley.sevenelements.component.util.SyncAggregator;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementHolder;
@@ -31,16 +28,35 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.Array;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
+
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.Identifier;
 
 public sealed interface ElementComponent
 	extends AutoSyncedComponent, CommonTickingComponent
 	permits ElementComponentImpl
 {
 	public static final ComponentKey<ElementComponent> KEY = ComponentRegistry.getOrCreate(SevenElements.identifier("elements"), ElementComponent.class);
+	public static final Event<ElementalInfusionMethod> INFUSION_METHOD = EventFactory.createArrayBacked(ElementalInfusionMethod.class, 
+		infusionMethods -> source -> {
+			Optional<ElementalDamageSource> result = Optional.empty();
+
+			for (final ElementalInfusionMethod method : infusionMethods) {
+				result = method.attemptInfusion(source);
+
+				if (result.isPresent())
+					break;
+			}
+
+			return result;
+		}
+	);
 
 	/**
 	 * Denies Elemental Applications for the specific entity class.
@@ -54,22 +70,18 @@ public sealed interface ElementComponent
 		ElementComponentImpl.DENIED_ENTITIES.add(ClassInstanceUtil.cast(entityClass));
 	}
 
-	public static void addElementalInfusionMethod(Function<DamageSource, Optional<ElementalDamageSource>> infusionFn, int priority) {
-		if (ElementComponentImpl.INFUSION_FUNCTIONS.containsKey(priority))
-			throw new IllegalStateException("The priority: " + priority + " already exists!");
+	public static Identifier addInfusionMethod(Identifier id, ElementalInfusionMethod infusionMethod) {
+		ElementComponent.INFUSION_METHOD.register(id, infusionMethod);
 
-		ElementComponentImpl.INFUSION_FUNCTIONS.put(priority, new InfusionFunction(infusionFn, priority));
+		return id;
 	}
 
 	public static ElementalDamageSource applyElementalInfusions(DamageSource source) {
 		if (source instanceof final ElementalDamageSource eds && (eds.getElementalApplication().getElement() != Element.PHYSICAL || !eds.shouldInfuse())) return eds;
 
-		return ElementComponentImpl.INFUSION_FUNCTIONS
-			.entrySet()
-			.stream()
-			.sorted(Comparator.comparingInt(entry -> entry.getKey()))
-			.<ElementalDamageSource>mapMulti((entry, mapper) -> entry.getValue().apply(source).ifPresent(mapper))
-			.findFirst()
+		return ElementComponent.INFUSION_METHOD
+			.invoker()
+			.attemptInfusion(source)
 			.orElse(ElementalDamageSource.of(source));
 	}
 
@@ -274,6 +286,27 @@ public sealed interface ElementComponent
 	}
 
 	
+
+	@FunctionalInterface
+	public interface ElementalInfusionMethod {
+		/**
+		 * Attempts to infuse the provided {@code DamageSource}, creating an 
+		 * {@code ElementalDamageSource}.
+		 * 
+		 * <p>In the event that the infusion fails, an empty {@link Optional} must be returned.
+		 * Otherwise, an {@link Optional} containing the resulting {@code ElementalDamageSource}
+		 * must be returned.
+		 * 
+		 * <p>When an infusion succeeds, that is, if an {@link Optional} containing the an 
+		 * {@code ElementalDamageSource} instance is returned, it is returned and all suceeding
+		 * infusion methods are ignored.
+		 * 
+		 * @param source The {@code DamageSource} to infuse.
+		 * @return An {@link Optional} describing whether or not the damage source was successfully
+		 * infused.
+		 */
+		public Optional<ElementalDamageSource> attemptInfusion(DamageSource source);
+	}
 
 	public static final class CrystallizeShield {
 		private static final int MAX_TIME = 300;
@@ -507,6 +540,60 @@ public sealed interface ElementComponent
 			public final @Nullable LivingEntity getOrigin() {
 				return this.data.origin;
 			}
+		}
+	}
+
+	public static final class InfusionMethods {
+		public static final Identifier BY_DAMAGE_TYPE_PHASE
+			 = ElementComponent.addInfusionMethod(
+				SevenElements.identifier("by_damage_type"),
+				source -> ElementComponentImpl.DAMAGE_TYPE_ELEMENT_MAP
+					.entrySet()
+					.stream()
+					.filter(entry -> source.isIn(entry.getKey()))
+					.findFirst()
+					.map(entry -> new ElementalDamageSource(
+							source,
+							ElementalApplication.builder()
+								.element(entry.getValue())
+								.gaugeUnits(1.0),
+							source.getAttacker() instanceof final LivingEntity attacker
+								? InternalCooldownContext.ofDefault(attacker, "seven-elements:damage_infusion")
+								: InternalCooldownContext.ofNone()
+						)
+					)
+			);
+
+		public static final Identifier BY_ENTITY_TYPE_PHASE
+			 = ElementComponent.addInfusionMethod(
+				SevenElements.identifier("by_entity_type"),
+				source -> source.getAttacker() instanceof final LivingEntity attacker
+					? ElementComponentImpl.ENTITY_TYPE_ELEMENT_MAP
+						.entrySet()
+						.stream()
+						.filter(entry -> attacker.getType().isIn(entry.getKey()))
+						.findFirst()
+						.map(entry -> new ElementalDamageSource(
+							source,
+							ElementalApplication.builder()
+								.element(entry.getValue())
+								.gaugeUnits(1.0),
+							InternalCooldownContext.ofDefault(attacker, "seven-elements:mob_attack")
+						))
+					: Optional.empty()
+			);
+
+		public static final Identifier BY_PROJECTILE_PHASE
+			 = ElementComponent.addInfusionMethod(
+				SevenElements.identifier("by_projectile"),
+				source -> !source.isDirect() && source.getSource() instanceof final ProjectileEntity projectile
+					? projectile.sevenelements$attemptInfusion(source)
+					: Optional.empty() // Projectiles are indirect DMG sources.
+			);
+
+		static {
+			ElementComponent.INFUSION_METHOD.addPhaseOrdering(InfusionMethods.BY_DAMAGE_TYPE_PHASE, InfusionMethods.BY_ENTITY_TYPE_PHASE);
+			ElementComponent.INFUSION_METHOD.addPhaseOrdering(InfusionMethods.BY_ENTITY_TYPE_PHASE, InfusionMethods.BY_PROJECTILE_PHASE);
 		}
 	}
 }
