@@ -9,6 +9,10 @@ import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.ImmutableSetMultimap;
+import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
 
@@ -16,6 +20,8 @@ import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.Color;
 import io.github.xrickastley.sevenelements.util.Colors;
+import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
@@ -37,9 +43,20 @@ public final class ElementalAttribute {
 	private final Set<Element> validElements;
 	private final UnaryOperator<Style> styleModifier;
 	private final Map<Element, UnaryOperator<Style>> elementStyleModifiers;
+	private final ElementAttributeModifierContainer elementAttributeModifiers;
 	private final Set<ElementalAttribute> conflicts;
 
 	private ElementalAttribute(ElementalAttribute.Builder builder) {
+		final Set<Element> invalidStyledElements = Sets.difference(Set.copyOf(builder.elementStyleModifiers.keySet()), Set.copyOf(builder.validElements));
+
+		if (!invalidStyledElements.isEmpty())
+			SevenElements.sublogger().warn("The provided elements: {} are styled but are invalid for this elemental attribute!", invalidStyledElements.stream().map(Element::getString).collect(Collectors.joining(", ")));
+
+		final Set<Element> invalidAttributedElements = Sets.difference(Set.copyOf(builder.attributeModifiers.getElements()), Set.copyOf(builder.validElements));
+
+		if (!invalidAttributedElements.isEmpty())
+			SevenElements.sublogger().warn("The provided elements: {} are attributed but are invalid for this elemental attribute!", invalidAttributedElements.stream().map(Element::getString).collect(Collectors.joining(", ")));
+
 		this.name = builder.name;
 		this.id = builder.id;
 		this.symbol = builder.symbol;
@@ -47,12 +64,8 @@ public final class ElementalAttribute {
 		this.validElements = builder.validElements;
 		this.styleModifier = builder.styleModifier;
 		this.elementStyleModifiers = builder.elementStyleModifiers;
+		this.elementAttributeModifiers = builder.attributeModifiers.build(this.validElements);
 		this.conflicts = builder.conflicts;
-
-		final Set<Element> invalidStyledElements = Sets.difference(this.elementStyleModifiers.keySet(), this.validElements);
-
-		if (!invalidStyledElements.isEmpty())
-			SevenElements.sublogger().warn("The provided elements: {} are styled but are invalid for this elemental attribute!", invalidStyledElements.stream().map(Element::getString).collect(Collectors.joining(", ")));
 	}
 
 	public static final ElementalAttribute.Builder builder(Text name, Identifier id) {
@@ -79,6 +92,10 @@ public final class ElementalAttribute {
 		return this.elementStyleModifiers
 			.getOrDefault(element, UnaryOperator.identity())
 			.apply(this.styleModifier.apply(style));
+	}
+
+	public Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> getElementAttributeModifiers(Element element) {
+		return this.elementAttributeModifiers.getAttributeModifiersFor(element);
 	}
 
 	public boolean hasConflicts(Set<ElementalAttribute> otherAttributes) {
@@ -110,6 +127,7 @@ public final class ElementalAttribute {
 		private Set<Element> validElements = Set.of();
 		private UnaryOperator<Style> styleModifier = UnaryOperator.identity();
 		private Map<Element, UnaryOperator<Style>> elementStyleModifiers = new HashMap<>();
+		private ElementAttributeModifierContainer.Builder attributeModifiers = new ElementAttributeModifierContainer.Builder();
 		private Set<ElementalAttribute> conflicts = Set.of();
 
 		Builder(Text name, Identifier id) {
@@ -156,6 +174,18 @@ public final class ElementalAttribute {
 			return this;
 		}
 
+		public final Builder attributeModifier(RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier) {
+			this.attributeModifiers.addForAll(attribute, modifier);
+
+			return this;
+		}
+
+		public final Builder attributeModifier(Set<Element> elements, RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier) {
+			this.attributeModifiers.add(elements, attribute, modifier);
+
+			return this;
+		}
+
 		@SafeVarargs
 		public final Builder conflicts(ElementalAttribute... attributes) {
 			this.conflicts = Set.of(attributes);
@@ -165,6 +195,89 @@ public final class ElementalAttribute {
 
 		public final ElementalAttribute build() {
 			return new ElementalAttribute(this);
+		}
+	}
+
+	private static final class ElementAttributeModifierContainer {
+		private final Map<Element, ElementAttributeModifiers> elementAttributeModifiers;
+
+		private ElementAttributeModifierContainer(ElementAttributeModifierContainer.Builder builder, Set<Element> elements) {
+			final ImmutableMap.Builder<Element, ElementAttributeModifiers> map = ImmutableMap.builder();
+
+			for (final Map.Entry<Element, ElementAttributeModifiers.Builder> entry : builder.elementAttributeModifiers.entrySet())
+				map.put(entry.getKey(), entry.getValue().merge(builder.allAttributeModifiers).build());
+
+			final Set<Element> unset = Sets.difference(Set.copyOf(elements), Set.copyOf(builder.elementAttributeModifiers.keySet()));
+
+			for (final Element unsetElement : unset)
+				map.put(unsetElement, builder.allAttributeModifiers.build());
+
+			this.elementAttributeModifiers = map.build();
+		}
+
+		private Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> getAttributeModifiersFor(Element element) {
+			return this.elementAttributeModifiers
+				.getOrDefault(element, ElementAttributeModifiers.EMPTY)
+				.getAttributeModifiers();
+		}
+
+		private static final class Builder {
+			private final Map<Element, ElementAttributeModifiers.Builder> elementAttributeModifiers = new HashMap<>();
+			private final ElementAttributeModifiers.Builder allAttributeModifiers = new ElementAttributeModifiers.Builder();
+
+			private final void add(Set<Element> elements, RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier) {
+				for (final Element element : elements) {
+					this.elementAttributeModifiers
+						.computeIfAbsent(element, e -> new ElementAttributeModifiers.Builder())
+						.add(attribute, modifier);
+				}
+			}
+
+			private final void addForAll(RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier) {
+				this.allAttributeModifiers.add(attribute, modifier);
+			}
+
+			private final Set<Element> getElements() {
+				return Set.copyOf(this.elementAttributeModifiers.keySet());
+			}
+
+			private final ElementAttributeModifierContainer build(Set<Element> validElements) {
+				return new ElementAttributeModifierContainer(this, validElements);
+			}
+		}
+	}
+	
+	private static final class ElementAttributeModifiers {
+		private static final ElementAttributeModifiers EMPTY = new ElementAttributeModifiers.Builder().build();
+
+		private final Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> attributeModifiers;
+
+		private ElementAttributeModifiers(ElementAttributeModifiers.Builder builder) {
+			this.attributeModifiers = builder.attributeModifiers.build();
+		}
+
+		private Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> getAttributeModifiers() {
+			return this.attributeModifiers;
+		}
+
+		private static final class Builder {
+			private final ImmutableMultimap.Builder<RegistryEntry<EntityAttribute>, EntityAttributeModifier> attributeModifiers = ImmutableSetMultimap.builder();
+
+			private final Builder add(RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier) {
+				this.attributeModifiers.put(attribute, modifier);
+
+				return this;
+			}
+
+			private final Builder merge(ElementAttributeModifiers.Builder other) {
+				this.attributeModifiers.putAll(other.attributeModifiers.build());
+
+				return this;
+			}
+
+			private final ElementAttributeModifiers build() {
+				return new ElementAttributeModifiers(this);
+			}
 		}
 	}
 }

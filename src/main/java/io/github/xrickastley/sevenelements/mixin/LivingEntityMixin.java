@@ -30,6 +30,7 @@ import io.github.xrickastley.sevenelements.element.ElementHolder;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.InternalCooldownType;
+import io.github.xrickastley.sevenelements.events.ServerEntityEquipmentEvents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.interfaces.ILivingEntity;
@@ -222,6 +223,7 @@ public abstract class LivingEntityMixin
 	)
 	private void applyAttributeModifyingComponents$1(CallbackInfoReturnable<Map<EquipmentSlot, ItemStack>> cir, @Local(ordinal = 0) ItemStack itemStack, @Local(ordinal = 0) EquipmentSlot slot) {
 		AttributeModifyingComponent.removeModifiers((LivingEntity)(Entity) this, AttributeModifierSlot.forEquipmentSlot(slot), itemStack);
+		ServerEntityEquipmentEvents.REMOVED.invoker().onEquipmentRemoved((LivingEntity)(Entity) this, slot, itemStack);
 	}
 
 	@Inject(
@@ -234,6 +236,7 @@ public abstract class LivingEntityMixin
 	)
 	private void applyAttributeModifyingComponents$2(CallbackInfoReturnable<Map<EquipmentSlot, ItemStack>> cir, @Local(ordinal = 0) ItemStack itemStack, @Local(ordinal = 0) EquipmentSlot slot) {
 		AttributeModifyingComponent.applyModifiers((LivingEntity)(Entity) this, AttributeModifierSlot.forEquipmentSlot(slot), itemStack);
+		ServerEntityEquipmentEvents.APPLIED.invoker().onEquipmentApplied((LivingEntity)(Entity) this, slot, itemStack);
 	}
 
 	@ModifyReturnValue(
