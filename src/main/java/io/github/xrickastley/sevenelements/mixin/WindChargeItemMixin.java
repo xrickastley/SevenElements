@@ -30,7 +30,6 @@ public class WindChargeItemMixin {
 	private void setElementalInfusion$1(World world, PlayerEntity user, Hand hand, CallbackInfoReturnable<TypedActionResult<ItemStack>> cir, @Local WindChargeEntity windCharge) {
 		final ItemStack itemStack = user.getStackInHand(hand);
 
-		windCharge.sevenelements$setOriginStack(itemStack);
 		windCharge.sevenelements$setProjectileStack(itemStack);
 	}
 
@@ -42,7 +41,6 @@ public class WindChargeItemMixin {
 		)
 	)
 	private void setElementalInfusion$2(World world, Position pos, ItemStack stack, Direction direction, CallbackInfoReturnable<ProjectileEntity> cir, @Local WindChargeEntity windCharge) {
-		windCharge.sevenelements$setOriginStack(stack);
 		windCharge.sevenelements$setProjectileStack(stack);
 	}
 }

@@ -13,7 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
-import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.interfaces.InfusableProjectile;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
@@ -45,8 +44,8 @@ public abstract class ProjectileEntityMixin
 	public void writeStacksToNbt(NbtCompound nbt, CallbackInfo ci) {
 		final DynamicRegistryManager registries = this.getWorld().getRegistryManager();
 
-		DataHelper.putOptional(nbt, "seven-elements:origin_stack", ItemStack.CODEC, this.sevenelements$originStack, registries);
-		DataHelper.putOptional(nbt, "seven-elements:projectile_stack", ItemStack.CODEC, this.sevenelements$projectileStack, registries);
+		DataHelper.putOptional(nbt, "seven-elements:origin_stack", ItemStack.CODEC, this.sevenelements$getOriginStack(), registries);
+		DataHelper.putOptional(nbt, "seven-elements:projectile_stack", ItemStack.CODEC, this.sevenelements$getProjectileStack(), registries);
 	}
 
 	@Inject(
@@ -58,11 +57,11 @@ public abstract class ProjectileEntityMixin
 
 		this.sevenelements$originStack = DataHelper
 			.getOptional(nbt, "seven-elements:origin_stack", ItemStack.CODEC, registries)
-			.orElse(this.sevenelements$originStack);
+			.orElse(this.sevenelements$getOriginStack());
 
 		this.sevenelements$projectileStack = DataHelper
 			.getOptional(nbt, "seven-elements:projectile_stack", ItemStack.CODEC, registries)
-			.orElse(this.sevenelements$projectileStack);
+			.orElse(this.sevenelements$getProjectileStack());
 	}
 
 	@Override
@@ -85,13 +84,23 @@ public abstract class ProjectileEntityMixin
 		this.sevenelements$projectileStack = ClassInstanceUtil.mapOrNull(projectileStack, ItemStack::copy);
 	}
 
+	@Override
+	public @Nullable ItemStack sevenelements$getOriginStack() {
+		return this.sevenelements$originStack;
+	}
+
+	@Override
+	public @Nullable ItemStack sevenelements$getProjectileStack() {
+		return this.sevenelements$projectileStack;
+	}
+
 	@Unique
 	@Override
 	public Optional<ElementalDamageSource> sevenelements$attemptInfusion(DamageSource source) {
 		return Optional.ofNullable(
 			JavaScriptUtil.nullishCoalesingFn(
-				Functions.supplier(this.sevenelements$getInfusion(this.sevenelements$originStack), source),
-				Functions.supplier(this.sevenelements$getInfusion(this.sevenelements$projectileStack), source)
+				Functions.supplier(this.sevenelements$getInfusion(this.sevenelements$getOriginStack()), source),
+				Functions.supplier(this.sevenelements$getInfusion(this.sevenelements$getProjectileStack()), source)
 			)
 		);
 	}
@@ -106,16 +115,15 @@ public abstract class ProjectileEntityMixin
 	@Unique
 	private @Nullable Element sevenelements$getElement() {
 		return JavaScriptUtil.nullishCoalesing(
-			this.sevenelements$getElement(this.sevenelements$originStack),
-			this.sevenelements$getElement(this.sevenelements$projectileStack)
+			this.sevenelements$getElement(this.sevenelements$getOriginStack()),
+			this.sevenelements$getElement(this.sevenelements$getProjectileStack())
 		);
 	}
 
 	@Unique
 	private @Nullable Element sevenelements$getElement(ItemStack stack) {
 		return Optional.ofNullable(stack)
-			.map(stack2 -> stack2.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT))
-			.map(ElementalInfusionComponent::getElement)
+			.flatMap(ElementalInfusionComponent::getPossibleElement)
 			.orElse(null);
 	}
 }

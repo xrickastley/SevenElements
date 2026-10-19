@@ -152,6 +152,18 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 			.or(Functions.supplier(ElementalInfusionComponent::getInnateInfusion, stack, source));
 	}
 
+	public static Optional<Element> getPossibleElement(ItemStack stack) {
+		return Optional.ofNullable(stack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT))
+			.map(ElementalInfusionComponent::getElement)
+			.or(() -> ElementalInfusionComponent.INNATE_INFUSIONS
+				.entrySet()
+				.stream()
+				.filter(entry -> stack.isIn(entry.getKey()))
+				.findFirst()
+				.map(Map.Entry::getValue)
+			);
+	}
+
 	public static boolean applyInfusion(ItemStack stack, ElementalApplication.Builder elementalInfusion, InternalCooldownContext.Builder internalCooldown) {
 		if (
 			stack.contains(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT)
