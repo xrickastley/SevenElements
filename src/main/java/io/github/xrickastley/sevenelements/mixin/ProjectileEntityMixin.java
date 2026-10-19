@@ -99,8 +99,7 @@ public abstract class ProjectileEntityMixin
 	@Unique
 	private Function<DamageSource, @Nullable ElementalDamageSource> sevenelements$getInfusion(ItemStack stack) {
 		return source -> Optional.ofNullable(stack)
-			.map(stack2 -> stack2.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT))
-			.flatMap(Functions.withArgument(ElementalInfusionComponent::apply, source))
+			.flatMap(Functions.withArgument(ElementalInfusionComponent::getPossibleInfusion, source))
 			.orElse(null);
 	}
 

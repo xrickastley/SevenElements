@@ -191,6 +191,13 @@
 	"tag.item.seven-elements.smithable.all": "Smithable Items (Seven Elements)",
 	"tag.item.seven-elements.smithable.armor": "Smithable Armor (Seven Elements)",
 	"tag.item.seven-elements.smithable.weapon": "Smithable Weapons (Seven Elements)",
+	"tag.item.seven-elements.has_pyro_infusion": "Has Innate Pyro Infusion (Seven Elements)",
+	"tag.item.seven-elements.has_hydro_infusion": "Has Innate Hydro Infusion (Seven Elements)",
+	"tag.item.seven-elements.has_anemo_infusion": "Has Innate Anemo Infusion (Seven Elements)",
+	"tag.item.seven-elements.has_electro_infusion": "Has Innate Electro Infusion (Seven Elements)",
+	"tag.item.seven-elements.has_dendro_infusion": "Has Innate Dendro Infusion (Seven Elements)",
+	"tag.item.seven-elements.has_cryo_infusion": "Has Innate Cryo Infusion (Seven Elements)",
+	"tag.item.seven-elements.has_geo_infusion": "Has Innate Geo Infusion (Seven Elements)",
 	"tag.item.seven-elements.heavy_weapon": "Heavy Weapon (Seven Elements)",
 
 	"subtitles.seven-elements.elemental_reaction": "Elemental Reaction is triggered",

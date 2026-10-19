@@ -583,7 +583,8 @@ public final class ElementComponentImpl implements ElementComponent {
 		ElementComponentImpl.DAMAGE_TYPE_ELEMENT_MAP.put(SevenElementsDamageTypeTags.HAS_CRYO_INFUSION, Element.CRYO);
 		ElementComponentImpl.DAMAGE_TYPE_ELEMENT_MAP.put(SevenElementsDamageTypeTags.HAS_GEO_INFUSION, Element.GEO);
 
-		ElementComponent.addElementalInfusionMethod(ElementalInfusionComponent::applyToDamageSource, 1000);
+		ElementComponent.addElementalInfusionMethod(ElementalInfusionComponent::applyInfusion, 1000);
+		ElementComponent.addElementalInfusionMethod(ElementalInfusionComponent::applyInnateInfusion, 950);
 		ElementComponent.addElementalInfusionMethod(ElementComponentImpl::attemptDamageTypeInfusions, 750);
 		ElementComponent.addElementalInfusionMethod(ElementComponentImpl::attemptEntityDamageInfusions, 500);
 		ElementComponent.addElementalInfusionMethod(ElementComponentImpl::attemptProjectileInfusions, 250);
