@@ -1,11 +1,9 @@
 package io.github.xrickastley.sevenelements.component;
 
-import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -24,7 +22,6 @@ import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.InternalCooldownTag;
 import io.github.xrickastley.sevenelements.element.InternalCooldownType;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
-import io.github.xrickastley.sevenelements.registry.SevenElementsItemTags;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
@@ -32,12 +29,10 @@ import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.item.Item;
 import net.minecraft.item.Item.TooltipContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipAppender;
 import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.registry.tag.TagKey;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -48,16 +43,6 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 	private static final List<Element> ELEMENTS = List.of(Element.PYRO, Element.HYDRO, Element.ANEMO, Element.ELECTRO, Element.DENDRO, Element.CRYO, Element.GEO);
 	private static final List<Double> GAUGE_UNITS = List.of(1.0, 1.5, 2.0);
 	private static final InternalCooldownTag INTERNAL_COOLDOWN_TAG = InternalCooldownTag.of("seven-elements:elemental_infusion");
-	private static final Map<TagKey<Item>, Element> INNATE_INFUSIONS
-		 = ImmutableMap.<TagKey<Item>, Element>builder()
-			.put(SevenElementsItemTags.HAS_PYRO_INFUSION, Element.PYRO)
-			.put(SevenElementsItemTags.HAS_HYDRO_INFUSION, Element.HYDRO)
-			.put(SevenElementsItemTags.HAS_ELECTRO_INFUSION, Element.ELECTRO)
-			.put(SevenElementsItemTags.HAS_ANEMO_INFUSION, Element.ANEMO)
-			.put(SevenElementsItemTags.HAS_DENDRO_INFUSION, Element.DENDRO)
-			.put(SevenElementsItemTags.HAS_CRYO_INFUSION, Element.CRYO)
-			.put(SevenElementsItemTags.HAS_GEO_INFUSION, Element.GEO)
-			.build();
 
 	public static final Codec<ElementalInfusionComponent> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 		ElementalApplication.Builder.CODEC.fieldOf("elemental_infusion").forGetter(ElementalInfusionComponent::elementalInfusion),
@@ -131,15 +116,13 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 
 	public static Optional<ElementalDamageSource> getInnateInfusion(ItemStack stack, DamageSource source) {
 		return source.getAttacker() instanceof final LivingEntity attacker
-			? ElementalInfusionComponent.INNATE_INFUSIONS
-				.entrySet()
-				.stream()
-				.filter(entry -> stack.isIn(entry.getKey()))
+			? Element.getElementsWithTags()
+				.filter(element -> stack.isIn(element.getItemTag()))
 				.findFirst()
-				.map(entry -> new ElementalDamageSource(
+				.map(element -> new ElementalDamageSource(
 					source,
 					ElementalApplication.builder()
-						.element(entry.getValue())
+						.element(element)
 						.gaugeUnits(1.0),
 					InternalCooldownContext.ofDefault(attacker, ElementalInfusionComponent.INTERNAL_COOLDOWN_TAG)
 				))
@@ -155,12 +138,9 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 	public static Optional<Element> getPossibleElement(ItemStack stack) {
 		return Optional.ofNullable(stack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT))
 			.map(ElementalInfusionComponent::getElement)
-			.or(() -> ElementalInfusionComponent.INNATE_INFUSIONS
-				.entrySet()
-				.stream()
-				.filter(entry -> stack.isIn(entry.getKey()))
+			.or(() -> Element.getElementsWithTags()
+				.filter(element -> stack.isIn(element.getItemTag()))
 				.findFirst()
-				.map(Map.Entry::getValue)
 			);
 	}
 

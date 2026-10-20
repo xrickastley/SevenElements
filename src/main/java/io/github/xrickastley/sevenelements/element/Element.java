@@ -26,8 +26,11 @@ import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.damage.DamageType;
+import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.NbtOps;
@@ -37,7 +40,9 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleType;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
@@ -69,6 +74,7 @@ public enum Element {
 			.refreshMode(RefreshMode.GREATER)
 			.decayInheritance(false)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.FLAME, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.025, 2))
+			.createTags(true)
 	),
 	HYDRO(
 		SevenElements.identifier("hydro"),
@@ -79,6 +85,7 @@ public enum Element {
 			.resistanceAttribute(SevenElementsAttributes.HYDRO_RES)
 			.priority(PriorityFunction.HYDRO)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.FALLING_WATER, new Vec3d(0, 0.75, 0), new Vec3d(0.25, 0.25, 0.25), 0.025, 2))
+			.createTags(true)
 	),
 	ANEMO(
 		SevenElements.identifier("anemo"),
@@ -89,6 +96,7 @@ public enum Element {
 			.resistanceAttribute(SevenElementsAttributes.ANEMO_RES)
 			.priority(PriorityFunction.BASE)
 			.canBeAura(false)
+			.createTags(true)
 	),
 	ELECTRO(
 		SevenElements.identifier("electro"),
@@ -98,6 +106,7 @@ public enum Element {
 			.damageBonusAttribute(SevenElementsAttributes.ELECTRO_DMG_BONUS)
 			.resistanceAttribute(SevenElementsAttributes.ELECTRO_RES)
 			.priority(PriorityFunction.BASE)
+			.createTags(true)
 	),
 	DENDRO(
 		SevenElements.identifier("dendro"),
@@ -109,6 +118,7 @@ public enum Element {
 			.priority(PriorityFunction.BASE)
 			.decayRate(DecayFunction.CONSUMED_BY_BURNING)
 			.particleRenderer(new ParticleRenderer(SevenElementsParticleTypes.TINTED_LEAVES, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.01, 2, "{color: [0, 1, 0, 1]}"))
+			.createTags(true)
 	),
 	CRYO(
 		SevenElements.identifier("cryo"),
@@ -119,6 +129,7 @@ public enum Element {
 			.resistanceAttribute(SevenElementsAttributes.CRYO_RES)
 			.priority(PriorityFunction.BASE)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.SNOWFLAKE, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.01, 2))
+			.createTags(true)
 	),
 	GEO(
 		SevenElements.identifier("geo"),
@@ -129,6 +140,7 @@ public enum Element {
 			.resistanceAttribute(SevenElementsAttributes.GEO_RES)
 			.priority(PriorityFunction.BASE)
 			.canBeAura(false)
+			.createTags(true)
 	),
 	FREEZE(
 		SevenElements.identifier("freeze"),
@@ -171,6 +183,33 @@ public enum Element {
 	private final Identifier id;
 	private final ElementSettings settings;
 	private final List<Link> linkedElements;
+	private final @Nullable TagKey<DamageType> damageTag;
+	private final @Nullable TagKey<EntityType<?>> entityTag;
+	private final @Nullable TagKey<Item> itemTag;
+
+	private Element(Identifier id, ElementSettings settings) {
+		this.id = id;
+		this.settings = settings;
+		this.linkedElements = new ArrayList<>();
+
+		this.damageTag = settings.createTags 
+			? TagKey.of(RegistryKeys.DAMAGE_TYPE, SevenElements.identifier("elemental_damage/" + id.getPath()))
+			: null;
+		this.entityTag = settings.createTags 
+			? TagKey.of(RegistryKeys.ENTITY_TYPE, SevenElements.identifier("deals_elemental_damage/" + id.getPath()))
+			: null;
+		this.itemTag = settings.createTags 
+			? TagKey.of(RegistryKeys.ITEM, SevenElements.identifier("innate_infusion/" + id.getPath()))
+			: null;
+
+		if (settings.link != null)
+			settings.link.add(new Link(this, settings.link.linkDecay));
+	}
+
+	public static Stream<Element> getElementsWithTags() {
+		return Stream.of(Element.values())
+			.filter(Element::hasTags);
+	}
 
 	@ApiStatus.Internal
 	static Stream<Element> getLinkedElementsFor(ElementalApplication application, boolean isGaugeDecay) {
@@ -178,18 +217,6 @@ public enum Element {
 			.stream()
 			.filter(link -> !isGaugeDecay || link.linkDecay.test(application))
 			.map(link -> link.linkToElement);
-	}
-
-	private Element(Identifier id, ElementSettings settings) {
-		this.id = id;
-		this.settings = settings;
-		this.linkedElements = new ArrayList<>();
-
-		if (settings.link == null) return;
-
-		settings.link.linkToElement.linkedElements.add(
-			new Link(this, settings.link.linkDecay)
-		);
 	}
 
 	public Identifier getId() {
@@ -272,6 +299,64 @@ public enum Element {
 		return settings.hasAuraTax;
 	}
 
+	public boolean hasTags() {
+		return this.settings.createTags;
+	}
+
+	/**
+	 * {@return the damage tag of this element}
+	 * 
+	 * <p>This returns a {@link TagKey} containing {@link DamageType} instances that should be
+	 * dealing damage of this element, if none was set prior to damage infusion.
+	 * 
+	 * <p>The ID for the damage tag follows the format 
+	 * {@code seven-elements:elemental_damage/<id>}, and its tag entry in a datapack must be
+	 * placed under {@code seven-elements/tags/damage_type/elemental_damage/<id>}, where the 
+	 * namespace of the id: {@code seven-elements} must be omitted from the path.
+	 */
+	public TagKey<DamageType> getDamageTag() {
+		if (this.damageTag == null)
+			throw new UnsupportedOperationException("This Element does not have a damage tag!");
+
+		return this.damageTag;
+	}
+	
+	/**
+	 * {@return the entity tag of this element}
+	 * 
+	 * <p>This returns a {@link TagKey} containing {@link EntityType} instances that should be
+	 * innately dealing damage of this element, if none was set prior to entity damage infusion.
+	 * 
+	 * <p>The ID for the entity tag follows the format 
+	 * {@code seven-elements:deals_elemental_damage/<id>}, and its tag entry in a datapack must be
+	 * placed under {@code seven-elements/tags/damage_type/deals_elemental_damage/<id>}, where the 
+	 * namespace of the id: {@code seven-elements} must be omitted from the path.
+	 */
+	public TagKey<EntityType<?>> getEntityTag() {
+		if (this.entityTag == null)
+			throw new UnsupportedOperationException("This Element does not have an entity tag!");
+
+		return this.entityTag;
+	}
+
+	/**
+	 * {@return the damage tag of this element}
+	 * 
+	 * <p>This returns a {@link TagKey} containing {@link Item} instances that should be innately
+	 * dealing damage of this element, if none was set prior to item innate infusion.
+	 * 
+	 * <p>The ID for the item tag follows the format 
+	 * {@code seven-elements:innate_infusion/<id>}, and its tag entry in a datapack must be
+	 * placed under {@code seven-elements/tags/damage_type/innate_infusion/<id>}, where the 
+	 * namespace of the id: {@code seven-elements} must be omitted from the path.
+	 */
+	public TagKey<Item> getItemTag() {
+		if (this.itemTag == null)
+			throw new UnsupportedOperationException("This Element does not have an item tag!");
+
+		return this.itemTag;
+	}
+
 	public Text getText() {
 		final String string = this.toString();
 		final String fallback = string.substring(0, 1).toUpperCase() + string.substring(1).toLowerCase();
@@ -312,6 +397,7 @@ public enum Element {
 		private boolean decayInheritance = true;
 		private boolean bypassesCooldown = false;
 		private boolean hasAuraTax = true;
+		private boolean createTags = false;
 		private @Nullable Link link = null;
 		private @Nullable ParticleRenderer particleRenderer = null;
 
@@ -473,6 +559,21 @@ public enum Element {
 		 */
 		public ElementSettings hasAuraTax(boolean auraTax) {
 			this.hasAuraTax = auraTax;
+
+			return this;
+		}
+
+		/**
+		 * Sets if this element should have tags created for datapack integration.
+		 * 
+		 * <p>Each element contains unique registry tags that allow integrations to be implemented
+		 * through datapacks. This setting allows these tags to be created and considered.
+		 * 
+		 * @param createTags Whether tags should be created for this element for datapack 
+		 * integration.
+		 */
+		public ElementSettings createTags(boolean createTags) {
+			this.createTags = createTags;
 
 			return this;
 		}
@@ -668,6 +769,10 @@ public enum Element {
 	private static record Link(Element linkToElement, Predicate<ElementalApplication> linkDecay) {
 		Link(Element linkToElement) {
 			this(linkToElement, Predicates.alwaysFalse());
+		}
+
+		private void add(Link link) {
+			linkToElement.linkedElements.add(link);
 		}
 	}
 

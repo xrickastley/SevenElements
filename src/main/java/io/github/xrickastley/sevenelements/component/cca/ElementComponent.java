@@ -547,15 +547,13 @@ public sealed interface ElementComponent
 		public static final Identifier BY_DAMAGE_TYPE_PHASE
 			 = ElementComponent.addInfusionMethod(
 				SevenElements.identifier("by_damage_type"),
-				source -> ElementComponentImpl.DAMAGE_TYPE_ELEMENT_MAP
-					.entrySet()
-					.stream()
-					.filter(entry -> source.isIn(entry.getKey()))
+				source -> Element.getElementsWithTags()
+					.filter(element -> source.isIn(element.getDamageTag()))
 					.findFirst()
-					.map(entry -> new ElementalDamageSource(
+					.map(element -> new ElementalDamageSource(
 							source,
 							ElementalApplication.builder()
-								.element(entry.getValue())
+								.element(element)
 								.gaugeUnits(1.0),
 							source.getAttacker() instanceof final LivingEntity attacker
 								? InternalCooldownContext.ofDefault(attacker, "seven-elements:damage_infusion")
@@ -568,15 +566,13 @@ public sealed interface ElementComponent
 			 = ElementComponent.addInfusionMethod(
 				SevenElements.identifier("by_entity_type"),
 				source -> source.getAttacker() instanceof final LivingEntity attacker
-					? ElementComponentImpl.ENTITY_TYPE_ELEMENT_MAP
-						.entrySet()
-						.stream()
-						.filter(entry -> attacker.getType().isIn(entry.getKey()))
+					? Element.getElementsWithTags()
+						.filter(element -> attacker.getType().isIn(element.getEntityTag()))
 						.findFirst()
-						.map(entry -> new ElementalDamageSource(
+						.map(element -> new ElementalDamageSource(
 							source,
 							ElementalApplication.builder()
-								.element(entry.getValue())
+								.element(element)
 								.gaugeUnits(1.0),
 							InternalCooldownContext.ofDefault(attacker, "seven-elements:mob_attack")
 						))

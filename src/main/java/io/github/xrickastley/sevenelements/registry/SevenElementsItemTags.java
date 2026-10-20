@@ -1,6 +1,7 @@
 package io.github.xrickastley.sevenelements.registry;
 
 import io.github.xrickastley.sevenelements.SevenElements;
+import io.github.xrickastley.sevenelements.element.Element;
 
 import net.minecraft.item.Item;
 import net.minecraft.registry.RegistryKeys;
@@ -10,14 +11,15 @@ public final class SevenElementsItemTags {
 	public static final TagKey<Item> ALL_SMITHABLE = SevenElementsItemTags.of("smithable/all");
 	public static final TagKey<Item> ARMOR_SMITHABLE = SevenElementsItemTags.of("smithable/armor");
 	public static final TagKey<Item> WEAPON_SMITHABLE = SevenElementsItemTags.of("smithable/weapon");
-	public static final TagKey<Item> HAS_PYRO_INFUSION = SevenElementsItemTags.of("has_pyro_infusion");
-	public static final TagKey<Item> HAS_HYDRO_INFUSION = SevenElementsItemTags.of("has_hydro_infusion");
-	public static final TagKey<Item> HAS_ELECTRO_INFUSION = SevenElementsItemTags.of("has_electro_infusion");
-	public static final TagKey<Item> HAS_ANEMO_INFUSION = SevenElementsItemTags.of("has_anemo_infusion");
-	public static final TagKey<Item> HAS_DENDRO_INFUSION = SevenElementsItemTags.of("has_dendro_infusion");
-	public static final TagKey<Item> HAS_CRYO_INFUSION = SevenElementsItemTags.of("has_cryo_infusion");
-	public static final TagKey<Item> HAS_GEO_INFUSION = SevenElementsItemTags.of("has_geo_infusion");
 	public static final TagKey<Item> HEAVY_WEAPON = SevenElementsItemTags.of("heavy_weapon");
+	
+	public static final TagKey<Item> PYRO_INNATE_INFUSION = Element.PYRO.getItemTag();
+	public static final TagKey<Item> HYDRO_INNATE_INFUSION = Element.HYDRO.getItemTag();
+	public static final TagKey<Item> ELECTRO_INNATE_INFUSION = Element.ELECTRO.getItemTag();
+	public static final TagKey<Item> ANEMO_INNATE_INFUSION = Element.ANEMO.getItemTag();
+	public static final TagKey<Item> DENDRO_INNATE_INFUSION = Element.DENDRO.getItemTag();
+	public static final TagKey<Item> CRYO_INNATE_INFUSION = Element.CRYO.getItemTag();
+	public static final TagKey<Item> GEO_INNATE_INFUSION = Element.GEO.getItemTag();
 
 	private static TagKey<Item> of(String id) {
 		return TagKey.of(RegistryKeys.ITEM, SevenElements.identifier(id));
