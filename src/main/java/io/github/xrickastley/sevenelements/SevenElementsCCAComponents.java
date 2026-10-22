@@ -1,5 +1,7 @@
 package io.github.xrickastley.sevenelements;
 
+import org.ladysnake.cca.api.v3.component.ComponentRegistry;
+import org.ladysnake.cca.api.v3.component.TransientComponent;
 import org.ladysnake.cca.api.v3.entity.EntityComponentFactoryRegistry;
 import org.ladysnake.cca.api.v3.entity.EntityComponentInitializer;
 import org.ladysnake.cca.api.v3.item.ItemComponentInitializer;
@@ -7,8 +9,6 @@ import org.ladysnake.cca.api.v3.item.ItemComponentMigrationRegistry;
 
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponentImpl;
-import io.github.xrickastley.sevenelements.component.cca.FrozenEffectComponent;
-import io.github.xrickastley.sevenelements.component.cca.FrozenEffectComponentImpl;
 import io.github.xrickastley.sevenelements.component.cca.SpecialStatesComponentImpl;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 
@@ -19,7 +19,7 @@ public class SevenElementsCCAComponents implements EntityComponentInitializer, I
 	@Override
 	public void registerEntityComponentFactories(EntityComponentFactoryRegistry registry) {
 		registry.registerFor(LivingEntity.class, ElementComponent.KEY, ElementComponentImpl::new);
-		registry.registerFor(LivingEntity.class, FrozenEffectComponent.KEY, FrozenEffectComponentImpl::new);
+		registry.registerFor(LivingEntity.class, ComponentRegistry.getOrCreate(SevenElements.identifier("frozen_effect"), TransientComponent.class), TransientComponentImpl::new);
 
 		registry
 			.beginRegistration(Entity.class, SpecialStatesComponentImpl.KEY)
@@ -30,5 +30,9 @@ public class SevenElementsCCAComponents implements EntityComponentInitializer, I
 	@Override
 	public void registerItemComponentMigrations(ItemComponentMigrationRegistry registry) {
 		registry.registerMigration(SevenElements.identifier("elemental_infusions"), SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT);
+	}
+
+	private static class TransientComponentImpl extends TransientComponent.SimpleImpl {
+		public TransientComponentImpl(Entity owner) {}
 	}
 }

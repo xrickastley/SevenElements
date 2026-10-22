@@ -24,12 +24,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
-import io.github.xrickastley.sevenelements.component.cca.FrozenEffectComponent;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent.CrystallizeShield;
+import io.github.xrickastley.sevenelements.component.states.StateTypes;
+import io.github.xrickastley.sevenelements.component.states.instances.FrozenState;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.renderer.genshin.ElementEntry;
 import io.github.xrickastley.sevenelements.renderer.genshin.SpecialEffectsRenderer;
+import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.ClientConfig;
 import io.github.xrickastley.sevenelements.util.Color;
 import io.github.xrickastley.sevenelements.util.SphereRenderer;
@@ -285,17 +287,8 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 	}
 
 	@Unique
-	private FrozenEffectComponent sevenelements$getComponent(LivingEntity entity) {
-		return FrozenEffectComponent.KEY.get(entity);
-	}
-
-	@Unique
-	private <R> R sevenelements$ifFrozen(LivingEntity entity, Function<FrozenEffectComponent, R> ifFrozen, R ifNotFrozen) {
-		final FrozenEffectComponent component = FrozenEffectComponent.KEY.get(entity);
-
-		return component.isFrozen()
-			? ifFrozen.apply(component)
-			: ifNotFrozen;
+	private <R> R sevenelements$ifFrozen(LivingEntity entity, Function<FrozenState, R> ifFrozen, R ifNotFrozen) {
+		return ClassInstanceUtil.compute(entity.sevenelements$getSpecialStates().get(StateTypes.FROZEN), ifFrozen, ifNotFrozen);
 	}
 
 	@ModifyExpressionValue(
@@ -316,7 +309,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		at = @At("RETURN")
 	)
 	private boolean isShakingWhenFrozen(boolean original, @Local(argsOnly = true) LivingEntity entity) {
-		return original || this.sevenelements$getComponent(entity).isFrozen();
+		return original || entity.sevenelements$getSpecialStates().contains(StateTypes.FROZEN);
 	}
 
 	@Inject(
@@ -324,9 +317,10 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		at = @At("HEAD")
 	)
 	private void forceFrozenPose(T livingEntity, float f, float g, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, CallbackInfo ci, @Local(argsOnly = true) LivingEntity entity) {
-		final FrozenEffectComponent component = FrozenEffectComponent.KEY.get(entity);
+		final FrozenState state = entity.sevenelements$getSpecialStates().get(StateTypes.FROZEN);
 
-		if (component.isFrozen()) livingEntity.setPose(component.getForcePose());
+		if (state != null)
+			livingEntity.setPose(state.forcePose());
 	}
 
 	@ModifyExpressionValue(
@@ -338,7 +332,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		)
 	)
 	private float forceFrozenBodyYaw(float original, @Local(argsOnly = true) LivingEntity entity) {
-		return this.sevenelements$ifFrozen(entity, FrozenEffectComponent::getForceBodyYaw, original);
+		return this.sevenelements$ifFrozen(entity, FrozenState::forceBodyYaw, original);
 	}
 
 	@ModifyExpressionValue(
@@ -350,7 +344,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		)
 	)
 	private float forceFrozenHeadYaw(float original, @Local(argsOnly = true) LivingEntity entity) {
-		return this.sevenelements$ifFrozen(entity, FrozenEffectComponent::getForceHeadYaw, original);
+		return this.sevenelements$ifFrozen(entity, FrozenState::forceHeadYaw, original);
 	}
 
 	@ModifyExpressionValue(
@@ -362,7 +356,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		)
 	)
 	private float forceFrozenPitch(float original, @Local(argsOnly = true) LivingEntity entity) {
-		return this.sevenelements$ifFrozen(entity, FrozenEffectComponent::getForcePitch, original);
+		return this.sevenelements$ifFrozen(entity, FrozenState::forcePitch, original);
 	}
 
 	@ModifyExpressionValue(
@@ -373,7 +367,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		)
 	)
 	private float forceFrozenLimbDistance(float original, @Local(argsOnly = true) LivingEntity entity) {
-		return this.sevenelements$ifFrozen(entity, FrozenEffectComponent::getForceLimbDistance, original);
+		return this.sevenelements$ifFrozen(entity, FrozenState::forceLimbDistance, original);
 	}
 
 	@ModifyExpressionValue(
@@ -384,6 +378,6 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		)
 	)
 	private float forceFrozenLimbAngle(float original, @Local(argsOnly = true) LivingEntity entity) {
-		return this.sevenelements$ifFrozen(entity, FrozenEffectComponent::getForceLimbAngle, original);
+		return this.sevenelements$ifFrozen(entity, FrozenState::forceLimbAngle, original);
 	}
 }

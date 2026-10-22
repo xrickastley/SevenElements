@@ -1,6 +1,7 @@
 package io.github.xrickastley.sevenelements.component.states;
 
 import io.github.xrickastley.sevenelements.SevenElements;
+import io.github.xrickastley.sevenelements.component.states.instances.FrozenState;
 import io.github.xrickastley.sevenelements.component.states.instances.MoonlightPurificationState;
 import io.github.xrickastley.sevenelements.component.states.instances.WildernessState;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
@@ -9,6 +10,11 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.registry.Registry;
 
 public final class StateTypes {
+	public static final StateType<FrozenState> FROZEN
+		= StateType.builder(FrozenState.CODEC)
+			.target(LivingEntity.class)
+			.build();
+
 	public static final StateType<MoonlightPurificationState> MOONLIGHT_PURIFICATION
 		= StateType.builder(MoonlightPurificationState.CODEC)
 			.target(LivingEntity.class)
@@ -20,6 +26,7 @@ public final class StateTypes {
 			.build();
 
 	public static void register() {
+		register("frozen", StateTypes.FROZEN);
 		register("moonlight_purification", StateTypes.MOONLIGHT_PURIFICATION);
 		register("wilderness", StateTypes.WILDERNESS);
 	}
