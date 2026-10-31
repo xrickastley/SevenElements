@@ -1,11 +1,15 @@
 # Elemental Attunement Smithing Template
 
-<p style="display: flex; align-items: flex-start; gap: 1.5em;">
-	<span style="flex: 1;">
-		An <strong>elemental attunement smithing template</strong> is a type of <a href="https://minecraft.wiki/w/Smithing_Template">smithing template</a> used in smithing tables that can be aligned with an element to add an <a href="../../guide/elements/Elemental%20Attunement.md">elemental attunement</a> to weapons or armor. It is consumed when aligned, but can be duplicated using an existing template, a <a href="https://minecraft.wiki/w/Totem_of_Undying">totem of undying</a>, an <a href="./Elemental%20Rune.md">elemental rune</a>, and <a href="https://minecraft.wiki/w/Diamond">diamonds</a>.
-	</span>
-	<img-texture src="seven-elements:textures/item/elemental_attunement_smithing_template.png" style="width: 160px;" />
-</p>
+<Infobox title="Elemental Attunement Smithing Template" image="seven-elements:textures/item/elemental_attunement_smithing_template.png" class="infobox-image small">
+	<InfoEntry type="seven-elements:ingredients">
+		<Ingredient id="seven-elements:elemental_attunement_smithing_template" slotId=0 />
+	</InfoEntry>
+	<InfoEntry type="seven-elements:rarity" item="seven-elements:elemental_attunement_smithing_template" />
+</Infobox>
+
+An **elemental attunement smithing template** is a type of [smithing template](https://minecraft.wiki/w/Smithing_Template) used in smithing tables that can be aligned with an element to add an [elemental attunement](../../guide/elements/Elemental%20Attunement.md) to weapons or armor. It is consumed when aligned, but can be duplicated using an existing template, a [totem of undying](https://minecraft.wiki/w/Totem_of_Undying), an [elemental rune](./Elemental%20Rune.md), and [diamonds](https://minecraft.wiki/w/Diamond).
+
+<TableOfContents/>
 
 ## Obtaining
 

@@ -61,7 +61,7 @@ In Seven Elements, there are also a couple of ways you can be applied with an el
 When in fire, <span class="pyro">**Pyro**</span> is applied on you. This is toggled with the `seven-elements:pyro_from_fire` gamerule.
 
 <div align="center">
-	<video width="95%" height="auto" controls>
+	<video width="75%" height="auto" controls>
 		<source src="../.media/elements/pyro_from_fire.mp4" type="video/mp4">
 		Your browser does not support the video tag.
 	</video>
@@ -72,7 +72,7 @@ When in fire, <span class="pyro">**Pyro**</span> is applied on you. This is togg
 When in water, <span class="hydro">**Hydro**</span> is applied on you. This is toggled with the `seven-elements:hydro_from_water` gamerule!
 
 <div align="center">
-	<video width="95%" height="auto" controls>
+	<video width="75%" height="auto" controls>
 		<source src="../.media/elements/hydro_from_water.mp4" type="video/mp4">
 		Your browser does not support the video tag.
 	</video>
@@ -83,7 +83,7 @@ When in water, <span class="hydro">**Hydro**</span> is applied on you. This is t
 When struck by lightning, <span class="electro">**Electro**</span> is applied on you. This is toggled with the `seven-elements:electro_from_thunder` gamerule!
 
 <div align="center">
-	<video width="95%" height="auto" controls>
+	<video width="75%" height="auto" controls>
 		<source src="../.media/elements/electro_from_thunder.mp4" type="video/mp4">
 		Your browser does not support the video tag.
 	</video>

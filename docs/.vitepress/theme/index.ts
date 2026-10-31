@@ -25,6 +25,10 @@ import ItemChanceTable from "./components/chance/ItemChanceTable.vue";
 import ItemEntry from "./components/chance/ItemEntry.vue";
 import StructureEntry from "./components/chance/StructureEntry.vue";
 
+import Infobox from "./components/info/Infobox.vue";
+import InfoEntry from "./components/info/InfoEntry.vue";
+import TableOfContents from "./components/TableOfContents.vue";
+
 export default {
 	extends: DefaultTheme,
 	Layout: () => {
@@ -50,5 +54,10 @@ export default {
 		app.component(`ItemChanceTable`, ItemChanceTable);
 		app.component(`ItemEntry`, ItemEntry);
 		app.component(`StructureEntry`, StructureEntry);
+
+		app.component(`Infobox`, Infobox);
+		app.component(`InfoEntry`, InfoEntry);
+
+		app.component(`TableOfContents`, TableOfContents);
 	}
 } satisfies Theme;

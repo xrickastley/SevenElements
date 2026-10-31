@@ -1,11 +1,15 @@
 # Infusion Table
 
-<p style="display: flex; align-items: flex-start; gap: 1.5em;">
-	<span style="flex: 1;">
-		An <b>infusion table</b> is a <a href="https://minecraft.wiki/w/Block">block</a> used to spend <a href="https://minecraft.wiki/w/Experience">experience</a> to apply an elemental infusion to items.
-	</span>
-	<img-texture src="seven-elements:textures/item/infusion_table.png" style="width: 160px;" />
-</p>
+<Infobox image="seven-elements:textures/item/infusion_table.png">
+	<InfoEntry type="seven-elements:ingredients">
+		<Ingredient id="seven-elements:infusion_table" slotId=0 />
+	</InfoEntry>
+	<InfoEntry type="seven-elements:rarity" item="seven-elements:infusion_table" />
+</Infobox>
+
+An **infusion table** is a [block](https://minecraft.wiki/w/Block) used to spend [experience](https://minecraft.wiki/w/Experience) to apply an elemental infusion to items.
+
+<TableOfContents/>
 
 ## Obtaining
 

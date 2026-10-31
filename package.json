@@ -12,6 +12,7 @@
   "license": "ISC",
   "type": "module",
   "devDependencies": {
+    "@esbuild-plugins/node-globals-polyfill": "^0.2.3",
     "@types/markdown-it-container": "^4.0.0",
     "@types/picomatch": "^4.0.3",
     "@types/sprintf-js": "^1.1.4",

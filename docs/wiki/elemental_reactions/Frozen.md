@@ -1,11 +1,15 @@
 ---
-outline: [1, 2]
+outline: [1, 3]
 prev:
     text: 'Elemental Reactions'
     link: '/guide/elements/Elemental_Reactions'
 ---
 
 # Frozen
+
+<Infobox image="https://static.wikia.nocookie.net/gensin-impact/images/d/d5/Reaction_Frozen.png">
+	<InfoEntry type="seven-elements:description">Elements that trigger Frozen <br> (Hydro and Cryo)</InfoEntry>
+</Infobox>
 
 Frozen is the [Elemental Reaction](../../guide/elements/Elemental%20Reactions.md) triggered when <span class="cryo">**Cryo**</span> is applied onto an entity already affected by <span class="hydro">**Hydro**</span> or vice versa.
 
@@ -18,13 +22,13 @@ When an entity with the <span class="cryo">**Freeze**</span> aura receives <span
 Inflicting <span class="pyro">**Pyro**</span>/<span class="electro">**Electro**</span>/<span class="hydro">**Anemo**</span> on a Freeze aura will consume it to trigger [Melt](./Melt.md)/[Superconduct](./Superconduct.md)/[Swirl](./Swirl.md) respectively.
 
 <div align="center">
-	<video width="95%" height="auto" controls>
+	<video width="75%" height="auto" controls>
 		<source src="../.media/elemental_reactions/frozen.mp4" type="video/mp4">
 		Your browser does not support the video tag.
 	</video>
 </div>
 
-### Internal Data
+## Internal Data
 
 Reaction ID: `seven-elements:frozen`
 
@@ -41,13 +45,13 @@ Upon triggering Shatter, the <span class="cryo">**Freeze**</span> aura is remove
 Unlike **Genshin Impact**, Shatter has its own *reaction text*!
 
 <div align="center">
-	<video width="95%" height="auto" controls>
+	<video width="75%" height="auto" controls>
 		<source src="../.media/elemental_reactions/shatter.mp4" type="video/mp4">
 		Your browser does not support the video tag.
 	</video>
 </div>
 
-### Internal Data
+## Internal Data
 
 Reaction Multiplier: **3**  
 Reaction ID(s):

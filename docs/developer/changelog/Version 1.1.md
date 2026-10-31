@@ -77,6 +77,6 @@ Seven Elements handles this automatically, but if you have custom projectile han
 
 ## True item names
 
-Seven Elements will modify the item's name, appending the infusion text at the end. For mods that **need** the true name, whether for renaming or any other purpose, Seven Elements exposes it via the `ItemStack#sevenelements$getTrueName()`.
+Seven Elements modifies the item's name, appending the infusion text at the end. For mods that **need** the true name, whether for renaming or any other purpose, Seven Elements exposes it via the `ItemStack#sevenelements$getTrueName()`.
 
 Do note that the `Text` returned by this method is only uninclusive of changes made by Seven Elements. If other mods edit the item name, they are likely reflected in the returned `Text`.

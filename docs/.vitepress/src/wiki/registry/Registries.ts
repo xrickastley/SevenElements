@@ -13,12 +13,17 @@ import Identifier from "../util/Identifier";
 import Pair from "../util/Pair";
 import Util from "../util/Util";
 
+import RegisterRegistries from "./RegisterRegistries";
+
 namespace Registries {
 	export const ROOT: Registry<Registry<unknown>> = new Registry(RegistryKey.ofRegistry(RegistryKeys.ROOT));
 	export const ATTRIBUTE = new Registry(RegistryKeys.ATTRIBUTE, EntityAttribute.getCodec);
 	export const ITEM = new Registry(RegistryKeys.ITEM, Item.getCodec);
+	export const INFO_COMPONENT = new Registry(RegistryKeys.INFO_COMPONENT);
 
 	export function bootstrap(): void {
+		RegisterRegistries.bootstrap();
+
 		const dataEntries = Object.entries(import.meta.glob("@data/**/*.json", { eager: true, import: "default", query: "?raw" }))
 			.map<[string, Pair<any, null> | Pair<null, unknown>]>(entry => [entry[0], Util.tryOrCatch(() => JSON.parse(entry[1] as string))])
 			.filter(entry => {
@@ -71,7 +76,7 @@ namespace Registries {
 		const entryCodec = registry.getInstanceEntryCodec();
 
 		if (!entryCodec)
-			return void Registry.register(registry, entryId, data);
+			return void console.error(`Registry ${registry} is not a dynamic registry, cannot register dynamic entry ${entryId}!`);
 
 		const dataResult = entryCodec.run(data);
 

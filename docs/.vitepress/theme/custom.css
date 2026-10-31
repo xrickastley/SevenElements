@@ -27,12 +27,14 @@
 	--vp-home-hero-image-background-image: none;
 	--vp-home-hero-image-filter: none;
 	--vp-home-hero-name-color: #000000;
+	--infobox-title-color: #ffffff;
 
 	--minecraft-font: "Mojangles", "GNU Unifont";
 }
 
 :root.dark {
 	--vp-home-hero-name-color: #ffffff;
+	--infobox-title-color: #1b1d24;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -109,67 +111,67 @@ h1, h2, h3, h4, h5, h6 {
 
 
 .black {
-	color: #000000;
+	color: #000000 !important;
 }
 
 .dark_blue {
-	color: #0000aa;
+	color: #0000aa !important;
 }
 
 .dark_green {
-	color: #00aa00;
+	color: #00aa00 !important;
 }
 
 .dark_aqua {
-	color: #00aaaa;
+	color: #00aaaa !important;
 }
 
 .dark_red {
-	color: #aa0000;
+	color: #aa0000 !important;
 }
 
 .dark_purple {
-	color: #aa00aa;
+	color: #aa00aa !important;
 }
 
 .gold {
-	color: #ffaa00;
+	color: #ffaa00 !important;
 }
 
 .gray {
-	color: #aaaaaa;
+	color: #aaaaaa !important;
 }
 
 .dark_gray {
-	color: #555555;
+	color: #555555 !important;
 }
 
 .blue {
-	color: #5555FF;
+	color: #5555FF !important;
 }
 
 .green {
-	color: #55FF55;
+	color: #55FF55 !important;
 }
 
 .aqua {
-	color: #55FFFF;
+	color: #55FFFF !important;
 }
 
 .red {
-	color: #FF5555;
+	color: #FF5555 !important;
 }
 
 .light_purple {
-	color: #FF55FF;
+	color: #FF55FF !important;
 }
 
 .yellow {
-	color: #FFFF55;
+	color: #FFFF55 !important;
 }
 
 .white {
-	color: #FFFFFF;
+	color: #FFFFFF !important;
 }
 
 
@@ -240,4 +242,20 @@ div.center-table table {
 .unifont {
 	font-family: "GNU Unifont", monospace;
 	font-synthesis: none;
+}
+
+
+
+h1, h2, h3, h4, h5, h6, hr {
+	clear: both;
+}
+
+.infobox-image.small img {
+	height: 256px !important;
+	width: auto !important;
+	object-fit: contain;
+}
+
+.custom-block {
+	display: flow-root;
 }

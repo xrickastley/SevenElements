@@ -30,6 +30,6 @@ bossbar.sevenelements$setEntity(customBossEntity);
 
 This will link the entity to the bossbar, and any elements they have currently inflicted will be displayed under their boss bar like the Ender Dragon and Wither!
 
-You can directly use the `sevenelements$setEntity` on the `BossBar` instance, as Seven Elements marks it as an [Injected Interface](https://wiki.fabricmc.net/tutorial:interface_injection).
+You can directly use the `sevenelements$setEntity` on the `BossBar` instance, as Seven Elements marks it as an [Injected Interface](https://docs.fabricmc.net/develop/class-tweakers/interface-injection).
 
 Seven Elements will also automatically take care of syncing this data to the necessary clients, so you don't need to worry about adding a sync payload/packet and deal with more networking!

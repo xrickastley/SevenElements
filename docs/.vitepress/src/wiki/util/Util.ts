@@ -1,7 +1,7 @@
 
 import { Result } from "@sapphire/shapeshift";
 
-import { Supplier } from "./FunctionTypes";
+import { Function, Supplier } from "./FunctionTypes";
 import Formatting from "./Formatting";
 import Pair from "./Pair";
 
@@ -109,6 +109,14 @@ namespace Util {
 		});
 
 		return result + spanStack.join("");
+	}
+
+	export function isRelative(url: string): boolean {
+		return !Util.tryOrFallback(() => Boolean(new URL(url)), false);
+	}
+
+	export function resolveRelativePath(path: string, filePath: string, withBase: Function<string, string> = s => s): string {
+		return withBase(new URL(path, `https://dummy.com/${filePath}`).pathname);
 	}
 }
 

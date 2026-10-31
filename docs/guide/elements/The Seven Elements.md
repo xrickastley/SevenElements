@@ -1,7 +1,7 @@
 ---
 next:
     text: 'Elemental Combat'
-    link: '/guide/elements/elemental_combat'
+    link: '/guide/elements/Elemental_Combat'
 ---
 
 # The Seven Elements

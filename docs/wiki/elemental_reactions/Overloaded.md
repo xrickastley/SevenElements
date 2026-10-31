@@ -1,11 +1,14 @@
 ---
-outline: 1
 prev:
     text: 'Elemental Reactions'
     link: '/guide/elements/Elemental_Reactions'
 ---
 
 # Overloaded
+
+<Infobox image="https://static.wikia.nocookie.net/gensin-impact/images/f/f2/Reaction_Overloaded.png">
+	<InfoEntry type="seven-elements:description">Elements that trigger Overloaded (Electro and Pyro)</InfoEntry>
+</Infobox>
 
 Overloaded is the [Elemental Reaction](../../guide/elements/Elemental%20Reactions.md) triggered when <span class="electro">**Electro**</span> is applied onto an entity already affected by <span class="pyro">**Pyro**</span> or vice versa.
 
@@ -18,13 +21,13 @@ You can disable <span style="color: #fc7fa4">**Overloaded**</span> from destroyi
 :::
 
 <div align="center">
-	<video width="95%" height="auto" controls>
+	<video width="75%" height="auto" controls>
 		<source src="../.media/elemental_reactions/overloaded.mp4" type="video/mp4">
 		Your browser does not support the video tag.
 	</video>
 </div>
 
-### Internal Data
+## Internal Data
 
 Reaction Multiplier: **2.75**  
 Reaction ID: `seven-elements:overloaded`

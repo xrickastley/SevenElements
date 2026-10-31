@@ -38,6 +38,10 @@ class TextureRegistry {
 			: new TextureRegistry();
 	}
 
+	public static hasTexture(id: Identifier): boolean {
+		return TextureRegistry.getInstance().hasTexture(id);
+	}
+
 	public static getTexture(id: Identifier): string {
 		const value = TextureRegistry.getInstance().getTexture(id);
 
@@ -51,6 +55,12 @@ class TextureRegistry {
 		return this.assets
 			.get(id.getNamespace())
 			?.get(id.getPath()) ?? null;
+	}
+
+	public hasTexture(id: Identifier): boolean {
+		return this.assets
+			.get(id.getNamespace())
+			?.has(id.getPath()) ?? false;
 	}
 }
 

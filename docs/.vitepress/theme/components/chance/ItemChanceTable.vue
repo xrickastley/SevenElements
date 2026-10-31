@@ -1,5 +1,6 @@
 <script lang="ts">
-import { computed, defineComponent, h, ref, Slot, Slots, useSlots, VNode } from 'vue';
+import { defineComponent, h, ref, Slot, Slots } from 'vue';
+import { withBase } from 'vitepress';
 
 import ItemEntry from './ItemEntry.vue';
 
@@ -7,7 +8,6 @@ import Registries from '../../../src/wiki/registry/Registries.ts';
 
 import Stream from '../../../src/wiki/util/Stream.ts';
 import Identifier from '../../../src/wiki/util/Identifier.ts';
-import { withBase } from 'vitepress';
 
 export default defineComponent({
 	setup(_, { slots }) {
@@ -29,7 +29,7 @@ export default defineComponent({
 						h(`th`, [
 							`Chance `,
 							h(`button`, { onClick: () => hidden.value = !hidden.value }, [
-								`[`, h(`a`, `hide`), `]`
+								`[`, h(`a`, hidden.value ? `show` : `hide`), `]`
 							])
 						]),
 					])

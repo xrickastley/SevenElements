@@ -1,11 +1,13 @@
 # Elemental Rune
 
-<p style="display: flex; align-items: flex-start; gap: 1.5em;">
-	<span style="flex: 1;">
-		An <strong>elemental rune</strong> is a crafting ingredient mainly used as an intermediate step in crafting element-related items. It is required to craft the <a href="../blocks/Infusion%20Table.md">infusion table</a> and to duplicate <a href="./Elemental%20Attunement%20Smithing%20Template.md">elemental attunement smithing templates</a>.
-	</span>
-	<img-texture src="seven-elements:textures/item/elemental_rune.png" style="width: 160px;" />
-</p>
+<Infobox title="Elemental Rune" image="seven-elements:textures/item/elemental_rune.png" class="infobox-image small">
+	<InfoEntry type="seven-elements:ingredients">
+		<Ingredient id="seven-elements:elemental_rune" slotId=0 />
+	</InfoEntry>
+	<InfoEntry type="seven-elements:rarity" item="seven-elements:elemental_rune" />
+</Infobox>
+
+An **elemental rune** is a [crafting](https://minecraft.wiki/w/Crafting) ingredient mainly used as an intermediate step in crafting element-related items. It is required to craft the <a href="../blocks/Infusion%20Table.md">infusion table</a> and to duplicate <a href="./Elemental%20Attunement%20Smithing%20Template.md">elemental attunement smithing templates</a>.
 
 ## Obtaining
 
@@ -26,6 +28,8 @@ In [Survival](https://minecraft.wiki/w/Survival) mode, elemental runes are obtai
 </CraftingRecipe>
 
 ## Usage
+
+### Crafting ingredient
 
 The only usage of elemental runes is to craft an [infusion table](../blocks/Infusion%20Table.md), duplicate [elemental attunement smithing templates](./Elemental%20Attunement%20Smithing%20Template.md) or be used as a smithing ingredient for elemental attunement.
 

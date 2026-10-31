@@ -139,6 +139,7 @@ export default defineConfig({
 	},
 	markdown: {
 		math: true,
+		headers: true,
 		theme: {
 			dark: "dark-plus",
 			light: "light-plus"

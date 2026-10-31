@@ -1,11 +1,15 @@
-# Pyro Attunement Smithing Template
+# Pyro Elemental Attunement
 
-<p style="display: flex; align-items: flex-start; gap: 1.5em;">
-	<span style="flex: 1;">
-		A <strong>pyro attunement smithing template</strong> is a type of <a href="./Elemental%20Attunement%20Smithing%20Template.md">elemental attunement smithing template</a> used in smithing tables that can be used to add an <a href="../../guide/elements/Elemental%20Attunement.md">elemental attunement</a> to weapons or armor. It is consumed when used, but can be duplicated using an existing template and an <a href="./Elemental%20Rune.md">elemental rune</a>.
-	</span>
-	<img-texture src="seven-elements:textures/item/pyro_attunement_smithing_template.png" style="width: 160px;" />
-</p>
+<Infobox image="seven-elements:textures/item/pyro_attunement_smithing_template.png" class="infobox-image small">
+	<InfoEntry type="seven-elements:ingredients">
+		<Ingredient id="seven-elements:pyro_attunement_smithing_template" slotId=0 />
+	</InfoEntry>
+	<InfoEntry type="seven-elements:rarity" item="seven-elements:pyro_attunement_smithing_template" />
+</Infobox>
+
+A **pyro attunement smithing template** is a type of [elemental attunement smithing template](./Elemental%20Attunement%20Smithing%20Template.md) used in smithing tables that can be used to add an [elemental attunement](../../guide/elements/Elemental%20Attunement.md) to weapons or armor. It is consumed when used, but can be duplicated using an existing template and an [elemental rune](./Elemental%20Rune.md).
+
+<TableOfContents/>
 
 ## Obtaining
 

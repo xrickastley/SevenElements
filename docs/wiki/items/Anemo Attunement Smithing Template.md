@@ -1,15 +1,19 @@
 # Anemo Attunement Smithing Template
 
-<p style="display: flex; align-items: flex-start; gap: 1.5em;">
-	<span style="flex: 1;">
-		A <strong>anemo attunement smithing template</strong> is a type of <a href="./Elemental%20Attunement%20Smithing%20Template.md">elemental attunement smithing template</a> used in smithing tables that can be used to add an <a href="../../guide/elements/Elemental%20Attunement.md">elemental attunement</a> to weapons or armor. It is consumed when used, but can be duplicated using an existing template and an <a href="./Elemental%20Rune.md">elemental rune</a>.
-	</span>
-	<img-texture src="seven-elements:textures/item/anemo_attunement_smithing_template.png" style="width: 160px;" />
-</p>
+<Infobox image="seven-elements:textures/item/anemo_attunement_smithing_template.png" class="infobox-image small">
+	<InfoEntry type="seven-elements:ingredients">
+		<Ingredient id="seven-elements:anemo_attunement_smithing_template" slotId=0 />
+	</InfoEntry>
+	<InfoEntry type="seven-elements:rarity" item="seven-elements:anemo_attunement_smithing_template" />
+</Infobox>
+
+An **anemo attunement smithing template** is a type of [elemental attunement smithing template](./Elemental%20Attunement%20Smithing%20Template.md) used in smithing tables that can be used to add an [elemental attunement](../../guide/elements/Elemental%20Attunement.md) to weapons or armor. It is consumed when used, but can be duplicated using an existing template and an [elemental rune](./Elemental%20Rune.md).
+
+<TableOfContents/>
 
 ## Obtaining
 
-A anemo attunement smithing template can be obtained by aligning an elemental attunement smithing template to <span class="anemo">**Anemo**</span>. Once obtained, it can be duplicated using the crafting recipe below.
+An anemo attunement smithing template can be obtained by aligning an elemental attunement smithing template to <span class="anemo">**Anemo**</span>. Once obtained, it can be duplicated using the crafting recipe below.
 
 ### Cloning
 
@@ -25,7 +29,7 @@ A anemo attunement smithing template can be obtained by aligning an elemental at
 
 &nbsp; &nbsp; *Main page: [Elemental Attunement Smithing Template § Elemental alignment](./Elemental%20Attunement%20Smithing%20Template.md#elemental-alignment)*
 
-An elemental attunement smithing template may be aligned to a anemo attunement smithing template by being airbone.
+An elemental attunement smithing template may be aligned to an anemo attunement smithing template by being airbone.
 
 ## Usage
 

@@ -46,6 +46,10 @@ namespace EnumResolvers {
 				throw new Error(`Invalid item rarity: ${rarity}`);
 		}
 	}
+
+	export function getRarityName(rarity: Item.Rarity) {
+		return rarity[0].toUpperCase() + rarity.substring(1).toLowerCase();
+	}
 }
 
 export default EnumResolvers;

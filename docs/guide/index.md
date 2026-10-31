@@ -15,9 +15,11 @@
 
 It all starts with the [Infusion Table](../wiki/blocks/Infusion%20Table.md).
 
-<p class="smaller-images" align="center">
-	<img src="./.media/display/infusion_table.png" alt="The infusion table"/>
+<p align="center">
+	<img-texture src="seven-elements:textures/item/infusion_table.png" height=200 />
 </p>
+
+
 
 The **Infusion Table**, like the Enchanting Table, is a block used to infuse your items with the power of the elements!
 

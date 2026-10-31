@@ -1,5 +1,4 @@
 ---
-outline: [1, 2]
 prev:
     text: 'Elemental Reactions'
     link: '/guide/elements/Elemental_Reactions'
@@ -7,12 +6,16 @@ prev:
 
 # Crystallize
 
+<Infobox image="https://static.wikia.nocookie.net/gensin-impact/images/b/b9/Reaction_Crystallize.png">
+	<InfoEntry type="seven-elements:description">Elements that trigger Crystallize <br> (Geo and Pyro, Hydro, Electro or Cryo)</InfoEntry>
+</Infobox>
+
 Crystallize is the [Elemental Reaction](../../guide/elements/Elemental%20Reactions.md) triggered when <span class="geo">**Geo**</span> is applied onto an entity already affected by <span class="pyro">**Pyro**</span>/<span class="electro">**Electro**</span>/<span class="hydro">**Hydro**</span>/<span class="cryo">**Cryo**</span>.
 
 Crystallize deals **no damage**. Instead, it generates a matching <span class="pyro">**Pyro**</span>, <span class="electro">**Electro**</span>, <span class="hydro">**Hydro**</span>, or <span class="cryo">**Cryo**</span> [Elemental Shard](#elemental-shard) in front of the entity that can be picked up to gain an Crystallize Shield of the corresponding element.
 
 <div align="center">
-	<video width="95%" height="auto" controls>
+	<video width="75%" height="auto" controls>
 		<source src="../.media/elemental_reactions/crystallize.mp4" type="video/mp4">
 		Your browser does not support the video tag.
 	</video>
@@ -58,7 +61,7 @@ $$
 
 The Crystallize Shield **does not** apply its effectiveness on the excess DMG.
 
-### Internal Data
+## Internal Data
 
 Reaction Multiplier (Crystallize Shield Health): **1**  
 Reaction ID(s): 

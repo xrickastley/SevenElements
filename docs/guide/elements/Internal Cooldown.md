@@ -7,7 +7,7 @@
 When dealing elemental damage, we may fully expect that the element would **always** be applied. However, that isn't always the case.
 
 <div align="center">
-	<video width="95%" height="auto" controls>
+	<video width="75%" height="auto" controls>
 		<source src="../.media/elements/icd.mp4" type="video/mp4">
 		Your browser does not support the video tag.
 	</video>
