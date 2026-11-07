@@ -14,7 +14,7 @@
 
 @font-face {
 	font-family: "Mojangles";
-	src: url("Mojangles.woff") format("woff");
+	src: url("Mojangles.otf") format("opentype");
 	font-weight: normal;
 	font-display: swap;
 }
@@ -46,6 +46,18 @@ h1, h2, h3, h4, h5, h6 {
 	border-bottom: 1px solid var(--vp-c-divider) !important;
 	padding-top: 0px !important;
 	padding-bottom: 6px !important;
+}
+
+.vp-doc a {
+	text-decoration: none;
+}
+
+.vp-doc code:not(a code) {
+	color: var(--vp-c-text-2) !important;
+}
+
+.vp-doc a:hover {
+	text-decoration: underline;
 }
 
 @media (min-width: 1440px) {
@@ -106,6 +118,10 @@ h1, h2, h3, h4, h5, h6 {
 
 .physical {
 	color: #ffffff;
+}
+
+.moonsign {
+	color: #efc6ef;
 }
 
 
@@ -180,6 +196,11 @@ h1, h2, h3, h4, h5, h6 {
 	padding-left: 1.25rem;
 }
 
+.float-right-box {
+	margin-left: 1.5em;
+	float: right;
+}
+
 mjx-container[jax="SVG"][display="true"] {
 	overflow: visible !important;
 }
@@ -241,6 +262,11 @@ div.center-table table {
 
 .unifont {
 	font-family: "GNU Unifont", monospace;
+	font-synthesis: none;
+}
+
+.mojangles {
+	font-family: var(--minecraft-font);
 	font-synthesis: none;
 }
 

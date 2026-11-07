@@ -1,6 +1,8 @@
 # Seven Elements Changelog
 
-This page serves as the changelog for Seven Elements, to be mainly used by addon developers or for reference, as the formatting for the changelong on Modrinth is quite ambigious and sometimes, hard to follow considering the multiple versions uploaded.
+This page serves as the changelog for Seven Elements, to be mainly used by addon developers or for reference, as the formatting for the changelog on Modrinth is quite ambigious and sometimes, hard to follow considering the multiple versions uploaded.
+
+When referring to changes made to specific version or version ranges of Minecraft, they will follow Fabric's [Semantic Versioning](https://docs.fabricmc.net/develop/loader/fabric-mod-json#semantic-versioning) format, which is prepended to the change in question.
 
 ::: tip
 A version number: `x.y.z`, will be inclusive of its LTS version number: `x.y.z+1-LTS.v`, unless said LTS version number exists as a separate version number listed in this changelog.

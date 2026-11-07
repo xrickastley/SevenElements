@@ -1,6 +1,6 @@
 # Elemental Rune
 
-<Infobox title="Elemental Rune" image="seven-elements:textures/item/elemental_rune.png" class="infobox-image small">
+<Infobox title="Elemental Rune" imageId="seven-elements:textures/item/elemental_rune.png" class="infobox-image small">
 	<InfoEntry type="seven-elements:ingredients">
 		<Ingredient id="seven-elements:elemental_rune" slotId=0 />
 	</InfoEntry>

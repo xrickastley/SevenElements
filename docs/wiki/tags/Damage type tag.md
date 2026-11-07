@@ -12,7 +12,7 @@ Damage from these types will apply **1U** <span class="pyro">**Pyro**</span> wit
 
 <Treeview>
 	<TreeviewEntry type="list" title="#seven-elements:has_pyro_infusion" keyCount=true>
-		<code><a href="https://minecraft.wiki/w/Damage_type_tag_(Java_Edition)#is_fire">#minecraft:is_fire</a></code>
+		<a href="https://minecraft.wiki/w/Damage_type_tag_(Java_Edition)#is_fire"><code>#minecraft:is_fire</code></a>
 		<code>minecraft:explosion</code>
 		<code>minecraft:player_explosion</code>
 		<code>seven-elements:burning</code>

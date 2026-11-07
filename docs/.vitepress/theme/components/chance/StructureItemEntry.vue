@@ -11,7 +11,7 @@ const slots = useSlots();
 const children = computed(() => slots.default?.() ?? []);
 
 if (children.value.some(child => child.type !== StructureEntry))
-	throw new Error("The children of <ItemEntry> must all be of <StructureEntry>!");
+	throw new Error("The children of <StructureItemEntry> must all be of <StructureEntry>!");
 
 
 

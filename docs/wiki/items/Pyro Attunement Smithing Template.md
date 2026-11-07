@@ -1,6 +1,6 @@
 # Pyro Elemental Attunement
 
-<Infobox image="seven-elements:textures/item/pyro_attunement_smithing_template.png" class="infobox-image small">
+<Infobox imageId="seven-elements:textures/item/pyro_attunement_smithing_template.png" class="infobox-image small">
 	<InfoEntry type="seven-elements:ingredients">
 		<Ingredient id="seven-elements:pyro_attunement_smithing_template" slotId=0 />
 	</InfoEntry>
@@ -27,7 +27,9 @@ A pyro attunement smithing template can be obtained by aligning an elemental att
 
 ### Elemental alignment
 
-&nbsp; &nbsp; *Main page: [Elemental Attunement Smithing Template § Elemental alignment](./Elemental%20Attunement%20Smithing%20Template.md#elemental-alignment)*
+::: note
+*Main page: [Elemental Attunement Smithing Template § Elemental alignment](./Elemental%20Attunement%20Smithing%20Template.md#elemental-alignment)*
+:::
 
 An elemental attunement smithing template may be aligned to a pyro attunement smithing template by being fully submerged inside [lava](https://minecraft.wiki/w/Lava) while being in [The Nether](https://minecraft.wiki/w/The_Nether).
 

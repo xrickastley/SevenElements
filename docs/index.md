@@ -1,12 +1,20 @@
 ---
 # https://vitepress.dev/reference/default-theme-home-page
 layout: home
+footer: true  
 
 hero:
   name: "Seven Elements Docs"
   tagline: Official documentation for the Seven Elements Minecraft mod.
   image:
     src: /icon.png
+  actions:
+    - theme: brand
+      text: Get Started
+      link: /guide/
+    - theme: alt
+      text: Download
+      link: https://modrinth.com/mod/seven-elements
 
 features:
   - title: Player Guides

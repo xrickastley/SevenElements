@@ -10,8 +10,8 @@ Controls what items are attunable with an aligned [Elemental Attunement Smithing
 
 <Treeview>
 	<TreeviewEntry type="list" title="#seven-elements:attunable_items" keyCount=true>
-		<code><a href="https://minecraft.wiki/w/Item_tag_(Java_Edition)#enchantable/armor">#minecraft:#enchantable/armor</a></code>
-		<code><a href="https://minecraft.wiki/w/Item_tag_(Java_Edition)#enchantable/weapon">#minecraft:#enchantable/weapon</a></code>
+		<a href="https://minecraft.wiki/w/Item_tag_(Java_Edition)#enchantable/armor"><code>#minecraft:#enchantable/armor</code></a>
+		<a href="https://minecraft.wiki/w/Item_tag_(Java_Edition)#enchantable/weapon"><code>#minecraft:#enchantable/weapon</code></a>
 		<code>minecraft:trident</code>
 	</TreeviewEntry>
 </Treeview>
@@ -22,8 +22,8 @@ Controls what items are considered "Heavy Weapons", which can trigger the [Shatt
 
 <Treeview>
 	<TreeviewEntry type="list" title="#seven-elements:heavy_weapon" keyCount=true>
-		<code><a href="https://minecraft.wiki/w/Item_tag_(Java_Edition)#axes">#minecraft:axes</a></code>
-		<code><a href="https://minecraft.wiki/w/Item_tag_(Java_Edition)#pickaxes">#minecraft:pickaxes</a></code>
+		<a href="https://minecraft.wiki/w/Item_tag_(Java_Edition)#axes"><code>#minecraft:axes</code></a>
+		<a href="https://minecraft.wiki/w/Item_tag_(Java_Edition)#pickaxes"><code>#minecraft:pickaxes</code></a>
 		<code>minecraft:mace</code>
 	</TreeviewEntry>
 </Treeview>

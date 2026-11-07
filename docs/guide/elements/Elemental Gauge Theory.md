@@ -104,14 +104,13 @@ Applying <span class="electro">**Electro**</span> onto a <span class="quicken">*
 
 Due to the coexistence of <span class="electro">**Electro**</span> and <span class="dendro">**Dendro**</span> with the <span class="quicken">**Quicken**</span> aura, it is possible to trigger another <span class="quicken">**Quicken**</span> reaction while the <span class="quicken">**Quicken**</span> aura is active.
 
-
 ### Freeze
 
 The Frozen state created by the [Frozen](../../wiki/elemental_reactions/Frozen.md) Elemental Reaction is maintained by the <span class="cryo">**Freeze**</span> aura.
 
 The <span class="cryo">**Freeze**</span> aura, while being a *sibling* element to <span class="cryo">**Cryo**</span>:
 - Cannot react with <span class="hydro">**Hydro**</span> to trigger <span class="cryo">**Frozen**</span> again. 
-- Triggers [Shatter](../../wiki/elemental_reactions/Frozen.md#shatter) upon being hit with a <span class="geo">**Geo**</span> attack or a [Heavy Weapon](../../wiki/tags/Item%20tag.md#heavy_weapon).
+- Triggers [Shatter](../../wiki/elemental_reactions/Frozen.md#shatter) upon being hit with a [Blunt](../../wiki/tags/Damage%20type%20tag.md#is_blunt) or <span class="geo">**Geo**</span> attack, or with a [Heavy Weapon](../../wiki/tags/Item%20tag.md#heavy_weapon).
 
 #### Freeze Aura Gauge
 $$
@@ -143,7 +142,9 @@ Once the Decay Time Modifier reaches 0, both $\text{Time}_\text{Frozen}$ and $\t
 
 ### Hydro-Freeze Double Aura
 
-&nbsp; &nbsp; *Not to be confused with the **Underlying** <span class="hydro">**Hydro**</span> aura possible in [Freeze](#freeze)*.
+::: note
+*Not to be confused with the **Underlying** <span class="hydro">**Hydro**</span> aura possible in [Freeze](#freeze)*.
+:::
 
 <span class="hydro">**Hydro**</span> may coexist with the <span class="cryo">**Freeze**</span> aura. This double aura interaction is only achieved if a <span class="cryo">**Cryo**</span> attack (the Triggering element) **doesn't** consume the currently applied <span class="hydro">**Hydro**</span> aura (the Aura element). This interaction **cannot** happen in the reverse order.
 

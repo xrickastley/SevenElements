@@ -20,6 +20,7 @@ namespace Registries {
 	export const ATTRIBUTE = new Registry(RegistryKeys.ATTRIBUTE, EntityAttribute.getCodec);
 	export const ITEM = new Registry(RegistryKeys.ITEM, Item.getCodec);
 	export const INFO_COMPONENT = new Registry(RegistryKeys.INFO_COMPONENT);
+	export const LOOT_FUNCTION_TYPE = new Registry(RegistryKeys.LOOT_FUNCTION_TYPE);
 
 	export function bootstrap(): void {
 		RegisterRegistries.bootstrap();

@@ -1,88 +1,74 @@
 <script lang="ts">
-import { defineComponent, h, ref, Slot, Slots } from 'vue';
+import { defineComponent, h, ref, Slot, Slots, Text } from 'vue';
 import { withBase } from 'vitepress';
 
-import ItemEntry from './ItemEntry.vue';
+import StructureItemEntry from './StructureItemEntry.vue';
 
 import Registries from '../../../src/wiki/registry/Registries.ts';
 
 import Stream from '../../../src/wiki/util/Stream.ts';
 import Identifier from '../../../src/wiki/util/Identifier.ts';
+import LootFunction from '../../../src/wiki/objects/loot/LootFunction.ts';
 
 export default defineComponent({
 	setup(_, { slots }) {
 		const children = slots.default?.() ?? [];
 
-		if (children.some(child => child.type !== ItemEntry))
-			throw new Error("The children of <ItemChanceTable> must all be of <ItemEntry>!");
-
-		const hidden = ref(false);
-
+		if (children.some(child => child.type !== Text))
+			throw new Error("The children of <ItemChanceTable> must all be plain text!");
+			
 		return () => h(
 			`table`, [
 				h(`thead`, [
 					h(`tr`, [
-						h(`th`, `Item`),
-						h(`th`, `Structure`),
-						h(`th`, `Container`),
-						h(`th`, `Quantity`),
-						h(`th`, [
-							`Chance `,
-							h(`button`, { onClick: () => hidden.value = !hidden.value }, [
-								`[`, h(`a`, hidden.value ? `show` : `hide`), `]`
-							])
-						]),
+						h(`th`, { colspan: 2, rowspan: 2 }, `Item`),
+						h(`th`, { colspan: 12 }, `Quantity / Chance / Average`)
+					]),
+					h(`tr`, [
+						h(`th`, { colspan: 3 }, `Default`),
+						h(`th`, { colspan: 3 }, `Looting I`),
+						h(`th`, { colspan: 3 }, `Looting II`),
+						h(`th`, { colspan: 3 }, `Looting III`)
 					])
 				]),
-				!hidden.value
-					? h(
-						`tbody`,
-						Stream.of(children)
-							.mapMulti<ReturnType<Slot>>((itemEntry, consumer) => {
-								const structureEntries = Stream.of((itemEntry.children as Slots).default!())
-									.mapMulti<ReturnType<Slot>>((structureEntry, consumer) => {
-										const containerEntries = Stream.of((structureEntry.children as Slots).default!())
-											.map(containerEntry => [
-												h(`td`, containerEntry.props!.name),
-												h(`td`, containerEntry.props!.quantity),
-												h(`td`, containerEntry.props!.chance)
-											])
-											.toArray();
+				h(
+					`tbody`,
+					Stream.of(children)
+						.flatMap(text => Stream.of((text.children as String).trim().split(/\s+/)))
+						.map(id => Identifier.getCodec().parse(id))
+						.map(id => Registries.ITEM.getOrThrow(id))
+						.peek(item => {
+							if (item.getLootFunction() == null)
+								throw new Error(`The item ${Registries.ITEM.getId(item)} does not have a chance table!`);
+						})
+						.map(item => h(
+							`tr`,
+							[
+								h(`td`,
+									h(`img`, { src: item.getIcon() })
+								),
+								h(`td`, 
+									h(`a`, { href: item.getLink() }, item.getName())
+								),
+								Stream
+									.iterate(0, x => x < 4, x => x + 1)
+									.mapMulti<ReturnType<typeof h>>((level, consumer) => {
+										const lootFunction = item.getLootFunction() as LootFunction;
 
-										const length = containerEntries.length;
-										const first = containerEntries.shift() ?? [];
-
-										const icon = structureEntry.props!.icon 
-											? h(`img`, { src: withBase(structureEntry.props!.icon) }) 
-											: null;
-										const span = [icon, structureEntry.props!.name];
-										const link = structureEntry.props!.link
-											? h(`a`, { class: `nowrap`, href: withBase(structureEntry.props!.link) }, span) 
-											: span
-										
-										const display = h(`span`, { class: `nowrap` }, link)
-
-										consumer([h(`td`, { rowspan: length }, display), ...first])
-										containerEntries.forEach(consumer);
+										const quantityObj = lootFunction.getQuantity(level);
+										const quantity = quantityObj.min === quantityObj.max
+											? `${quantityObj.max}`
+											: `${quantityObj.min}–${quantityObj.max}`;
+									
+										consumer(h(`td`, quantity))
+										consumer(h(`td`, `${(lootFunction.getChance(level) * 100).toFixed(2)}%`))
+										consumer(h(`td`, Math.max(lootFunction.getAverage(level), 0.01).toFixed(2)))
 									})
-									.toArray();
-
-								const length = structureEntries.length;
-								const first = structureEntries.shift() ?? [];
-								const item = Registries.ITEM.getOrThrow(Identifier.getCodec().parse(itemEntry.props!.id));
-								const name = Boolean(itemEntry.props!.bold)
-									? h(`b`, item.getName())
-									: item.getName();
-								const img = h(`img`, { width: 16, height: 16, src: item.getInventoryIcon() })
-								const display = h(`span`, { class: `nowrap` }, [img, name])
-
-								consumer([h(`td`, { rowspan: length }, display), ...first])
-								structureEntries.forEach(consumer);
-							})
-							.map(children => h(`tr`, children))
-							.toArray()
-					)
-					: null
+									.toArray()
+							]
+						))
+						.toArray()
+				)
 			]
 		);
 	}
@@ -90,14 +76,24 @@ export default defineComponent({
 </script>
 
 <style lang="css" scoped>
-.nowrap {
-	display: inline-flex;
-	white-space: nowrap;
-	align-items: center;
-	gap: 6px;
-}
-
 a {
 	text-decoration: none;
+}
+
+table thead tr, table thead th {
+	text-align: center;
+}
+
+table td {
+	padding: 8px;
+}
+
+td:has(img), td:has(a) {
+	padding: 4px 8px;
+}
+
+td > img {
+	width: 32px;
+	image-rendering: pixelated;
 }
 </style>

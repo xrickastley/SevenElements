@@ -1,5 +1,4 @@
 ---
-outline: [1, 3]
 prev:
     text: 'Elemental Reactions'
     link: '/guide/elements/Elemental_Reactions'
@@ -7,15 +6,42 @@ prev:
 
 # Quicken
 
-<Infobox image="https://static.wikia.nocookie.net/gensin-impact/images/2/24/Reaction_Catalyze.png">
+<Infobox imageSrc="https://static.wikia.nocookie.net/gensin-impact/images/2/24/Reaction_Catalyze.png">
 	<InfoEntry type="seven-elements:description">Elements that trigger Quicken <br> (Electro and Dendro)</InfoEntry>
 </Infobox>
 
-Quicken is the [Elemental Reaction](../../guide/elements/Elemental%20Reactions.md) triggered when <span class="dendro">**Dendro**</span> is applied onto an entity already affected by <span class="electro">**Electro**</span> or vice versa.
+**Quicken** is the [Elemental Reaction](../../guide/elements/Elemental%20Reactions.md) triggered when <span class="dendro">**Dendro**</span> is applied onto an entity already affected by <span class="electro">**Electro**</span> or vice versa.
 
-Quicken by itself deals **no damage**. Instead, it applies a <span class="quicken">**Quicken**</span> aura onto the target for a certain period of time.
+Quicken by itself deals **no damage**. Instead, it applies a <span class="quicken">**Quicken**</span> aura onto the target that decays over time.
 
-When an entity with the <span class="quicken">**Quicken**</span> aura receives <span class="dendro">**Dendro DMG**</span> or <span class="electro">**Electro DMG**</span>, the [**Spread**](#spread) and [**Aggravate**](#aggravate) reactions are triggered, respectively.
+Further attacks that inflict <span class="dendro">**Dendro**</span> or <span class="electro">**Electro**</span> on a target affected by the Quicken Aura will trigger the **Spread** or **Aggravate** reaction respectively, granting the attack a Flat DMG Bonus. Dendro attacks receive a greater DMG Bonus than Electro attacks. Triggering Spread and Aggravate does not consume the Quicken Aura.
+
+Inflicting <span class="pyro">**Pyro**</span> or <span class="hydro">**Hydro**</span> on a Quicken Aura will consume it to trigger [Burning](./Burning.md) or [Bloom](./Bloom.md) respectively.
+
+<TableOfContents/>
+
+## Duration
+
+::: note
+*Main page: [Elemental Gauge Theory § Quicken](../../guide/elements/Elemental%20Gauge%20Theory.md#Quicken)*
+:::
+
+$$
+\text{Duration (Seconds)}_\text{Quicken Aura} = \text{Gauge}_\text{Quicken Aura} \times 5 + 6
+$$
+
+## Damage Bonus
+
+The Spread and Aggravate reactions add an additive Base DMG Bonus to the attack that triggered the reaction.
+
+The Base DMG Bonus is calculated as:
+
+- For <span class="electro">**Aggravate**</span>, $1.15 \times \text{Level Multiplier}$.
+- For <span class="dendro">**Spread**</span>, $1.25 \times \text{Level Multiplier}$.
+
+The Base DMG Bonus will then be multiplied by the reaction multipliers provided by Elemental Mastery and the respective DMG Bonus% attribute of the reaction, which stack additively, before finally being inserted into the damage calculation of the attack that triggered the reaction and will be further affected by DMG Bonuses, CRIT DMG, DEF and RES.
+
+## Preview
 
 <div align="center">
 	<video width="75%" height="auto" controls>
@@ -24,46 +50,10 @@ When an entity with the <span class="quicken">**Quicken**</span> aura receives <
 	</video>
 </div>
 
-## Internal Data
+## Data values
 
-Reaction ID: `seven-elements:quicken`
-
-<div><br></div><hr>
-
-# Spread
-
-Spread is the [Elemental Reaction](../../guide/elements/Elemental%20Reactions.md) triggered when <span class="dendro">**Dendro**</span> is applied onto an entity already affected by <span class="quicken">**Quicken**</span>.
-
-This reaction increases the damage of the <span class="dendro">**Dendro**</span> attack that triggered the reaction with an additive flat DMG bonus.
-
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elemental_reactions/spread.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-</div>
-
-## Internal Data
-
-Reaction Multiplier: **1.25**  
-Reaction ID: `seven-elements:spread`
-
-<div><br></div><hr>
-
-# Aggravate
-
-Aggravate is the [Elemental Reaction](../../guide/elements/Elemental%20Reactions.md) triggered when <span class="electro">**Electro**</span> is applied onto an entity already affected by <span class="quicken">**Quicken**</span>.
-
-This reaction increases the damage of the <span class="electro">**Electro**</span> attack that triggered the reaction with an additive flat DMG bonus.
-
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elemental_reactions/aggravate.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-</div>
-
-## Internal Data
-
-Reaction Multiplier: **1.15**  
-Reaction ID: `seven-elements:aggravate`
+Reaction Coefficient (Spread): **1.25**  
+Reaction Coefficient (Aggravate): **1.15**  
+Reaction ID: `seven-elements:quicken`  
+Reaction ID: `seven-elements:spread`  
+Reaction ID: `seven-elements:aggravate`  

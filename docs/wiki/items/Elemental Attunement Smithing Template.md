@@ -1,6 +1,6 @@
 # Elemental Attunement Smithing Template
 
-<Infobox title="Elemental Attunement Smithing Template" image="seven-elements:textures/item/elemental_attunement_smithing_template.png" class="infobox-image small">
+<Infobox imageId="seven-elements:textures/item/elemental_attunement_smithing_template.png" class="infobox-image small">
 	<InfoEntry type="seven-elements:ingredients">
 		<Ingredient id="seven-elements:elemental_attunement_smithing_template" slotId=0 />
 	</InfoEntry>
@@ -33,8 +33,8 @@ An elemental attunement smithing template can be found in various structures. On
 
 ### Generated loot
 
-<ItemChanceTable>
-	<ItemEntry id="seven-elements:elemental_attunement_smithing_template" bold=true>
+<ItemStructureChanceTable>
+	<StructureItemEntry id="seven-elements:elemental_attunement_smithing_template" bold=true>
 		<StructureEntry name="Ancient City" icon="https://minecraft.wiki/images/EnvSprite_ancient-city.png" link="https://minecraft.wiki/w/Ancient_City">
 			<ContainerEntry name="Chest" quantity="1–2" chance="7.5%" />
 		</StructureEntry>
@@ -68,8 +68,8 @@ An elemental attunement smithing template can be found in various structures. On
 		<StructureEntry name="Village" icon="https://minecraft.wiki/images/EnvSprite_new-village.png?3e8a5" link="https://minecraft.wiki/w/Village">
 			<ContainerEntry name="Weaponsmith's Chest" quantity="1" chance="0.5%" />
 		</StructureEntry>
-	</ItemEntry>
-</ItemChanceTable>
+	</StructureItemEntry>
+</ItemStructureChanceTable>
 
 ## Usage
 

@@ -27,7 +27,9 @@ Internal Cooldown is based on the attack's **tag** and **type**, as well as the 
 
 ## Internal Cooldown Type
 
-&nbsp; &nbsp; *"Internal Cooldown Type" redirects here. For the definiton of Internal Cooldown Types in data packs, see [Internal Cooldown Type definition](../../wiki/data_pack/Internal%20Cooldown%20Type%20definition.md)*.
+::: note
+*For the definiton of Internal Cooldown Types in data packs, see [Internal Cooldown Type definition](../../wiki/data_pack/Internal%20Cooldown%20Type%20definition.md)*.
+:::
 
 An Internal Cooldown Type contains two properties: the **reset interval** and the **gauge sequence**, commonly denoted as: **(ResetInterval)s/(GaugeSequence) hits**.
 

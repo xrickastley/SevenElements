@@ -1,6 +1,6 @@
 # Anemo Attunement Smithing Template
 
-<Infobox image="seven-elements:textures/item/anemo_attunement_smithing_template.png" class="infobox-image small">
+<Infobox imageId="seven-elements:textures/item/anemo_attunement_smithing_template.png" class="infobox-image small">
 	<InfoEntry type="seven-elements:ingredients">
 		<Ingredient id="seven-elements:anemo_attunement_smithing_template" slotId=0 />
 	</InfoEntry>
@@ -27,7 +27,9 @@ An anemo attunement smithing template can be obtained by aligning an elemental a
 
 ### Elemental alignment
 
-&nbsp; &nbsp; *Main page: [Elemental Attunement Smithing Template § Elemental alignment](./Elemental%20Attunement%20Smithing%20Template.md#elemental-alignment)*
+::: note
+*Main page: [Elemental Attunement Smithing Template § Elemental alignment](./Elemental%20Attunement%20Smithing%20Template.md#elemental-alignment)*
+:::
 
 An elemental attunement smithing template may be aligned to an anemo attunement smithing template by being airbone.
 

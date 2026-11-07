@@ -2,11 +2,13 @@
 import { computed, useSlots } from 'vue';
 import { useData, withBase } from 'vitepress';
 
+import Either from '../../../src/wiki/util/Either.ts';
 import Identifier from '../../../src/wiki/util/Identifier.ts';
 import Util from '../../../src/wiki/util/Util.ts';
 
 import ImgTexture from '../extend/img-texture.vue';
 import InfoEntry from './InfoEntry.vue';
+import TextureRegistry from '../../../src/wiki/registry/TextureRegistry.ts';
 
 const pageData = useData();
 const slots = useSlots();
@@ -17,26 +19,27 @@ if (children.value.some(child => child.type !== InfoEntry))
 
 const props = defineProps<{
 	title?: string;
-	image?: string;
+	imageSrc?: string;
+	imageId?: string;
 	height?: string;
 	width?: string;
 }>();
 
 const title = computed(() => props.title ?? pageData.page.value.title);
 
-const imageId = Identifier.getCodec().run(props.image);
-const imageSrc = imageId.success && imageId.value
-	? imageId.value.toString()
-	: props.image && Util.isRelative(props.image)
-		? Util.resolveRelativePath(props.image, pageData.page.value.filePath, withBase)
-		: props.image;
+const imageId = Identifier.getCodec().run(props.imageId);
+const image: Either<Identifier, string | undefined> = imageId.isOk()
+	? Either.left(imageId.value)
+	: Either.right(props.imageSrc);
+
+const src = image.mapLeft(id => id.toString()).unwrap() ?? "";
 </script>
 
 <template>
 	<div class="infobox">
 		<h2>{{ title }}</h2>
-		<img-texture :src="imageSrc" v-if="imageId.success && imageSrc" v-bind="$attrs" :style="{ width: props.width ?? 'auto', height: props.height ?? 'auto' }" />
-		<img :src="imageSrc" v-else-if="imageSrc" v-bind="$attrs" :style="{ width: props.width ?? 'auto', height: props.height ?? 'auto' }" />
+		<img-texture :src="src" v-if="image.left()" v-bind="$attrs" :style="{ width: props.width ?? 'auto', height: props.height ?? 'auto' }" />
+		<img :src="src" v-else-if="image.right()" v-bind="$attrs" :style="{ width: props.width ?? 'auto', height: props.height ?? 'auto' }" />
 		<div class="contents">
 			<slot></slot>
 		</div>
@@ -44,6 +47,10 @@ const imageSrc = imageId.success && imageId.value
 </template>
 
 <style lang="css" scoped>
+h2 + .infobox {
+	margin-top: 0px;
+}
+
 .infobox {
 	float: right;
 	width: 300px;

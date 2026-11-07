@@ -15,6 +15,9 @@ import Identifier from "../util/Identifier";
 import Stream from "../util/Stream";
 import Util from "../util/Util";
 
+import LootFunction from "./loot/LootFunction";
+import LootFunctionType from "./loot/LootFunctionType";
+
 class Item {
 	private constructor(data: ItemData) {
 		this.name = data.name;
@@ -28,6 +31,7 @@ class Item {
 		this.rarity = data.rarity;
 		this.attributeModifiers = data.attribute_modifiers;
 		this.lore = data.lore;
+		this.lootFunction = data.loot_function;
 
 		this.attributeModifiers
 			.forEach(modifier => modifier.getAttribute().addDependent(this, Registries.ITEM));
@@ -40,6 +44,7 @@ class Item {
 	private readonly rarity: Item.Rarity;
 	private readonly attributeModifiers: EntityAttributeModifier[];
 	private readonly lore: string[];
+	private readonly lootFunction?: LootFunction;
 
 	public static readonly BASE_ATTACK_DAMAGE_MODIFIER_ID = Identifier.ofVanilla("base_attack_damage");
 	public static readonly BASE_ATTACK_SPEED_MODIFIER_ID = Identifier.ofVanilla("base_attack_speed");
@@ -57,7 +62,8 @@ class Item {
 				inventory_icon: s.union([Identifier.getCodec(), s.string().url()]).optional(),
 				rarity: Item.getRarityCodec().default(Item.Rarity.COMMON),
 				attribute_modifiers: EntityAttributeModifier.getCodec().array().default([]),
-				lore: s.string().array().default([])
+				lore: s.string().array().default([]),
+				loot_function: LootFunctionType.getCodec().optional()
 			}).transform(value => new Item(value)),
 			s.instance(Item as unknown as Constructor<Item>)
 		]);
@@ -85,6 +91,10 @@ class Item {
 
 	public getRarity(): Item.Rarity {
 		return this.rarity;
+	}
+
+	public getLootFunction(): LootFunction | null {
+		return this.lootFunction ?? null;
 	}
 
 	public getTooltip(): string {
@@ -125,6 +135,7 @@ interface ItemData {
 	rarity: Item.Rarity;
 	attribute_modifiers: EntityAttributeModifier[];
 	lore: string[];
+	loot_function?: LootFunction
 }
 
 namespace Item {

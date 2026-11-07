@@ -3,6 +3,8 @@ import { fileURLToPath } from "url";
 import { HeadConfig, defineConfig } from "vitepress";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
 import markdownItContainer from "markdown-it-container";
+import markdownItSub from "markdown-it-sub";
+import markdownItSup from "markdown-it-sup";
 import path from "path";
 
 import { flattenPages } from "./src/wiki/plugin/flattenPages";
@@ -157,6 +159,9 @@ export default defineConfig({
 			slugify
 		},
 		config(md) {
+			md.use(markdownItSub);
+			md.use(markdownItSup);
+
 			md.use(markdownItContainer, "shift", {
 				render(tokens, idx) {
 					const token = tokens[idx];
@@ -164,6 +169,26 @@ export default defineConfig({
 					return token.nesting === 1
 						? `<div class="shift-box">\n`
 						: `</div>`;
+				}
+			} satisfies markdownItContainer.ContainerOpts);
+
+			md.use(markdownItContainer, "right-float", {
+				render(tokens, idx) {
+					const token = tokens[idx];
+
+					return token.nesting === 1
+						? `<div class="float-right-box">\n`
+						: `</div>`;
+				}
+			} satisfies markdownItContainer.ContainerOpts);
+
+			md.use(markdownItContainer, "note", {
+				render(tokens, idx) {
+					const token = tokens[idx];
+
+					return token.nesting === 1
+						? `<note>\n`
+						: `</note>`;
 				}
 			} satisfies markdownItContainer.ContainerOpts);
 		}
@@ -181,6 +206,18 @@ export default defineConfig({
 			flattenPages(linkFlattener)
 		]
 	},
+	vue: {
+		template: {
+			transformAssetUrls: {
+				video: ["src", "poster"],
+				source: ["src"],
+				img: ["src"],
+				image: ["xlink:href", "href"],
+				use: ["xlink:href", "href"],
+				"Infobox": ["imageSrc"]
+			}
+		}
+	},
 	transformHead({ assets }) {
 		const genshinFont = assets.find(f => /Genshin\.[\w]+\.ttf/.test(f));
 		const config: HeadConfig[] = [];
@@ -191,6 +228,9 @@ export default defineConfig({
 		]);
 
 		return config;
+	},
+	transformPageData(pageData) {
+		pageData.frontmatter.footer ??= false;
 	},
 	cleanUrls: true,
 	ignoreDeadLinks: true

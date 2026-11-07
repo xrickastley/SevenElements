@@ -10,10 +10,10 @@ A block [tag](https://minecraft.wiki/w/Tag_(Java_Edition)) is a group of [blocks
 
 <Treeview>
 	<TreeviewEntry type="list" title="#seven-elements:progresses_dendro_attunement" keyCount=true>
-		<code><a href="https://minecraft.wiki/w/Block_tag_(Java_Edition)#bee_growables">#minecraft:bee_growables</a></code>
-		<code><a href="https://minecraft.wiki/w/Block_tag_(Java_Edition)#flowers">#minecraft:flowers</a></code>
-		<code><a href="https://minecraft.wiki/w/Block_tag_(Java_Edition)#leaves">#minecraft:leaves</a></code>
-		<code><a href="https://minecraft.wiki/w/Block_tag_(Java_Edition)#saplings">#minecraft:saplings</a></code>
+		<a href="https://minecraft.wiki/w/Block_tag_(Java_Edition)#bee_growables"><code>#minecraft:bee_growables</code></a>
+		<a href="https://minecraft.wiki/w/Block_tag_(Java_Edition)#flowers"><code>#minecraft:flowers</code></a>
+		<a href="https://minecraft.wiki/w/Block_tag_(Java_Edition)#leaves"><code>#minecraft:leaves</code></a>
+		<a href="https://minecraft.wiki/w/Block_tag_(Java_Edition)#saplings"><code>#minecraft:saplings</code></a>
 		<code>minecraft:moss_block</code>
 	</TreeviewEntry>
 </Treeview>
@@ -24,7 +24,7 @@ A block [tag](https://minecraft.wiki/w/Tag_(Java_Edition)) is a group of [blocks
 
 <Treeview>
 	<TreeviewEntry type="list" title="#seven-elements:progresses_geo_attunement" keyCount=true>
-		<code><a href="https://minecraft.wiki/w/Block_tag_(Java_Edition)#base_stone_overworld">#minecraft:base_stone_overworld</a></code>
+		<a href="https://minecraft.wiki/w/Block_tag_(Java_Edition)#base_stone_overworld"><code>#minecraft:base_stone_overworld</code></a>
 		<code>minecraft:deepslate_coal_ore</code>
 		<code>minecraft:deepslate_copper_ore</code>
 		<code>minecraft:deepslate_diamond_ore</code>

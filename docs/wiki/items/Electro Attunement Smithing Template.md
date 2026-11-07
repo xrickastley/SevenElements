@@ -1,6 +1,6 @@
 # Electro Attunement Smithing Template
 
-<Infobox image="seven-elements:textures/item/electro_attunement_smithing_template.png" class="infobox-image small">
+<Infobox imageId="seven-elements:textures/item/electro_attunement_smithing_template.png" class="infobox-image small">
 	<InfoEntry type="seven-elements:ingredients">
 		<Ingredient id="seven-elements:electro_attunement_smithing_template" slotId=0 />
 	</InfoEntry>
@@ -27,7 +27,9 @@ A electro attunement smithing template can be obtained by aligning an elemental 
 
 ### Elemental alignment
 
-&nbsp; &nbsp; *Main page: [Elemental Attunement Smithing Template § Elemental alignment](./Elemental%20Attunement%20Smithing%20Template.md#elemental-alignment)*
+::: note
+*Main page: [Elemental Attunement Smithing Template § Elemental alignment](./Elemental%20Attunement%20Smithing%20Template.md#elemental-alignment)*
+:::
 
 An elemental attunement smithing template may be aligned to a electro attunement smithing template by being struck by lightning.
 

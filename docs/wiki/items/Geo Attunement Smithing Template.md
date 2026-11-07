@@ -1,6 +1,6 @@
 # Geo Attunement Smithing Template
 
-<Infobox image="seven-elements:textures/item/geo_attunement_smithing_template.png" class="infobox-image small">
+<Infobox imageId="seven-elements:textures/item/geo_attunement_smithing_template.png" class="infobox-image small">
 	<InfoEntry type="seven-elements:ingredients">
 		<Ingredient id="seven-elements:geo_attunement_smithing_template" slotId=0 />
 	</InfoEntry>
@@ -17,7 +17,6 @@ A geo attunement smithing template can be obtained by aligning an elemental attu
 
 ### Cloning
 
-<br>
 <CraftingRecipe>
 	<Ingredient id="seven-elements:geo_attunement_smithing_template" slotId=2 />
 	<Ingredient id="seven-elements:elemental_attunement_smithing_template" slotId=5 />
@@ -27,7 +26,9 @@ A geo attunement smithing template can be obtained by aligning an elemental attu
 
 ### Elemental alignment
 
-&nbsp; &nbsp; *Main page: [Elemental Attunement Smithing Template § Elemental alignment](./Elemental%20Attunement%20Smithing%20Template.md#elemental-alignment)*
+::: note
+*Main page: [Elemental Attunement Smithing Template § Elemental alignment](./Elemental%20Attunement%20Smithing%20Template.md#elemental-alignment)*
+:::
 
 An elemental attunement smithing template may be aligned to a geo attunement smithing template by being suffocated inside stone-related blocks.
 
