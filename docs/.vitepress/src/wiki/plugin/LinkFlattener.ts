@@ -98,6 +98,15 @@ class LinkFlattener {
 		return mapping;
 	}
 
+	public getAbsoluteLinkMapping(original: string, includeExtension: boolean = false): string {
+		let mapping = this.getLinkMapping(original, includeExtension);
+
+		if (mapping.slice(mapping.lastIndexOf("/") + 1).startsWith("index"))
+			mapping = mapping.slice(0, mapping.lastIndexOf("/") + 1);
+
+		return `/` + mapping;
+	}
+
 	public getOrAttemptLinkMapping(original: string, includeExtension: boolean = false): string {
 		const storedMapping = Util.tryOrFallback(() => this.getLinkMapping(original, includeExtension), null);
 

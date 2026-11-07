@@ -51,61 +51,61 @@ export default defineConfig({
 
 		sidebar: {
 			"/guide/": [
-				{ text: "Getting Started", link: linkFlattener.getLinkMapping("/guide/index.md") },
-				{ text: "Installation", link: linkFlattener.getLinkMapping("/guide/installation.md") },
+				{ text: "Getting Started", link: linkFlattener.getAbsoluteLinkMapping("/guide/index.md") },
+				{ text: "Installation", link: linkFlattener.getAbsoluteLinkMapping("/guide/installation.md") },
 				{
 					text: "Workstations",
 					items: [
-						{ text: "Infusion Table", link: linkFlattener.getLinkMapping("/wiki/blocks/Infusion Table") }
+						{ text: "Infusion Table", link: linkFlattener.getAbsoluteLinkMapping("/wiki/blocks/Infusion Table") }
 					]
 				},
 				{
 					text: "Elements",
 					items: [
-						{ text: "The Seven Elements", link: linkFlattener.getLinkMapping("/guide/elements/The Seven Elements") },
-						{ text: "Elemental Combat", link: linkFlattener.getLinkMapping("/guide/elements/Elemental Combat") },
-						{ text: "Elemental Reactions", link: linkFlattener.getLinkMapping("/guide/elements/Elemental Reactions") },
-						{ text: "Elemental Gauge Theory", link: linkFlattener.getLinkMapping("/guide/elements/Elemental Gauge Theory") },
-						{ text: "Elemental Attunement", link: linkFlattener.getLinkMapping("/guide/elements/Elemental Attunement") },
-						{ text: "Internal Cooldown", link: linkFlattener.getLinkMapping("/guide/elements/Internal Cooldown") }
+						{ text: "The Seven Elements", link: linkFlattener.getAbsoluteLinkMapping("/guide/elements/The Seven Elements") + ".md" },
+						{ text: "Elemental Combat", link: linkFlattener.getAbsoluteLinkMapping("/guide/elements/Elemental Combat") },
+						{ text: "Elemental Reactions", link: linkFlattener.getAbsoluteLinkMapping("/guide/elements/Elemental Reactions") },
+						{ text: "Elemental Gauge Theory", link: linkFlattener.getAbsoluteLinkMapping("/guide/elements/Elemental Gauge Theory") },
+						{ text: "Elemental Attunement", link: linkFlattener.getAbsoluteLinkMapping("/guide/elements/Elemental Attunement") },
+						{ text: "Internal Cooldown", link: linkFlattener.getAbsoluteLinkMapping("/guide/elements/Internal Cooldown") }
 					]
 				},
 				{
 					text: "Miscellaneous",
 					items: [
-						{ text: "Commands", link: linkFlattener.getLinkMapping("/wiki/groups/Commands") },
-						{ text: "Configuration", link: linkFlattener.getLinkMapping("/wiki/misc/Configuration") },
-						{ text: "Game rule", link: linkFlattener.getLinkMapping("/wiki/misc/Game rule") }
+						{ text: "Commands", link: linkFlattener.getAbsoluteLinkMapping("/wiki/groups/Commands") },
+						{ text: "Configuration", link: linkFlattener.getAbsoluteLinkMapping("/wiki/misc/Configuration") },
+						{ text: "Game rule", link: linkFlattener.getAbsoluteLinkMapping("/wiki/misc/Game rule") }
 					]
 				}
 			],
 			"/developer/": [
-				{ text: "Getting Started", link: linkFlattener.getLinkMapping("/developer/index.md") },
-				{ text: "Dependency", link: linkFlattener.getLinkMapping("/developer/dependency.md") },
-				{ text: "Changelog", link: linkFlattener.getLinkMapping("/developer/changelog.md") },
+				{ text: "Getting Started", link: linkFlattener.getAbsoluteLinkMapping("/developer/index.md") },
+				{ text: "Dependency", link: linkFlattener.getAbsoluteLinkMapping("/developer/dependency.md") },
+				{ text: "Changelog", link: linkFlattener.getAbsoluteLinkMapping("/developer/changelog.md") },
 				{
 					text: "Data pack",
 					items: [
-						{ text: "ICD Type definition", link: linkFlattener.getLinkMapping("/wiki/data_pack/Internal Cooldown Type definition") },
-						{ text: "Block tag", link: linkFlattener.getLinkMapping("/wiki/tags/Block tag") },
-						{ text: "Damage type tag", link: linkFlattener.getLinkMapping("/wiki/tags/Damage type tag") },
-						{ text: "Entity type tag", link: linkFlattener.getLinkMapping("/wiki/tags/Entity type tag") },
-						{ text: "Item tag", link: linkFlattener.getLinkMapping("/wiki/tags/Item tag") }
+						{ text: "ICD Type definition", link: linkFlattener.getAbsoluteLinkMapping("/wiki/data_pack/Internal Cooldown Type definition") },
+						{ text: "Block tag", link: linkFlattener.getAbsoluteLinkMapping("/wiki/tags/Block tag") },
+						{ text: "Damage type tag", link: linkFlattener.getAbsoluteLinkMapping("/wiki/tags/Damage type tag") },
+						{ text: "Entity type tag", link: linkFlattener.getAbsoluteLinkMapping("/wiki/tags/Entity type tag") },
+						{ text: "Item tag", link: linkFlattener.getAbsoluteLinkMapping("/wiki/tags/Item tag") }
 					]
 				},
 				{
 					text: "Mod",
 					items: [
-						{ text: "Disabling Entity Elements", link: linkFlattener.getLinkMapping("/developer/mod/Disabling Entity Elements") },
-						{ text: "Adding an Elemental Reaction", link: linkFlattener.getLinkMapping("/developer/mod/Adding an Elemental Reaction") },
-						{ text: "Events", link: linkFlattener.getLinkMapping("/developer/mod/Events") }
+						{ text: "Disabling Entity Elements", link: linkFlattener.getAbsoluteLinkMapping("/developer/mod/Disabling Entity Elements") },
+						{ text: "Adding an Elemental Reaction", link: linkFlattener.getAbsoluteLinkMapping("/developer/mod/Adding an Elemental Reaction") },
+						{ text: "Events", link: linkFlattener.getAbsoluteLinkMapping("/developer/mod/Events") }
 					]
 				},
 				{
 					text: "Compatibility",
 					items: [
-						{ text: "Fixing Elemental Infusions", link: linkFlattener.getLinkMapping("/developer/compatibility/Fixing Elemental Infusions") },
-						{ text: "Fixing Boss Bar Displays", link: linkFlattener.getLinkMapping("/developer/compatibility/Fixing Boss Bar Displays") }
+						{ text: "Fixing Elemental Infusions", link: linkFlattener.getAbsoluteLinkMapping("/developer/compatibility/Fixing Elemental Infusions") },
+						{ text: "Fixing Boss Bar Displays", link: linkFlattener.getAbsoluteLinkMapping("/developer/compatibility/Fixing Boss Bar Displays") }
 					]
 				}
 			]
