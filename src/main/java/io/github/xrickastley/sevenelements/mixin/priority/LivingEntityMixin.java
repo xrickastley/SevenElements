@@ -218,15 +218,15 @@ public abstract class LivingEntityMixin
 	}
 
 	@ModifyVariable(
-		method = "modifyAppliedDamage",
+		method = "applyDamage",
 		at = @At(
-			value = "TAIL",
-			shift = At.Shift.BEFORE
+			value = "INVOKE",
+			target = "Lnet/minecraft/entity/LivingEntity;applyArmorToDamage(Lnet/minecraft/entity/damage/DamageSource;F)F"
 		),
 		argsOnly = true,
 		order = Integer.MAX_VALUE // Amplifying DMG Bonus is a Total DMG multiplier, should be applied as late as possible. Here due to keeping sevenelements$reactions private.
 	)
-	private float applyReactionAmplifiers(float amount, @Local(argsOnly = true) DamageSource source) {
+	private float applyTotalDMGModifiers(float amount, @Local(argsOnly = true) DamageSource source) {
 		return ClassInstanceUtil.compute(this.sevenelements$reactions, List::stream, Stream.empty())
 			.<DamageModifyingReaction>mapMulti((reaction, mapper) ->
 				// Yes this does make multiple amplifying reactions multiplicative instead of additive with each other, but that's unknown information at this point (and unused) so it won't really matter implementation wise.
