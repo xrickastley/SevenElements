@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -27,6 +28,7 @@ import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.base.DamageModifyingReaction.Phase;
 import io.github.xrickastley.sevenelements.element.reaction.base.DamageModifyingReaction;
 import io.github.xrickastley.sevenelements.interfaces.ILivingEntity;
+import io.github.xrickastley.sevenelements.interfaces.IPlayerEntity;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.FilteredIterator;
 import io.github.xrickastley.sevenelements.util.Functions;
@@ -180,7 +182,7 @@ public abstract class LivingEntityMixin
 		argsOnly = true,
 		order = Integer.MIN_VALUE // Additive DMG Bonus is a Base DMG multiplier, should be applied ASAP.
 	)
-	private float applyDMGModifiers(float amount, @Local(argsOnly = true) DamageSource source) {
+	private float applyBaseDMGModifiers(float amount, @Local(argsOnly = true) DamageSource source) {
 		// do **not** apply an element **if** DMG cannot be applied.
 		if (
 			this.isInvulnerableTo(source)
@@ -190,16 +192,27 @@ public abstract class LivingEntityMixin
 			|| this.timeUntilRegen > 10.0F && !source.isIn(DamageTypeTags.BYPASSES_COOLDOWN) && amount <= this.lastDamageTaken
 		) return amount;
 
+		final float critMultiplier = source.getAttacker() instanceof final IPlayerEntity player && player.sevenelements$isCrit(source)
+			? player.sevenelements$getCritDMGFor(source)
+			: 1;
+
+		// remove the crit multiplier from players to get the raw dmg
+		amount /= critMultiplier;
+
 		final ElementalDamageSource eds = ElementalDamageSource.create(source);
 		final ElementComponent component = ElementComponent.KEY.get(this);
 		this.sevenelements$reactions = new ArrayList<>(component.applyFromDamageSource(eds));
 
+		// apply base modifiers
 		amount = this.sevenelements$reactions
 			.stream()
 			.<DamageModifyingReaction>mapMulti((reaction, mapper) ->
 				ClassInstanceUtil.ifInstanceOfAnd(reaction, DamageModifyingReaction.class, Functions.composePredicate(DamageModifyingReaction::getPhase, Phase.BASE::equals), mapper)
 			)
 			.reduce(amount, (acc, reaction) -> reaction.modifyDamage(acc, this.getWorld(), source.getAttacker()), Float::sum);
+
+		// add back crit multiplier
+		amount *= critMultiplier;
 
 		return ElementalDamageModifierRegistry.modifyDamage(ClassInstanceUtil.cast(this), eds, amount);
 	}
@@ -214,8 +227,7 @@ public abstract class LivingEntityMixin
 		order = Integer.MAX_VALUE // Amplifying DMG Bonus is a Total DMG multiplier, should be applied as late as possible. Here due to keeping sevenelements$reactions private.
 	)
 	private float applyReactionAmplifiers(float amount, @Local(argsOnly = true) DamageSource source) {
-		return this.sevenelements$reactions
-			.stream()
+		return ClassInstanceUtil.compute(this.sevenelements$reactions, List::stream, Stream.empty())
 			.<DamageModifyingReaction>mapMulti((reaction, mapper) ->
 				// Yes this does make multiple amplifying reactions multiplicative instead of additive with each other, but that's unknown information at this point (and unused) so it won't really matter implementation wise.
 				ClassInstanceUtil.ifInstanceOfAnd(reaction, DamageModifyingReaction.class, Functions.composePredicate(DamageModifyingReaction::getPhase, Phase.TOTAL::equals), mapper)
