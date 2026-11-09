@@ -2,11 +2,9 @@ package io.github.xrickastley.sevenelements.mixin.priority;
 
 import com.llamalad7.mixinextras.sugar.Local;
 
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -20,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifierRegistry;
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifierRegistry.DamagePhase;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.effect.ElementalStatusEffect;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
@@ -66,7 +65,7 @@ public abstract class LivingEntityMixin
 	public abstract boolean hasStatusEffect(RegistryEntry<StatusEffect> effect);
 
 	@Unique
-	private List<ElementalReaction> sevenelements$reactions = new ArrayList<>();
+	private List<ElementalReaction> sevenelements$reactions;
 	@Unique
 	private @Nullable Entity sevenelements$plannedAttacker;
 	@Unique
@@ -196,25 +195,26 @@ public abstract class LivingEntityMixin
 			? player.sevenelements$getCritDMGFor(source)
 			: 1;
 
-		// remove the crit multiplier from players to get the raw dmg
+		// remove the crit multiplier from players to get the raw base dmg
 		amount /= critMultiplier;
 
 		final ElementalDamageSource eds = ElementalDamageSource.create(source);
 		final ElementComponent component = ElementComponent.KEY.get(this);
-		this.sevenelements$reactions = new ArrayList<>(component.applyFromDamageSource(eds));
+		this.sevenelements$reactions = component.applyFromDamageSource(eds);
+
+		// apply base elemental damage modifiers
+		amount = ElementalDamageModifierRegistry.modifyDamage(DamagePhase.BASE, ClassInstanceUtil.cast(this), eds, amount);
 
 		// apply base modifiers
-		amount = this.sevenelements$reactions
-			.stream()
-			.<DamageModifyingReaction>mapMulti((reaction, mapper) ->
-				ClassInstanceUtil.ifInstanceOfAnd(reaction, DamageModifyingReaction.class, Functions.composePredicate(DamageModifyingReaction::getPhase, Phase.BASE::equals), mapper)
-			)
-			.reduce(amount, (acc, reaction) -> reaction.modifyDamage(acc, this.getWorld(), source.getAttacker()), Float::sum);
+		amount = DamageModifyingReaction.applyModifiers(amount, this.getWorld(), source.getAttacker(), Phase.BASE, this.sevenelements$reactions);
+
+		// apply elemental damage modifiers
+		amount = ElementalDamageModifierRegistry.modifyDamage(DamagePhase.INITIAL, ClassInstanceUtil.cast(this), eds, amount);
 
 		// add back crit multiplier
 		amount *= critMultiplier;
 
-		return ElementalDamageModifierRegistry.modifyDamage(ClassInstanceUtil.cast(this), eds, amount);
+		return amount;
 	}
 
 	@ModifyVariable(
@@ -224,14 +224,22 @@ public abstract class LivingEntityMixin
 			target = "Lnet/minecraft/entity/LivingEntity;applyArmorToDamage(Lnet/minecraft/entity/damage/DamageSource;F)F"
 		),
 		argsOnly = true,
-		order = Integer.MAX_VALUE // Amplifying DMG Bonus is a Total DMG multiplier, should be applied as late as possible. Here due to keeping sevenelements$reactions private.
+		order = Integer.MAX_VALUE // Total DMG Bonus is a Total DMG multiplier, should be applied as late as possible.
 	)
 	private float applyTotalDMGModifiers(float amount, @Local(argsOnly = true) DamageSource source) {
-		return ClassInstanceUtil.compute(this.sevenelements$reactions, List::stream, Stream.empty())
-			.<DamageModifyingReaction>mapMulti((reaction, mapper) ->
-				// Yes this does make multiple amplifying reactions multiplicative instead of additive with each other, but that's unknown information at this point (and unused) so it won't really matter implementation wise.
-				ClassInstanceUtil.ifInstanceOfAnd(reaction, DamageModifyingReaction.class, Functions.composePredicate(DamageModifyingReaction::getPhase, Phase.TOTAL::equals), mapper)
-			)
-			.reduce(amount, (acc, reaction) -> reaction.modifyDamage(acc, this.getWorld(), source.getAttacker()), Float::sum);
+		return ElementalDamageModifierRegistry.modifyDamage(DamagePhase.TOTAL, ClassInstanceUtil.cast(this), ElementalDamageSource.create(source), amount);
+	}
+
+	@ModifyVariable(
+		method = "applyDamage",
+		at = @At(
+			value = "INVOKE_ASSIGN",
+			target = "Lnet/minecraft/entity/LivingEntity;modifyAppliedDamage(Lnet/minecraft/entity/damage/DamageSource;F)F"
+		),
+		argsOnly = true,
+		order = Integer.MAX_VALUE // Amplifying DMG Bonus is an added multiplier, should be applied as truly late as possible. Here to keep sevenelements$reactions private.
+	)
+	private float applyTotalDMGModifyingReactions(float amount, @Local(argsOnly = true) DamageSource source) {
+		return DamageModifyingReaction.applyModifiers(amount, this.getWorld(), source.getAttacker(), Phase.TOTAL, this.sevenelements$reactions);
 	}
 }

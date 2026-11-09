@@ -36,5 +36,10 @@ public non-sealed abstract class AmplifyingElementalReaction
 	}
 
 	@Override
+	public final int getOrder() {
+		return 1;
+	}
+
+	@Override
 	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {}
 }

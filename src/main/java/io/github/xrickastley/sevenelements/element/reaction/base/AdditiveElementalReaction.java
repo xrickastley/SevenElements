@@ -31,5 +31,10 @@ public non-sealed abstract class AdditiveElementalReaction
 	}
 
 	@Override
+	public final int getOrder() {
+		return 0;
+	}
+
+	@Override
 	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {}
 }

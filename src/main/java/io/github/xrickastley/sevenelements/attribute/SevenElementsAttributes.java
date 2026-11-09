@@ -8,6 +8,7 @@ import java.util.Set;
 import org.jetbrains.annotations.ApiStatus;
 
 import io.github.xrickastley.sevenelements.SevenElements;
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifierRegistry.DamagePhase;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 
 import net.minecraft.entity.LivingEntity;
@@ -77,7 +78,7 @@ public class SevenElementsAttributes {
 	 */
 	@Deprecated(forRemoval = true)
 	public static float modifyDamage(LivingEntity target, ElementalDamageSource source, float amount) {
-		return ElementalDamageModifierRegistry.modifyDamage(target, source, amount);
+		return ElementalDamageModifierRegistry.modifyDamage(DamagePhase.INITIAL, target, source, amount);
 	}
 
 	public static DefaultAttributeContainer.Builder apply(DefaultAttributeContainer.Builder builder) {

@@ -18,6 +18,8 @@ import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.registry.entry.RegistryEntry;
 
 public final class ElementalDamageModifier {
+	public static final ElementalDamageModifier EMPTY = ElementalDamageModifier.builder().build();
+
 	private final Multimap<ModifierType, Entry> entryMultimap;
 
 	private ElementalDamageModifier(final Multimap<ModifierType, Entry> attributeMultimap) {
