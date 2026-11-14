@@ -37,6 +37,7 @@
     "StyleMixin",
     "WindChargeItemMixin",
     "WitherEntityMixin",
+    "WorldAccessor",
     "priority.EntityMixin",
     "priority.ItemStackMixin",
     "priority.JumpingEntityMixin",

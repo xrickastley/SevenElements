@@ -1,6 +1,13 @@
 package io.github.xrickastley.sevenelements.util.codecs;
 
+import java.util.List;
+import java.util.Set;
+import java.util.SortedSet;
+
 import com.mojang.serialization.Codec;
+
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 import net.minecraft.entity.EntityPose;
 
@@ -9,4 +16,16 @@ public final class SevenElementsCodecs {
 		Codec.INT.xmap(i -> EntityPose.INDEX_TO_VALUE.apply(i), EntityPose::getIndex),
 		EnumCodec.byConstant(EntityPose.class)
 	);
+
+	public static <T> Codec<Set<T>> set(Codec<T> elementCodec) {
+		return Codec
+			.list(elementCodec)
+			.xmap(ObjectOpenHashSet::new, List::copyOf);
+	}
+
+	public static <T> Codec<SortedSet<T>> linkedSet(Codec<T> elementCodec) {
+		return Codec
+			.list(elementCodec)
+			.xmap(ObjectLinkedOpenHashSet::new, List::copyOf);
+	}
 }
