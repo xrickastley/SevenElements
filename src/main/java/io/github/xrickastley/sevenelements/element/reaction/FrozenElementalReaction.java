@@ -29,7 +29,7 @@ public final class FrozenElementalReaction extends ElementalReaction {
 		// Gauge_FreezeAura = 2 * min(Gauge_OriginAura, Gauge_TriggerElement)
 		final double freezeAuraGauge = reducedGauge;
 
-		final ElementalApplication application = ElementalApplication.create(target, Element.FREEZE, freezeAuraGauge, false).addOriginEntity(origin);
+		final ElementalApplication application = ElementalApplication.create(target, Element.FREEZE, freezeAuraGauge, false).addContributor(origin);
 		final ElementComponent component = ElementComponent.KEY.get(target);
 
 		component.addElementalApplicationDirect(application);

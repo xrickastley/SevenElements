@@ -14,6 +14,7 @@ import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
 import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
 import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
 import io.github.xrickastley.sevenelements.util.serialization.SerializationContext;
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -41,14 +42,14 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 
 	private final Scheduler scheduler;
 	private int triggerCount;
-	private Set<UUID> originEntities;
+	private Set<UUID> contributors;
 
 	MoondriftFormationEntity(EntityType<? extends Entity> entityType, World world) {
 		super(entityType, world);
 
 		this.scheduler = Scheduler.createManual(world);
 		this.triggerCount = 0;
-		this.originEntities = new ObjectLinkedOpenHashSet<>();
+		this.contributors = new ObjectLinkedOpenHashSet<>();
 		this.ignoreCameraFrustum = true;
 	}
 	
@@ -98,7 +99,7 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 			.reader();
 
 		this.triggerCount = readView.getInt("TriggerCount");
-		readView.overwrite("OriginEntities", Uuids.LINKED_SET_CODEC, this.originEntities);
+		readView.overwrite("Contributors", Uuids.LINKED_SET_CODEC, this.contributors);
 	}
 
 	@Override
@@ -107,7 +108,7 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 			.writer();
 
 		writeView.putInt("TriggerCount", this.triggerCount);
-		writeView.put("OriginEntities", this.originEntities, Uuids.LINKED_SET_CODEC);
+		writeView.put("Contributors", this.contributors, Uuids.LINKED_SET_CODEC);
 	}
 
 	@Override
@@ -126,16 +127,16 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 			this.kill();
 	}
 
-	public void trigger(LivingEntity target, Set<LivingEntity> originEntities) {
+	public void trigger(LivingEntity target, Set<LivingEntity> contributors) {
 		if (!(this.getWorld() instanceof final ServerWorld world)) return;
 
 		this.setDuration(0, true);
 		this.triggerCount += 1;
-		this.originEntities.addAll(originEntities.stream().map(Entity::getUuid).toList());
+		this.contributors.addAll(contributors.stream().map(Entity::getUuid).toList());
 
 		if (triggerCount < 3) return;
 
-		final Set<LivingEntity> finalOriginEntities = EntityUtils.toEntitySet(this.getWorld(), this.originEntities, LivingEntity.class);
+		final Set<LivingEntity> finalContributors = EntityUtils.toEntitySet(this.getWorld(), this.contributors, LivingEntity.class);
 
 		for (int i = 0; i < 3; i++) {
 			final float yaw = i * 120f;
@@ -143,7 +144,7 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 			final Vec2f rotation = new Vec2f(0, clientRot.y + yaw);
 
 			this.scheduler.addRelative(3 + i * MoondriftFormationEntity.ROCK_SPAWN_DELAY, () -> {
-				final MoondriftRockEntity rock = new MoondriftRockEntity(SevenElementsEntityType.MOONDRIFT_ROCK, world, target, finalOriginEntities);
+				final MoondriftRockEntity rock = new MoondriftRockEntity(SevenElementsEntityType.MOONDRIFT_ROCK, world, target, finalContributors);
 
 				world.spawnEntity(rock);
 
@@ -155,6 +156,6 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 		}
 
 		this.triggerCount = 0;
-		this.originEntities = new HashSet<>();
+		this.contributors = new HashSet<>();
 	}
 }

@@ -106,9 +106,9 @@ public abstract sealed class AbstractBurningElementalReaction
 		final TickedReactionData.View data = this.getReactionData(target);
 
 		if (context.hasOrigin() && context.getInternalCooldown(holder).handleInternalCooldown()) 
-			component.addElementalApplicationDirect(ElementalApplication.create(target, Element.PYRO, 1.0, true).addOriginEntity(origin));
+			component.addElementalApplicationDirect(ElementalApplication.create(target, Element.PYRO, 1.0, true).addContributor(origin));
 
-		component.addElementalApplicationDirect(ElementalApplication.create(target, Element.BURNING, 2.0, false).addOriginEntity(origin));
+		component.addElementalApplicationDirect(ElementalApplication.create(target, Element.BURNING, 2.0, false).addContributor(origin));
 
 		data.triggerCooldown();
 		data.setOrRetainOrigin(origin);

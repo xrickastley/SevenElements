@@ -177,7 +177,7 @@ public final class ElementComponentImpl implements ElementComponent {
 		// The elemental application is empty (excludes Physical).
 		if (application.getElement() != Element.PHYSICAL && application.isEmpty()) return Collections.emptyList();
 
-		application.addOriginEntity(icdContext.getOrigin());
+		application.addContributor(icdContext.getOrigin());
 
 		// The Element is still in ICD.
 		if (!this.canApplyElement(application.getElement(), icdContext, true))

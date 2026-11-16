@@ -110,8 +110,8 @@ public final class LunarChargedElementalReaction extends TickingElementalReactio
 
 		thundercloud.reset();
 		
-		final Set<LivingEntity> originEntities = this.getOriginEntities(data.getOrigin(), auraElement, triggeringElement);
-		final SpecialReactionStrengthContext strengthContext = this.getIndirectSpecialReactionStrength(originEntities, thundercloud.getWorld());
+		final Set<LivingEntity> contributors = this.getContributors(data.getOrigin(), auraElement, triggeringElement);
+		final SpecialReactionStrengthContext strengthContext = this.getIndirectSpecialReactionStrength(contributors, thundercloud.getWorld());
 
 		final ElementalDamageSource source = new ElementalDamageSource(
 			thundercloud

@@ -26,12 +26,12 @@ public abstract sealed class AbstractLunarBloomElementalReaction
 	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
 		super.onReaction(target, auraElement, triggeringElement, reducedGauge, origin);
 
-		for (final LivingEntity origin2 : this.getOriginEntities(origin, auraElement, triggeringElement)) {
-			ElementComponent.KEY.get(origin2)
+		for (final LivingEntity contributor : this.getContributors(origin, auraElement, triggeringElement)) {
+			ElementComponent.KEY.get(contributor)
 				.getVerdantDew()
 				.resetDuration();
 
-			ElementComponent.sync(origin2);
+			ElementComponent.sync(contributor);
 		}
 	}
 }

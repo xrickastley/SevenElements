@@ -35,6 +35,6 @@ public class LunarHydroCrystallizeElementalReaction extends ElementalReaction {
 
 		MoondriftFormationEntity
 			.getOrCreate(world, target)
-			.trigger(target, this.getOriginEntities(origin, auraElement, triggeringElement));
+			.trigger(target, this.getContributors(origin, auraElement, triggeringElement));
 	}
 }

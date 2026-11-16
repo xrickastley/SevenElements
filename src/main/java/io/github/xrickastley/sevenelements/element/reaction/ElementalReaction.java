@@ -151,10 +151,10 @@ public abstract class ElementalReaction {
 	}
 
 	@SafeVarargs
-	public static final SpecialReactionStrengthContext getIndirectSpecialMultiReactionStrength(Set<? extends LivingEntity> originEntities, World world, ElementalReaction mainReaction, ElementalReaction... otherReactions) {
+	public static final SpecialReactionStrengthContext getIndirectSpecialMultiReactionStrength(Set<? extends LivingEntity> contributors, World world, ElementalReaction mainReaction, ElementalReaction... otherReactions) {
 		final Iterator<Double> dmgMultiplierIt = List.of(0.6, 0.3, 0.05, 0.05).iterator();
 
-		return originEntities
+		return contributors
 			.stream()
 			.map(origin -> getSingleIndirectSpecialMultiReactionStrength(origin, world, mainReaction, otherReactions))
 			.sorted(Comparator.reverseOrder())
@@ -255,10 +255,10 @@ public abstract class ElementalReaction {
 			* this.getBonusReactionMultiplier(origin));
 	}
 
-	public final SpecialReactionStrengthContext getIndirectSpecialReactionStrength(Set<? extends LivingEntity> originEntities, World world) {
+	public final SpecialReactionStrengthContext getIndirectSpecialReactionStrength(Set<? extends LivingEntity> contributors, World world) {
 		final Iterator<Double> dmgMultiplierIt = List.of(0.6, 0.3, 0.05, 0.05).iterator();
 
-		return originEntities
+		return contributors
 			.stream()
 			.map(origin -> this.getSingleIndirectSpecialReactionStrength(origin, world))
 			.sorted(Comparator.reverseOrder())
@@ -439,14 +439,16 @@ public abstract class ElementalReaction {
 		return reducedGauge;
 	}
 
-	protected final Set<LivingEntity> getOriginEntities(final @Nullable LivingEntity origin, final ElementalApplication auraElement, final ElementalApplication triggeringElement) {
-		final Set<LivingEntity> originEntities = new LinkedHashSet<>();
+	protected final Set<LivingEntity> getContributors(final @Nullable LivingEntity origin, final ElementalApplication auraElement, final ElementalApplication triggeringElement) {
+		final Set<LivingEntity> contributors = new LinkedHashSet<>();
 
-		if (origin != null) originEntities.add(origin);
-		ClassInstanceUtil.ifPresentMapped(auraElement, ElementalApplication::getOriginEntities, originEntities::addAll);
-		ClassInstanceUtil.ifPresentMapped(triggeringElement, ElementalApplication::getOriginEntities, originEntities::addAll);
+		if (origin != null)
+			contributors.add(origin);
 
-		return originEntities;
+		ClassInstanceUtil.ifPresentMapped(auraElement, ElementalApplication::getContributors, contributors::addAll);
+		ClassInstanceUtil.ifPresentMapped(triggeringElement, ElementalApplication::getContributors, contributors::addAll);
+
+		return contributors;
 	}
 
 	/**

@@ -1,10 +1,8 @@
 package io.github.xrickastley.sevenelements.entity;
 
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -19,7 +17,6 @@ import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction.SpecialReactionStrengthContext;
 import io.github.xrickastley.sevenelements.entity.util.EntityUtils;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
-import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
 import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
 import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
@@ -125,7 +122,7 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 
 		if (target != this.getTarget() || !(this.getWorld() instanceof final ServerWorld world)) return;
 
-		final SpecialReactionStrengthContext strengthContext = ElementalReactions.LUNAR_CRYSTALLIZE.getIndirectSpecialReactionStrength(this.getOriginEntities(world), world);
+		final SpecialReactionStrengthContext strengthContext = ElementalReactions.LUNAR_CRYSTALLIZE.getIndirectSpecialReactionStrength(this.getContributors(world), world);
 
 		final ElementalDamageSource source = new ElementalDamageSource(
 			this.getWorld()
@@ -204,11 +201,8 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 		return 0;
 	}
 
-	public Set<LivingEntity> getOriginEntities(ServerWorld world) {
-		return owners
-			.stream()
-			.<LivingEntity>mapMulti((uuid, consumer) -> ClassInstanceUtil.ifInstanceOf(world.getEntity(uuid), LivingEntity.class, consumer))
-			.collect(Collectors.toCollection(HashSet::new));
+	public Set<LivingEntity> getContributors(ServerWorld world) {
+		return EntityUtils.toEntitySet(world, owners, LivingEntity.class);
 	}
 
 	void lookAtTarget() {
