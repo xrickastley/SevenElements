@@ -9,6 +9,7 @@ import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.BiFunction;
@@ -40,7 +41,10 @@ import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.CritMultiplierContext;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
+import io.github.xrickastley.sevenelements.util.Predicates;
 import io.github.xrickastley.sevenelements.util.TextHelper;
+
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -122,20 +126,38 @@ public abstract class ElementalReaction {
 			.get();
 	}
 
-	public static List<LivingEntity> getEntitiesInAoE(Entity target, double radius) {
-		return getEntitiesInAoE(target, radius, e -> true);
+	/** @deprecated Use {@link AoEContext} instead. */
+	@Deprecated(forRemoval = true)
+	public static List<Entity> getEntitiesInAoE(Entity target, double radius) {
+		return ElementalReaction.getEntitiesInAoE(target, radius, e -> true);
 	}
 
-	public static List<LivingEntity> getEntitiesInAoE(Entity target, double radius, Predicate<? extends LivingEntity> filter) {
+	/** @deprecated Use {@link AoEContext} instead. */
+	@Deprecated(forRemoval = true)
+	public static List<Entity> getEntitiesInAoE(Entity target, double radius, Predicate<? super Entity> filter) {
 		return ElementalReaction.getEntitiesInAoE(target.getLerpedPos(1f), target.getWorld(), radius, filter);
 	}
 
-	public static List<LivingEntity> getEntitiesInAoE(Vec3d pos, World world, double radius, Predicate<? extends LivingEntity> filter) {
-		final List<LivingEntity> targets = world.getNonSpectatingEntities(LivingEntity.class, Box.of(pos, radius * 2, radius * 2, radius * 2));
+	/** @deprecated Use {@link AoEContext} instead. */
+	@Deprecated(forRemoval = true)
+	public static List<Entity> getEntitiesInAoE(Vec3d pos, World world, double radius, Predicate<? super Entity> filter) {
+		return ElementalReaction.getEntitiesInAoE(Entity.class, pos, world, radius, filter);
+	}
+
+	public static <E extends Entity> List<E> getEntitiesInAoE(Class<E> entityClass, Vec3d pos, World world, double radius, Predicate<? super E> filter) {
+		final List<E> targets = world.getNonSpectatingEntities(entityClass, Box.of(pos, radius * 2, radius * 2, radius * 2));
 
 		targets.removeIf(entity -> entity.squaredDistanceTo(pos) >= radius * radius || !filter.test(ClassInstanceUtil.cast(entity)));
 
 		return targets;
+	}
+
+	public static AoEContext<Entity> createAoEContext() {
+		return ElementalReaction.createAoEContext(Entity.class);
+	}
+
+	public static <E extends Entity> AoEContext<E> createAoEContext(Class<E> entityClass) {
+		return new AoEContext<>(entityClass);
 	}
 
 	public static Comparator<ElementalReaction> getComparator(ElementalApplication triggeringElement) {
@@ -1011,5 +1033,117 @@ public abstract class ElementalReaction {
 
 	public interface ReactionPredicate {
 		public boolean test(ElementalApplication aura, ElementalApplication trigger);
+	}
+
+	public static final class AoEContext<E extends Entity> implements Iterable<E> {
+		private final Class<E> entityClass;
+		private Vec3d pos;
+		private World world;
+		private OptionalDouble radius;
+		private final List<Predicate<? super E>> filters = new ObjectArrayList<>();
+		private boolean onlyValid;
+
+		private AoEContext(final Class<E> entityClass) {
+			this.entityClass = entityClass;
+		}
+
+		public static AoEContext<Entity> create() {
+			return new AoEContext<>(Entity.class);
+		}
+
+		public static <E extends Entity> AoEContext<E> of(Class<E> entityClass) {
+			return new AoEContext<>(entityClass);
+		}
+
+		public final AoEContext<E> at(Entity target) {
+			this.pos = target.getLerpedPos(1f);
+			this.world = target.getWorld();
+
+			return this;
+		}
+
+		public final AoEContext<E> at(Vec3d pos) {
+			this.pos = pos;
+			
+			return this;
+		}
+
+		public final AoEContext<E> world(World world) {
+			this.world = world;
+			
+			return this;
+		}
+
+		public final AoEContext<E> radius(double radius) {
+			this.radius = OptionalDouble.of(radius);
+			
+			return this;
+		}
+
+		public final AoEContext<E> filter(Predicate<? super E> filter) {
+			this.filters.add(filter);
+			
+			return this;
+		}
+
+		@SafeVarargs
+		public final AoEContext<E> filters(Predicate<? super E>... filters) {
+			this.filters.addAll(List.of(filters));
+			
+			return this;
+		}
+
+		public final AoEContext<E> onlyValid() {
+			return this.onlyValid(true);
+		}
+
+		public final AoEContext<E> onlyValid(boolean onlyValid) {
+			this.onlyValid = onlyValid;
+
+			return this;
+		}
+
+		@SafeVarargs
+		public final AoEContext<E> of(Entity target, double radius, Predicate<? super E>... filters) {
+			this.at(target);
+			this.radius = OptionalDouble.of(radius);
+			return this.filters(filters);
+		}
+
+		@SafeVarargs
+		public final AoEContext<E> of(Vec3d pos, World world, double radius, Predicate<? super E>... filters) {
+			this.pos = pos;
+			this.world = world;
+			this.radius = OptionalDouble.of(radius);
+			return this.filters(filters);
+		}
+
+		public Stream<E> stream() {
+			Objects.requireNonNull(this.pos);
+			Objects.requireNonNull(this.world);
+			Objects.requireNonNull(this.radius);
+
+			final double radius = this.radius.orElseThrow(IllegalStateException::new);
+
+			return world
+				.getNonSpectatingEntities(entityClass, Box.of(pos, radius * 2, radius * 2, radius * 2))
+				.stream()
+				.filter(
+					entity -> 
+						entity.squaredDistanceTo(pos) <= radius * radius 
+						&& this.filters.stream().allMatch(Predicates.with(Predicate::test, entity))
+						&& (!this.onlyValid || ElementalReaction.isValidTarget(entity))
+				)
+				.distinct();
+		}
+
+		@Override
+		public Iterator<E> iterator() {
+			return this.stream().iterator();
+		}
+
+		public List<E> get() {
+			return this.stream().collect(Collectors.toCollection(ArrayList::new));
+		}
 	}
 }

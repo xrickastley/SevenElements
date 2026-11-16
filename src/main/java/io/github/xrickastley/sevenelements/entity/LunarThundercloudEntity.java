@@ -7,8 +7,6 @@ import java.util.function.Predicate;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
-import com.google.common.base.Predicates;
-
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
@@ -86,8 +84,11 @@ public final class LunarThundercloudEntity extends SevenElementsEntity {
 			.orElse(pos);
 	}
 
-	private List<LivingEntity> getTargets(Predicate<? extends LivingEntity> targetPredicate) {
-		return ElementalReaction.getEntitiesInAoE(this.getGroundPos(), this.getWorld(), 2.5, targetPredicate);
+	@SafeVarargs 
+	private List<LivingEntity> getTargets(Predicate<? super LivingEntity>... targetPredicates) {
+		return ElementalReaction.createAoEContext(LivingEntity.class)
+			.of(this.getGroundPos(), this.getWorld(), 2.5, targetPredicates)
+			.get();
 	}
 
 	private void trigger() {
@@ -167,9 +168,9 @@ public final class LunarThundercloudEntity extends SevenElementsEntity {
 
 		Vec3d targetPos = JavaScriptUtil.nullishCoalesing(this.targetPos, this.getPos());
 
-		if (this.getTargets(Predicates.alwaysTrue()).isEmpty()) {
-			final @Nullable Vec3d closestEntityPos = ElementalReaction
-				.getEntitiesInAoE(this.getGroundPos(), this.getWorld(), LunarThundercloudEntity.MAX_SUBRADIUS, this::isValidTarget)
+		if (this.getTargets().isEmpty()) {
+			final @Nullable Vec3d closestEntityPos = ElementalReaction.createAoEContext(LivingEntity.class)
+				.of(this.getGroundPos(), this.getWorld(), LunarThundercloudEntity.MAX_SUBRADIUS, this::isValidTarget)
 				.stream()
 				.min(Comparator.comparingDouble(e -> e.distanceTo(this)))
 				.map(Entity::getPos)

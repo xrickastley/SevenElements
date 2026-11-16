@@ -72,8 +72,8 @@ public final class LunarChargedElementalReaction extends TickingElementalReactio
 
 	@Override
 	public void tickFor(LivingEntity entity) {
-		final Optional<LivingEntity> thundercloud = ElementalReaction
-			.getEntitiesInAoE(entity.getPos(), entity.getWorld(), LunarThundercloudEntity.MAX_SUBRADIUS, LunarThundercloudEntity.class::isInstance)
+		final Optional<LunarThundercloudEntity> thundercloud = ElementalReaction.createAoEContext(LunarThundercloudEntity.class)
+			.of(entity, LunarThundercloudEntity.MAX_SUBRADIUS)
 			.stream()
 			.min(Comparator.comparingDouble(e -> e.distanceTo(entity)));
 

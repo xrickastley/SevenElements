@@ -1,5 +1,6 @@
 package io.github.xrickastley.sevenelements.element.reaction;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -98,9 +99,13 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 			return (e == mainTarget || ElementComponent.KEY.get(e).hasElementalApplication(Element.HYDRO)) && !this.isOnCooldownFor(e);
 		};
 
-		final List<LivingEntity> targets = ElementalReaction.getEntitiesInAoE(mainTarget, 2.5, predicate);
+		final List<LivingEntity> targets = new ArrayList<>();
 
-		for (final LivingEntity target : targets) {
+		for (
+			final LivingEntity target : ElementalReaction
+				.createAoEContext(LivingEntity.class)
+				.of(mainTarget, 2.5, predicate)
+		) {
 			final float damage = this.getReactionStrength(mainTarget.getWorld(), origin);
 			final ElementalDamageSource source = new ElementalDamageSource(
 				mainTarget
@@ -115,6 +120,8 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 			target.damage(source, damage);
 
 			this.triggerCooldownFor(target);
+			
+			targets.add(target);
 		}
 
 		this.sendDisplayPacket(mainTarget, targets);

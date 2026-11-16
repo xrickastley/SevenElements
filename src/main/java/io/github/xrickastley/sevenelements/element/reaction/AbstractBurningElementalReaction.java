@@ -78,7 +78,11 @@ public abstract sealed class AbstractBurningElementalReaction
 
 		final TickedReactionData.View data = this.getReactionData(entity);
 	
-		for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(entity, 1, Predicate.not(this::isOnCooldownFor))) {
+		for (
+			final LivingEntity target : ElementalReaction
+				.createAoEContext(LivingEntity.class)
+				.of(entity, 1.0, Predicate.not(this::isOnCooldownFor))
+		) {
 			final float damage = ElementalReactions.BURNING.getReactionStrength(entity.getWorld(), data.getOrigin());
 			final ElementalDamageSource source = new ElementalDamageSource(
 				entity

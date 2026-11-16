@@ -13,7 +13,6 @@ import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
 import io.github.xrickastley.sevenelements.entity.data.SevenElementsTrackedDataHandlerRegistry;
 import io.github.xrickastley.sevenelements.entity.util.EntityUtils;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
-import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
@@ -124,7 +123,7 @@ public final class CrystallizeShardEntity
 	private void checkCrystallizeShield() {
 		if (this.getWorld().isClient || this.age < CrystallizeShardEntity.PICKUP_DELAY) return;
 
-		final List<LivingEntity> entities = ElementalReaction.getEntitiesInAoE(this, 1.0, e -> !e.getType().isIn(SevenElementsEntityTypeTags.IGNORED_TARGETS));
+		final List<LivingEntity> entities = ElementalReaction.createAoEContext(LivingEntity.class).of(this, 1.0).get();
 		final @Nullable LivingEntity owner = this.getOwner();
 
 		@Nullable LivingEntity target = null;

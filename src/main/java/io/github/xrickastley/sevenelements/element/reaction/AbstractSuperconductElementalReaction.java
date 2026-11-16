@@ -1,5 +1,7 @@
 package io.github.xrickastley.sevenelements.element.reaction;
 
+import java.util.function.Predicate;
+
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
@@ -28,7 +30,11 @@ public abstract sealed class AbstractSuperconductElementalReaction
 
 	@Override
 	protected void onReaction(LivingEntity mainTarget, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(mainTarget, 3, t -> t != origin)) {
+		for (
+			final LivingEntity target : ElementalReaction
+				.createAoEContext(LivingEntity.class)
+				.of(mainTarget, 3, Predicate.not(Predicate.isEqual(origin)))
+		) {
 			final float damage = this.getReactionStrength(mainTarget.getWorld(), origin);
 			final ElementalDamageSource source = new ElementalDamageSource(
 				mainTarget

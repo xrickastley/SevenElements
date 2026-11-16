@@ -139,10 +139,10 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		this.noClip = true;
 		this.setNoGravity(true);
 
-		final @Nullable LivingEntity target = ElementalReaction
-			.getEntitiesInAoE(this, DendroCoreEntity.SPRAWLING_SHOT_RADIUS)
+		final @Nullable LivingEntity target = ElementalReaction.createAoEContext(LivingEntity.class)
+			.of(this, DendroCoreEntity.SPRAWLING_SHOT_RADIUS, Predicates.not(Predicates.map(Entity::getUuid, this.owners::contains)))
+			.onlyValid(true)
 			.stream()
-			.filter(e -> !this.owners.contains(e.getUuid()) && ElementalReaction.isValidTarget(e))
 			.min(Comparator.comparing(e -> e.squaredDistanceTo(this)))
 			.orElse(null);
 
@@ -239,8 +239,11 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 
 			if (this.curTicksInHitbox < DendroCoreEntity.SPRAWLING_SHOT_DELAY) return;
 
-			for (final LivingEntity target2 : ElementalReaction.getEntitiesInAoE(target, 1.0, Predicates.map(Entity::getUuid, Predicate.not(owners::contains))))
-				this.damageTarget(target2, ElementalReactions.HYPERBLOOM);
+			for (
+				final LivingEntity target2 : ElementalReaction
+					.createAoEContext(LivingEntity.class)
+					.of(target, 1.0, Predicates.map(Entity::getUuid, Predicate.not(this.owners::contains)))
+			) this.damageTarget(target2, ElementalReactions.HYPERBLOOM);
 
 			this.remove(RemovalReason.KILLED);
 
@@ -330,8 +333,11 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		this.exploded = true;
 		this.age = 117;
 
-		for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(this, 5.0))
-			this.damageTarget(target, asReaction);
+		for (
+			final LivingEntity target : ElementalReaction
+				.createAoEContext(LivingEntity.class)
+				.of(this, 5.0)
+		) this.damageTarget(target, asReaction);
 
 		this.getWorld()
 			.playSound(null, this.getBlockPos(), SevenElementsSoundEvents.DENDRO_CORE_EXPLOSION, SoundCategory.PLAYERS, 0.5f, 1.0f);
