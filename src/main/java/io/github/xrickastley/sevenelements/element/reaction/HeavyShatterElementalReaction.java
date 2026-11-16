@@ -3,6 +3,7 @@ package io.github.xrickastley.sevenelements.element.reaction;
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
+import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypeTags;
 import io.github.xrickastley.sevenelements.registry.SevenElementsItemTags;
 import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.TextHelper;
@@ -21,10 +22,12 @@ public final class HeavyShatterElementalReaction extends AbstractShatterElementa
 	@Override
 	public boolean isTriggerable(LivingEntity entity) {
 		return ElementComponent.KEY.get(entity).hasElementalApplication(Element.FREEZE)
-			&& entity.sevenelements$getPlannedAttacker() != null
 			&& entity.sevenelements$getPlannedAttacker() instanceof final LivingEntity attacker
 			&& entity.sevenelements$getPlannedDamageSource() != null
 			&& entity.sevenelements$getPlannedDamageSource().isDirect()
-			&& attacker.getWeaponStack().isIn(SevenElementsItemTags.HEAVY_WEAPON);
+			&& (
+				attacker.getWeaponStack().isIn(SevenElementsItemTags.HEAVY_WEAPON)
+				|| entity.sevenelements$getPlannedDamageSource().isIn(SevenElementsDamageTypeTags.IS_BLUNT)
+			);
 	}
 }
