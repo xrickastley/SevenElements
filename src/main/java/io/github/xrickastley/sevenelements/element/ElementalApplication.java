@@ -5,11 +5,10 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -23,22 +22,27 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
+import io.github.xrickastley.sevenelements.entity.util.EntityUtils;
 import io.github.xrickastley.sevenelements.events.ElementEvents;
 import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException;
 import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException.Operation;
+import io.github.xrickastley.sevenelements.mixin.WorldAccessor;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.DataHelper;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
-import net.minecraft.entity.Entity;
+import io.github.xrickastley.sevenelements.util.codecs.WorldCodecs;
+
+import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Uuids;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.EntityLookup;
 
 /**
  * A class representing an Elemental Application for an entity.
@@ -47,13 +51,28 @@ public final class ElementalApplication {
 	private static final int MAX_ORIGIN_TICKS = 200;
 	private static final DecimalFormat GAUGE_UNIT_FORMAT = new DecimalFormat("0.0");
 
-	private final Element element;
+	public static final Codec<ElementalApplication> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+		WorldCodecs.LIVING_ENTITY.fieldOf("Owner").forGetter(ElementalApplication::getOwner),
+		Element.CODEC.fieldOf("Element").forGetter(ElementalApplication::getElement),
+		Uuids.INT_STREAM_CODEC.fieldOf("UUID").forGetter(ElementalApplication::getUuid),
+		Codec.BOOL.fieldOf("IsFromAttack").forGetter(i -> i.isFromAttack),
+		Codec.BOOL.fieldOf("IsAura").forGetter(ElementalApplication::isAuraElement),
+		ElementalAttribute.SET_CODEC.optionalFieldOf("Attributes", new ObjectLinkedOpenHashSet<>()).forGetter(ElementalApplication::getAttributeSet),
+		CustomCodecs.ORIGIN_ENTITIES.fieldOf("Origins").forGetter(i -> i.originEntities),
+		Codec.DOUBLE.fieldOf("GaugeUnits").forGetter(ElementalApplication::getGaugeUnits),
+		Codec.DOUBLE.optionalFieldOf("CurrentGauge").forGetter(Functions.compose(ElementalApplication::getCurrentGauge, Optional::of)),
+		Codec.LONG.optionalFieldOf("AppliedAt").forGetter(Functions.compose(ElementalApplication::getAppliedAt, Optional::of))
+	).apply(instance, ElementalApplication::fromCodec));
+
+	public static final Codec<List<ElementalApplication>> LIST_CODEC = Codec.list(ElementalApplication.CODEC);
+
 	private final LivingEntity owner;
+	private final Element element;
+	private final UUID uuid;
 	private final boolean isFromAttack;
 	private final boolean isAura;
-	private final UUID uuid;
 	private final Set<ElementalAttribute> attributes;
-	private final Map<LivingEntity, Long> originEntities;
+	private final Map<UUID, Long> originEntities;
 	private double gaugeUnits;
 	private double currentGauge;
 	private final double initialDecayRate;
@@ -71,9 +90,9 @@ public final class ElementalApplication {
 		this.uuid = uuid;
 
 		ElementalApplication.validateAttributes(this, attributes, (a, i) -> a.validate(i.getElement()));
-		this.attributes = new LinkedHashSet<>(attributes);
+		this.attributes = new ObjectOpenHashSet<>(attributes);
 
-		this.originEntities = new LinkedHashMap<>();
+		this.originEntities = new Object2LongOpenHashMap<>();
 		this.gaugeUnits = gaugeUnits;
 		this.currentGauge = this.getInitialGauge();
 		this.initialDecayRate = this.element.getDurationFunction().getDecayRate(this);
@@ -137,6 +156,17 @@ public final class ElementalApplication {
 			throw aggregate;
 	}
 
+	private static ElementalApplication fromCodec(LivingEntity owner, Element element, UUID uuid, boolean isAura, boolean isFromAttack, Set<ElementalAttribute> attributes, Map<UUID, Long> originEntities, double gaugeUnits, Optional<Double> currentGauge, Optional<Long> appliedAt) {
+		final ElementalApplication application = new ElementalApplication(owner, element, attributes, uuid, gaugeUnits, isFromAttack, isAura);
+
+		application.originEntities.clear();
+		application.originEntities.putAll(originEntities);
+		application.currentGauge = currentGauge.orElse(application.currentGauge);
+		application.appliedAt = appliedAt.orElse(application.appliedAt);
+
+		return application;
+	}
+
 	/**
 	 * Creates a new elemental application builder.
 	 *
@@ -148,31 +178,6 @@ public final class ElementalApplication {
 	 */
 	public static Builder builder() {
 		return new ElementalApplication.Builder();
-	}
-
-	/**
-	 * {@return an elemental application created from the provided nbt}
-	 * 
-	 * @param owner The entity to create an Elemental Application for.
-	 * @param nbt The NBT to create the Elemental Application from.
-	 */
-	public static ElementalApplication readData(LivingEntity owner, NbtCompound nbt) {
-		final Element element = DataHelper.get(nbt, "Element", Element.CODEC);
-		final Set<ElementalAttribute> attributes = Set.copyOf(DataHelper.getOptional(nbt, "Attributes", Codec.list(ElementalAttribute.NON_ENTRY_REGISTRY_CODEC)).orElseGet(List::of));
-		final UUID uuid = nbt.getUuid("UUID");
-		final Map<LivingEntity, Long> originEntities = DataHelper.getOptional(nbt, "OriginEntities", CustomCodecs.getOriginEntitiesCodec(owner.getWorld())).orElseGet(Map::of);
-		final double gaugeUnits = nbt.getDouble("GaugeUnits");
-		final boolean isAura = nbt.getBoolean("IsAura");
-		final boolean isFromAttack = nbt.getBoolean("IsFromAttack");
-
-		final ElementalApplication application = new ElementalApplication(owner, element, attributes, uuid, gaugeUnits, isFromAttack, isAura);
-
-		application.originEntities.clear();
-		application.originEntities.putAll(originEntities);
-		application.currentGauge = nbt.getDouble("CurrentGauge");
-		application.appliedAt = nbt.getLong("AppliedAt");
-
-		return application;
 	}
 
 	/**
@@ -209,7 +214,13 @@ public final class ElementalApplication {
 	 * <p>This includes other entities when this element is <i>reapplied</i> by a different entity.
 	 */
 	public final Set<LivingEntity> getOriginEntities() {
-		return Collections.unmodifiableSet(this.originEntities.keySet());
+		final EntityLookup<?> lookup = ((WorldAccessor) this.owner.getWorld()).invokeGetEntityLookup();
+
+		return this.originEntities
+			.keySet()
+			.stream()
+			.<LivingEntity>mapMulti((uuid, consumer) -> ClassInstanceUtil.ifInstanceOf(lookup.get(uuid), LivingEntity.class, consumer))
+			.collect(Collectors.toCollection(ObjectOpenHashSet::new));
 	}
 
 	/**
@@ -222,7 +233,7 @@ public final class ElementalApplication {
 			.entrySet()
 			.stream()
 			.max(Map.Entry.comparingByValue())
-			.map(Map.Entry::getKey)
+			.map(entry -> EntityUtils.getEntityFromUuid(this.owner.getWorld(), entry.getKey(), LivingEntity.class))
 			.orElse(null);
 	}
 
@@ -353,7 +364,7 @@ public final class ElementalApplication {
 	@ApiStatus.Internal
 	public final ElementalApplication addOriginEntity(LivingEntity origin) {
 		if (origin != null)
-			this.originEntities.put(origin, origin.getWorld().getTime());
+			this.originEntities.put(origin.getUuid(), origin.getWorld().getTime());
 
 		return this;
 	}
@@ -403,12 +414,12 @@ public final class ElementalApplication {
 		if (this.originEntities.size() < 1)
 			return;
 
-		final Comparator<Map.Entry<LivingEntity, Long>> comparator = Map.Entry.comparingByValue();
-		final Iterator<Map.Entry<LivingEntity, Long>> iterator = this.originEntities.entrySet().iterator();
-		Map.Entry<LivingEntity, Long> max = null;
+		final Comparator<Map.Entry<UUID, Long>> comparator = Map.Entry.comparingByValue();
+		final Iterator<Map.Entry<UUID, Long>> iterator = this.originEntities.entrySet().iterator();
+		Map.Entry<UUID, Long> max = null;
 
 		while (iterator.hasNext()) {
-			final Map.Entry<LivingEntity, Long> entry = iterator.next();
+			final Map.Entry<UUID, Long> entry = iterator.next();
 
 			if (max == null || comparator.compare(max, entry) > 0)
 				max = entry;
@@ -460,11 +471,11 @@ public final class ElementalApplication {
 			if (attribute.canApply(this)) this.attributes.add(attribute);
 	}
 
-	private final void mergeOriginEntities(Map<LivingEntity, Long> originEntities) {
-		final Map<LivingEntity, Long> current = this.originEntities;
-		final Map<LivingEntity, Long> joining = new LinkedHashMap<>(originEntities);
+	private final void mergeOriginEntities(Map<UUID, Long> originEntities) {
+		final Map<UUID, Long> current = this.originEntities;
+		final Map<UUID, Long> joining = new Object2ObjectLinkedOpenHashMap<>(originEntities);
 
-		for (final Map.Entry<LivingEntity, Long> entry : current.entrySet())
+		for (final Map.Entry<UUID, Long> entry : current.entrySet())
 			current.merge(entry.getKey(), JavaScriptUtil.nullishCoalesing(joining.remove(entry.getKey()), Long.MIN_VALUE), Long::max);
 
 		this.originEntities.putAll(joining);
@@ -504,28 +515,6 @@ public final class ElementalApplication {
 		return copy;
 	}
 
-	/**
-	 * {@return an nbt compound containing the data of this elemental application}
-	 */
-	public final NbtCompound writeData() {
-		final NbtCompound nbt = new NbtCompound();
-
-		nbt.putString("Element", this.element.toString());
-		nbt.putUuid("UUID", uuid);
-		nbt.putBoolean("IsAura", this.isAura);
-		nbt.putBoolean("IsFromAttack", this.isFromAttack);
-		DataHelper.put(nbt, "OriginEntities", CustomCodecs.getOriginEntitiesCodec(this.owner.getWorld()), this.originEntities);
-		nbt.putDouble("GaugeUnits", this.gaugeUnits);
-		nbt.putDouble("CurrentGauge", this.currentGauge);
-		nbt.putLong("AppliedAt", this.appliedAt);
-
-		return nbt;
-	}
-
-	public final void updateFromData(NbtCompound compound) {
-		this.updateFromData(ElementalApplication.readData(owner, compound));
-	}
-
 	public final void updateFromData(ElementalApplication application) {
 		if (!application.uuid.equals(this.uuid))
 			throw new ElementalApplicationOperationException(Operation.INVALID_UUID_VALUES, this, application);
@@ -554,8 +543,6 @@ public final class ElementalApplication {
 		);
 	}
 
-
-
 	private static final class CustomCodecs {
 		private static final Codec<Map<UUID, Long>> ORIGIN_ENTITIES
 			 = Codec
@@ -564,11 +551,10 @@ public final class ElementalApplication {
 					list -> list
 						.stream()
 						.collect(Collectors.toMap(
-							OriginEntity::uuid,
+							OriginEntity::origin,
 							OriginEntity::appliedAt,
 							Long::max,
-							LinkedHashMap::new
-						
+							Object2ObjectLinkedOpenHashMap::new
 						)),
 					map -> map
 						.entrySet()
@@ -577,45 +563,9 @@ public final class ElementalApplication {
 						.toList()
 				);
 
-		private static Codec<Map<LivingEntity, Long>> getOriginEntitiesCodec(World world) {
-			return CustomCodecs.ORIGIN_ENTITIES.xmap(
-				map -> map
-					.entrySet()
-					.stream()
-					.<Map.Entry<LivingEntity, Long>>mapMulti((entry, consumer) -> {
-						final ServerWorld serverWorld = ClassInstanceUtil.castOrNull(world, ServerWorld.class);
-					
-						if (serverWorld == null)
-							return;
-					
-						final LivingEntity entity = ClassInstanceUtil.castOrNull(serverWorld.getEntity(entry.getKey()), LivingEntity.class);	
-
-						if (entity == null)
-							return;
-					
-						consumer.accept(Map.entry(entity, entry.getValue()));
-					})
-					.collect(Collectors.toMap(
-					    Map.Entry::getKey,
-					    Map.Entry::getValue,
-					    (a, b) -> a,
-					    LinkedHashMap::new
-					)),
-				map -> map
-					.entrySet()
-					.stream()
-					.collect(Collectors.toMap(
-					    Functions.compose(Map.Entry::getKey, Entity::getUuid),
-					    Map.Entry::getValue,
-					    (a, b) -> a,
-					    LinkedHashMap::new
-					))
-			);
-		}
-
-		private static final record OriginEntity(UUID uuid, long appliedAt) {
+		private static final record OriginEntity(UUID origin, long appliedAt) {
 			private static final Codec<OriginEntity> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-				Uuids.INT_STREAM_CODEC.fieldOf("UUID").forGetter(OriginEntity::uuid),
+				Uuids.INT_STREAM_CODEC.fieldOf("Origin").forGetter(OriginEntity::origin),
 				Codec.LONG.fieldOf("AppliedAt").forGetter(OriginEntity::appliedAt)
 			).apply(instance, OriginEntity::new));
 		}
@@ -836,6 +786,55 @@ public final class ElementalApplication {
 		@Override
 		public final Builder attributes(ElementalAttribute attribute) {
 			throw new UnsupportedOperationException();
+		}
+	}
+
+	public static final class Partial {
+		public static final Codec<ElementalApplication.Partial> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+			Element.CODEC.fieldOf("Element").forGetter(i -> i.element),
+			Uuids.INT_STREAM_CODEC.fieldOf("UUID").forGetter(i -> i.uuid),
+			Codec.BOOL.fieldOf("IsFromAttack").forGetter(i -> i.isFromAttack),
+			Codec.BOOL.fieldOf("IsAura").forGetter(i -> i.isAura),
+			ElementalAttribute.SET_CODEC.optionalFieldOf("Attributes", new ObjectLinkedOpenHashSet<>()).forGetter(i -> i.attributes),
+			CustomCodecs.ORIGIN_ENTITIES.fieldOf("Origins").forGetter(i -> i.originEntities),
+			Codec.DOUBLE.fieldOf("GaugeUnits").forGetter(i -> i.gaugeUnits),
+			Codec.DOUBLE.optionalFieldOf("CurrentGauge").forGetter(i -> i.currentGauge),
+			Codec.LONG.optionalFieldOf("AppliedAt").forGetter(i -> i.appliedAt)
+		).apply(instance, ElementalApplication.Partial::new));
+
+		public static final Codec<List<ElementalApplication.Partial>> LIST_CODEC = Codec.list(ElementalApplication.Partial.CODEC);
+
+		private final Element element;
+		private final UUID uuid;
+		private final boolean isFromAttack;
+		private final boolean isAura;
+		private final Set<ElementalAttribute> attributes;
+		private final Map<UUID, Long> originEntities;
+		private final double gaugeUnits;
+		private final Optional<Double> currentGauge;
+		private final Optional<Long> appliedAt;
+
+		private Partial(Element element, UUID uuid, boolean isAura, boolean isFromAttack, Set<ElementalAttribute> attributes, Map<UUID, Long> originEntities, double gaugeUnits, Optional<Double> currentGauge, Optional<Long> appliedAt) {
+			this.element = element;
+			this.uuid = uuid;
+			this.isFromAttack = isFromAttack;
+			this.isAura = isAura;
+			this.attributes = attributes;
+			this.originEntities = originEntities;
+			this.gaugeUnits = gaugeUnits;
+			this.currentGauge = currentGauge;
+			this.appliedAt = appliedAt;
+		}
+
+		public ElementalApplication create(LivingEntity owner) {
+			final ElementalApplication application = new ElementalApplication(owner, element, attributes, uuid, gaugeUnits, isFromAttack, isAura);
+
+			application.originEntities.clear();
+			application.originEntities.putAll(originEntities);
+			application.currentGauge = currentGauge.orElse(application.currentGauge);
+			application.appliedAt = appliedAt.orElse(application.appliedAt);
+
+			return application;
 		}
 	}
 }

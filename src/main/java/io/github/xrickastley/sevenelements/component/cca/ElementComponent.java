@@ -28,6 +28,7 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.Array;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
+import io.github.xrickastley.sevenelements.util.serialization.Overwritable;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
@@ -392,7 +393,7 @@ public sealed interface ElementComponent
 		}
 	}
 
-	public static final class VerdantDew {
+	public static final class VerdantDew implements Overwritable<VerdantDew> {
 		private static final int MAX_DURATION = 50;
 		private static final int MAX_PROGRESS = 50;
 		public static final int MAX_VERDANT_DEW = 3;
@@ -460,7 +461,8 @@ public sealed interface ElementComponent
 			this.prevAmount = this.amount;
 		}
 
-		void readFromInstance(VerdantDew instance) {
+		@Override
+		public void overwrite(VerdantDew instance) {
 			this.duration = instance.duration;
 			this.progress = instance.progress;
 			this.amount = instance.amount;

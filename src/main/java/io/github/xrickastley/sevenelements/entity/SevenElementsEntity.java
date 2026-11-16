@@ -4,13 +4,9 @@ import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
-import java.util.UUID;
-
-import org.jetbrains.annotations.Nullable;
 
 import com.google.common.base.Predicates;
 
-import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -49,18 +45,6 @@ public abstract sealed class SevenElementsEntity
 	@Override
 	protected double getGravity() {
 		return EntityAttributes.GENERIC_GRAVITY.value().getDefaultValue();
-	}
-
-	protected final @Nullable Entity getEntityFromUuid(UUID uuid) {
-		return this.getWorld() instanceof final ServerWorld world
-			? world.getEntity(uuid)
-			: null;
-	}
-
-	protected final <T extends Entity> @Nullable T getEntityFromUuid(UUID uuid, Class<T> instanceOf) {
-		return this.getWorld() instanceof final ServerWorld world
-			? ClassInstanceUtil.castOrNull(world.getEntity(uuid), instanceOf)
-			: null;
 	}
 
 	protected void killOldEntities(int maxRadius, int maxForRadius) {

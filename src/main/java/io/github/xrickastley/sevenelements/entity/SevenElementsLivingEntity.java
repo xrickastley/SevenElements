@@ -1,11 +1,6 @@
 package io.github.xrickastley.sevenelements.entity;
 
-import java.util.UUID;
-
-import org.jetbrains.annotations.Nullable;
-
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
-import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityPose;
@@ -15,7 +10,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Arm;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
@@ -106,18 +100,6 @@ public sealed abstract class SevenElementsLivingEntity
 
 	@Override
 	public void takeKnockback(double strength, double x, double z) {}
-
-	protected final @Nullable Entity getEntityFromUuid(UUID uuid) {
-		return this.getWorld() instanceof final ServerWorld world
-			? world.getEntity(uuid)
-			: null;
-	}
-
-	protected final <T extends Entity> @Nullable T getEntityFromUuid(UUID uuid, Class<T> instanceOf) {
-		return this.getWorld() instanceof final ServerWorld world
-			? ClassInstanceUtil.castOrNull(world.getEntity(uuid), instanceOf)
-			: null;
-	}
 
 	static {
 		ElementComponent.denyElementsFor(SevenElementsLivingEntity.class);

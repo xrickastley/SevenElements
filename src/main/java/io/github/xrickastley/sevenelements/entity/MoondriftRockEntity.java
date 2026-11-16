@@ -17,9 +17,13 @@ import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction.SpecialReactionStrengthContext;
+import io.github.xrickastley.sevenelements.entity.util.EntityUtils;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.DataHelper;
+import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
+import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
+import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
+import io.github.xrickastley.sevenelements.util.serialization.SerializationContext;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -41,8 +45,7 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 	private static final double STEER_RESPONSIVENESS = 0.5;
 
 	private final Set<UUID> owners;
-	private @Nullable LivingEntity target;
-	private @Nullable UUID targetUuid;
+	private @Nullable UUID target;
 
 	MoondriftRockEntity(EntityType<? extends ProjectileEntity> entityType, World world) {
 		this(entityType, world, null, Set.of());
@@ -52,12 +55,8 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 		super(entityType, world);
 
 		this.noClip = true;
-		this.target = target;
-		this.targetUuid = ClassInstanceUtil.mapOrNull(target, Entity::getUuid);
-		this.owners = owners
-			.stream()
-			.map(LivingEntity::getUuid)
-			.collect(Collectors.toCollection(HashSet::new));
+		this.target = EntityUtils.getUuidFromEntity(target);
+		this.owners = EntityUtils.toUuidSet(owners);
 	}
 
 	@Override
@@ -67,16 +66,22 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 	protected void readCustomDataFromNbt(NbtCompound nbt) {
 		super.readCustomDataFromNbt(nbt);
 
-		this.targetUuid = DataHelper.getOptional(nbt, "Target", Uuids.INT_STREAM_CODEC).orElse(null);
-		DataHelper.overwrite(nbt, "Owners", Uuids.SET_CODEC, this.owners);
+		final DataReadView readView = new DataSerializer<>(nbt, SerializationContext.NBT)
+			.reader();
+
+		this.target = readView.getNullable("Target", Uuids.INT_STREAM_CODEC);
+		readView.overwrite("Owners", Uuids.LINKED_SET_CODEC, this.owners);
 	}
 
 	@Override
 	protected void writeCustomDataToNbt(NbtCompound nbt) {
 		super.writeCustomDataToNbt(nbt);
 
-		DataHelper.putOptional(nbt, "Target", Uuids.INT_STREAM_CODEC, this.targetUuid);
-		DataHelper.putOptional(nbt, "Owners", Uuids.SET_CODEC, this.owners);
+		final DataWriteView writeView = new DataSerializer<>(nbt, SerializationContext.NBT)
+			.writer();
+
+		writeView.putNullable("Target", this.target, Uuids.INT_STREAM_CODEC);
+		writeView.putNullable("Owners", this.owners, Uuids.LINKED_SET_CODEC);
 	}
 
 	@Override
@@ -89,6 +94,7 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 				.stream()
 				.filter(e -> e != this.getOwner() && !this.owners.contains(e.getUuid()) && ElementalReaction.isValidTarget(e))
 				.min(Comparator.comparingDouble(e -> e.distanceTo(this)))
+				.map(Entity::getUuid)
 				.orElse(null);
 
 		final Vec3d v = this.calculateVelocity();
@@ -144,7 +150,9 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 	}
 
 	private Vec3d calculateVelocity() {
-		if (this.target == null) {
+		final LivingEntity target = this.getTarget();
+
+		if (target == null) {
 			if (this.getVelocity().equals(Vec3d.ZERO)) {
 				final double pitch = this.getPitch() * (Math.PI / 180.0);
 				final double yaw = this.getYaw() * (Math.PI / 180.0);
@@ -160,8 +168,8 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 			return this.getVelocity();
 		}
 
-		final Vec3d d = this.target.getPos()
-			.add(0, this.target.getHeight() * 0.5, 0)
+		final Vec3d d = target.getPos()
+			.add(0, target.getHeight() * 0.5, 0)
 			.subtract(this.getPos());
 
 		final Vec3d v = d.normalize();
@@ -187,13 +195,8 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 		return newVelocity;
 	}
 
-	private LivingEntity getTarget() {
-		if (this.target != null)
-			return this.target;
-		
-		return this.target = (this.getWorld() instanceof final ServerWorld world && this.targetUuid != null
-			? ClassInstanceUtil.castOrNull(world.getEntity(this.targetUuid), LivingEntity.class)
-			: null);
+	private @Nullable LivingEntity getTarget() {		
+		return EntityUtils.getEntityFromUuid(this.getWorld(), this.target, LivingEntity.class);
 	}
 
 	@Override

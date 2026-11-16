@@ -15,9 +15,12 @@ import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
 import io.github.xrickastley.sevenelements.element.reaction.base.TickingElementalReaction;
 import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
-import io.github.xrickastley.sevenelements.util.DataHelper;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.MathHelper2;
+import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
+import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
+import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
+import io.github.xrickastley.sevenelements.util.serialization.SerializationContext;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -109,16 +112,22 @@ public final class LunarThundercloudEntity extends SevenElementsEntity {
 
 	@Override
 	protected void readCustomDataFromNbt(NbtCompound nbt) {
-		this.targetPos = DataHelper.getOptional(nbt, "TargetPos", Vec3d.CODEC).orElse(this.targetPos);
-		this.duration = nbt.getInt("Duration");
-		this.createdAt = nbt.getLong("CreatedAt");
+		final DataReadView readView = new DataSerializer<>(nbt, SerializationContext.NBT)
+			.reader();
+
+		this.targetPos = readView.getOptional("TargetPos", Vec3d.CODEC).orElse(this.targetPos);
+		this.duration = readView.getInt("Duration");
+		this.createdAt = readView.getLong("CreatedAt");
 	}
 
 	@Override
 	protected void writeCustomDataToNbt(NbtCompound nbt) {
-		DataHelper.putOptional(nbt, "TargetPos", Vec3d.CODEC, this.targetPos);
-		nbt.putInt("Duration", this.duration);
-		nbt.putLong("CreatedAt", this.createdAt);
+		final DataWriteView writeView = new DataSerializer<>(nbt, SerializationContext.NBT)
+			.writer();
+
+		writeView.putNullable("TargetPos", this.targetPos, Vec3d.CODEC);
+		writeView.putInt("Duration", this.duration);
+		writeView.putLong("CreatedAt", this.createdAt);
 	}
 
 	@Override

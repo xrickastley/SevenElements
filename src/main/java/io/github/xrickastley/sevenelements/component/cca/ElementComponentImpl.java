@@ -33,15 +33,21 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.Array;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.DataHelper;
+import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
+import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
+import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
+import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
+import io.github.xrickastley.sevenelements.util.serialization.OpsContext;
+import io.github.xrickastley.sevenelements.util.serialization.Overwritable;
+import io.github.xrickastley.sevenelements.util.serialization.SerializationContext;
+
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry.Reference;
 import net.minecraft.sound.SoundCategory;
@@ -222,27 +228,31 @@ public final class ElementComponentImpl implements ElementComponent {
 
 	@Override
 	public void writeToNbt(NbtCompound tag, RegistryWrapper.WrapperLookup registry) {
-		final NbtList list = new NbtList();
+		final DataWriteView writeView = new DataSerializer<>(tag, SerializationContext.NBT)
+			.addOpsContext(OpsContext.REGISTRY, registry)
+			.addOpsContext(OpsContext.WORLD, this.owner.getWorld())
+			.writer();
 
-		this.getAppliedElements()
-			.forEach(application -> list.add(application.writeData()));
-
-		tag.put("AppliedElements", list);
-		DataHelper.put(tag, "TickedReactionData", CustomCodecs.TICKED_REACTION_DATA, this.tickedReactionData, registry);
-		DataHelper.put(tag, "FreezeDecay", FreezeDecayHandler.CODEC, this.freezeDecayHandler, registry);
-		DataHelper.putOptional(tag, "LastReaction", LastReaction.CODEC, Optional.ofNullable(this.lastReaction), registry);
-		DataHelper.putOptional(tag, "CrystallizeShield", CrystallizeShield.CODEC, Optional.ofNullable(crystallizeShield), registry);
-		DataHelper.put(tag, "PityHolders", CustomCodecs.MECHANIC_PITY_HOLDER, this.mechanicPityHolder, registry);
-		DataHelper.put(tag, "VerdantDew", VerdantDew.CODEC, this.verdantDew, registry);
+		writeView.put("AppliedElements", this.getAppliedElements(), Codec.list(ElementalApplication.CODEC));
+		writeView.put("TickedReactionData", this.tickedReactionData, CustomCodecs.TICKED_REACTION_DATA);
+		writeView.put("FreezeDecay", this.freezeDecayHandler, FreezeDecayHandler.CODEC);
+		writeView.putNullable("LastReaction", this.lastReaction, LastReaction.CODEC);
+		writeView.putNullable("CrystallizeShield", crystallizeShield, CrystallizeShield.CODEC);
+		writeView.put("PityHolders", this.mechanicPityHolder, CustomCodecs.MECHANIC_PITY_HOLDER);
+		writeView.put("VerdantDew", this.verdantDew, VerdantDew.CODEC);
 	}
 
 	@Override
 	public void readFromNbt(NbtCompound tag, RegistryWrapper.WrapperLookup registry) {
-		DataHelper.overwrite(tag, "TickedReactionData", CustomCodecs.TICKED_REACTION_DATA, this.tickedReactionData, registry);
-		this.lastReaction = DataHelper.getOptional(tag, "LastReaction", LastReaction.CODEC, registry).orElse(null);
-		this.crystallizeShield = DataHelper.getOptional(tag, "CrystallizeShield", CrystallizeShield.CODEC, registry).orElse(null);
+		final DataReadView readView = new DataSerializer<>(tag, SerializationContext.NBT)
+			.addOpsContext(OpsContext.REGISTRY, registry)
+			.addOpsContext(OpsContext.WORLD, this.owner.getWorld())
+			.reader();
 
-		final NbtList list = tag.getList("AppliedElements", NbtElement.COMPOUND_TYPE);
+		final List<ElementalApplication> applications = readView.get("AppliedElements", ElementalApplication.Partial.LIST_CODEC)
+			.stream()
+			.map(Functions.withArgument(ElementalApplication.Partial::create, this.owner))
+			.collect(Collectors.toCollection(ObjectArrayList::new));
 
 		final Set<Element> currentElements = this.elementHolders
 			.values()
@@ -253,11 +263,7 @@ public final class ElementComponentImpl implements ElementComponent {
 
 		final Set<Element> newElements = new HashSet<>();
 
-		for (final NbtElement nbt : list) {
-			if (!(nbt instanceof final NbtCompound compound)) return;
-
-			final ElementalApplication application = ElementalApplication.readData(owner, compound);
-
+		for (final ElementalApplication application : applications) {
 			this.getElementHolder(application.getElement())
 				.updateFromData(application);
 
@@ -268,8 +274,12 @@ public final class ElementComponentImpl implements ElementComponent {
 			.stream()
 			.forEach(element -> this.getElementHolder(element).set(null));
 
-		DataHelper.overwrite(tag, "PityHolders", CustomCodecs.MECHANIC_PITY_HOLDER, this.mechanicPityHolder, registry);
-		DataHelper.getOptional(tag, "VerdantDew", VerdantDew.CODEC, registry).ifPresent(this.verdantDew::readFromInstance);
+		readView.overwrite("TickedReactionData", CustomCodecs.TICKED_REACTION_DATA, this.tickedReactionData);
+		readView.overwrite("FreezeDecay", FreezeDecayHandler.CODEC, this.freezeDecayHandler);
+		this.lastReaction = readView.getNullable("LastReaction", LastReaction.CODEC);
+		this.crystallizeShield = readView.getNullable("CrystallizeShield", CrystallizeShield.CODEC);
+		readView.overwrite("PityHolders", CustomCodecs.MECHANIC_PITY_HOLDER, this.mechanicPityHolder);
+		readView.overwrite("VerdantDew", VerdantDew.CODEC, this.verdantDew);
  	}
 
 	@Override
@@ -466,7 +476,7 @@ public final class ElementComponentImpl implements ElementComponent {
 		private static final Codec<Map<Identifier, TickedReactionData>> TICKED_REACTION_DATA = Codec.unboundedMap(Identifier.CODEC, TickedReactionData.CODEC);
 	}
 
-	private static final class FreezeDecayHandler {
+	private static final class FreezeDecayHandler implements Overwritable<FreezeDecayHandler> {
 		private static final Codec<FreezeDecayHandler> BACKWARDS_COMPATIBLE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.BOOL.fieldOf("FreezeReapplied").forGetter(handler -> handler.isFreezeReapplied),
 			Codec.LONG.fieldOf("FreezeReappliedAt").forGetter(handler -> handler.freezeReappliedAt),
@@ -496,6 +506,14 @@ public final class ElementComponentImpl implements ElementComponent {
 			this.freezeReappliedAt = freezeReappliedAt;
 			this.freezeTicks = freezeTicks;
 			this.unfreezeTicks = unfreezeTicks;
+		}
+
+		@Override
+		public void overwrite(FreezeDecayHandler instance) {
+			this.isFreezeReapplied = instance.isFreezeReapplied;
+			this.freezeReappliedAt = instance.freezeReappliedAt;
+			this.freezeTicks = instance.freezeTicks;
+			this.unfreezeTicks = instance.unfreezeTicks;
 		}
 
 		private double getDecayTimeModifier() {

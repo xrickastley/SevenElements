@@ -20,6 +20,7 @@ import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.Color;
 import io.github.xrickastley.sevenelements.util.Colors;
+import io.github.xrickastley.sevenelements.util.codecs.SevenElementsCodecs;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -33,6 +34,9 @@ public final class ElementalAttribute {
 
 	public static final Codec<ElementalAttribute> NON_ENTRY_REGISTRY_CODEC
 		 = ElementalAttribute.REGISTRY_CODEC.xmap(RegistryEntry::value, attribute -> attribute.registryEntry);
+
+	public static final Codec<Set<ElementalAttribute>> SET_CODEC
+		 = SevenElementsCodecs.set(ElementalAttribute.NON_ENTRY_REGISTRY_CODEC);
 
 	private final RegistryEntry.Reference<ElementalAttribute> registryEntry = SevenElementsRegistries.ELEMENTAL_ATTRIBUTE.createEntry(this);
 

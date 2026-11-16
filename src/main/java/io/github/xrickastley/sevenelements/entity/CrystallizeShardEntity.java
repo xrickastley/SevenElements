@@ -11,11 +11,15 @@ import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
 import io.github.xrickastley.sevenelements.entity.data.SevenElementsTrackedDataHandlerRegistry;
+import io.github.xrickastley.sevenelements.entity.util.EntityUtils;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
-import io.github.xrickastley.sevenelements.util.DataHelper;
+import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
+import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
+import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
+import io.github.xrickastley.sevenelements.util.serialization.SerializationContext;
 
 import net.minecraft.entity.AnimationState;
 import net.minecraft.entity.Entity;
@@ -27,6 +31,7 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.DataTracker.Builder;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.Uuids;
 import net.minecraft.world.World;
 
 public final class CrystallizeShardEntity 
@@ -41,8 +46,7 @@ public final class CrystallizeShardEntity
 
 	public final AnimationState idleAnimationState = new AnimationState();
 	private double shieldHealth;
-	private @Nullable LivingEntity owner;
-	private @Nullable UUID ownerUuid;
+	private @Nullable UUID owner;
 
 	CrystallizeShardEntity(EntityType<? extends Entity> entityType, World world) {
 		this(entityType, world, null, ElementalReactions.PYRO_CRYSTALLIZE.getReactionStrength(world), null);
@@ -56,18 +60,17 @@ public final class CrystallizeShardEntity
 		super(entityType, world);
 
 		this.shieldHealth = shieldHealth;
-		this.owner = owner;
-		this.ownerUuid = ClassInstanceUtil.mapOrNull(owner, LivingEntity::getUuid);
+		this.owner = ClassInstanceUtil.mapOrNull(owner, LivingEntity::getUuid);
 
 		this.getDataTracker()
-			.set(ELEMENT, JavaScriptUtil.nullishCoalesing(element, Element.GEO));
+			.set(CrystallizeShardEntity.ELEMENT, JavaScriptUtil.nullishCoalesing(element, Element.GEO));
 	}
 
 	/**
 	 * Gets the element of this {@code CrystallizeShardEntity}.
 	 */
 	public @Nullable Element getElement() {
-		return this.getDataTracker().get(ELEMENT);
+		return this.getDataTracker().get(CrystallizeShardEntity.ELEMENT);
 	}
 
 	@Override
@@ -77,32 +80,32 @@ public final class CrystallizeShardEntity
 
 	@Override
 	public @Nullable LivingEntity getOwner() {
-		if (this.owner == null)
-			this.owner = this.getEntityFromUuid(this.ownerUuid, LivingEntity.class);
-		
-		return this.owner;
+		return EntityUtils.getEntityFromUuid(this.getWorld(), this.owner, LivingEntity.class);
 	}
 
 	@Override
 	protected void initDataTracker(Builder builder) {
-		builder.add(ELEMENT, Element.GEO);
+		builder.add(CrystallizeShardEntity.ELEMENT, Element.GEO);
 	}
 
 	@Override
 	public void writeCustomDataToNbt(NbtCompound nbt) {
-		nbt.putDouble("ShieldHealth", this.shieldHealth);
-		DataHelper.putOptional(nbt, "Element", Element.CODEC, this.dataTracker.get(ELEMENT));
-		DataHelper.putOptional(nbt, NbtCompound::putUuid, "Owner", this.ownerUuid);
+		final DataWriteView writeView = new DataSerializer<>(nbt, SerializationContext.NBT)
+			.writer();
+
+		writeView.putDouble("ShieldHealth", this.shieldHealth);
+		writeView.putNullable("Element", this.dataTracker.get(CrystallizeShardEntity.ELEMENT), Element.CODEC);
+		writeView.putNullable("Owner", this.owner, Uuids.INT_STREAM_CODEC);
 	}
 
 	@Override
 	public void readCustomDataFromNbt(NbtCompound nbt) {
-		this.shieldHealth = nbt.getDouble("ShieldHealth");
+		final DataReadView readView = new DataSerializer<>(nbt, SerializationContext.NBT)
+			.reader();
 
-		DataHelper.getOptional(nbt, "Element", Element.CODEC)
-			.ifPresent(e -> this.dataTracker.set(ELEMENT, e));
-
-		this.ownerUuid = DataHelper.getOptional(nbt, NbtCompound::getUuid, "Owner");
+		this.shieldHealth = readView.getDouble("ShieldHealth");
+		readView.overwrite("Element", Element.CODEC, this.getDataTracker(), CrystallizeShardEntity.ELEMENT);
+		this.owner = readView.getNullable("Owner", Uuids.INT_STREAM_CODEC);
 	}
 
 	@Override
@@ -110,7 +113,6 @@ public final class CrystallizeShardEntity
 		super.tick();
 
 		this.idleAnimationState.startIfNotRunning(this.age);
-
 		this.checkCrystallizeShield();
 	}
 
@@ -120,18 +122,18 @@ public final class CrystallizeShardEntity
 	}
 
 	private void checkCrystallizeShield() {
-		if (this.getWorld().isClient || this.age < PICKUP_DELAY) return;
+		if (this.getWorld().isClient || this.age < CrystallizeShardEntity.PICKUP_DELAY) return;
 
 		final List<LivingEntity> entities = ElementalReaction.getEntitiesInAoE(this, 1.0, e -> !e.getType().isIn(SevenElementsEntityTypeTags.IGNORED_TARGETS));
 		final @Nullable LivingEntity owner = this.getOwner();
 
 		@Nullable LivingEntity target = null;
 
-		if (this.age > MAX_DURATION) {
+		if (this.age > CrystallizeShardEntity.MAX_DURATION) {
 			this.remove(RemovalReason.KILLED);
-		} else if (this.age <= OWNER_PRIORITY_DURATION && entities.contains(owner)) {
+		} else if (this.age <= CrystallizeShardEntity.OWNER_PRIORITY_DURATION && entities.contains(owner)) {
 			target = owner;
-		} else if (this.owner == null || this.age > OWNER_PRIORITY_DURATION) {
+		} else if (owner == null || this.age > CrystallizeShardEntity.OWNER_PRIORITY_DURATION) {
 			target = entities
 				.stream()
 				.min(Comparator.comparingDouble(this::distanceTo))
@@ -142,7 +144,7 @@ public final class CrystallizeShardEntity
 
 		final ElementComponent component = ElementComponent.KEY.get(target);
 
-		component.setCrystallizeShield(this.dataTracker.get(ELEMENT), this.shieldHealth);
+		component.setCrystallizeShield(this.dataTracker.get(CrystallizeShardEntity.ELEMENT), this.shieldHealth);
 
 		this.getWorld()
 			.playSound(null, this.getBlockPos(), SevenElementsSoundEvents.CRYSTALLIZE_SHIELD, SoundCategory.PLAYERS, 1.0f, 1.0f);

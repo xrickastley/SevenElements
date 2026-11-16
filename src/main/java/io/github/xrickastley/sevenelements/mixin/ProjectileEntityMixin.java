@@ -18,14 +18,17 @@ import io.github.xrickastley.sevenelements.interfaces.InfusableProjectile;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
-import io.github.xrickastley.sevenelements.util.DataHelper;
+import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
+import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
+import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
+import io.github.xrickastley.sevenelements.util.serialization.OpsContext;
+import io.github.xrickastley.sevenelements.util.serialization.SerializationContext;
 
 import net.minecraft.entity.Ownable;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.DynamicRegistryManager;
 
 @Mixin(ProjectileEntity.class)
 public abstract class ProjectileEntityMixin
@@ -38,30 +41,29 @@ public abstract class ProjectileEntityMixin
 	private @Nullable ItemStack sevenelements$projectileStack;
 
 	@Inject(
-		method = "writeCustomDataToNbt",
-		at = @At("TAIL")
-	)
-	public void writeStacksToNbt(NbtCompound nbt, CallbackInfo ci) {
-		final DynamicRegistryManager registries = this.getWorld().getRegistryManager();
-
-		DataHelper.putOptional(nbt, "seven-elements:origin_stack", ItemStack.CODEC, this.sevenelements$getOriginStack(), registries);
-		DataHelper.putOptional(nbt, "seven-elements:projectile_stack", ItemStack.CODEC, this.sevenelements$getProjectileStack(), registries);
-	}
-
-	@Inject(
 		method = "readCustomDataFromNbt",
 		at = @At("TAIL")
 	)
 	public void readStacksFromNbt(NbtCompound nbt, CallbackInfo ci) {
-		final DynamicRegistryManager registries = this.getWorld().getRegistryManager();
+		final DataReadView readView = new DataSerializer<>(nbt, SerializationContext.NBT)
+			.addOpsContext(OpsContext.REGISTRY, this.getWorld().getRegistryManager())
+			.reader();
 
-		this.sevenelements$originStack = DataHelper
-			.getOptional(nbt, "seven-elements:origin_stack", ItemStack.CODEC, registries)
-			.orElse(this.sevenelements$getOriginStack());
+		this.sevenelements$originStack = readView.getOptional("seven-elements:origin_stack", ItemStack.CODEC).orElseGet(this::sevenelements$getOriginStack);
+		this.sevenelements$projectileStack = readView.getOptional("seven-elements:projectile_stack", ItemStack.CODEC).orElseGet(this::sevenelements$getProjectileStack);
+	}
 
-		this.sevenelements$projectileStack = DataHelper
-			.getOptional(nbt, "seven-elements:projectile_stack", ItemStack.CODEC, registries)
-			.orElse(this.sevenelements$getProjectileStack());
+	@Inject(
+		method = "writeCustomDataToNbt",
+		at = @At("TAIL")
+	)
+	public void writeStacksToNbt(NbtCompound nbt, CallbackInfo ci) {
+		final DataWriteView writeView = new DataSerializer<>(nbt, SerializationContext.NBT)
+			.addOpsContext(OpsContext.REGISTRY, this.getWorld().getRegistryManager())
+			.writer();
+
+		writeView.putNullable("seven-elements:origin_stack", this.sevenelements$getOriginStack(), ItemStack.CODEC);
+		writeView.putNullable("seven-elements:projectile_stack", this.sevenelements$getProjectileStack(), ItemStack.CODEC);
 	}
 
 	@Override

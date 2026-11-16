@@ -3,12 +3,13 @@ package io.github.xrickastley.sevenelements.entity;
 import com.mojang.serialization.Codec;
 
 import java.util.Comparator;
-import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
+import java.util.SortedSet;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.jetbrains.annotations.Nullable;
@@ -24,14 +25,22 @@ import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction.SpecialReactionStrengthContext;
+import io.github.xrickastley.sevenelements.entity.util.EntityUtils;
 import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.DataHelper;
+import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
+import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
+import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
+import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
+import io.github.xrickastley.sevenelements.util.serialization.SerializationContext;
 import io.netty.buffer.ByteBuf;
 
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -64,7 +73,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	private static final TrackedData<Type> TYPE = DataTracker.registerData(DendroCoreEntity.class, Type.DATA_HANDLER);
 	private static final TrackedData<Boolean> IS_MOONFRUIT = DataTracker.registerData(DendroCoreEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
-	private Set<UUID> owners;
+	private SortedSet<UUID> owners;
 	private @Nullable UUID target;
 	private boolean exploded = false;
 	private int hyperbloomAge = 0;
@@ -78,8 +87,10 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	public DendroCoreEntity(EntityType<? extends LivingEntity> entityType, World world, @Nullable LivingEntity owner) {
 		super(entityType, world);
 
-		this.owners = new LinkedHashSet<>();
-		if (owner != null) this.owners.add(owner.getUuid());
+		this.owners = new ObjectLinkedOpenHashSet<>();
+
+		if (owner != null)
+			this.owners.add(owner.getUuid());
 	}
 
 	public static DefaultAttributeContainer.Builder createDendroCoreAttributes() {
@@ -105,15 +116,17 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	}
 
 	public DendroCoreEntity setOwner(@Nullable LivingEntity owner) {
-		this.owners = new LinkedHashSet<>();
+		this.owners = new ObjectLinkedOpenHashSet<>();
 
-		if (owner != null) this.owners.add(owner.getUuid());
+		if (owner != null)
+			this.owners.add(owner.getUuid());
 
 		return this;
 	}
 
 	public DendroCoreEntity addOwner(@Nullable LivingEntity owner) {
-		if (owner != null) this.owners.add(owner.getUuid());
+		if (owner != null)
+			this.owners.add(owner.getUuid());
 
 		return this;
 	}
@@ -173,31 +186,34 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	public void writeCustomDataToNbt(NbtCompound nbt) {
 		super.writeCustomDataToNbt(nbt);
 
-		DataHelper.put(nbt, "Type", Type.CODEC, this.getDendroCoreType());
-		nbt.putBoolean("Direct", this.direct);
-		DataHelper.putOptional(nbt, NbtCompound::putUuid, "Target", this.target);
-		DataHelper.put(nbt, "Owners", Uuids.LINKED_SET_CODEC, this.owners);
-		nbt.putBoolean("IsMoonfruit", this.isMoonfruit());
+		final DataWriteView writeView = new DataSerializer<>(nbt, SerializationContext.NBT)
+			.writer();
+
+		writeView.put("Type", this.getDendroCoreType(), Type.CODEC);
+		writeView.putBoolean("Direct", this.direct);
+		writeView.putNullable("Target", this.target, Uuids.INT_STREAM_CODEC);
+		writeView.put("Owners", this.owners, Uuids.LINKED_SET_CODEC);
+		writeView.putBoolean("IsMoonfruit", this.isMoonfruit());
 	}
 
 	@Override
 	public void readCustomDataFromNbt(NbtCompound nbt) {
 		super.readCustomDataFromNbt(nbt);
 
-		DataHelper.overwrite(nbt, "Type", Type.CODEC, this.getDataTracker(), DendroCoreEntity.TYPE);
-		this.direct = nbt.getBoolean("Direct");
-		this.target = DataHelper.getOptional(nbt, NbtCompound::getUuid, "Target");
-		this.owners = DataHelper.getOptional(nbt, "Owners", Uuids.LINKED_SET_CODEC).orElse(this.owners);
-		this.getDataTracker().set(DendroCoreEntity.IS_MOONFRUIT, nbt.getBoolean("IsMoonfruit"));
+		final DataReadView readView = new DataSerializer<>(nbt, SerializationContext.NBT)
+			.reader();
+
+		readView.overwrite("Type", Type.CODEC, this.getDataTracker(), DendroCoreEntity.TYPE);
+		readView.overwrite("IsMoonfruit", Codec.BOOL, this.getDataTracker(), DendroCoreEntity.IS_MOONFRUIT);
+		this.direct = readView.getBoolean("Direct");
+		this.target = readView.getNullable("Target", Uuids.INT_STREAM_CODEC);
+		this.owners = readView.getOptional("Owners", Uuids.LINKED_SET_CODEC).<SortedSet<UUID>>map(ObjectLinkedOpenHashSet::new).orElse(this.owners);
 	}
 
 	private void doHyperbloom() {
-		if (!(this.getWorld() instanceof final ServerWorld world)) return;
-
 		final int hyperbloomTick = this.age - this.hyperbloomAge;
-		final LivingEntity target = ClassInstanceUtil.castOrNull(world.getEntity(this.target), LivingEntity.class);
 
-		if (target != null) {
+		if (EntityUtils.getEntityFromUuid(this.getWorld(), this.target) instanceof final LivingEntity target) {
 			final Vec3d targetPos = target.getEyePos().subtract(this.getPos());
 			final double distance = Math.sqrt(targetPos.x * targetPos.x + targetPos.z * targetPos.z);
 			final int ticks = Math.max(1, (int) (distance / DendroCoreEntity.SPRAWLING_SHOT_SPEED));
@@ -223,7 +239,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 
 			if (this.curTicksInHitbox < DendroCoreEntity.SPRAWLING_SHOT_DELAY) return;
 
-			for (final LivingEntity target2 : ElementalReaction.getEntitiesInAoE(target, 1.0, e -> !owners.contains(e.getUuid())))
+			for (final LivingEntity target2 : ElementalReaction.getEntitiesInAoE(target, 1.0, Functions.composePredicate(Entity::getUuid, Predicate.not(owners::contains))))
 				this.damageTarget(target2, ElementalReactions.HYPERBLOOM);
 
 			this.remove(RemovalReason.KILLED);
@@ -339,16 +355,23 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	}
 
 	private @Nullable LivingEntity getRecentOwner() {
-		return !owners.isEmpty() && this.getWorld() instanceof ServerWorld
-			? this.getEntityFromUuid(owners.stream().reduce((f, s) -> s).get(), LivingEntity.class)
+		return !owners.isEmpty() && this.getWorld() instanceof final ServerWorld world
+			? owners
+				.reversed()
+				.stream()
+				.<LivingEntity>mapMulti((e, consumer) -> ClassInstanceUtil.ifInstanceOf(world.getEntity(e), LivingEntity.class, consumer))
+				.findFirst()
+				.orElse(null)
 			: null;
 	}
 
 	private Set<LivingEntity> getOwners() {
-		return this.owners
-			.stream()
-			.<LivingEntity>mapMulti((uuid, consumer) -> ClassInstanceUtil.ifPresentMapped(uuid, u -> this.getEntityFromUuid(u, LivingEntity.class), consumer))
-			.collect(Collectors.toSet());
+		return !owners.isEmpty() && this.getWorld() instanceof final ServerWorld world
+			? this.owners
+				.stream()
+				.<LivingEntity>mapMulti((e, consumer) -> ClassInstanceUtil.ifInstanceOf(world.getEntity(e), LivingEntity.class, consumer))
+				.collect(Collectors.toUnmodifiableSet())
+			: Set.of();
 	}
 
 	private ElementalDamageSource createDamageSource(final LivingEntity target, final LivingEntity recentOwner) {

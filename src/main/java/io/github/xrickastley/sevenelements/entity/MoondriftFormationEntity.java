@@ -4,14 +4,16 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import org.jetbrains.annotations.ApiStatus;
 
-import io.github.xrickastley.sevenelements.util.DataHelper;
+import io.github.xrickastley.sevenelements.entity.util.EntityUtils;
 import io.github.xrickastley.sevenelements.util.MathHelper2;
 import io.github.xrickastley.sevenelements.util.Scheduler;
-
+import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
+import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
+import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
+import io.github.xrickastley.sevenelements.util.serialization.SerializationContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -39,14 +41,14 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 
 	private final Scheduler scheduler;
 	private int triggerCount;
-	private Set<LivingEntity> originEntities;
+	private Set<UUID> originEntities;
 
 	MoondriftFormationEntity(EntityType<? extends Entity> entityType, World world) {
 		super(entityType, world);
 
 		this.scheduler = Scheduler.createManual(world);
 		this.triggerCount = 0;
-		this.originEntities = new HashSet<>();
+		this.originEntities = new ObjectLinkedOpenHashSet<>();
 		this.ignoreCameraFrustum = true;
 	}
 	
@@ -92,19 +94,20 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 
 	@Override
 	protected void readCustomDataFromNbt(NbtCompound nbt) {
-		this.triggerCount = nbt.getInt("TriggerCount");
-		
-		this.originEntities.clear();
-		if (this.getWorld() instanceof final ServerWorld world)
-			for (final UUID ownerUuid : DataHelper.get(nbt, "OriginEntities", Uuids.LINKED_SET_CODEC))
-				if (world.getEntity(ownerUuid) instanceof final LivingEntity entity)
-					this.originEntities.add(entity);
+		final DataReadView readView = new DataSerializer<>(nbt, SerializationContext.NBT)
+			.reader();
+
+		this.triggerCount = readView.getInt("TriggerCount");
+		readView.overwrite("OriginEntities", Uuids.LINKED_SET_CODEC, this.originEntities);
 	}
 
 	@Override
 	protected void writeCustomDataToNbt(NbtCompound nbt) {
-		nbt.putInt("TriggerCount", this.triggerCount);
-		DataHelper.put(nbt, "OriginEntities", Uuids.LINKED_SET_CODEC, this.originEntities.stream().map(Entity::getUuid).collect(Collectors.toUnmodifiableSet()));
+		final DataWriteView writeView = new DataSerializer<>(nbt, SerializationContext.NBT)
+			.writer();
+
+		writeView.putInt("TriggerCount", this.triggerCount);
+		writeView.put("OriginEntities", this.originEntities, Uuids.LINKED_SET_CODEC);
 	}
 
 	@Override
@@ -128,11 +131,11 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 
 		this.setDuration(0, true);
 		this.triggerCount += 1;
-		this.originEntities.addAll(originEntities);
+		this.originEntities.addAll(originEntities.stream().map(Entity::getUuid).toList());
 
 		if (triggerCount < 3) return;
 
-		final Set<LivingEntity> finalOriginEntities = Set.copyOf(this.originEntities);
+		final Set<LivingEntity> finalOriginEntities = EntityUtils.toEntitySet(this.getWorld(), this.originEntities, LivingEntity.class);
 
 		for (int i = 0; i < 3; i++) {
 			final float yaw = i * 120f;

@@ -1,14 +1,22 @@
 package io.github.xrickastley.sevenelements.element;
 
-import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException.Operation;
+import org.slf4j.Logger;
+
+import com.mojang.serialization.DynamicOps;
+
+import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException;
+import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException.Operation;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.text.Text;
 
 public class ElementalApplications {
+	private static final Logger LOGGER = SevenElements.sublogger();
+
 	/**
 	 * Creates an Elemental Application using Elemental Gauge Units.
 	 * @param entity The entity to create an Elemental Application for.
@@ -40,9 +48,16 @@ public class ElementalApplications {
 	 */
 	@Deprecated(forRemoval = true)
 	public static ElementalApplication fromNbt(LivingEntity entity, NbtElement nbt) {
-		if (!(nbt instanceof final NbtCompound compound)) throw new ElementalApplicationOperationException(Operation.INVALID_NBT_DATA, null, null);
+		if (!(nbt instanceof final NbtCompound compound))
+			throw new ElementalApplicationOperationException(Operation.INVALID_NBT_DATA, null, null);
 
-		return ElementalApplication.readData(entity, compound);
+		final DynamicOps<NbtElement> nbtOps = entity.getWorld().getRegistryManager().getOps(NbtOps.INSTANCE);
+
+		return ElementalApplication.Partial.CODEC
+			.parse(nbtOps, compound)
+			.resultOrPartial(LOGGER::error)
+			.get()
+			.create(entity);
 	}
 
 	/**
