@@ -79,7 +79,7 @@ public final class MathHelper2 {
 				posPredicate,
 				blockPos -> blockPos.add(shift)
 			)
-			.filter(Predicate.not(Functions.composePredicate(world::getBlockState, blockPredicate)))
+			.filter(Predicate.not(Predicates.map(world::getBlockState, blockPredicate)))
 			.findFirst();
 	}
 

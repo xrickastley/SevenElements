@@ -11,6 +11,7 @@ import com.google.common.collect.Multimap;
 import io.github.xrickastley.sevenelements.element.ElementalAttribute;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Predicates;
 import io.github.xrickastley.sevenelements.util.functions.TriFunction;
 
 import net.minecraft.entity.LivingEntity;
@@ -102,8 +103,8 @@ public final class ElementalDamageModifier {
 			return entries
 				.stream()
 				.distinct()
-				.filter(Functions.withArgument(Entry::canApplyEntry, attacker, target, source))
-				.map(Functions.withArgument(Entry::getModifierValue, attacker, target))
+				.filter(Predicates.with(Entry::canApplyEntry, attacker, target, source))
+				.map(Functions.with(Entry::getModifierValue, attacker, target))
 				.reduce(Double::sum);
 		}
 

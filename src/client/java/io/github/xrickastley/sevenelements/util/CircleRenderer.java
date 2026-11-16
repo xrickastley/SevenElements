@@ -115,7 +115,7 @@ public class CircleRenderer {
 		final Vec3d origin = new Vec3d(x, y, 0)
 			.multiply(scaleFactor);
 
-		dataArray.forEach(Functions.withArgument(Renderable::render, origin, posMatrix));
+		dataArray.forEach(Consumers.with(Renderable::render, origin, posMatrix));
 		dataArray.clear();
 	}
 

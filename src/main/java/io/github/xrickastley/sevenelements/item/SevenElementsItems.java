@@ -11,7 +11,7 @@ import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.block.SevenElementsBlocks;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalAttributes;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Consumers;
 
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroupEntries;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.ModifyEntriesAll;
@@ -123,7 +123,7 @@ public class SevenElementsItems {
 		public void modifyEntries(ItemGroup group, FabricItemGroupEntries entries) {
 			ModifyEntryHandler.ENTRIES
 				.get(Registries.ITEM_GROUP.getKey(group).orElseThrow())
-				.forEach(Functions.withArgument(Entry::add, entries));
+				.forEach(Consumers.with(Entry::add, entries));
 		}
 	}
 

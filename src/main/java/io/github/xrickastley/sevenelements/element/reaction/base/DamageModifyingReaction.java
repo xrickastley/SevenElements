@@ -8,7 +8,7 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Predicates;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
 
@@ -20,7 +20,7 @@ public sealed interface DamageModifyingReaction
 		return reactions
 			.stream()
 			.<DamageModifyingReaction>mapMulti((reaction, mapper) ->
-				ClassInstanceUtil.ifInstanceOfAnd(reaction, DamageModifyingReaction.class, Functions.composePredicate(DamageModifyingReaction::getPhase, Predicate.isEqual(phase)), mapper)
+				ClassInstanceUtil.ifInstanceOfAnd(reaction, DamageModifyingReaction.class, Predicates.map(DamageModifyingReaction::getPhase, Predicate.isEqual(phase)), mapper)
 			)
 			.reduce(damage, (acc, reaction) -> reaction.modifyDamage(acc, world, origin), Float::sum);
 	}

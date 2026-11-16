@@ -25,6 +25,7 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistryKeys;
 import io.github.xrickastley.sevenelements.util.Array;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
+import io.github.xrickastley.sevenelements.util.Consumers;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 
@@ -183,7 +184,7 @@ public class ElementCommand {
 
 		return reactions.isEmpty()
 			? CommandUtils.sendFeedback(context, Text.translatable("commands.element.apply", application.getText(), entity.getDisplayName()), true)
-			: CommandUtils.sendFeedback(context, Text.translatable("commands.element.apply.reactions", application.getText(), entity.getDisplayName(), Texts.join(reactions, Functions.compose(ElementalReaction::getId, Identifier::toString, Text::literal))), true);
+			: CommandUtils.sendFeedback(context, Text.translatable("commands.element.apply.reactions", application.getText(), entity.getDisplayName(), Texts.join(reactions, Functions.map(ElementalReaction::getId, Identifier::toString, Text::literal))), true);
 	}
 
 	private static int removeAllElements(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
@@ -196,7 +197,7 @@ public class ElementCommand {
 		final int removedElements = component
 			.getAppliedElements()
 			.stream()
-			.peek(Functions.composeConsumer(ElementalApplication::getElement, component::clearElementalApplication))
+			.peek(Consumers.map(ElementalApplication::getElement, component::clearElementalApplication))
 			// Apparently Stream#count can choose to NOT traverse the Stream elements.
 			.collect(Collectors.summingInt(h -> 1));
 

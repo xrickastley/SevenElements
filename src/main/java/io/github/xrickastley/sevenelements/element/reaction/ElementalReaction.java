@@ -202,7 +202,7 @@ public abstract class ElementalReaction {
 
 	public final int getHighestElementPriority(final LivingEntity target) {
 		final ElementComponent component = ElementComponent.KEY.get(target);
-		final Function<ReactionElement, Integer> getElementPriority = Functions.withArgument(ReactionElement::getElementPriority, component);
+		final Function<ReactionElement, Integer> getElementPriority = Functions.with(ReactionElement::getElementPriority, component);
 
 		return Math.max(
 			ClassInstanceUtil.compute(this.auraElement, getElementPriority, Integer.MIN_VALUE),

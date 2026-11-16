@@ -250,7 +250,7 @@ public final class ElementComponentImpl implements ElementComponent {
 
 		final List<ElementalApplication> applications = readView.get("AppliedElements", ElementalApplication.Partial.LIST_CODEC)
 			.stream()
-			.map(Functions.withArgument(ElementalApplication.Partial::create, this.owner))
+			.map(Functions.with(ElementalApplication.Partial::create, this.owner))
 			.collect(Collectors.toCollection(ObjectArrayList::new));
 
 		final Set<Element> currentElements = this.elementHolders

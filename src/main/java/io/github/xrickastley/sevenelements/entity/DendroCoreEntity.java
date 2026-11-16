@@ -30,7 +30,7 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Predicates;
 import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
 import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
 import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
@@ -239,7 +239,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 
 			if (this.curTicksInHitbox < DendroCoreEntity.SPRAWLING_SHOT_DELAY) return;
 
-			for (final LivingEntity target2 : ElementalReaction.getEntitiesInAoE(target, 1.0, Functions.composePredicate(Entity::getUuid, Predicate.not(owners::contains))))
+			for (final LivingEntity target2 : ElementalReaction.getEntitiesInAoE(target, 1.0, Predicates.map(Entity::getUuid, Predicate.not(owners::contains))))
 				this.damageTarget(target2, ElementalReactions.HYPERBLOOM);
 
 			this.remove(RemovalReason.KILLED);

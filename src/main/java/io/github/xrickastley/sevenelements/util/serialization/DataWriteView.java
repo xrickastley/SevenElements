@@ -116,7 +116,7 @@ public interface DataWriteView {
 		public DataWriteView create(T data, DynamicOps<T> ops, DynamicParser<T> parser);
 	
 		default Function<T, DataWriteView> withArguments(DynamicOps<T> ops, DynamicParser<T> parser) {
-			return Functions.withArgument(this::create, ops, parser);
+			return Functions.with(this::create, ops, parser);
 		}
 	}
 }

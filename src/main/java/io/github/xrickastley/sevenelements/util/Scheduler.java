@@ -37,7 +37,7 @@ public final class Scheduler {
 		Scheduler.INSTANCES
 			.stream()
 			.filter(Scheduler::isAutoTicked)
-			.forEach(Functions.withArgument(Scheduler::tick, world));
+			.forEach(Consumers.with(Scheduler::tick, world));
 	}
 
 	public void add(long time, Runnable fn) {
@@ -69,7 +69,7 @@ public final class Scheduler {
 
 		Optional
 			.ofNullable(this.scheduledFunctions.remove(world.getTime()))
-			.ifPresent(list -> list.forEach(Functions.withArgument(ScheduledFunction::run, world)));
+			.ifPresent(list -> list.forEach(Consumers.with(ScheduledFunction::run, world)));
 	}
 
 	private boolean isAutoTicked() {

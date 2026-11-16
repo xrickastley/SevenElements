@@ -8,8 +8,7 @@ import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.Functions;
-
+import io.github.xrickastley.sevenelements.util.Predicates;
 import net.minecraft.component.ComponentHolder;
 import net.minecraft.text.Text;
 
@@ -34,7 +33,7 @@ public interface ElementModifyingComponent extends Comparable<ElementModifyingCo
 				.<ElementModifyingComponent>mapMulti((component2, mapper) ->
 					ClassInstanceUtil.ifInstanceOf(component2.value(), ElementModifyingComponent.class, mapper)
 				)
-				.filter(Functions.withArgument(ElementModifyingComponent::shouldModify, component))
+				.filter(Predicates.with(ElementModifyingComponent::shouldModify, component))
 				.sorted();
 	}
 

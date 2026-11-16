@@ -16,7 +16,8 @@ import com.google.common.collect.Multimaps;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent.TickedReactionData;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Consumers;
+import io.github.xrickastley.sevenelements.util.Predicates;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Identifier;
 
@@ -50,9 +51,9 @@ public abstract class TickingElementalReaction extends ElementalReaction {
 			entry
 				.getValue()
 				.stream()
-				.filter(Functions.withArgument(TickingElementalReaction::shouldTickFor, entity))
+				.filter(Predicates.with(TickingElementalReaction::shouldTickFor, entity))
 				.findFirst()
-				.ifPresent(Functions.withArgument(TickingElementalReaction::tickFor, entity));
+				.ifPresent(Consumers.with(TickingElementalReaction::tickFor, entity));
 		}
 	}
 

@@ -131,7 +131,7 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 
 	public static Optional<ElementalDamageSource> getPossibleInfusion(ItemStack stack, DamageSource source) {
 		return Optional.ofNullable(stack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT))
-			.flatMap(Functions.withArgument(ElementalInfusionComponent::apply, source))
+			.flatMap(Functions.with(ElementalInfusionComponent::apply, source))
 			.or(Functions.supplier(ElementalInfusionComponent::getInnateInfusion, stack, source));
 	}
 

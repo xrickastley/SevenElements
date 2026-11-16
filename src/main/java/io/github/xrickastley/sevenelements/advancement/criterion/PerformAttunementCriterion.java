@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Predicates;
 
 import net.minecraft.advancement.criterion.AbstractCriterion;
 import net.minecraft.predicate.entity.EntityPredicate;
@@ -19,7 +19,7 @@ public class PerformAttunementCriterion extends AbstractCriterion<PerformAttunem
 	}
 
 	public void trigger(ServerPlayerEntity player, Element attunement) {
-		this.trigger(player, Functions.withArgument(Conditions::requirementsMet, attunement));
+		this.trigger(player, Predicates.with(Conditions::requirementsMet, attunement));
 	}
 
 	public record Conditions(Optional<LootContextPredicate> player, Optional<Element> element) implements AbstractCriterion.Conditions {

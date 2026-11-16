@@ -15,7 +15,7 @@ import io.github.xrickastley.sevenelements.events.ElementEvents.ElementRefreshed
 import io.github.xrickastley.sevenelements.events.ElementEvents.ElementRemoved;
 import io.github.xrickastley.sevenelements.events.ElementEvents;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Consumers;
 
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
@@ -75,7 +75,7 @@ public abstract sealed class ElementalStatusEffect
 		ClassInstanceUtil.ifPresentMapped(
 			application.getElement(), 
 			ElementalStatusEffect::getEffectForElement, 
-			Functions.withArgument(ElementalStatusEffect::applyStatusEffect, application)
+			Consumers.with(ElementalStatusEffect::applyStatusEffect, application)
 		);
 	}
 
@@ -131,7 +131,7 @@ public abstract sealed class ElementalStatusEffect
 		public void onElementRemoved(ElementalApplication application) {
 			if (application.getOwner() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
 
-			ClassInstanceUtil.ifPresentMapped(application.getElement(), ElementalStatusEffect::getEffectForElement, Functions.composeConsumer(Registries.STATUS_EFFECT::getEntry, application.getOwner()::removeStatusEffect));
+			ClassInstanceUtil.ifPresentMapped(application.getElement(), ElementalStatusEffect::getEffectForElement, Consumers.map(Registries.STATUS_EFFECT::getEntry, application.getOwner()::removeStatusEffect));
 		}
 
 		private void applyPossibleEffect(ElementalApplication application) {

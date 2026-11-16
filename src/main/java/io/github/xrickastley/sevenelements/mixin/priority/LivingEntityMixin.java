@@ -139,7 +139,7 @@ public abstract class LivingEntityMixin
 		return FilteredIterator.of(value,
 			v -> ElementalStatusEffect
 				.asElementEffect(v.getEffectType())
-				.map(Functions.compose(ElementalStatusEffect::getElement, component::hasElementalApplication, b -> !b))
+				.map(Functions.map(ElementalStatusEffect::getElement, component::hasElementalApplication, b -> !b))
 				.orElse(false)
 		);
 	}

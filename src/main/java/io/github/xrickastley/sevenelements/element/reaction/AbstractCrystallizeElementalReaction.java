@@ -10,9 +10,8 @@ import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.entity.CrystallizeShardEntity;
 import io.github.xrickastley.sevenelements.entity.SevenElementsEntityType;
-import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.MathHelper2;
-
+import io.github.xrickastley.sevenelements.util.Predicates;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -62,8 +61,8 @@ public abstract sealed class AbstractCrystallizeElementalReaction
 		final BlockState blockState = world.getBlockState(originPos);
 
 		final Optional<BlockPos> blockPos = AIR_BLOCKS.contains(blockState.getBlock())
-			? MathHelper2.scan(world, originPos, new Vec3i(0, -1, 0), Functions.composePredicate(BlockState::getBlock, AIR_BLOCKS::contains), bp -> bp.getY() >= world.getBottomY()).map(bp -> bp.add(0, 1, 0))
-			: MathHelper2.scan(world, originPos, new Vec3i(0, +1, 0), Functions.composePredicate(BlockState::getBlock, Predicate.not(AIR_BLOCKS::contains)), bp -> bp.getY() <= world.getTopY());
+			? MathHelper2.scan(world, originPos, new Vec3i(0, -1, 0), Predicates.map(BlockState::getBlock, AIR_BLOCKS::contains), bp -> bp.getY() >= world.getBottomY()).map(bp -> bp.add(0, 1, 0))
+			: MathHelper2.scan(world, originPos, new Vec3i(0, +1, 0), Predicates.map(BlockState::getBlock, Predicate.not(AIR_BLOCKS::contains)), bp -> bp.getY() <= world.getTopY());
 
 		final BlockPos finalBlockPos = blockPos.orElse(originPos);
 

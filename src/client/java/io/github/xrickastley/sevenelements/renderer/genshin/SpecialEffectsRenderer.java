@@ -24,6 +24,7 @@ import io.github.xrickastley.sevenelements.util.BoxUtil;
 import io.github.xrickastley.sevenelements.util.ClientConfig;
 import io.github.xrickastley.sevenelements.util.Color;
 import io.github.xrickastley.sevenelements.util.Colors;
+import io.github.xrickastley.sevenelements.util.Consumers;
 import io.github.xrickastley.sevenelements.util.Ease;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
@@ -101,7 +102,7 @@ public final class SpecialEffectsRenderer implements PayloadHandler<ShowElectroC
 	}
 
 	public void render(WorldRenderContext context) {
-		entries.forEach(Functions.withArgument(Entry::render, context, this));
+		entries.forEach(Consumers.with(Entry::render, context, this));
 
 		this.renderEffects(context);
 	}
@@ -426,7 +427,7 @@ public final class SpecialEffectsRenderer implements PayloadHandler<ShowElectroC
 
 			return positions
 				.stream()
-				.map(Functions.<Vec3d, Vec3d, Vec3d>withArgument(Vec3d::add, entityPos))
+				.map(Functions.with(Vec3d::add, entityPos))
 				.toList();
 		}
 

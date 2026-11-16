@@ -68,7 +68,7 @@ public class InGameHudMixin {
 		final Set<Identifier> existing = new HashSet<>();
 		final Array<Identifier> appliedElements = component
 			.getAppliedElements()
-			.map(Functions.compose(ElementalApplication::getElement, Element::getTexture))
+			.map(Functions.map(ElementalApplication::getElement, Element::getTexture))
 			.filter(existing::add);
 
 		if (component.getCrystallizeShield() != null && component.getCrystallizeShield().amount() > 0)

@@ -60,8 +60,8 @@ public final class ElementalApplication {
 		ElementalAttribute.SET_CODEC.optionalFieldOf("Attributes", new ObjectLinkedOpenHashSet<>()).forGetter(ElementalApplication::getAttributeSet),
 		CustomCodecs.CONTRIBUTORS.fieldOf("Contributors").forGetter(i -> i.contributors),
 		Codec.DOUBLE.fieldOf("GaugeUnits").forGetter(ElementalApplication::getGaugeUnits),
-		Codec.DOUBLE.optionalFieldOf("CurrentGauge").forGetter(Functions.compose(ElementalApplication::getCurrentGauge, Optional::of)),
-		Codec.LONG.optionalFieldOf("AppliedAt").forGetter(Functions.compose(ElementalApplication::getAppliedAt, Optional::of))
+		Codec.DOUBLE.optionalFieldOf("CurrentGauge").forGetter(Functions.map(ElementalApplication::getCurrentGauge, Optional::of)),
+		Codec.LONG.optionalFieldOf("AppliedAt").forGetter(Functions.map(ElementalApplication::getAppliedAt, Optional::of))
 	).apply(instance, ElementalApplication::fromCodec));
 
 	public static final Codec<List<ElementalApplication>> LIST_CODEC = Codec.list(ElementalApplication.CODEC);
@@ -142,7 +142,7 @@ public final class ElementalApplication {
 		
 			if (!conflicts.isEmpty())
 				aggregate.addSuppressed(
-					new IllegalArgumentException("The elemental attribute '" + attribute.getId() + "' conflicts with other provided attributes: " + conflicts.stream().map(Functions.compose(ElementalAttribute::getId, Identifier::toString)).collect(Collectors.joining(", ")))
+					new IllegalArgumentException("The elemental attribute '" + attribute.getId() + "' conflicts with other provided attributes: " + conflicts.stream().map(Functions.map(ElementalAttribute::getId, Identifier::toString)).collect(Collectors.joining(", ")))
 				);
 			
 			try {

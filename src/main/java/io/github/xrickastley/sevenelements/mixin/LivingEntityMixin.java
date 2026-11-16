@@ -37,7 +37,7 @@ import io.github.xrickastley.sevenelements.interfaces.ILivingEntity;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypeTags;
 import io.github.xrickastley.sevenelements.util.CritMultiplierContext;
 import io.github.xrickastley.sevenelements.util.Functions;
-
+import io.github.xrickastley.sevenelements.util.Predicates;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -103,7 +103,7 @@ public abstract class LivingEntityMixin
 		component
 			.getAppliedElements()
 			.stream()
-			.map(Functions.compose(ElementalApplication::getElement, component::getElementHolder))
+			.map(Functions.map(ElementalApplication::getElement, component::getElementHolder))
 			.forEach(ElementHolder::reset);
 	}
 
@@ -119,7 +119,7 @@ public abstract class LivingEntityMixin
 			.stream()
 			.filter(this::hasStatusEffect)
 			.filter(Predicate.not(
-				Functions.composePredicate(RegistryEntry::value, ElementalStatusEffect.class::cast, ElementalStatusEffect::getElement, component::hasElementalApplication)
+				Predicates.map(RegistryEntry::value, ElementalStatusEffect.class::cast, ElementalStatusEffect::getElement, component::hasElementalApplication)
 			))
 			.forEach(this::removeStatusEffect);
 	}

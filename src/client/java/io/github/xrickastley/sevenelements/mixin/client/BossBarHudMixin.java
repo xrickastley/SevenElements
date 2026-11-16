@@ -70,7 +70,7 @@ public class BossBarHudMixin {
 		final Array<Identifier> appliedElements = ElementComponent.KEY
 			.get(bossBar.sevenelements$getEntity())
 			.getAppliedElements()
-			.map(Functions.compose(ElementalApplication::getElement, Element::getTexture))
+			.map(Functions.map(ElementalApplication::getElement, Element::getTexture))
 			.filter(existing::add);
 
 		for (int i = 0; i < appliedElements.length(); i++) {

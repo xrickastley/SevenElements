@@ -203,7 +203,7 @@ public interface DataReadView {
 		public DataReadView create(T data, DynamicOps<T> ops, DynamicParser<T> parser);
 	
 		default Function<T, DataReadView> withArguments(DynamicOps<T> ops, DynamicParser<T> parser) {
-			return Functions.withArgument(this::create, ops, parser);
+			return Functions.with(this::create, ops, parser);
 		}
 	}
 }
