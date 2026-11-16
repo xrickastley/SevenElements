@@ -13,6 +13,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -38,6 +39,7 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.CritMultiplierContext;
+import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
@@ -201,10 +203,11 @@ public abstract class ElementalReaction {
 
 	public final int getHighestElementPriority(final LivingEntity target) {
 		final ElementComponent component = ElementComponent.KEY.get(target);
+		final Function<ReactionElement, Integer> getElementPriority = Functions.withArgument(ReactionElement::getElementPriority, component);
 
 		return Math.max(
-			this.auraElement != null ? this.auraElement.element.getPriorityFunction().getPriority(component.getElementalApplication(this.auraElement.element)) : Integer.MAX_VALUE,
-			this.triggeringElement != null ? this.triggeringElement.element.getPriorityFunction().getPriority(component.getElementalApplication(this.triggeringElement.element)) : Integer.MAX_VALUE
+			ClassInstanceUtil.compute(this.auraElement, getElementPriority, Integer.MIN_VALUE),
+			ClassInstanceUtil.compute(this.triggeringElement, getElementPriority, Integer.MIN_VALUE)
 		);
 	}
 
@@ -940,6 +943,12 @@ public abstract class ElementalReaction {
 	protected static record ReactionElement(Element element, OptionalInt priority) {
 		ReactionElement(Element element) {
 			this(element, OptionalInt.empty());
+		}
+
+		int getElementPriority(ElementComponent component) {
+			return this.element
+				.getPriorityFunction()
+				.getPriority(component.getElementalApplication(this.element));
 		}
 	}
 

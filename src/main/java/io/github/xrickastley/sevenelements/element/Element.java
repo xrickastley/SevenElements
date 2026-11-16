@@ -127,7 +127,7 @@ public enum Element {
 			.color(Colors.CRYO)
 			.damageBonusAttribute(SevenElementsAttributes.CRYO_DMG_BONUS)
 			.resistanceAttribute(SevenElementsAttributes.CRYO_RES)
-			.priority(PriorityFunction.BASE)
+			.priority(PriorityFunction.CRYO)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.SNOWFLAKE, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.01, 2))
 			.createTags(true)
 	),
@@ -617,6 +617,11 @@ public enum Element {
 	public static final class PriorityFunction {
 		public static final PriorityFunction NONE = PriorityFunction.constant(0);
 		public static final PriorityFunction BASE = PriorityFunction.constant(1);
+		public static final PriorityFunction CRYO = PriorityFunction.mapped(application -> {
+			return application != null && ElementComponent.KEY.get(application.getOwner()).hasElementalApplication(Element.FREEZE)
+				? PriorityFunction.FREEZE
+				: PriorityFunction.BASE;
+		});
 		public static final PriorityFunction HYDRO = PriorityFunction.mapped(application -> {
 			return application != null && Optional.ofNullable(ElementComponent.KEY.get(application.getOwner()).getElementalApplication(Element.FREEZE)).map(ElementalApplication::getAppliedAt).orElse(-1L) >= application.getAppliedAt()
 				? PriorityFunction.FREEZE
@@ -657,6 +662,10 @@ public enum Element {
 		 * Creates a comparator for {@code Element} instances, comparing them in <b>reverse
 		 * order</b>, the natural ordering for element priority.
 		 * 
+		 * <p>This means that, when sorted, the first element is the element with the highest
+		 * priority and the last element is the element with the lowest priority. As such, when
+		 * using {@link Stream#max} or {@link Stream#min}, the logic must be inverted.
+		 * 
 		 * @param component The element component to use in creating the comparator.
 		 */
 		public static Comparator<ElementalApplication> createComparator() {
@@ -674,11 +683,11 @@ public enum Element {
 		}
 
 		public final int getPriority(ElementalApplication application) {
-			return priorityFn.apply(application);
+			return this.priorityFn.apply(application);
 		}
 
 		public final int getRenderPriority(ElementalApplication application) {
-			return renderPriorityFn.apply(application);
+			return this.renderPriorityFn.apply(application);
 		}
 	}
 

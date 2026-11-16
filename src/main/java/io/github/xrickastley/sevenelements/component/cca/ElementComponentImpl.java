@@ -1,6 +1,5 @@
 package io.github.xrickastley.sevenelements.component.cca;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -187,7 +186,7 @@ public final class ElementComponentImpl implements ElementComponent {
 
 		ElementComponent.sync(owner);
 
-		return new ArrayList<>(triggeredReactions);
+		return List.copyOf(triggeredReactions);
 	}
 
 	@Override
@@ -314,7 +313,8 @@ public final class ElementComponentImpl implements ElementComponent {
 		return this
 			.getAppliedElements()
 			.stream()
-			.max(Element.PriorityFunction.createComparator())
+			// element with highest priority is the minimum element (first)
+			.min(Element.PriorityFunction.createComparator()) 
 			.map(ElementalApplication::getElementPriority);
 	}
 
