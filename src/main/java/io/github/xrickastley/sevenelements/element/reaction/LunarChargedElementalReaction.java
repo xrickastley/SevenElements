@@ -77,6 +77,9 @@ public final class LunarChargedElementalReaction extends TickingElementalReactio
 			.stream()
 			.min(Comparator.comparingDouble(e -> e.distanceTo(entity)));
 
+		if (thundercloud.isPresent())
+			return;
+
 		if (!thundercloud.isPresent() && this.triggerWithDataOrigin(entity))
 			ElementComponent.sync(entity);
 	}

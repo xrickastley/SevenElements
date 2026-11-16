@@ -13,6 +13,7 @@ import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
 import io.github.xrickastley.sevenelements.element.reaction.base.TickingElementalReaction;
 import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
+import io.github.xrickastley.sevenelements.util.Consumers;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.MathHelper2;
 import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
@@ -94,7 +95,11 @@ public final class LunarThundercloudEntity extends SevenElementsEntity {
 	private void trigger() {
 		this.getTargets(this::isValidTarget)
 			.stream()
-			.forEach(ElementalReactions.LUNAR_CHARGED::trigger);
+			.forEach(Consumers.ordered(
+				e -> ElementComponent.KEY.get(e).getTickedReactionData(ElementalReactions.LUNAR_CHARGED).clearCooldown(),
+				ElementalReactions.LUNAR_CHARGED::trigger,
+				ElementComponent::sync
+			));
 	}
 
 	private boolean isValidTarget(LivingEntity target) {

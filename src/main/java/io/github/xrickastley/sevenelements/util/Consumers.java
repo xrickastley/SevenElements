@@ -3,11 +3,17 @@ package io.github.xrickastley.sevenelements.util;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 import io.github.xrickastley.sevenelements.util.functions.QuadConsumer;
 import io.github.xrickastley.sevenelements.util.functions.TriConsumer;
 
 public final class Consumers {
+	@SafeVarargs
+	public static <T> Consumer<T> ordered(Consumer<? super T>... consumers) {
+		return t -> Stream.of(consumers).forEach(p -> p.accept(t));
+	}
+
 	public static <T, R> Consumer<T> from(Function<T, R> fn) {
 		return fn::apply;
 	}

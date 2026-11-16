@@ -531,6 +531,10 @@ public sealed interface ElementComponent
 				this.data.cooldownEnd = component.getOwner().getWorld().getTime() + reaction.getCooldown();
 			}
 
+			public final void clearCooldown() {
+				this.data.cooldownEnd = -1;
+			}
+
 			public final void setOrigin(@Nullable LivingEntity origin) {
 				this.data.origin = origin;
 			}
