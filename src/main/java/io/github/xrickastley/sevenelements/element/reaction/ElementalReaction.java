@@ -12,7 +12,6 @@ import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.BiFunction;
-import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -79,7 +78,7 @@ public abstract class ElementalReaction {
 	protected final boolean preventsPriorityUpgrade;
 	protected final Set<Identifier> preventsReactionsAfter;
 	protected final List<Element> reactionDisplayOrder;
-	protected final BiPredicate<ElementalApplication, ElementalApplication> condition;
+	protected final ReactionPredicate condition;
 
 	protected ElementalReaction(Settings settings) {
 		if (settings.triggeringElement == null || settings.triggeringElement.element == null)
@@ -499,7 +498,7 @@ public abstract class ElementalReaction {
 		private ElementalReaction reactionKey;
 		private Set<Identifier> preventsReactionsAfter = new HashSet<>();
 		private List<Element> reactionDisplayOrder = new ArrayList<>();
-		private BiPredicate<ElementalApplication, ElementalApplication> condition = (a, b) -> true;
+		private ReactionPredicate condition = (a, b) -> true;
 
 		/**
 		 * @deprecated `name` has been removed. Use the new constructor.
@@ -877,7 +876,7 @@ public abstract class ElementalReaction {
 		 * 
 		 * @param condition The extra condition for this elemental reaction.
 		 */
-		public Settings condition(BiPredicate<ElementalApplication, ElementalApplication> condition) {
+		public Settings condition(ReactionPredicate condition) {
 			this.condition = condition;
 
 			return this;
@@ -982,31 +981,35 @@ public abstract class ElementalReaction {
 		}
 	}
 
-	protected static final class Predicates {
+	protected static final class ReactionPredicates {
 		@SafeVarargs
-		public static final BiPredicate<ElementalApplication, ElementalApplication> and(BiPredicate<ElementalApplication, ElementalApplication>... predicates) {
+		public static final ReactionPredicate and(ReactionPredicate... predicates) {
 			return (a, b) -> Stream.of(predicates).allMatch(predicate -> predicate.test(a, b));
 		}
 		
 		@SafeVarargs
-		public static final BiPredicate<ElementalApplication, ElementalApplication> or(BiPredicate<ElementalApplication, ElementalApplication>... predicates) {
+		public static final ReactionPredicate or(ReactionPredicate... predicates) {
 			return (a, b) -> Stream.of(predicates).anyMatch(predicate -> predicate.test(a, b));
 		}
 		
-		public static final BiPredicate<ElementalApplication, ElementalApplication> not(BiPredicate<ElementalApplication, ElementalApplication> predicate) {
+		public static final ReactionPredicate not(ReactionPredicate predicate) {
 			return (a, b) -> !predicate.test(a, b);
 		}
 
-		public static final BiPredicate<ElementalApplication, ElementalApplication> andOfBoth(Predicate<ElementalApplication> predicate) {
+		public static final ReactionPredicate andOfBoth(Predicate<ElementalApplication> predicate) {
 			return (a, b) -> predicate.test(a) && predicate.test(b);
 		}
 
-		public static final BiPredicate<ElementalApplication, ElementalApplication> anyOfBoth(Predicate<ElementalApplication> predicate) {
+		public static final ReactionPredicate anyOfBoth(Predicate<ElementalApplication> predicate) {
 			return (a, b) -> predicate.test(a) || predicate.test(b);
 		}
 
-		public static final BiPredicate<ElementalApplication, ElementalApplication> hasAttribute(ElementalAttribute attribute) {
-			return Predicates.anyOfBoth(application -> application != null && application.hasAttribute(attribute));
+		public static final ReactionPredicate hasAttribute(ElementalAttribute attribute) {
+			return ReactionPredicates.anyOfBoth(application -> application != null && application.hasAttribute(attribute));
 		}
+	}
+
+	public interface ReactionPredicate {
+		public boolean test(ElementalApplication aura, ElementalApplication trigger);
 	}
 }

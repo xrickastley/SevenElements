@@ -25,7 +25,7 @@ public class LunarHydroCrystallizeElementalReaction extends ElementalReaction {
 				.reactionBonusAttributes(SevenElementsAttributes.LUNAR_REACTION_DMG_BONUS, SevenElementsAttributes.LUNAR_CRYSTALLIZE_DMG_BONUS)
 				.reactionKey(ElementalReactions.HYDRO_CRYSTALLIZE)
 				.reactionPriority(1)
-				.condition(Predicates.hasAttribute(ElementalAttributes.MOONSIGN))
+				.condition(ReactionPredicates.hasAttribute(ElementalAttributes.MOONSIGN))
 		);
 	}
 
