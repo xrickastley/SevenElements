@@ -230,4 +230,20 @@ public final class ElementalDamageSource
 	public boolean shouldInfuse() {
 		return this.shouldInfuse;
 	}
+
+	public DamageSource sevenelements$shouldDisplayDamage(boolean display) {
+		return this.getOriginalSource().sevenelements$shouldDisplayDamage(display);
+	}
+
+	public DamageSource sevenelements$isCrit(boolean isCrit) {
+		return this.getOriginalSource().sevenelements$isCrit(isCrit);
+	}
+
+	public boolean sevenelements$displayDamage() {
+		return this.getOriginalSource().sevenelements$displayDamage();
+	}
+
+	public boolean sevenelements$isCrit() {
+		return this.getOriginalSource().sevenelements$isCrit();
+	}
 }

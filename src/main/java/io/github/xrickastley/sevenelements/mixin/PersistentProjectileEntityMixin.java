@@ -1,5 +1,7 @@
 package io.github.xrickastley.sevenelements.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import net.minecraft.entity.damage.DamageSource;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -30,6 +32,9 @@ public abstract class PersistentProjectileEntityMixin extends ProjectileEntity {
 	@Shadow
 	protected abstract ItemStack asItemStack();
 
+	@Shadow
+	public abstract boolean isCritical();
+
 	@Inject(
 		method = "<init>(Lnet/minecraft/entity/EntityType;Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/world/World;Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)V",
 		at = @At("CTOR_HEAD")
@@ -54,6 +59,19 @@ public abstract class PersistentProjectileEntityMixin extends ProjectileEntity {
 	)
 	private void setElementalInfusion$3(ItemStack stack, CallbackInfo ci) {
 		this.sevenelements$setProjectileStack(stack);
+	}
+
+	@ModifyExpressionValue(
+		method = "onEntityHit",
+		at = @At(
+			value = "INVOKE",
+			target = "Lnet/minecraft/entity/damage/DamageSources;arrow(Lnet/minecraft/entity/projectile/PersistentProjectileEntity;Lnet/minecraft/entity/Entity;)Lnet/minecraft/entity/damage/DamageSource;"
+		)
+	)
+	private DamageSource setCritState(DamageSource original) {
+		original.sevenelements$isCrit(this.isCritical());
+
+		return original;
 	}
 
 	@Override
