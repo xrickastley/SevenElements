@@ -24,6 +24,7 @@ import io.github.xrickastley.sevenelements.util.ClientConfig;
 import io.github.xrickastley.sevenelements.util.Util;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
@@ -58,6 +59,8 @@ public class SevenElementsClient implements ClientModInitializer {
 
 		WorldRenderEvents.END.register(SevenElementsClient.WORLD_TEXT_RENDERER::render);
 		ClientTickEvents.START_WORLD_TICK.register(SevenElementsClient.WORLD_TEXT_RENDERER::tick);
+
+		ClientEntityEvents.ENTITY_LOAD.register(SevenElementsClient.SYNC_BOSS_BAR_ENTITY_HANDLER::onClientWorldEntityLoad);
 
 		ClientTickEvents.START_WORLD_TICK.register(TickEvents.START_WORLD_TICK.invoker()::onStartTick);
 		ClientTickEvents.END_WORLD_TICK.register(TickEvents.END_WORLD_TICK.invoker()::onEndTick);

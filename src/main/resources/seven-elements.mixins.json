@@ -8,6 +8,7 @@
     "AnvilScreenHandlerMixin",
     "BlockItemMixin",
     "BossBarMixin",
+    "CommandBossBarMixin",
     "CrossbowItemMixin",
     "DamageSourceMixin",
     "EnderDragonEntityMixin",
