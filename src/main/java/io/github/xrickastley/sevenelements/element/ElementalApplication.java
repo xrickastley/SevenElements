@@ -2,9 +2,7 @@ package io.github.xrickastley.sevenelements.element;
 
 import java.text.DecimalFormat;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -411,25 +409,19 @@ public final class ElementalApplication {
 	}
 
 	private final void pruneContributors() {
-		if (this.contributors.size() < 1)
+		if (this.contributors.size() < 4)
 			return;
 
-		final Comparator<Map.Entry<UUID, Long>> comparator = Map.Entry.comparingByValue();
-		final Iterator<Map.Entry<UUID, Long>> iterator = this.contributors.entrySet().iterator();
-		Map.Entry<UUID, Long> max = null;
-
-		while (iterator.hasNext()) {
-			final Map.Entry<UUID, Long> entry = iterator.next();
-
-			if (max == null || comparator.compare(max, entry) > 0)
-				max = entry;
-
-			if (entry.getValue() + ElementalApplication.MAX_CONTRIBUTOR_TICKS < this.getOwner().getWorld().getTime())
-				iterator.remove();
-		}
-
-		if (this.contributors.isEmpty())
-			this.contributors.put(max.getKey(), max.getValue());
+		this.contributors
+			.entrySet()
+			.stream()
+			.filter(e -> e.getValue() >= ElementalApplication.MAX_CONTRIBUTOR_TICKS)
+			.map(e -> Map.entry(e.getKey(), e.getValue()))
+			.sorted(Map.Entry.<UUID, Long>comparingByValue().reversed())
+			.skip(4)
+			.map(Map.Entry::getKey)
+			.toList()
+			.forEach(this.contributors::remove);
 	}
 
 	/**
