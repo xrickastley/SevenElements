@@ -61,6 +61,9 @@ public abstract class LivingEntityAndPlayerEntityMixin
 		at = @At("TAIL")
 	)
 	private void elementDamageHandler(final DamageSource source, float amount, CallbackInfo ci) {
+		if (Float.isInfinite(amount) || amount >= Float.MAX_VALUE)
+			return;
+
 		final ElementalDamageSource eds = ElementalDamageSource.create(source);
 
 		MoonlightPurificationState.applyDamage((LivingEntity)(Entity) this, eds, amount);

@@ -74,8 +74,6 @@ public class SevenElementsPacketsS2C {
 			? Math.min(payload.amount(), 20_000_000)
 			: payload.amount();
 
-		if (amount == Float.MAX_VALUE) return;
-
 		SevenElementsClient.WORLD_TEXT_RENDERER.addEntry(
 			new DamageTextEntry(amount, pos, style, payload.crit() ? config.rendering.text.critDMGScale : config.rendering.text.normalDMGScale)
 		);
