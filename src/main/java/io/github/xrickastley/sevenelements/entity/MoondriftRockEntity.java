@@ -1,9 +1,7 @@
 package io.github.xrickastley.sevenelements.entity;
 
-import java.util.Comparator;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Predicate;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -18,7 +16,6 @@ import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction.SpecialReactionStrengthContext;
 import io.github.xrickastley.sevenelements.entity.util.EntityUtils;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
-import io.github.xrickastley.sevenelements.util.Predicates;
 import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
 import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
 import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
@@ -90,13 +87,10 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 		if (this.getTarget() == null && !this.getWorld().isClient)
 			this.target = ElementalReaction.createAoEContext()
 				.of(this, 12)
-				.filters(
-					Predicate.not(Predicate.isEqual(this.getOwner())),
-					Predicate.not(Predicates.map(Entity::getUuid, this.owners::contains))
-				)
 				.onlyValid()
+				.ignored(this.getOwner(), EntityUtils.toEntitySet(this.getWorld(), this.owners))
 				.stream()
-				.min(Comparator.comparingDouble(e -> e.distanceTo(this)))
+				.findFirst()
 				.map(Entity::getUuid)
 				.orElse(null);
 

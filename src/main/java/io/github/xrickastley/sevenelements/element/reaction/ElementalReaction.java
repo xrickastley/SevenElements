@@ -45,6 +45,7 @@ import io.github.xrickastley.sevenelements.util.Predicates;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -1040,11 +1041,18 @@ public abstract class ElementalReaction {
 		private Vec3d pos;
 		private World world;
 		private OptionalDouble radius;
-		private final List<Predicate<? super E>> filters = new ObjectArrayList<>();
-		private boolean onlyValid;
+		private final List<Predicate<? super E>> filters;
+		private @Nullable Entity origin;
+		private final Set<Entity> ignored;
+		private boolean considerTeammates;
+		private final List<Comparator<? super E>> comparators;
+		private boolean onlyValid = false;
 
 		private AoEContext(final Class<E> entityClass) {
 			this.entityClass = entityClass;
+			this.filters = new ObjectArrayList<>();
+			this.ignored = new ObjectOpenHashSet<>();
+			this.comparators = new ObjectArrayList<>();
 		}
 
 		public static AoEContext<Entity> create() {
@@ -1093,12 +1101,28 @@ public abstract class ElementalReaction {
 			return this;
 		}
 
-		public final AoEContext<E> onlyValid() {
-			return this.onlyValid(true);
+		public final AoEContext<E> ignored(@Nullable Entity origin) {
+			return this.ignored(origin, List.of());
 		}
 
-		public final AoEContext<E> onlyValid(boolean onlyValid) {
-			this.onlyValid = onlyValid;
+		public final AoEContext<E> ignored(@Nullable Entity origin, Collection<? extends Entity> ignored) {
+			return this.ignored(origin, ignored, true);
+		}
+
+		public final AoEContext<E> ignored(@Nullable Entity origin, Collection<? extends Entity> ignored, boolean considerTeammates) {
+			this.origin = origin;
+			this.ignored.addAll(ignored);
+			this.considerTeammates = considerTeammates;
+
+			if (this.origin != null)
+				this.ignored.add(this.origin);
+
+			return this;
+		}
+
+		@SafeVarargs
+		public final AoEContext<E> prioritize(Comparator<? super E>... comparators) {
+			this.comparators.addAll(List.of(comparators));
 
 			return this;
 		}
@@ -1118,6 +1142,16 @@ public abstract class ElementalReaction {
 			return this.filters(filters);
 		}
 
+		public final AoEContext<E> onlyValid() {
+			return this.onlyValid(true);
+		}
+
+		public final AoEContext<E> onlyValid(boolean onlyValid) {
+			this.onlyValid = onlyValid;
+
+			return this;
+		}
+
 		public Stream<E> stream() {
 			Objects.requireNonNull(this.pos);
 			Objects.requireNonNull(this.world);
@@ -1128,13 +1162,15 @@ public abstract class ElementalReaction {
 			return world
 				.getNonSpectatingEntities(entityClass, Box.of(pos, radius * 2, radius * 2, radius * 2))
 				.stream()
+				.distinct()
 				.filter(
 					entity -> 
-						entity.squaredDistanceTo(pos) <= radius * radius 
+						entity != this.origin
+						&& entity.squaredDistanceTo(pos) <= radius * radius 
 						&& this.filters.stream().allMatch(Predicates.with(Predicate::test, entity))
 						&& (!this.onlyValid || ElementalReaction.isValidTarget(entity))
 				)
-				.distinct();
+				.sorted(this.comparator());
 		}
 
 		@Override
@@ -1144,6 +1180,21 @@ public abstract class ElementalReaction {
 
 		public List<E> get() {
 			return this.stream().collect(Collectors.toCollection(ArrayList::new));
+		}
+
+		private Comparator<E> comparator() {
+			final Comparator<E> baseComparator = Comparator
+				.<E>comparingInt(e -> this.toInt(!this.ignored.contains(e)))
+				.thenComparingInt(e -> this.toInt(this.considerTeammates && this.ignored.stream().noneMatch(e2 -> e2.isTeammate(e))));
+
+			return this.comparators
+				.stream()
+				.reduce(baseComparator, (bc, c) -> bc.thenComparing(c.reversed()), Comparator::thenComparing)
+				.reversed();
+		}
+
+		private int toInt(boolean b) {
+			return b ? 1 : 0;
 		}
 	}
 }

@@ -1,7 +1,5 @@
 package io.github.xrickastley.sevenelements.element.reaction;
 
-import java.util.function.Predicate;
-
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
@@ -103,7 +101,8 @@ public abstract sealed class AbstractSwirlElementalReaction
 		for (
 			final LivingEntity target : ElementalReaction
 				.createAoEContext(LivingEntity.class)
-				.of(mainTarget, 6, Predicate.not(Predicate.isEqual(origin)))
+				.of(mainTarget, 6)
+				.ignored(origin)
 		) {
 			final float damage = !elementalAbsorptionOnly || target == mainTarget
 				? this.getReactionStrength(mainTarget.getWorld(), origin)

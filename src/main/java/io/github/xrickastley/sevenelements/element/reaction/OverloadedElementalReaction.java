@@ -106,9 +106,9 @@ public class OverloadedElementalReaction extends ElementalReaction {
 			InternalCooldownContext.ofNone(target)
 		).disableModifierTypes(ModifierType.DMG_BONUS);
 
-		float amount = this.getReactionStrength(target.getWorld(), origin);
-
-		if (target == origin) amount = 0;
+		final float amount = target == origin || (origin != null && origin.isTeammate(target))
+			? 0
+			: this.getReactionStrength(target.getWorld(), origin);
 
 		target.damage(source, amount);
 	}

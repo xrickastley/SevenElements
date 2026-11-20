@@ -123,8 +123,11 @@ public final class CrystallizeShardEntity
 	private void checkCrystallizeShield() {
 		if (this.getWorld().isClient || this.age < CrystallizeShardEntity.PICKUP_DELAY) return;
 
-		final List<LivingEntity> entities = ElementalReaction.createAoEContext(LivingEntity.class).of(this, 1.0).get();
 		final @Nullable LivingEntity owner = this.getOwner();
+		final List<LivingEntity> entities = ElementalReaction.createAoEContext(LivingEntity.class)
+			.of(this, 1.0)
+			.onlyValid()
+			.get();
 
 		@Nullable LivingEntity target = null;
 

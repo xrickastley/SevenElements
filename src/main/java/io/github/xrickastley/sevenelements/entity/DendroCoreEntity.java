@@ -9,7 +9,6 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.UUID;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.jetbrains.annotations.Nullable;
@@ -30,7 +29,7 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.Predicates;
+import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
 import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
 import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
@@ -39,7 +38,6 @@ import io.github.xrickastley.sevenelements.util.serialization.SerializationConte
 import io.netty.buffer.ByteBuf;
 
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
-
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -140,10 +138,12 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		this.setNoGravity(true);
 
 		final @Nullable LivingEntity target = ElementalReaction.createAoEContext(LivingEntity.class)
-			.of(this, DendroCoreEntity.SPRAWLING_SHOT_RADIUS, Predicates.not(Predicates.map(Entity::getUuid, this.owners::contains)))
-			.onlyValid(true)
+			.of(this, DendroCoreEntity.SPRAWLING_SHOT_RADIUS)
+			.onlyValid()
+			.ignored(this.getRecentOwner(), this.getOwners())
+			.prioritize(Comparator.comparing(e -> e.squaredDistanceTo(this)))
 			.stream()
-			.min(Comparator.comparing(e -> e.squaredDistanceTo(this)))
+			.findFirst()
 			.orElse(null);
 
 		if (target == null) return;
@@ -242,7 +242,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 			for (
 				final LivingEntity target2 : ElementalReaction
 					.createAoEContext(LivingEntity.class)
-					.of(target, 1.0, Predicates.map(Entity::getUuid, Predicate.not(this.owners::contains)))
+					.of(target, 1.0)
 			) this.damageTarget(target2, ElementalReactions.HYPERBLOOM);
 
 			this.remove(RemovalReason.KILLED);
@@ -337,6 +337,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 			final LivingEntity target : ElementalReaction
 				.createAoEContext(LivingEntity.class)
 				.of(this, 5.0)
+				.onlyValid()
 		) this.damageTarget(target, asReaction);
 
 		this.getWorld()
@@ -353,7 +354,9 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 			? ElementalReaction.getIndirectSpecialMultiReactionStrength(this.getOwners(), this.getWorld(), mainReaction, ElementalReactions.LUNAR_DENDRO_BLOOM)
 			: new SpecialReactionStrengthContext(mainReaction.getReactionStrength(this.getWorld(), recentOwner), false);
 
-		final float damageMultiplier = this.owners.contains(target.getUuid()) ? 0.02f : 1f;
+		final float damageMultiplier = this.owners.contains(target.getUuid()) || ClassInstanceUtil.compute(this.getRecentOwner(), Functions.with(Entity::isTeammate, target), false)
+			? 0.02f
+			: 1f;
 
 		source.sevenelements$isCrit(damageContext.isCrit());
 
@@ -363,10 +366,9 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	private @Nullable LivingEntity getRecentOwner() {
 		return !owners.isEmpty() && this.getWorld() instanceof final ServerWorld world
 			? owners
-				.reversed()
 				.stream()
 				.<LivingEntity>mapMulti((e, consumer) -> ClassInstanceUtil.ifInstanceOf(world.getEntity(e), LivingEntity.class, consumer))
-				.findFirst()
+				.reduce((a, b) -> b)
 				.orElse(null)
 			: null;
 	}
