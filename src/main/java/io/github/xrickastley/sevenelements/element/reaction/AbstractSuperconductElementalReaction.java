@@ -31,7 +31,7 @@ public abstract sealed class AbstractSuperconductElementalReaction
 		for (
 			final LivingEntity target : ElementalReaction
 				.createAoEContext(LivingEntity.class)
-				.of(mainTarget, 3)
+				.of(mainTarget, 5)
 				.ignored(origin)
 		) {
 			final float damage = this.getReactionStrength(mainTarget.getWorld(), origin);
