@@ -30,6 +30,7 @@ import io.github.xrickastley.sevenelements.component.states.instances.FrozenStat
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.renderer.genshin.ElementEntry;
+import io.github.xrickastley.sevenelements.renderer.genshin.EntityVerdantDewRenderer;
 import io.github.xrickastley.sevenelements.renderer.genshin.SpecialEffectsRenderer;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.ClientConfig;
@@ -72,6 +73,8 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		this.sevenelements$renderElementsIfPresent(entity, matrixStack, tickDelta);
 		this.sevenelements$renderElementalGauges(entity, matrixStack, tickDelta);
 		this.sevenelements$renderCrystallizeShield(entity, matrixStack);
+
+		EntityVerdantDewRenderer.INSTANCE.render(entity, matrixStack, dispatcher.camera, tickDelta);
 	}
 
 	@Unique
