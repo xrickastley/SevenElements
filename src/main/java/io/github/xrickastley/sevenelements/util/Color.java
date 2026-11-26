@@ -235,10 +235,10 @@ public final class Color {
 
 	public static Color gradientStep(final Color start, final Color end, final double step, final Ease ease) {
 		return new Color(
-			ease.applyLerp(step, start.red, end.red),
-			ease.applyLerp(step, start.green, end.green),
-			ease.applyLerp(step, start.blue, end.blue),
-			ease.applyLerp(step, start.alpha, end.alpha)
+			ease.clampedLerp(step, start.red, end.red),
+			ease.clampedLerp(step, start.green, end.green),
+			ease.clampedLerp(step, start.blue, end.blue),
+			ease.clampedLerp(step, start.alpha, end.alpha)
 		);
 	}
 }

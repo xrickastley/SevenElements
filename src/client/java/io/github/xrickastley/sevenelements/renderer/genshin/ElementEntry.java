@@ -6,8 +6,7 @@ import org.joml.Matrix4f;
 
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.util.Ease;
-
+import io.github.xrickastley.sevenelements.util.MathHelper2;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Camera;
@@ -75,9 +74,9 @@ public final class ElementEntry {
 		this.draw(matrixStack, camera, offset);
 
 		if (this.getAppliedTicks(entity) <= 5) {
-			final double animationProgress = Ease.LINEAR.applyLerpProgress(this.getAppliedTicks(entity) + tickDelta, 1, 6);
-			final float scale2 = (float) (animationProgress * 2);
-			final float alpha2 = (float) (1 - (animationProgress * 0.5));
+			final float animationProgress = MathHelper2.clampedLerpProgress(this.getAppliedTicks(entity) + tickDelta, 1, 6);
+			final float scale2 = animationProgress * 2f;
+			final float alpha2 = 1f - (animationProgress * 0.5f);
 
 			matrixStack.scale(scale2, scale2, scale2);
 

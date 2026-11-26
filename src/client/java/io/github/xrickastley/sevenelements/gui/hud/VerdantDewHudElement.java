@@ -150,8 +150,8 @@ public class VerdantDewHudElement implements HudRenderCallback, StartWorldTick {
 		if (progress < VerdantDewHudElement.GLOW_ANIMATION_DURATION) {
 			for (int i = 0; i < this.consumedVerdantDew; i++, x += VerdantDewHudElement.SHIFT) {
 				final float alpha = progress < 2
-					? 1.0f + (float) Ease.IN_QUART.applyLerpProgress(progress, 0, 2)
-					: 2.0f - 2.0f * (float) Ease.OUT_QUAD.applyLerpProgress(progress, 2, VerdantDewHudElement.GLOW_ANIMATION_DURATION);
+					? 1.0f + Ease.IN_QUART.clampedLerpProgress(progress, 0f, 2f)
+					: 2.0f * (1.0f - Ease.OUT_QUAD.clampedLerpProgress(progress, 2f, VerdantDewHudElement.GLOW_ANIMATION_DURATION));
 
 				RenderSystem.setShaderColor(1f, 1f, 1f, alpha);
 

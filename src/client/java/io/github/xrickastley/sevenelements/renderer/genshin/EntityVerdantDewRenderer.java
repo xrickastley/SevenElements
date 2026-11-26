@@ -114,7 +114,7 @@ public final class EntityVerdantDewRenderer {
 
 	private void renderStandard(final State state, final LivingEntity entity, final double verdantDew, final MatrixStack matrixStack, final float tickDelta) {
 		final float alpha = state.fadeAnimationStart != -1
-			? (float) Ease.IN_QUAD.applyLerpProgress(Math.max((entity.getWorld().getTime() + tickDelta) - state.fadeAnimationStart, 0), EntityVerdantDewRenderer.FADE_TICKS, EntityVerdantDewRenderer.FADE_START_TICKS)
+			? (float) Ease.IN_QUAD.clampedLerpProgress(Math.max((entity.getWorld().getTime() + tickDelta) - state.fadeAnimationStart, 0), EntityVerdantDewRenderer.FADE_TICKS, EntityVerdantDewRenderer.FADE_START_TICKS)
 			: 1f;
 
 		for (int i = 0; i < 3; i += 1)

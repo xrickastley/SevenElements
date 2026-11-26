@@ -117,11 +117,11 @@ public final class WorldTextRenderer {
 		}
 
 		protected double getScale(final float deltaTime) {
-			return Ease.OUT_SINE.applyLerp(deltaTime / TextEntry.SCALE_TILL_AGE, 2.5, 0.75) * TextEntry.SCALE_FACTOR;
+			return Ease.OUT_SINE.clampedLerp(deltaTime / TextEntry.SCALE_TILL_AGE, 2.5, 0.75) * TextEntry.SCALE_FACTOR;
 		}
 
 		protected double getFloatOffset(final float deltaTime) {
-			return Ease.OUT_SINE.applyLerpProgress(deltaTime, 0, TextEntry.FLOAT_TILL_AGE) * TextEntry.FLOAT_FACTOR;
+			return Ease.OUT_SINE.clampedLerpProgress(deltaTime, 0, TextEntry.FLOAT_TILL_AGE) * TextEntry.FLOAT_FACTOR;
 		}
 
 		protected void render(Camera camera, float tickDelta, MatrixStack matrices) {
@@ -134,7 +134,7 @@ public final class WorldTextRenderer {
 			final double scale = this.getScale(deltaTime);
 			final double floatOffset = this.getFloatOffset(deltaTime);
 
-			if (alpha <= 0f || scale <= 0f) return;
+			if (alpha <= 0 || scale <= 0) return;
 
 			final double x = this.pos.x;
 			final double y = this.pos.y + floatOffset - (scale - 1) / 2;
