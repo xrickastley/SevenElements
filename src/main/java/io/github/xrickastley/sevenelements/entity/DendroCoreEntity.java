@@ -302,9 +302,14 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	public void tick() {
 		super.tick();
 
-		if (this.age == 1) this.removeOldDendroCores();
+		if (this.getWorld().isClient)
+			return;
 
-		if (this.isDendroCoreType(Type.HYPERBLOOM)) this.doHyperbloom();
+		if (this.isDendroCoreType(Type.HYPERBLOOM))
+			this.doHyperbloom();
+
+		if (this.age == 1)
+			this.removeOldDendroCores();
 
 		if (this.age >= 120 && !this.isDendroCoreType(Type.HYPERBLOOM)) {
 			this.explode(ElementalReactions.DENDRO_BLOOM);
@@ -328,7 +333,8 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	}
 
 	private boolean explode(final ElementalReaction asReaction) {
-		if (this.exploded) return false;
+		if (this.exploded)
+			return false;
 
 		this.exploded = true;
 		this.age = 117;
