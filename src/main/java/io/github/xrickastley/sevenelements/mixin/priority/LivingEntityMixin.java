@@ -202,6 +202,10 @@ public abstract class LivingEntityMixin
 		final ElementComponent component = ElementComponent.KEY.get(this);
 		this.sevenelements$reactions = component.applyFromDamageSource(eds);
 
+		final float curAmount = amount;
+
+		amount = eds.getElementalApplication().getAttributes().stream().reduce(curAmount, (acc, attribute) -> acc + (attribute.modifyBaseDamage(eds, curAmount) - curAmount), Float::sum);
+
 		// apply base elemental damage modifiers
 		amount = ElementalDamageModifierRegistry.modifyDamage(DamagePhase.BASE, ClassInstanceUtil.cast(this), eds, amount);
 

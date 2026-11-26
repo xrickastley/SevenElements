@@ -21,6 +21,10 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.Color;
 import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.codecs.SevenElementsCodecs;
+
+import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -48,18 +52,13 @@ public final class ElementalAttribute {
 	private final UnaryOperator<Style> styleModifier;
 	private final Map<Element, UnaryOperator<Style>> elementStyleModifiers;
 	private final ElementAttributeModifierContainer elementAttributeModifiers;
+	private final Map<Element, Double> elementDamageMultipliers;
 	private final Set<ElementalAttribute> conflicts;
 
 	private ElementalAttribute(ElementalAttribute.Builder builder) {
-		final Set<Element> invalidStyledElements = Sets.difference(Set.copyOf(builder.elementStyleModifiers.keySet()), Set.copyOf(builder.validElements));
-
-		if (!invalidStyledElements.isEmpty())
-			SevenElements.sublogger().warn("The provided elements: {} are styled but are invalid for this elemental attribute!", invalidStyledElements.stream().map(Element::getString).collect(Collectors.joining(", ")));
-
-		final Set<Element> invalidAttributedElements = Sets.difference(Set.copyOf(builder.attributeModifiers.getElements()), Set.copyOf(builder.validElements));
-
-		if (!invalidAttributedElements.isEmpty())
-			SevenElements.sublogger().warn("The provided elements: {} are attributed but are invalid for this elemental attribute!", invalidAttributedElements.stream().map(Element::getString).collect(Collectors.joining(", ")));
+		this.checkValidity(builder.elementStyleModifiers.keySet(), builder.validElements, "are styled");
+		this.checkValidity(builder.attributeModifiers.getElements(), builder.validElements, "are attributed");
+		this.checkValidity(builder.elementDamageMultipliers.keySet(), builder.validElements, "modify damage");
 
 		this.name = builder.name;
 		this.id = builder.id;
@@ -67,9 +66,17 @@ public final class ElementalAttribute {
 		this.color = builder.color;
 		this.validElements = builder.validElements;
 		this.styleModifier = builder.styleModifier;
-		this.elementStyleModifiers = builder.elementStyleModifiers;
+		this.elementStyleModifiers = Map.copyOf(builder.elementStyleModifiers);
 		this.elementAttributeModifiers = builder.attributeModifiers.build(this.validElements);
+		this.elementDamageMultipliers = Map.copyOf(builder.elementDamageMultipliers);
 		this.conflicts = builder.conflicts;
+	}
+
+	private void checkValidity(Set<Element> added, Set<Element> valid, String method) {
+		final Set<Element> invalidElements = Sets.difference(Set.copyOf(added), Set.copyOf(valid));
+
+		if (!invalidElements.isEmpty())
+			SevenElements.sublogger().warn("The provided elements: {} {} but are invalid for this elemental attribute!", invalidElements.stream().map(Element::getString).collect(Collectors.joining(", ")), method);
 	}
 
 	public static final ElementalAttribute.Builder builder(Text name, Identifier id) {
@@ -110,6 +117,10 @@ public final class ElementalAttribute {
 		return Sets.intersection(this.conflicts, otherAttributes);
 	}
 
+	public float modifyBaseDamage(ElementalDamageSource source, float damage) {
+		return (float) (damage * this.elementDamageMultipliers.getOrDefault(source.getElementalApplication().getElement(), 1.0));
+	}
+
 	public boolean canApply(ElementalApplication application) {
 		return !this.hasConflicts(application.getAttributeSet()) && this.validElements.contains(application.getElement());
 	}
@@ -130,8 +141,9 @@ public final class ElementalAttribute {
 		private Color color = Colors.WHITE;
 		private Set<Element> validElements = Set.of();
 		private UnaryOperator<Style> styleModifier = UnaryOperator.identity();
-		private Map<Element, UnaryOperator<Style>> elementStyleModifiers = new HashMap<>();
+		private Map<Element, UnaryOperator<Style>> elementStyleModifiers = new Object2ObjectOpenHashMap<>();
 		private ElementAttributeModifierContainer.Builder attributeModifiers = new ElementAttributeModifierContainer.Builder();
+		private Map<Element, Double> elementDamageMultipliers = new Object2DoubleOpenHashMap<>();
 		private Set<ElementalAttribute> conflicts = Set.of();
 
 		Builder(Text name, Identifier id) {
@@ -186,6 +198,13 @@ public final class ElementalAttribute {
 
 		public final Builder attributeModifier(Set<Element> elements, RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier) {
 			this.attributeModifiers.add(elements, attribute, modifier);
+
+			return this;
+		}
+
+		public final Builder damageMultiplier(Set<Element> elements, double dmgMultiplier) {
+			for (final Element element : elements)
+				this.elementDamageMultipliers.put(element, dmgMultiplier);
 
 			return this;
 		}
