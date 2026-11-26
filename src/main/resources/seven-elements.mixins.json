@@ -36,6 +36,7 @@
     "StatusEffectMixin",
     "Style$CodecsMixin",
     "StyleMixin",
+    "TntMinecartEntityMixin",
     "WindChargeItemMixin",
     "WitherEntityMixin",
     "WorldAccessor",
