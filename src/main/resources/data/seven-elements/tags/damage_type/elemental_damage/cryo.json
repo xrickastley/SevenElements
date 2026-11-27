@@ -1,6 +1,6 @@
 {
-	"values": [
-		"minecraft:freeze",
-		"seven-elements:superconduct"
-	]
+  "values": [
+    "#minecraft:is_freezing",
+    "seven-elements:superconduct"
+  ]
 }

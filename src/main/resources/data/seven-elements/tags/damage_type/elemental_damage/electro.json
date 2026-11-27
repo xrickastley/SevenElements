@@ -1,6 +1,6 @@
 {
-	"values": [
-		"#minecraft:is_lightning",
-		"seven-elements:electro-charged"
-	]
+  "values": [
+    "#minecraft:is_lightning",
+    "seven-elements:electro-charged"
+  ]
 }
