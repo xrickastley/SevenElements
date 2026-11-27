@@ -1,6 +1,5 @@
 {
-	"replace": false,
-	"values": [
-		"seven-elements:infusion_table"
-	]
+  "values": [
+    "seven-elements:infusion_table"
+  ]
 }

@@ -1,6 +1,6 @@
 {
-	"values": [
-		"#minecraft:enchantable/weapon",
-		"minecraft:trident"
-	]
+  "values": [
+    "#minecraft:enchantable/weapon",
+    "minecraft:trident"
+  ]
 }
