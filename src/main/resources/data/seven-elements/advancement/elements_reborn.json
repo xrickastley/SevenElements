@@ -1,34 +1,25 @@
 {
-	"parent": "seven-elements:power_of_the_elements",
-	"display": {
-		"icon": {
-			"id": "seven-elements:elemental_attunement_smithing_template",
-			"count": 1
-		},
-		"title": {
-			"translate": "advancements.seven-elements.elements_reborn.title"
-		},
-		"description": {
-			"translate": "advancements.seven-elements.elements_reborn.description"
-		},
-		"frame": "goal",
-		"hidden": true
-	},
-	"criteria": {
-		"obtain_template": {
-			"trigger": "minecraft:inventory_changed",
-			"conditions": {
-				"items": [
-					{
-						"items": "seven-elements:elemental_attunement_smithing_template"
-					}
-				]
-			}
-		}
-	},
-	"requirements": [
-		[
-			"obtain_template"
-		]
-	]
+  "parent": "seven-elements:power_of_the_elements",
+  "criteria": {
+    "infuse_item": {
+      "trigger": "seven-elements:elemental_infusion"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.seven-elements.elements_reborn.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "seven-elements:infusion_table"
+    },
+    "title": {
+      "translate": "advancements.seven-elements.elements_reborn.title"
+    }
+  },
+  "requirements": [
+    [
+      "infuse_item"
+    ]
+  ]
 }

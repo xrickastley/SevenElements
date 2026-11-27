@@ -58,6 +58,11 @@ fabricApi {
 		modId = "${archivesBaseName}-test"
 		eula = true
 	}
+
+	configureDataGeneration() {
+		outputDirectory = file("src/generated/resources/")
+		client = true
+	}
 }
 
 dependencies {

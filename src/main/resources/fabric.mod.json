@@ -22,6 +22,9 @@
 		"client": [
 			"io.github.xrickastley.sevenelements.SevenElementsClient"
 		],
+		"fabric-datagen": [
+			"io.github.xrickastley.sevenelements.SevenElementsDataGenerator"
+		],
 		"modmenu": [
 			"io.github.xrickastley.sevenelements.SevenElementsModMenu"
 		],
