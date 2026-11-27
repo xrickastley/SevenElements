@@ -1,7 +1,7 @@
 package io.github.xrickastley.sevenelements;
 
 import io.github.xrickastley.sevenelements.datagen.SevenElementsAdvancementProvider;
-
+import io.github.xrickastley.sevenelements.datagen.SevenElementsLootTableProvider;
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 
@@ -11,5 +11,6 @@ public class SevenElementsDataGenerator implements DataGeneratorEntrypoint {
 		final FabricDataGenerator.Pack pack = fabricDataGenerator.createPack();
 
 		pack.addProvider(SevenElementsAdvancementProvider::new);
+		pack.addProvider(SevenElementsLootTableProvider::new);
 	}
 }
