@@ -26,6 +26,17 @@ repositories {
 	maven { 
 		url = "https://maven.terraformersmc.com/releases/"
 	}
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = "Modrinth"
+				url = "https://api.modrinth.com/maven"
+			}
+		}
+		filter {
+			includeGroup "maven.modrinth"
+		}
+	}
 }
 
 loom {
@@ -71,7 +82,7 @@ dependencies {
 
 	include modImplementation (annotationProcessor("io.github.llamalad7:mixinextras-fabric:0.5.0"))
 	
-	modCompileOnly 'com.github.Fourmisain:TaxFreeLevels:loom-SNAPSHOT'
+	modCompileOnly "maven.modrinth:tax-free-levels:${project.tax_free_levels_version}"
 }
 
 processResources {
