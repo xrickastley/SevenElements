@@ -20,18 +20,13 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricAdvancementProvider;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.AdvancementFrame;
-import net.minecraft.advancement.AdvancementRewards;
-import net.minecraft.advancement.AdvancementRequirements.CriterionMerger;
 import net.minecraft.advancement.criterion.InventoryChangedCriterion;
 import net.minecraft.advancement.criterion.ItemCriterion;
-import net.minecraft.advancement.criterion.RecipeUnlockedCriterion;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.predicate.ComponentPredicate;
 import net.minecraft.predicate.item.ItemPredicate;
-import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.RegistryWrapper.WrapperLookup;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -41,17 +36,7 @@ public class SevenElementsAdvancementProvider extends FabricAdvancementProvider 
 		super(output, registryLookup);
 	}
 
-	private static AdvancementEntry createPlaceholder(Identifier id) {
-		return Advancement.Builder.create().build(id);
-	}
-
-	@Override
-	public void generateAdvancement(WrapperLookup registryLookup, Consumer<AdvancementEntry> consumer) {
-		this.generateStandardAdvancements(registryLookup, consumer);
-		this.generateRecipeAdvancements(registryLookup, consumer);
-	}
-
-	private void generateStandardAdvancements(RegistryWrapper.WrapperLookup registryLookup, Consumer<AdvancementEntry> consumer) {
+	public void generateAdvancement(RegistryWrapper.WrapperLookup registryLookup, Consumer<AdvancementEntry> consumer) {
 		final AdvancementEntry root = Advancement.Builder.createUntelemetered()
 			.display(
 				Items.NETHER_STAR,
@@ -152,27 +137,6 @@ public class SevenElementsAdvancementProvider extends FabricAdvancementProvider 
 			.build(consumer, SevenElements.identifier("the_eternal_trilune").toString());
 	}
 
-	private void generateRecipeAdvancements(RegistryWrapper.WrapperLookup registryLookup, Consumer<AdvancementEntry> consumer) {
-		this.generateRecipeAdvancement(SevenElementsItems.ELEMENTAL_RUNE, consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.INFUSION_TABLE, consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.PYRO_ATTUNEMENT_SMITHING_TEMPLATE, "smithing/", consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.PYRO_ATTUNEMENT_SMITHING_TEMPLATE, "smithing/", "_smithing_attunement", consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.HYDRO_ATTUNEMENT_SMITHING_TEMPLATE, "smithing/", consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.HYDRO_ATTUNEMENT_SMITHING_TEMPLATE, "smithing/", "_smithing_attunement", consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.ANEMO_ATTUNEMENT_SMITHING_TEMPLATE, "smithing/", consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.ANEMO_ATTUNEMENT_SMITHING_TEMPLATE, "smithing/", "_smithing_attunement", consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.ELECTRO_ATTUNEMENT_SMITHING_TEMPLATE, "smithing/", consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.ELECTRO_ATTUNEMENT_SMITHING_TEMPLATE, "smithing/", "_smithing_attunement", consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.DENDRO_ATTUNEMENT_SMITHING_TEMPLATE, "smithing/", consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.DENDRO_ATTUNEMENT_SMITHING_TEMPLATE, "smithing/", "_smithing_attunement", consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.CRYO_ATTUNEMENT_SMITHING_TEMPLATE, "smithing/", consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.CRYO_ATTUNEMENT_SMITHING_TEMPLATE, "smithing/", "_smithing_attunement", consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.GEO_ATTUNEMENT_SMITHING_TEMPLATE, "smithing/", consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.GEO_ATTUNEMENT_SMITHING_TEMPLATE, "smithing/", "_smithing_attunement", consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.MOONSIGN_ENHANCEMENT_SMITHING_TEMPLATE, "smithing/", consumer);
-		this.generateRecipeAdvancement(SevenElementsItems.MOONSIGN_ENHANCEMENT_SMITHING_TEMPLATE, "smithing/", "_smithing_enhancement", consumer);
-	}
-
 
 
 	private AdvancementEntry generateInfusionAdvancement(AdvancementEntry parent, Item display, String id, String criteriaId, Element attunementElement, Consumer<AdvancementEntry> consumer) {
@@ -192,27 +156,5 @@ public class SevenElementsAdvancementProvider extends FabricAdvancementProvider 
 			)
 			.criterion(criteriaId, PerformAttunementCriterion.Conditions.attunement(attunementElement))
 			.build(consumer, advId.toString());
-	}
-
-	private AdvancementEntry generateRecipeAdvancement(Item item, Consumer<AdvancementEntry> consumer) {
-		return this.generateRecipeAdvancement(item, "", consumer);
-	}
-
-	private AdvancementEntry generateRecipeAdvancement(Item item, String path, Consumer<AdvancementEntry> consumer) {
-		return this.generateRecipeAdvancement(item, path, "", consumer);
-	}
-
-	private AdvancementEntry generateRecipeAdvancement(Item item, String path, String suffix, Consumer<AdvancementEntry> consumer) {
-		final Identifier recipeId = Registries.ITEM.getId(item).withPath(s -> "recipes/" + path + s + suffix);
-
-		return Advancement.Builder.createUntelemetered()
-			.parent(createPlaceholder(Identifier.ofVanilla("recipes/root")))
-			.criterion("has_" + Registries.ITEM.getId(item).getPath(), InventoryChangedCriterion.Conditions.items(item))
-			.criterion("has_the_recipe", RecipeUnlockedCriterion.create(recipeId))
-			.criteriaMerger(CriterionMerger.OR)
-			.rewards(
-				AdvancementRewards.Builder.recipe(recipeId)
-			)
-			.build(consumer, recipeId.toString());
 	}
 }
