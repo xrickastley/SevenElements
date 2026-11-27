@@ -2,6 +2,7 @@ package io.github.xrickastley.sevenelements;
 
 import io.github.xrickastley.sevenelements.datagen.SevenElementsAdvancementProvider;
 import io.github.xrickastley.sevenelements.datagen.SevenElementsBlockTagProvider;
+import io.github.xrickastley.sevenelements.datagen.SevenElementsElementalReactionTagProvider;
 import io.github.xrickastley.sevenelements.datagen.SevenElementsEntityTypeTagProvider;
 import io.github.xrickastley.sevenelements.datagen.SevenElementsItemTagProvider;
 import io.github.xrickastley.sevenelements.datagen.SevenElementsLootTableProvider;
@@ -20,6 +21,7 @@ public class SevenElementsDataGenerator implements DataGeneratorEntrypoint {
 		pack.addProvider(SevenElementsRecipeProvider::new);
 
 		pack.addProvider(SevenElementsBlockTagProvider::new);
+		pack.addProvider(SevenElementsElementalReactionTagProvider::new);
 		pack.addProvider(SevenElementsEntityTypeTagProvider::new);
 		pack.addProvider(SevenElementsItemTagProvider::new);
 	}
