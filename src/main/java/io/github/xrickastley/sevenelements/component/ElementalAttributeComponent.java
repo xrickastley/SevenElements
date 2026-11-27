@@ -11,10 +11,10 @@ import com.mojang.serialization.Codec;
 import io.github.xrickastley.sevenelements.component.interfaces.AttributeModifyingComponent;
 import io.github.xrickastley.sevenelements.component.interfaces.ElementModifyingComponent;
 import io.github.xrickastley.sevenelements.element.ElementalAttribute;
-import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 import io.github.xrickastley.sevenelements.element.ElementalApplication.Builder;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
+
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
@@ -66,13 +66,7 @@ public record ElementalAttributeComponent(ElementalAttribute attribute) implemen
 			TextHelper.join(
 				Text.translatable("item.seven-elements.components.elemental_attribute.attribute")
 					.formatted(Formatting.GRAY),
-				TextHelper.color(
-					TextHelper.join(
-						JavaScriptUtil.nullishCoalesing(this.attribute.getSymbol().copy().append(" "), Text.empty()),
-						this.attribute.getName()
-					),
-					this.attribute.getColor()
-				),
+				this.attribute.getStyledName(),
 				type.isAdvanced()
 					? TextHelper.join(" (", this.attribute.getId().toString(), ")").formatted(Formatting.DARK_GRAY)
 					: Text.empty()

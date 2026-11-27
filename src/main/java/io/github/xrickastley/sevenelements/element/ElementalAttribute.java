@@ -20,11 +20,14 @@ import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.Color;
 import io.github.xrickastley.sevenelements.util.Colors;
+import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
+import io.github.xrickastley.sevenelements.util.TextHelper;
 import io.github.xrickastley.sevenelements.util.codecs.SevenElementsCodecs;
 
 import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 
+import net.fabricmc.fabric.api.event.registry.RegistryEntryAddedCallback;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -83,8 +86,23 @@ public final class ElementalAttribute {
 		return new ElementalAttribute.Builder(name, id);
 	}
 
+	private static void onRegistryEntryAdd(int rawId, Identifier id, ElementalAttribute attribute) {
+		if (!attribute.getId().equals(id))
+			throw new IllegalArgumentException("The elemental attribute '" + attribute.getName() + "' must have its registry id and set id equal! Registry ID: '" + id + "', Set ID: '" + attribute.getId() + "'");
+	}
+
 	public Text getName() {
 		return this.name;
+	}
+
+	public Text getStyledName() {
+		return TextHelper.color(
+			TextHelper.join(
+				JavaScriptUtil.nullishCoalesing(this.symbol.copy().append(" "), Text.empty()),
+				this.name
+			),
+			this.color
+		);
 	}
 
 	public Identifier getId() {
@@ -302,5 +320,11 @@ public final class ElementalAttribute {
 				return new ElementAttributeModifiers(this);
 			}
 		}
+	}
+
+	static {
+		RegistryEntryAddedCallback
+			.event(SevenElementsRegistries.ELEMENTAL_ATTRIBUTE)
+			.register(ElementalAttribute::onRegistryEntryAdd);
 	}
 }
