@@ -61,12 +61,8 @@ public class ElementCommand {
 								argument("gaugeUnits", DoubleArgumentType.doubleArg(0))
 								.executes(ElementCommand::apply)
 								.then(
-									literal("gaugeUnit")
+									argument("isFromAttack", BoolArgumentType.bool())
 									.executes(ElementCommand::apply)
-									.then(
-										argument("isFromAttack", BoolArgumentType.bool())
-										.executes(ElementCommand::apply)
-									)
 								)
 							)
 						)
@@ -119,15 +115,11 @@ public class ElementCommand {
 									argument("gaugeUnits", DoubleArgumentType.doubleArg(0))
 									.executes(ElementCommand::infuse)
 									.then(
-										literal("gaugeUnit")
+										argument("tag", InternalCooldownTagType.tag())
 										.executes(ElementCommand::infuse)
 										.then(
-											argument("tag", InternalCooldownTagType.tag())
+											argument("type", RegistryEntryReferenceArgumentType.registryEntry(registryAccess, SevenElementsRegistryKeys.INTERNAL_COOLDOWN_TYPE))
 											.executes(ElementCommand::infuse)
-											.then(
-												argument("type", RegistryEntryReferenceArgumentType.registryEntry(registryAccess, SevenElementsRegistryKeys.INTERNAL_COOLDOWN_TYPE))
-												.executes(ElementCommand::infuse)
-											)
 										)
 									)
 								)
