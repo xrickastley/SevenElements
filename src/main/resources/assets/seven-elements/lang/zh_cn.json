@@ -100,9 +100,7 @@
 	
 	"formats.seven-elements.icd_type": "%ss/%s 次击中",
 	"formats.seven-elements.icd_context": "%s/%s",
-	"formats.seven-elements.elemental_application.gauge_unit": "%sU %s",
-	"formats.seven-elements.elemental_application.duration": "%sU %s/%ss",
-	"formats.seven-elements.elemental_application.duration.timer": "%sU %s (剩余%ss)",
+	"formats.seven-elements.elemental_application": "%sU %s",
 
 	"symbols.seven-elements.elemental_infusion.elemental_attunment": "✨",
 

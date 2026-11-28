@@ -315,7 +315,7 @@ public final class ElementalApplication {
 		gaugeFormat = JavaScriptUtil.nullishCoalesing(gaugeFormat, GAUGE_UNIT_FORMAT);
 
 		return TextHelper.color(
-			Text.translatable("formats.seven-elements.elemental_application.gauge_unit", gaugeFormat.format(this.currentGauge), this.element.getString()),
+			Text.translatable("formats.seven-elements.elemental_application", gaugeFormat.format(this.currentGauge), this.element.getString()),
 			this.element.getColor()
 		);
 	}
@@ -597,7 +597,7 @@ public final class ElementalApplication {
 			gaugeFormat = JavaScriptUtil.nullishCoalesing(gaugeFormat, GAUGE_UNIT_FORMAT);
 
 			return TextHelper.color(
-				Text.translatable("formats.seven-elements.elemental_application.gauge_unit", gaugeFormat.format(builder.gaugeUnits), builder.element.getString()),
+				Text.translatable("formats.seven-elements.elemental_application", gaugeFormat.format(builder.gaugeUnits), builder.element.getString()),
 				builder.element.getColor()
 			);
 		}
