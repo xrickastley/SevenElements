@@ -31,7 +31,7 @@ bin/
 # fabric
 
 run/
-src/generated/
+src/generated/resources/.cache
 
 # java
 
