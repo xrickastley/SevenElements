@@ -571,7 +571,7 @@ public final class ElementalApplication {
 			ElementalAttribute.NON_ENTRY_REGISTRY_CODEC.listOf().xmap(Set::copyOf, List::copyOf).optionalFieldOf("attributes", Set.of()).forGetter(i -> i.attributes)
 		).apply(instance, ElementalApplication.Builder::new));
 
-		private Element element;
+		private @Nullable Element element;
 		private double gaugeUnits;
 		private boolean isFromAttack;
 		private Set<ElementalAttribute> attributes = new HashSet<>();
@@ -602,7 +602,7 @@ public final class ElementalApplication {
 			);
 		}
 
-		public Element getElement() {
+		public @Nullable Element getElement() {
 			return this.element;
 		}
 

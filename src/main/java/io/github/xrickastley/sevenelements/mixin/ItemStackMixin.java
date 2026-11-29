@@ -22,6 +22,7 @@ import io.github.xrickastley.sevenelements.component.ElementalAttunementComponen
 import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
 import io.github.xrickastley.sevenelements.component.interfaces.AttributeModifyingComponent;
 import io.github.xrickastley.sevenelements.component.interfaces.ElementModifyingComponent;
+import io.github.xrickastley.sevenelements.component.interfaces.HolderContextedTooltipAppender;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.interfaces.IItemStack;
@@ -58,6 +59,14 @@ public abstract class ItemStackMixin implements ComponentHolder, IItemStack {
 
 	@Shadow
 	public abstract boolean hasGlint();
+
+	@Unique 
+	private <T extends HolderContextedTooltipAppender> void sevenelements$appendTooltip(ComponentType<T> componentType, Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type) {
+		final T tooltipAppender = this.get(componentType);
+		
+		if (tooltipAppender != null)
+			tooltipAppender.appendTooltip((ItemStack)(Object) this, context, textConsumer, type);
+	}
 
 	@ModifyReturnValue(
 		method = "getName",
@@ -107,7 +116,7 @@ public abstract class ItemStackMixin implements ComponentHolder, IItemStack {
 		)
 	)
 	private void addInfusionData(Item.TooltipContext context, @Nullable PlayerEntity player, TooltipType type, CallbackInfoReturnable<List<Text>> cir, @Local List<Text> list) {
-		this.appendTooltip(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT, context, list::add, type);
+		this.sevenelements$appendTooltip(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT, context, list::add, type);
 	}
 
 	@Inject(

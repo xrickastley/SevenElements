@@ -14,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.component.interfaces.ElementModifyingComponent;
+import io.github.xrickastley.sevenelements.component.interfaces.HolderContextedTooltipAppender;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
@@ -25,13 +26,12 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
-
+import net.minecraft.component.ComponentHolder;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.Item.TooltipContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipAppender;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -39,7 +39,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Pair;
 import net.minecraft.world.World;
 
-public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder elementalInfusion, @Nullable InternalCooldownContext.Builder internalCooldown) implements TooltipAppender {
+public record ElementalInfusionComponent(ElementalApplication.Builder elementalInfusion, @Nullable InternalCooldownContext.Builder internalCooldown) implements HolderContextedTooltipAppender {
 	private static final List<Element> ELEMENTS = List.of(Element.PYRO, Element.HYDRO, Element.ANEMO, Element.ELECTRO, Element.DENDRO, Element.CRYO, Element.GEO);
 	private static final List<Double> GAUGE_UNITS = List.of(1.0, 1.5, 2.0);
 	private static final InternalCooldownTag INTERNAL_COOLDOWN_TAG = InternalCooldownTag.of("seven-elements:elemental_infusion");
@@ -90,22 +90,9 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 		final ItemStack weapon = attacker.getWeaponStack();
 		final @Nullable ElementalInfusionComponent component = weapon.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT);
 
-		if (component == null || !component.hasElementalInfusion()) 
-			return Optional.empty();
-	
-		return Optional.of(
-			new ElementalDamageSource(
-				source,
-				ElementModifyingComponent
-					.getComponents(weapon)
-					.reduce(
-						component.elementalInfusion().copy(),
-						(application, component2) -> component2.modifyApplication(application),
-						ElementalApplication.Builder::fill
-					),
-				component.internalCooldown().build(attacker)
-			)
-		);
+		return component == null
+			? Optional.empty()
+			: component.apply(weapon, source);
 	}
 
 	public static Optional<ElementalDamageSource> applyInnateInfusion(DamageSource source) {
@@ -131,7 +118,7 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 
 	public static Optional<ElementalDamageSource> getPossibleInfusion(ItemStack stack, DamageSource source) {
 		return Optional.ofNullable(stack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT))
-			.flatMap(Functions.with(ElementalInfusionComponent::apply, source))
+			.flatMap(Functions.with(ElementalInfusionComponent::apply, stack, source))
 			.or(Functions.supplier(ElementalInfusionComponent::getInnateInfusion, stack, source));
 	}
 
@@ -177,11 +164,23 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 
 	public static boolean hasInfusion(ItemStack stack, Element element) {
 		return ElementalInfusionComponent.hasInfusion(stack)
-			&& stack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT).elementalInfusion.getElement() == element;
+			&& stack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT).elementalInfusion(stack).getElement() == element;
 	}
 
 	public static ElementalInfusionComponent ofNone() {
 		return new ElementalInfusionComponent(null, null);
+	}
+
+	public ElementalApplication.Builder elementalInfusion(ComponentHolder holder) {
+		if (holder.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT) != this)
+			throw new IllegalArgumentException("Provided item stack does not have this component!");
+
+		return ElementModifyingComponent.getComponents(holder)
+			.reduce(
+				this.elementalInfusion().copy(),
+				(application, component) -> component.modifyApplication(application).copy(),
+				ElementalApplication.Builder::fill
+			);
 	}
 
 	public boolean hasElementalInfusion() {
@@ -191,20 +190,24 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 	@Deprecated
 	public @Nullable ElementalApplication getElementalInfusion(LivingEntity target) {
 		return this.hasElementalInfusion()
-			? elementalInfusion.build(target)
+			? this.elementalInfusion.build(target)
 			: null;
 	}
 
-	public @Nullable Element getElement() {
-		return this.hasElementalInfusion()
-			? elementalInfusion.getElement()
-			: null;
+	public Element getElement() {
+		return this.elementalInfusion.getElement();
+	}
+
+	public Element getElement(ComponentHolder holder) {
+		return this.elementalInfusion(holder).getElement();
 	}
 
 	public double getGaugeUnits() {
-		return this.hasElementalInfusion()
-			? elementalInfusion.getGaugeUnits()
-			: 0;
+		return this.elementalInfusion.getGaugeUnits();
+	}
+
+	public double getGaugeUnits(ComponentHolder holder) {
+		return this.elementalInfusion(holder).getGaugeUnits();
 	}
 
 	public Optional<ElementalDamageSource> apply(DamageSource source) {
@@ -215,6 +218,19 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 			new ElementalDamageSource(
 				source,
 				this.elementalInfusion(),
+				this.internalCooldown().build(attacker)
+			)
+		);
+	}
+
+	public Optional<ElementalDamageSource> apply(ComponentHolder holder, DamageSource source) {
+		if (!(source.getAttacker() instanceof final LivingEntity attacker) || !this.hasElementalInfusion())
+			return Optional.empty();
+
+		return Optional.of(
+			new ElementalDamageSource(
+				source,
+				this.elementalInfusion(holder),
 				this.internalCooldown().build(attacker)
 			)
 		);
@@ -235,16 +251,15 @@ public record ElementalInfusionComponent(@Nullable ElementalApplication.Builder 
 	}
 
 	@Override
-	public void appendTooltip(TooltipContext context, Consumer<Text> tooltip, TooltipType type) {
-		final Builder icdContext = this.internalCooldown();
-
+	public void appendTooltip(ComponentHolder holder, TooltipContext context, Consumer<Text> tooltip, TooltipType type) {
 		tooltip.accept(
 			Text.empty()
 				.append(Text.translatable("item.seven-elements.components.elemental_infusion.infusion").formatted(Formatting.WHITE))
-				.append(ElementalApplication.Builder.getText(this.elementalInfusion()))
+				.append(ElementalApplication.Builder.getText(this.elementalInfusion(holder)))
 		);
-
-		@Nullable InternalCooldownTag tag = ClassInstanceUtil.mapOrNull(icdContext, Builder::getTag);
+		
+		final @Nullable Builder icdContext = this.internalCooldown();
+		final @Nullable InternalCooldownTag tag = ClassInstanceUtil.mapOrNull(icdContext, Builder::getTag);
 
 		final Text tagText = tag != null
 			? tag.getText(Formatting.DARK_GRAY)

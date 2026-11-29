@@ -56,12 +56,14 @@ public final class ElementalAttribute {
 	private final Map<Element, UnaryOperator<Style>> elementStyleModifiers;
 	private final ElementAttributeModifierContainer elementAttributeModifiers;
 	private final Map<Element, Double> elementDamageMultipliers;
+	private final Map<Element, UnaryOperator<ElementalApplication.Builder>> elementalApplicationModifiers;
 	private final Set<ElementalAttribute> conflicts;
 
 	private ElementalAttribute(ElementalAttribute.Builder builder) {
 		this.checkValidity(builder.elementStyleModifiers.keySet(), builder.validElements, "are styled");
 		this.checkValidity(builder.attributeModifiers.getElements(), builder.validElements, "are attributed");
 		this.checkValidity(builder.elementDamageMultipliers.keySet(), builder.validElements, "modify damage");
+		this.checkValidity(builder.elementalApplicationModifiers.keySet(), builder.validElements, "modify the elemental application");
 
 		this.name = builder.name;
 		this.id = builder.id;
@@ -72,6 +74,7 @@ public final class ElementalAttribute {
 		this.elementStyleModifiers = Map.copyOf(builder.elementStyleModifiers);
 		this.elementAttributeModifiers = builder.attributeModifiers.build(this.validElements);
 		this.elementDamageMultipliers = Map.copyOf(builder.elementDamageMultipliers);
+		this.elementalApplicationModifiers = Map.copyOf(builder.elementalApplicationModifiers);
 		this.conflicts = builder.conflicts;
 	}
 
@@ -139,6 +142,12 @@ public final class ElementalAttribute {
 		return (float) (damage * this.elementDamageMultipliers.getOrDefault(source.getElementalApplication().getElement(), 1.0));
 	}
 
+	public ElementalApplication.Builder modifyApplication(ElementalApplication.Builder application) {
+		return this.elementalApplicationModifiers
+			.getOrDefault(application.getElement(), UnaryOperator.identity())
+			.apply(application);
+	}
+
 	public boolean canApply(ElementalApplication application) {
 		return !this.hasConflicts(application.getAttributeSet()) && this.validElements.contains(application.getElement());
 	}
@@ -162,6 +171,7 @@ public final class ElementalAttribute {
 		private Map<Element, UnaryOperator<Style>> elementStyleModifiers = new Object2ObjectOpenHashMap<>();
 		private ElementAttributeModifierContainer.Builder attributeModifiers = new ElementAttributeModifierContainer.Builder();
 		private Map<Element, Double> elementDamageMultipliers = new Object2DoubleOpenHashMap<>();
+		private Map<Element, UnaryOperator<ElementalApplication.Builder>> elementalApplicationModifiers = new Object2ObjectOpenHashMap<>();
 		private Set<ElementalAttribute> conflicts = Set.of();
 
 		Builder(Text name, Identifier id) {
@@ -223,6 +233,13 @@ public final class ElementalAttribute {
 		public final Builder damageMultiplier(Set<Element> elements, double dmgMultiplier) {
 			for (final Element element : elements)
 				this.elementDamageMultipliers.put(element, dmgMultiplier);
+
+			return this;
+		}
+
+		public final Builder elementModifiers(Set<Element> elements, UnaryOperator<ElementalApplication.Builder> applicationModifier) {
+			for (final Element element : elements)
+				this.elementalApplicationModifiers.put(element, applicationModifier);
 
 			return this;
 		}

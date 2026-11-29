@@ -48,7 +48,7 @@ public record ElementalAttunementComponent(Element element) implements Attribute
 			new ElementalAttunementComponent(element)
 		);
 
-		if (ClassInstanceUtil.mapOrNull(stack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT), ElementalInfusionComponent::getElement) != element)
+		if (ClassInstanceUtil.mapOrNull(stack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT), c -> c.getElement(stack)) != element)
 			stack.remove(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT);
 	}
 

@@ -41,7 +41,7 @@ public record ElementalAttributeComponent(ElementalAttribute attribute) implemen
 	@Override
 	public Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> getModifiers(ItemStack stack, AttributeModifierSlot slot) {
 		return slot == AttributeModifierSlot.MAINHAND && stack.contains(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT)
-			? attribute.getElementAttributeModifiers(stack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT).getElement())
+			? attribute.getElementAttributeModifiers(stack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT).getElement(stack))
 			: HashMultimap.create();
 	}
 
@@ -52,7 +52,7 @@ public record ElementalAttributeComponent(ElementalAttribute attribute) implemen
 
 	@Override
 	public Builder modifyApplication(Builder application) {
-		return application.attributes(this.attribute);
+		return this.attribute.modifyApplication(application.attributes(this.attribute));
 	}
 
 	@Override

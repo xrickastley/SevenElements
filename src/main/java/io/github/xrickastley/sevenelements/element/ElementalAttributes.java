@@ -31,6 +31,10 @@ public final class ElementalAttributes {
 			.elementStyleModifier(Element.DENDRO, style -> style.withColor(Colors.LUNAR_BLOOM.asTextColor()))
 			.elementStyleModifier(Element.GEO, style -> style.withColor(Colors.LUNAR_CRYSTALLIZE.asTextColor()))
 			.damageMultiplier(Set.of(Element.ELECTRO, Element.DENDRO, Element.GEO), 0.7)
+			.elementModifiers(
+				Set.of(Element.ELECTRO, Element.DENDRO, Element.GEO),
+				application -> application.gaugeUnits(0)
+			)
 			.build();
 
 	public static void register() {

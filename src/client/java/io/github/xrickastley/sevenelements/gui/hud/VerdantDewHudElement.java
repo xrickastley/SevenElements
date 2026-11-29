@@ -1,7 +1,5 @@
 package io.github.xrickastley.sevenelements.gui.hud;
 
-import java.util.stream.Stream;
-
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -48,9 +46,6 @@ public class VerdantDewHudElement implements HudRenderCallback, StartWorldTick {
 	public void onHudRender(DrawContext drawContext, RenderTickCounter tickCounter) {
 		final MinecraftClient client = MinecraftClient.getInstance();
 
-		if (client.options.hudHidden)
-			return;
-
 		final double verdantDew = ElementComponent.KEY.get(client.player)
 			.getVerdantDew()
 			.getAmountProgress(tickCounter.getTickDelta(false));
@@ -94,15 +89,23 @@ public class VerdantDewHudElement implements HudRenderCallback, StartWorldTick {
 	}
 
 	private boolean shouldRender(double verdantDew, MinecraftClient client) {
-		return Stream
-			.iterate(0, n -> n < PlayerInventory.getHotbarSize(), n -> n + 1)
-			.map(slot -> client.player.getInventory().getStack(slot))
-			.anyMatch(stack -> this.isVerdantDewRelevantForStack(verdantDew, stack));
-	}
+		boolean hasMoonsignAttribute = false;
+		boolean hasDendroInfusedElement = false;
 
-	private boolean isVerdantDewRelevantForStack(double verdantDew, ItemStack stack) {
-		return ElementalAttributeComponent.hasAttribute(stack, ElementalAttributes.MOONSIGN)
-			&& (verdantDew > 0 || ElementalInfusionComponent.hasInfusion(stack, Element.DENDRO));
+		for (int i = 0; i < PlayerInventory.getHotbarSize(); i += 1) {
+			final ItemStack stack = client.player.getInventory().getStack(i);
+
+			if (ElementalAttributeComponent.hasAttribute(stack, ElementalAttributes.MOONSIGN))
+				hasMoonsignAttribute = true;
+
+			if (ElementalInfusionComponent.hasInfusion(stack, Element.DENDRO))
+				hasDendroInfusedElement = true;
+
+			if (hasMoonsignAttribute && hasDendroInfusedElement)
+				break;
+		}
+
+		return hasMoonsignAttribute && (hasDendroInfusedElement || verdantDew > 0);
 	}
 
 	private void renderStandard(DrawContext drawContext, RenderTickCounter tickCounter) {
