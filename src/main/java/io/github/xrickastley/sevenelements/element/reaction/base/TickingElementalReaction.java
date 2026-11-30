@@ -1,5 +1,9 @@
 package io.github.xrickastley.sevenelements.element.reaction.base;
 
+import com.google.common.collect.Multimap;
+import com.google.common.collect.MultimapBuilder;
+import com.google.common.collect.Multimaps;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -9,15 +13,12 @@ import java.util.function.Function;
 
 import org.jetbrains.annotations.ApiStatus;
 
-import com.google.common.collect.Multimap;
-import com.google.common.collect.MultimapBuilder;
-import com.google.common.collect.Multimaps;
-
-import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent.TickedReactionData;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.util.Consumers;
 import io.github.xrickastley.sevenelements.util.Predicates;
+
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Identifier;
 
@@ -69,7 +70,7 @@ public abstract class TickingElementalReaction extends ElementalReaction {
 
 	/**
 	 * {@return the data key of this ticking elemental reaction}
-	 * 
+	 *
 	 * <p>The data key determines which reactions are grouped together. Reactions with the same
 	 * data key will share cooldown values, and only a <b>single</b> reaction out of all other
 	 * reactions is ticked, determined by the reaction with the highest priority that has the

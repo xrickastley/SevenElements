@@ -10,6 +10,8 @@ import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+
 import io.github.xrickastley.sevenelements.mixin.ExplosionAccessor;
 
 import net.minecraft.block.BlockState;
@@ -29,8 +31,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.explosion.ExplosionBehavior;
-
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 /**
  * A class for explosions that don't damage entities.

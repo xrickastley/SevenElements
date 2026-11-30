@@ -1,17 +1,17 @@
 package io.github.xrickastley.sevenelements.util.codecs.dynamic;
 
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
-
 import io.github.xrickastley.sevenelements.mixin.WorldAccessor;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.world.World;
 import net.minecraft.util.dynamic.ForwardingDynamicOps;
+import net.minecraft.world.World;
 
 public class WorldOps<T> extends ForwardingDynamicOps<T> {
 	private final World world;

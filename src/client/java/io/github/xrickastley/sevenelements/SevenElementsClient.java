@@ -70,7 +70,7 @@ public class SevenElementsClient implements ClientModInitializer {
 		EntityRendererRegistry.register(SevenElementsEntityType.LUNAR_THUNDERCLOUD, EmptyEntityRenderer::new);
 		EntityRendererRegistry.register(SevenElementsEntityType.MOONDRIFT_FORMATION, MoondriftFormationEntityRenderer::new);
 		EntityRendererRegistry.register(SevenElementsEntityType.MOONDRIFT_ROCK, MoondriftRockEntityRenderer::new);
-		
+
 		EntityModelLayerRegistry.registerModelLayer(DendroCoreEntityModel.MODEL_LAYER, DendroCoreEntityModel::getTexturedModelData);
 		EntityModelLayerRegistry.registerModelLayer(CrystallizeShardEntityModel.MODEL_LAYER, CrystallizeShardEntityModel::getTexturedModelData);
 		EntityModelLayerRegistry.registerModelLayer(SingleMoondriftFormationEntityModel.MODEL_LAYER, SingleMoondriftFormationEntityModel::getTexturedModelData);

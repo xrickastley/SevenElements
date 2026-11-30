@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.function.Function;
 
 import io.github.xrickastley.sevenelements.SevenElements;
+
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;

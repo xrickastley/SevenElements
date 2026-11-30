@@ -1,10 +1,10 @@
 package io.github.xrickastley.sevenelements.util.codecs;
 
+import com.mojang.serialization.Codec;
+
 import java.util.List;
 import java.util.Set;
 import java.util.SortedSet;
-
-import com.mojang.serialization.Codec;
 
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;

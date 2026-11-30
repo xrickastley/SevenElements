@@ -1,15 +1,15 @@
 package io.github.xrickastley.sevenelements.component.states.instances;
 
-import java.util.List;
-
 import com.mojang.serialization.Codec;
+
+import java.util.List;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.states.BaseState;
 import io.github.xrickastley.sevenelements.component.states.StateTypes;
 import io.github.xrickastley.sevenelements.events.ModifyLootTableDrops;
-import io.github.xrickastley.sevenelements.events.ServerMobEntityEvents;
 import io.github.xrickastley.sevenelements.events.ServerMobEntityEvents.Spawn;
+import io.github.xrickastley.sevenelements.events.ServerMobEntityEvents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
 import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
 
@@ -17,8 +17,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributeModifier.Operation;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
@@ -53,9 +53,9 @@ public record WildernessState() implements BaseState<LivingEntity> {
 
 	private static void onMobSpawn(MobEntity mob, ServerWorld world, Spawn.Context context) {
 		if (
-			!context.isSpawnReason(SpawnReason.NATURAL) 
-			|| !world.isSkyVisible(mob.getBlockPos()) 
-			|| world.getMoonPhase() != 0 
+			!context.isSpawnReason(SpawnReason.NATURAL)
+			|| !world.isSkyVisible(mob.getBlockPos())
+			|| world.getMoonPhase() != 0
 			|| !world.isNight()
 			|| !mob.getType().isIn(SevenElementsEntityTypeTags.CAN_BE_WILDERNESS)
 		) return;
@@ -68,7 +68,7 @@ public record WildernessState() implements BaseState<LivingEntity> {
 
 	private static void modifyLootTableDrops(RegistryEntry<LootTable> entry, LootContext context, List<ItemStack> drops) {
 		final Entity mob = context.get(LootContextParameters.THIS_ENTITY);
-		
+
 		if (mob == null || !mob.sevenelements$getSpecialStates().contains(StateTypes.WILDERNESS) || entry.matchesId(WildernessState.LOOT_TABLE_ID))
 			return;
 
@@ -155,8 +155,8 @@ public record WildernessState() implements BaseState<LivingEntity> {
 
 	@Override
 	public void serverTick(LivingEntity owner) {
-		if ( 
-			owner.getHealth() <= 0 
+		if (
+			owner.getHealth() <= 0
 			&& !owner.sevenelements$getSpecialStates().contains(StateTypes.MOONLIGHT_PURIFICATION)
 		) {
 			MoonlightPurificationState.apply(owner, false);

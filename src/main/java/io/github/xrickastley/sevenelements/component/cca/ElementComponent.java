@@ -1,5 +1,8 @@
 package io.github.xrickastley.sevenelements.component.cca;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -9,9 +12,6 @@ import org.ladysnake.cca.api.v3.component.ComponentKey;
 import org.ladysnake.cca.api.v3.component.ComponentRegistry;
 import org.ladysnake.cca.api.v3.component.sync.AutoSyncedComponent;
 import org.ladysnake.cca.api.v3.component.tick.CommonTickingComponent;
-
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
@@ -44,7 +44,7 @@ public sealed interface ElementComponent
 	permits ElementComponentImpl
 {
 	public static final ComponentKey<ElementComponent> KEY = ComponentRegistry.getOrCreate(SevenElements.identifier("elements"), ElementComponent.class);
-	public static final Event<ElementalInfusionMethod> INFUSION_METHOD = EventFactory.createArrayBacked(ElementalInfusionMethod.class, 
+	public static final Event<ElementalInfusionMethod> INFUSION_METHOD = EventFactory.createArrayBacked(ElementalInfusionMethod.class,
 		infusionMethods -> source -> {
 			Optional<ElementalDamageSource> result = Optional.empty();
 
@@ -99,7 +99,7 @@ public sealed interface ElementComponent
 	}
 
 	default boolean hasValidLastReaction() {
-		return this.hasLastReaction() 
+		return this.hasLastReaction()
 			&& this.getLastReaction().time() + 10 >= this.getOwner().getWorld().getTime();
 	}
 
@@ -180,14 +180,14 @@ public sealed interface ElementComponent
 
 	/**
 	 * Adds an elemental application, directly.
-	 * 
+	 *
 	 * <p>This will <b>not</b> attempt to trigger reactions. Instead, it will create an aura
-	 * element from the provided {@code application} and apply it. If an existing elemental 
+	 * element from the provided {@code application} and apply it. If an existing elemental
 	 * application exists, it will be reapplied instead.
-	 * 
+	 *
 	 * <p>Use this method over {@link #addElementalApplication} <b>if</b> the elemental application
 	 * in question is being applied as a result of an elemental reaction.
-	 * 
+	 *
 	 * @param application The elemental application to add.
 	 * @return Whether the elemental application was applied.
 	 */
@@ -286,22 +286,22 @@ public sealed interface ElementComponent
 		SyncAggregator.syncFor(ElementComponent.KEY, entity);
 	}
 
-	
+
 
 	@FunctionalInterface
 	public interface ElementalInfusionMethod {
 		/**
-		 * Attempts to infuse the provided {@code DamageSource}, creating an 
+		 * Attempts to infuse the provided {@code DamageSource}, creating an
 		 * {@code ElementalDamageSource}.
-		 * 
+		 *
 		 * <p>In the event that the infusion fails, an empty {@link Optional} must be returned.
 		 * Otherwise, an {@link Optional} containing the resulting {@code ElementalDamageSource}
 		 * must be returned.
-		 * 
-		 * <p>When an infusion succeeds, that is, if an {@link Optional} containing the an 
+		 *
+		 * <p>When an infusion succeeds, that is, if an {@link Optional} containing the an
 		 * {@code ElementalDamageSource} instance is returned, it is returned and all suceeding
 		 * infusion methods are ignored.
-		 * 
+		 *
 		 * @param source The {@code DamageSource} to infuse.
 		 * @return An {@link Optional} describing whether or not the damage source was successfully
 		 * infused.
@@ -311,7 +311,7 @@ public sealed interface ElementComponent
 
 	public static final class CrystallizeShield {
 		private static final int MAX_TIME = 300;
-		
+
 		static final Codec<CrystallizeShield> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Element.CODEC.fieldOf("Element").forGetter(shield -> shield.element),
 			Codec.DOUBLE.fieldOf("Amount").forGetter(shield -> shield.amount),
@@ -487,7 +487,7 @@ public sealed interface ElementComponent
 		public final ElementalReaction reaction() {
 			return this.reaction;
 		}
-		
+
 		public final long time() {
 			return this.time;
 		}

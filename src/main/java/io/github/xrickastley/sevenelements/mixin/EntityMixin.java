@@ -103,8 +103,8 @@ public abstract class EntityMixin implements IEntity {
 			});
 	}
 
-	@Unique 
-	@Override 
+	@Unique
+	@Override
 	public SpecialStatesComponent sevenelements$getSpecialStates() {
 		return SpecialStatesComponent.KEY.get(this);
 	}

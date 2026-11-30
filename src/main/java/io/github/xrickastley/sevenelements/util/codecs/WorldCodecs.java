@@ -1,20 +1,20 @@
 package io.github.xrickastley.sevenelements.util.codecs;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+
 import java.util.Optional;
 import java.util.SortedSet;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
-
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 
-import io.github.xrickastley.sevenelements.util.codecs.dynamic.WorldOps;
 import io.github.xrickastley.sevenelements.util.codecs.FlatXMapOpsCodec.MappingFunction;
+import io.github.xrickastley.sevenelements.util.codecs.dynamic.WorldOps;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;

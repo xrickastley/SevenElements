@@ -26,6 +26,7 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
+
 import net.minecraft.component.ComponentHolder;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.entity.LivingEntity;
@@ -84,7 +85,7 @@ public record ElementalInfusionComponent(ElementalApplication.Builder elementalI
 	}
 
 	public static Optional<ElementalDamageSource> applyInfusion(DamageSource source) {
-		if (!source.isDirect() || !(source.getAttacker() instanceof final LivingEntity attacker)) 
+		if (!source.isDirect() || !(source.getAttacker() instanceof final LivingEntity attacker))
 			return Optional.empty();
 
 		final ItemStack weapon = attacker.getWeaponStack();
@@ -257,7 +258,7 @@ public record ElementalInfusionComponent(ElementalApplication.Builder elementalI
 				.append(Text.translatable("item.seven-elements.components.elemental_infusion.infusion").formatted(Formatting.WHITE))
 				.append(ElementalApplication.Builder.getText(this.elementalInfusion(holder)))
 		);
-		
+
 		final @Nullable Builder icdContext = this.internalCooldown();
 		final @Nullable InternalCooldownTag tag = ClassInstanceUtil.mapOrNull(icdContext, Builder::getTag);
 

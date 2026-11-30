@@ -12,7 +12,7 @@ public final class SevenElementsItemTags {
 	public static final TagKey<Item> ARMOR_SMITHABLE = SevenElementsItemTags.of("smithable/armor");
 	public static final TagKey<Item> WEAPON_SMITHABLE = SevenElementsItemTags.of("smithable/weapon");
 	public static final TagKey<Item> HEAVY_WEAPON = SevenElementsItemTags.of("heavy_weapon");
-	
+
 	public static final TagKey<Item> PYRO_INNATE_INFUSION = Element.PYRO.getItemTag();
 	public static final TagKey<Item> HYDRO_INNATE_INFUSION = Element.HYDRO.getItemTag();
 	public static final TagKey<Item> ELECTRO_INNATE_INFUSION = Element.ELECTRO.getItemTag();

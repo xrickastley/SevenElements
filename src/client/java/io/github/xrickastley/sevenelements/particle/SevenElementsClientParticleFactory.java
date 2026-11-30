@@ -10,7 +10,7 @@ import net.minecraft.client.particle.FlameParticle;
 public class SevenElementsClientParticleFactory {
 	public static void register() {
 		final ParticleFactoryRegistry registry = ParticleFactoryRegistry.getInstance();
-		
+
 		registry.register(SevenElementsParticleTypes.TINTED_LEAVES, LeavesParticle.TintedLeavesFactory::new);
 		registry.register(SevenElementsParticleTypes.LUNAR_THUNDERCLOUDS, CampfireSmokeParticle.CosySmokeFactory::new);
 		registry.register(SevenElementsParticleTypes.MOONFRUIT_INFUSION, MoonfruitInfusionParticle.Factory::new);

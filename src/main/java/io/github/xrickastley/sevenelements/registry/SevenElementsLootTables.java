@@ -15,7 +15,7 @@ public final class SevenElementsLootTables {
 	private static final Set<RegistryKey<LootTable>> LOOT_TABLES_READ_ONLY = Collections.unmodifiableSet(LOOT_TABLES);
 
 	public static final RegistryKey<LootTable> INFUSION_TABLE_BLOCK = of("blocks/infusion_table");
-	
+
 	public static final RegistryKey<LootTable> WILDERNESS_SPECIAL_ENTITY = of("entities/special/wilderness");
 
 	private static RegistryKey<LootTable> of(String id) {

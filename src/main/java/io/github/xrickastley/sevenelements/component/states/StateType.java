@@ -1,8 +1,8 @@
 package io.github.xrickastley.sevenelements.component.states;
 
-import org.jetbrains.annotations.Nullable;
-
 import com.mojang.serialization.Codec;
+
+import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 
@@ -93,17 +93,17 @@ public class StateType<T extends BaseState<? extends Entity>> {
 
 		/**
 		 * Copy a state if the <b>player</b> is the <i>same character</i> alive prior to copying.
-		 * 
-		 * <p>This copy persistence is effectively the same as {@link CopyPersistence#ALWAYS} 
+		 *
+		 * <p>This copy persistence is effectively the same as {@link CopyPersistence#ALWAYS}
 		 * unless other mods (that modify the entire player) are installed.
 		 */
 		public static final CopyPersistence<BaseState<?>> SAME_CHARACTER = (original, context) -> context.wasAlive() && !context.wasConverted() ? CopyResult.silent(original) : CopyResult.update();
 
 		/**
 		 * Copy a state if the <b>player</b> was alive prior to copying (e.g. moving between dimensions).
-		 * 
+		 *
 		 * <p>This copy persistence is the default option.
-		 * 
+		 *
 		 * @see {@link CopyPersistence#IF_ALIVE_OR_CONVERSION} to also consider mob conversions.
 		 */
 		public static final CopyPersistence<BaseState<?>> IF_ALIVE = (original, context) -> context.wasAlive() && !context.wasConverted() ? CopyResult.silent(original) : CopyResult.update();

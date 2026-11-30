@@ -1,15 +1,15 @@
 package io.github.xrickastley.sevenelements.gui.hud;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-
-import com.mojang.blaze3d.systems.RenderSystem;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementalAttributeComponent;
 import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
-import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent.VerdantDew;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalAttributes;
 import io.github.xrickastley.sevenelements.util.Ease;
@@ -71,7 +71,7 @@ public class VerdantDewHudElement implements HudRenderCallback, StartWorldTick {
 			this.renderConsumed(drawContext, tickCounter);
 		else
 			this.renderStandard(drawContext, tickCounter);
-		
+
 		matrices.pop();
 		matrices.pop();
 
@@ -138,9 +138,9 @@ public class VerdantDewHudElement implements HudRenderCallback, StartWorldTick {
 		}
 
 		this.enableTransformedScissor(drawContext, 0, 0, VerdantDewHudElement.SHIFT * 3, VerdantDewHudElement.SIZE);
-		
+
 		final float progress = VerdantDewHudElement.CONSUME_ANIMATION_DURATION - this.animationDuration + tickCounter.getTickDelta(false);
-		
+
 		int x = 0;
 
 		if (progress > VerdantDewHudElement.GLOW_ANIMATION_DURATION) {
@@ -182,9 +182,9 @@ public class VerdantDewHudElement implements HudRenderCallback, StartWorldTick {
 
 		if (progress < 1)
 			RenderSystem.setShaderColor(1f, 1f, 1f, 0.6f);
-	
+
 		drawContext.drawTexture(VerdantDewHudElement.DEW_TEXTURE, x, VerdantDewHudElement.SIZE - dy2, VerdantDewHudElement.SIZE, dy2, 0, 32 * (1 - progress), 32, (int) (32 * progress), 32, 32);
-		
+
 		RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
 	}
 

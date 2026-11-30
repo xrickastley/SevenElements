@@ -1,5 +1,12 @@
 package io.github.xrickastley.sevenelements.element;
 
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.ImmutableSetMultimap;
+import com.google.common.collect.Multimap;
+import com.google.common.collect.Sets;
+import com.mojang.serialization.Codec;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -9,12 +16,8 @@ import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.ImmutableSetMultimap;
-import com.google.common.collect.Multimap;
-import com.google.common.collect.Sets;
-import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
@@ -23,9 +26,6 @@ import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 import io.github.xrickastley.sevenelements.util.codecs.SevenElementsCodecs;
-
-import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 
 import net.fabricmc.fabric.api.event.registry.RegistryEntryAddedCallback;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -304,7 +304,7 @@ public final class ElementalAttribute {
 			}
 		}
 	}
-	
+
 	private static final class ElementAttributeModifiers {
 		private static final ElementAttributeModifiers EMPTY = new ElementAttributeModifiers.Builder().build();
 

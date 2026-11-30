@@ -11,9 +11,9 @@ import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalAttributes;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
+import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction.SpecialReactionStrengthContext;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
-import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction.SpecialReactionStrengthContext;
 import io.github.xrickastley.sevenelements.entity.util.EntityUtils;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
@@ -98,7 +98,7 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 
 		if (v.length() <= 0)
 			return;
-		
+
 		final Vec3d newPos = this.getPos().add(v);
 
 		this.setPos(newPos.x, newPos.y, newPos.z);
@@ -109,7 +109,7 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 
 		if (!this.getTarget().getBoundingBox().expand(0.3).contains(this.getPos()))
 			return;
-		
+
 		this.hitOrDeflect(new EntityHitResult(this.getTarget(), this.getPos()));
 	}
 
@@ -192,7 +192,7 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 		return newVelocity;
 	}
 
-	private @Nullable LivingEntity getTarget() {		
+	private @Nullable LivingEntity getTarget() {
 		return EntityUtils.getEntityFromUuid(this.getWorld(), this.target, LivingEntity.class);
 	}
 

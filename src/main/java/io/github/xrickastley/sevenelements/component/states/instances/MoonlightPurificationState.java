@@ -1,11 +1,11 @@
 package io.github.xrickastley.sevenelements.component.states.instances;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import java.util.Set;
 
 import org.jetbrains.annotations.ApiStatus;
-
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.cca.SpecialStatesComponent;
@@ -22,8 +22,8 @@ import io.github.xrickastley.sevenelements.registry.ElementalReactionTags;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributeModifier.Operation;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.util.Identifier;
@@ -74,7 +74,7 @@ public record MoonlightPurificationState(long startTime, boolean isForced, int p
 	public static void applyDamage(LivingEntity entity, ElementalDamageSource source, float amount) {
 		if (source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			final EntityAttributeInstance instance = entity.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
-	
+
 			instance.removeModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID);
 			instance.addPersistentModifier(new EntityAttributeModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID, -1.0, Operation.ADD_MULTIPLIED_TOTAL));
 
@@ -94,7 +94,7 @@ public record MoonlightPurificationState(long startTime, boolean isForced, int p
 			MoonlightPurificationState.apply(entity, true);
 			return;
 		}
-		
+
 		if (!states.contains(StateTypes.MOONLIGHT_PURIFICATION))
 			return;
 

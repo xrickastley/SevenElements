@@ -7,10 +7,10 @@ import java.util.stream.Collectors;
 
 import org.jetbrains.annotations.Nullable;
 
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+
 import io.github.xrickastley.sevenelements.mixin.WorldAccessor;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-
-import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;

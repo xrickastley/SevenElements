@@ -1,5 +1,8 @@
 package io.github.xrickastley.sevenelements.element;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import java.text.DecimalFormat;
 import java.util.Collections;
 import java.util.HashSet;
@@ -16,25 +19,22 @@ import java.util.stream.Stream;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.entity.util.EntityUtils;
 import io.github.xrickastley.sevenelements.events.ElementEvents;
-import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException;
 import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException.Operation;
+import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException;
 import io.github.xrickastley.sevenelements.mixin.WorldAccessor;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 import io.github.xrickastley.sevenelements.util.codecs.WorldCodecs;
-
-import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
-import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
-import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.text.Text;
@@ -99,7 +99,7 @@ public final class ElementalApplication {
 
 	/**
 	 * Creates an elemental application.
-	 * 
+	 *
 	 * @param owner The owner of the provided elemental application.
 	 * @param element The element of this elemental application.
 	 * @param gaugeUnits The amount of elemental gauge units this elemental application has.
@@ -110,7 +110,7 @@ public final class ElementalApplication {
 
 	/**
 	 * Creates an elemental application.
-	 * 
+	 *
 	 * @param owner The owner of the provided elemental application.
 	 * @param element The element of this elemental application.
 	 * @param gaugeUnits The amount of elemental gauge units this elemental application has.
@@ -122,7 +122,7 @@ public final class ElementalApplication {
 
 	/**
 	 * Creates an elemental application.
-	 * 
+	 *
 	 * @param owner The owner of the provided elemental application.
 	 * @param element The element of this elemental application.
 	 * @param gaugeUnits The amount of elemental gauge units this elemental application has.
@@ -134,22 +134,22 @@ public final class ElementalApplication {
 
 	private static <T> void validateAttributes(T instance, Set<ElementalAttribute> attributes, BiConsumer<ElementalAttribute, T> validator) {
 		final IllegalArgumentException aggregate = new IllegalArgumentException("One or more elemental attributes have conflicts!");
-	
+
 		for (final ElementalAttribute attribute : attributes) {
 			final Set<ElementalAttribute> conflicts = attribute.getConflicts(attributes);
-		
+
 			if (!conflicts.isEmpty())
 				aggregate.addSuppressed(
 					new IllegalArgumentException("The elemental attribute '" + attribute.getId() + "' conflicts with other provided attributes: " + conflicts.stream().map(Functions.map(ElementalAttribute::getId, Identifier::toString)).collect(Collectors.joining(", ")))
 				);
-			
+
 			try {
 				validator.accept(attribute, instance);
 			} catch (Exception e) {
 				aggregate.addSuppressed(e);
 			}
 		}
-	
+
 		if (aggregate.getSuppressed().length > 0)
 			throw aggregate;
 	}
@@ -208,7 +208,7 @@ public final class ElementalApplication {
 
 	/**
 	 * {@return the set of entities that applied this element recently}
-	 * 
+	 *
 	 * <p>This includes other entities when this element is <i>reapplied</i> by a different entity.
 	 */
 	public final Set<LivingEntity> getContributors() {
@@ -223,7 +223,7 @@ public final class ElementalApplication {
 
 	/**
 	 * {@return the origin of this elemental application}
-	 * 
+	 *
 	 * <p>This is the most recent living entity that applied the element, if one exists.
 	 */
 	public final @Nullable LivingEntity getOrigin() {
@@ -344,7 +344,7 @@ public final class ElementalApplication {
 
 	/**
 	 * {@return whether this elemental application has the specified attribute}
-	 * 
+	 *
 	 * @param attribute The attribute to check for.
 	 */
 	public final boolean hasAttribute(ElementalAttribute attribute) {
@@ -368,7 +368,7 @@ public final class ElementalApplication {
 	}
 
 	/**
-	 * Clears the gauge units in this elemental application, effectively making it a 0U 
+	 * Clears the gauge units in this elemental application, effectively making it a 0U
 	 * application.
 	 */
 	public final void clearGauge() {
@@ -376,11 +376,11 @@ public final class ElementalApplication {
 	}
 
 	/**
-	 * Reduces the amount of gauge units in this elemental application, then returns the final 
+	 * Reduces the amount of gauge units in this elemental application, then returns the final
 	 * amount of gauge units reduced.
-	 * 
+	 *
 	 * @param gaugeUnits The amount of gauge units to reduce.
-	 * 
+	 *
 	 * @return The final amount of gauge units reduced.
 	 */
 	public final double reduceGauge(double gaugeUnits) {
@@ -427,7 +427,7 @@ public final class ElementalApplication {
 	/**
 	 * Reapplies this elemental application, given that {@code element} is the same element as this
 	 * {@code ElementalApplication}.
-	 * 
+	 *
 	 * @param element The element to reapply for this application.
 	 * @param gaugeUnits The amount of Elemental Gauge Units to reapply.
 	 */
@@ -440,7 +440,7 @@ public final class ElementalApplication {
 	 * @param application The elemental application to reapply using this application.
 	 */
 	public final void reapply(ElementalApplication application) {
-		if (application.element != this.element) 
+		if (application.element != this.element)
 			throw new ElementalApplicationOperationException(Operation.REAPPLICATION_INVALID_ELEMENT, this, application);
 
 		final Element.RefreshMode refreshMode = this.element.getRefreshMode();
@@ -449,7 +449,7 @@ public final class ElementalApplication {
 
 		if (!application.isEmpty())
 			this.mergeAttributes(application.attributes);
-		
+
 		this.gaugeUnits = refreshMode.refreshGaugeUnits(this.gaugeUnits, application.gaugeUnits);
 		this.currentGauge = refreshMode.refreshCurrentGauge(this, application);
 
@@ -488,7 +488,7 @@ public final class ElementalApplication {
 
 		final double possibleAuraTax = auraApp.gaugeUnits - auraApp.getInitialGauge();
 		auraApp.currentGauge = Math.max(0, this.currentGauge - possibleAuraTax);
-		auraApp.appliedAt = this.appliedAt;		
+		auraApp.appliedAt = this.appliedAt;
 
 		return auraApp;
 	}
@@ -502,7 +502,7 @@ public final class ElementalApplication {
 		copy.contributors.clear();
 		copy.contributors.putAll(this.contributors);
 		copy.currentGauge = this.currentGauge;
-		copy.appliedAt = this.appliedAt;	
+		copy.appliedAt = this.appliedAt;
 
 		return copy;
 	}
@@ -661,7 +661,7 @@ public final class ElementalApplication {
 		/**
 		 * {@return a new, mutable copy of this elemental application builder instance with its
 		 * attributes overwritten with the provided parameters, if provided}
-		 * 
+		 *
 		 * @param builder The elemental application builder to use in filling undefined attributes
 		 * for the new elemental application builder.
 		 */
@@ -672,7 +672,7 @@ public final class ElementalApplication {
 		/**
 		 * {@return a new, mutable copy of this elemental application builder instance with its
 		 * attributes overwritten with the provided parameters, if provided}
-		 * 
+		 *
 		 * @param element The element of the new elemental application builder.
 		 * @param gaugeUnits The gauge units of the new elemental application builder.
 		 * @param isFromAttack Whether the elemental application is from an attack.
@@ -697,7 +697,7 @@ public final class ElementalApplication {
 		/**
 		 * {@return a new, immutable copy of this elemental application builder instance with its
 		 * attributes overwritten with the provided parameters, if provided}
-		 * 
+		 *
 		 * @param builder The elemental application builder to use in filling undefined attributes
 		 * for the new elemental application builder.
 		 */
@@ -708,7 +708,7 @@ public final class ElementalApplication {
 		/**
 		 * {@return a new, immutable copy of this elemental application builder instance with its
 		 * attributes overwritten with the provided parameters, if provided}
-		 * 
+		 *
 		 * @param element The element of the new elemental application builder.
 		 * @param gaugeUnits The gauge units of the new elemental application builder.
 		 * @param isFromAttack Whether the elemental application is from an attack.
@@ -725,7 +725,7 @@ public final class ElementalApplication {
 
 		/**
 		 * {@return a new, unique elemental application for the provided owner}
-		 * 
+		 *
 		 * @param owner The entity this elemental application builder will be applied to.
 		 */
 		public final ElementalApplication build(final LivingEntity owner) {

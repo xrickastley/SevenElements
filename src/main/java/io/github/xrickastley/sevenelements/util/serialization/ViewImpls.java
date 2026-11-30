@@ -1,5 +1,9 @@
 package io.github.xrickastley.sevenelements.util.serialization;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.MapLike;
+
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Optional;
@@ -8,10 +12,6 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
-
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.MapLike;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.util.serialization.DataWriteView.TypedListView;
@@ -71,19 +71,19 @@ public class ViewImpls {
 				.resultOrPartial(LOGGER::error);
 		}
 
-		@Override 
+		@Override
 		public boolean contains(String key) {
 			return mapLike.get(key) != null;
 		}
 
-		@Override 
+		@Override
 		public <A> A get(String key, Codec<A> codec) {
 			return this
 				.baseGet(key, codec)
 				.orElseThrow(() -> new DataException("Expected valid value for required field: " + key));
 		}
 
-		@Override 
+		@Override
 		public <A> Optional<A> getOptional(String key, Codec<A> codec) {
 			return this.contains(key)
 				? this.baseGet(key, codec)
@@ -108,7 +108,7 @@ public class ViewImpls {
 					.getStream(this.ops.createString(key))
 					.resultOrPartial(LOGGER::error)
 					.orElseGet(Stream::empty)
-					.map(e -> 
+					.map(e ->
 						codec
 							.parse(this.ops, e)
 							.resultOrPartial(LOGGER::error)
@@ -161,7 +161,7 @@ public class ViewImpls {
 
 	static class AbstractTypedListViewImpl<T, A> implements TypedListView<A> {
 		private static final Logger LOGGER = SevenElements.sublogger();
-		
+
 		final T list;
 		final Codec<A> codec;
 		final DynamicOps<T> ops;
@@ -180,7 +180,7 @@ public class ViewImpls {
 		public boolean isEmpty() {
 			return this.parser.isEmpty(this.list);
 		}
-		
+
 		@Override
 		public void add(A value) {
 			this.parser.addElement(

@@ -3,8 +3,8 @@ package io.github.xrickastley.sevenelements.element.reaction;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
-import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;

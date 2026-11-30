@@ -38,6 +38,7 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypeTags;
 import io.github.xrickastley.sevenelements.util.CritMultiplierContext;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.Predicates;
+
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -63,7 +64,7 @@ public abstract class LivingEntityMixin
 		throw new AssertionError();
 	}
 
-	@Shadow 
+	@Shadow
 	protected boolean dead;
 
 	@Shadow
@@ -256,7 +257,7 @@ public abstract class LivingEntityMixin
 		at = @At("MIXINEXTRAS:EXPRESSION")
 	)
 	private boolean considerWildernessIsDeadInIsAlive(boolean original) {
-		return original 
+		return original
 			|| this.sevenelements$getSpecialStates().mapPresentState(StateTypes.WILDERNESS, s -> !s.isTrulyDead(this), false);
 	}
 

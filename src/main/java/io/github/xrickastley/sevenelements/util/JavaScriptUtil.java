@@ -44,8 +44,8 @@ public final class JavaScriptUtil {
 	 * Mimics JavaScript's "nullish coalesing" (??) operator, returning the first {@code Supplier}
 	 * to produce a <b>non-null</b> value or {@code null} if all provided values are {@code null}.
 	 *
-	 * <p>Provided {@code Supplier} instances are evaluated in insertion order. If a 
-	 * {@code Supplier} is encountered, such that {@link Supplier#get() Supplier#get} returns a 
+	 * <p>Provided {@code Supplier} instances are evaluated in insertion order. If a
+	 * {@code Supplier} is encountered, such that {@link Supplier#get() Supplier#get} returns a
 	 * <b>non-null</b> value, the value is immediately returned and evaluation is ended.
 	 *
 	 * @param <T> The type of the array.
@@ -89,7 +89,7 @@ public final class JavaScriptUtil {
 	 * Mimics JavaScript's truthy coercion, returning {@code true} if the value is considered
 	 * <i>truthy</i>.
 	 *
-	 * <p>A value is considered <i>truthy</i> if {@code isFalsy(value)} is {@code false}, as 
+	 * <p>A value is considered <i>truthy</i> if {@code isFalsy(value)} is {@code false}, as
 	 * <i>truthy</i> is a direct negation of <i>falsy</i>.
 	 *
 	 * @param any The value to test.

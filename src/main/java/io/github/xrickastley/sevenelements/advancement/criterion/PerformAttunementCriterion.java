@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.util.Predicates;
+
 import net.minecraft.advancement.AdvancementCriterion;
 import net.minecraft.advancement.criterion.AbstractCriterion;
 import net.minecraft.predicate.entity.EntityPredicate;
@@ -31,7 +32,7 @@ public class PerformAttunementCriterion extends AbstractCriterion<PerformAttunem
 		public static AdvancementCriterion<Conditions> attunement() {
 			return SevenElementsCriteria.PERFORM_ATTUNEMENT.create(
 				new PerformAttunementCriterion.Conditions(
-					Optional.empty(), 
+					Optional.empty(),
 					Optional.empty()
 				)
 			);
@@ -40,7 +41,7 @@ public class PerformAttunementCriterion extends AbstractCriterion<PerformAttunem
 		public static AdvancementCriterion<Conditions> attunement(Element element) {
 			return SevenElementsCriteria.PERFORM_ATTUNEMENT.create(
 				new PerformAttunementCriterion.Conditions(
-					Optional.empty(), 
+					Optional.empty(),
 					Optional.of(element)
 				)
 			);

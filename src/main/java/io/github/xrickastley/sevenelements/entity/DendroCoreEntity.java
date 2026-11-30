@@ -13,6 +13,8 @@ import java.util.stream.Collectors;
 
 import org.jetbrains.annotations.Nullable;
 
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+
 import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
 import io.github.xrickastley.sevenelements.component.ElementalAttributeComponent;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
@@ -21,9 +23,9 @@ import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalAttributes;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
+import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction.SpecialReactionStrengthContext;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
-import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction.SpecialReactionStrengthContext;
 import io.github.xrickastley.sevenelements.entity.util.EntityUtils;
 import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
@@ -31,21 +33,20 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
+import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
 import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
 import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
-import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
 import io.github.xrickastley.sevenelements.util.serialization.SerializationContext;
 import io.netty.buffer.ByteBuf;
 
-import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.DataTracker.Builder;
+import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandler;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -268,7 +269,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 
 		if (source.getAttacker() instanceof final LivingEntity attacker && source.isDirect() && ElementalAttributeComponent.hasAttribute(attacker.getWeaponStack(), ElementalAttributes.MOONSIGN) && !this.isMoonfruit()) {
 			final boolean consumeVerdantDew = ElementComponent.KEY.get(attacker).getVerdantDew().consume();
-		
+
 			this.getDataTracker().set(DendroCoreEntity.IS_MOONFRUIT, consumeVerdantDew);
 
 			if (consumeVerdantDew) {
@@ -392,7 +393,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		final ElementalApplication.Builder app = ElementalApplication.builder()
 			.element(Element.DENDRO)
 			.gaugeUnits(0.0);
-		
+
 		if (this.isMoonfruit())
 			app.attributes(ElementalAttributes.MOONSIGN);
 

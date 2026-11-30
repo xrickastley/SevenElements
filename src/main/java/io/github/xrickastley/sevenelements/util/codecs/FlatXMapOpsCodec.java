@@ -17,7 +17,7 @@ public class FlatXMapOpsCodec<T, A> implements Codec<A> {
 	public <U extends Object> DataResult<Pair<A, U>> decode(DynamicOps<U> ops, U input) {
 		return this.elementCodec
 			.decode(ops, input)
-			.flatMap(pair -> 
+			.flatMap(pair ->
 				this.mappingFunction
 					.to(ops, pair.getFirst())
 					.map(v -> Pair.of(v, pair.getSecond()))
@@ -32,7 +32,7 @@ public class FlatXMapOpsCodec<T, A> implements Codec<A> {
 
 	@Override
 	public String toString() {
-		return "FlatXMapOpsCodec[" + this.mappingFunction + "/" + this.elementCodec + "]"; 
+		return "FlatXMapOpsCodec[" + this.mappingFunction + "/" + this.elementCodec + "]";
 	}
 
 	static interface MappingFunction<B, T> {

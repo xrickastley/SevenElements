@@ -53,7 +53,7 @@ public interface Ease {
 	default int clampedLerp(double delta, int start, int end) {
 		return (int) this.clampedLerp(delta, (double) start, end);
 	}
-	
+
 	default float clampedLerp(double delta, float start, float end) {
 		return (float) this.clampedLerp(delta, (double) start, end);
 	}

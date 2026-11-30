@@ -6,6 +6,7 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.entity.SevenElementsEntity;
+
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
@@ -20,8 +21,8 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
-public abstract class SevenElementsEntityRenderer<T extends SevenElementsEntity, M extends EntityModel<T>> 
-	extends EntityRenderer<T> 
+public abstract class SevenElementsEntityRenderer<T extends SevenElementsEntity, M extends EntityModel<T>>
+	extends EntityRenderer<T>
 	implements FeatureRendererContext<T, M>
 {
 	protected M model;

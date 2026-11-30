@@ -91,7 +91,7 @@ public class SevenElements implements ModInitializer {
 	public static double getServerTickDelta(MinecraftServer server) {
 		final long start = server.getTimeReference();
 		final long end = Math.max(Util.getMeasuringTimeNano() + server.getTickManager().getNanosPerTick(), start);
-		
+
 		return (end - start) / (double) (server.getTickManager().getNanosPerTick());
 	}
 

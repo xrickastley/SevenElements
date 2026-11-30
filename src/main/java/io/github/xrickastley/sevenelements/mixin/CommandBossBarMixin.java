@@ -1,13 +1,15 @@
 package io.github.xrickastley.sevenelements.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.sugar.Local;
+
+import java.util.UUID;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.llamalad7.mixinextras.sugar.Local;
 
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.codecs.WorldCodecs;
@@ -17,14 +19,12 @@ import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
 import io.github.xrickastley.sevenelements.util.serialization.SerializationContext;
 
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.boss.CommandBossBar;
+import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Uuids;
-
-import java.util.UUID;
 
 @Mixin(CommandBossBar.class)
 public class CommandBossBarMixin extends ServerBossBar {

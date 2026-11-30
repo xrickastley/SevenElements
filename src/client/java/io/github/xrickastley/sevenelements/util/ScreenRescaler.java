@@ -47,7 +47,7 @@ public class ScreenRescaler {
 
 	/**
 	 * {@return the rescaling factor for whole elements}
-	 * 
+	 *
 	 * This is the maximum of either {@code windowX / originalX} or {@code windowY / originalY}.
 	 */
 	public float getRescaleFactor() {

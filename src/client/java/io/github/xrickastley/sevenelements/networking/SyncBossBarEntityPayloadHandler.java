@@ -7,11 +7,11 @@ import java.util.UUID;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.mixin.client.BossBarHudAccessor;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.Context;
 import net.minecraft.client.MinecraftClient;
@@ -31,7 +31,7 @@ public class SyncBossBarEntityPayloadHandler implements PayloadHandler<SyncBossB
 			return;
 
 		final ClientBossBar bossBar = this.unknownEntities.remove(entity.getId());
-		
+
 		if (entity instanceof final LivingEntity livingEntity)
 			bossBar.sevenelements$setEntity(livingEntity);
 	}

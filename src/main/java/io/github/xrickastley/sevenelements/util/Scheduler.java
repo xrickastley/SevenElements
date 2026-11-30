@@ -47,7 +47,7 @@ public final class Scheduler {
 	public void add(long time, ScheduledFunction fn) {
 		if (this.world.getTime() >= time) {
 			fn.run(this.world);
-			
+
 			return;
 		}
 

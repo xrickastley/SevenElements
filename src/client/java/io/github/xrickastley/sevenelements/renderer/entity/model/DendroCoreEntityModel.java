@@ -29,7 +29,7 @@ public final class DendroCoreEntityModel extends EntityModel<DendroCoreEntity> {
 
 		final ModelPartData modelPartData = modelData.getRoot();
 		final ModelPartData bone = modelPartData.addChild(
-			"bone", 
+			"bone",
 			ModelPartBuilder.create()
 				.uv(21, 2).cuboid(-0.5F, -15.0F, -6.5F, 0.0F, 17.0F, 13.0F, new Dilation(0.0F))
 				.uv(21, 15).cuboid(-7.0F, -15.0F, 0.0F, 13.0F, 17.0F, 0.0F, new Dilation(0.0F))

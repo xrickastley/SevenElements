@@ -25,15 +25,15 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Ownable;
+import net.minecraft.entity.data.DataTracker.Builder;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.DataTracker.Builder;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Uuids;
 import net.minecraft.world.World;
 
-public final class CrystallizeShardEntity 
+public final class CrystallizeShardEntity
 	extends SevenElementsEntity
 	implements Ownable
 {

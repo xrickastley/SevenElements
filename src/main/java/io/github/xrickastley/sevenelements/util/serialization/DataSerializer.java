@@ -1,5 +1,8 @@
 package io.github.xrickastley.sevenelements.util.serialization;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DynamicOps;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -9,9 +12,6 @@ import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.DynamicOps;
-
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.DataHelper;
@@ -20,20 +20,20 @@ import io.github.xrickastley.sevenelements.util.serialization.parser.DynamicPars
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryOps.RegistryInfo;
 import net.minecraft.registry.RegistryOps.RegistryInfoGetter;
+import net.minecraft.registry.RegistryOps;
 
 /**
  * An abstraction over reading and writing values to and from various serialization formats.
  * Should be used in place of {@link DataHelper}.
- * 
+ *
  * @param <T> The serialization format abstracted over.
  */
 public final class DataSerializer<T> {
 	/**
 	 * A registry info getter instance for static registries.
-	 * 
+	 *
 	 * <p>Use this along with {@link OpsContext#REGISTRY_INFO} to apply a dynamic ops instance that can
 	 * serialize and deserialize entries of static registries.
 	 */
@@ -57,13 +57,13 @@ public final class DataSerializer<T> {
 	}
 
 	/**
-	 * Adds an {@link OpsContext} to be merged with the {@link DynamicOps} used in this 
+	 * Adds an {@link OpsContext} to be merged with the {@link DynamicOps} used in this
 	 * {@code DataSerializer}.
-	 * 
+	 *
 	 * @param <C> The type required by the {@code OpsContext}.
-	 * 
+	 *
 	 * @param opsContext The {@code OpsContext} to be merged with the {@link DynamicOps}.
-	 * @param context The context required by the {@code OpsContext}. 
+	 * @param context The context required by the {@code OpsContext}.
 	 * @return This object.
 	 */
 	public <C> DataSerializer<T> addOpsContext(final OpsContext<C> opsContext, final C context) {
@@ -112,7 +112,7 @@ public final class DataSerializer<T> {
 				.resultOrPartial(LOGGER::error);
 		}
 
-		@Override 
+		@Override
 		public boolean contains(String key) {
 			return this.parser.contains(this.data, this.ops.createString(key));
 		}
@@ -121,14 +121,14 @@ public final class DataSerializer<T> {
 			return this.ops.get(this.data, key).getOrThrow();
 		}
 
-		@Override 
+		@Override
 		public <A> A get(String key, Codec<A> codec) {
 			return this
 				.baseGet(key, codec)
 				.orElseThrow(() -> new DataException("Expected valid value for required field: " + key));
 		}
 
-		@Override 
+		@Override
 		public <A> Optional<A> getOptional(String key, Codec<A> codec) {
 			return this.contains(key)
 				? this.baseGet(key, codec)
@@ -153,7 +153,7 @@ public final class DataSerializer<T> {
 					.getStream(this.ops.createString(key))
 					.resultOrPartial(LOGGER::error)
 					.orElseGet(Stream::empty)
-					.map(e -> 
+					.map(e ->
 						codec
 							.parse(this.ops, e)
 							.resultOrPartial(LOGGER::error)
@@ -183,9 +183,9 @@ public final class DataSerializer<T> {
 			this.parser.set(this.data, this.ops.createString(key), value);
 		}
 
-		@Override 
+		@Override
 		public <A> void put(String key, A value, Codec<A> codec) {
-			this.put( 
+			this.put(
 				key,
 				codec
 					.encodeStart(this.ops, value)
@@ -194,7 +194,7 @@ public final class DataSerializer<T> {
 			);
 		}
 
-		@Override 
+		@Override
 		public <A> void putOptional(String key, Optional<A> value, Codec<A> codec) {
 			value.ifPresent(v -> this.put(key, v, codec));
 		}
@@ -239,7 +239,7 @@ public final class DataSerializer<T> {
 		@SuppressWarnings("unchecked")
 		public <T> Optional<RegistryInfo<T>> getRegistryInfo(RegistryKey<? extends Registry<? extends T>> registryRef) {
 			return (Optional<RegistryInfo<T>>) cache.computeIfAbsent(
-				registryRef, 
+				registryRef,
 				ref -> Optional
 					.ofNullable((Registry<T>) Registries.REGISTRIES.get(ClassInstanceUtil.castOrNull(ref, RegistryKey.class)))
 					.map(registry -> new RegistryInfo<T>(registry.getEntryOwner(), registry.getReadOnlyWrapper(), registry.getLifecycle()))

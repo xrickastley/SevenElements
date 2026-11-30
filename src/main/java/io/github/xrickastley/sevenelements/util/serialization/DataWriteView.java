@@ -1,12 +1,12 @@
 package io.github.xrickastley.sevenelements.util.serialization;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DynamicOps;
+
 import java.util.Optional;
 import java.util.function.Function;
 
 import org.jetbrains.annotations.Nullable;
-
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.DynamicOps;
 
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.serialization.parser.DynamicParser;
@@ -17,9 +17,9 @@ import io.github.xrickastley.sevenelements.util.serialization.parser.DynamicPars
 public interface DataWriteView {
 	/**
 	 * Sets the {@code value} serialized with {@code codec} to be associated with {@code key}.
-	 * 
+	 *
 	 * @param <A> The type to be serialized with {@code codec}.
-	 * 
+	 *
 	 * @param key The key to associate.
 	 * @param value The value serialize and associate with {@code key}.
 	 * @param codec The codec to use in serializing {@code value}
@@ -29,9 +29,9 @@ public interface DataWriteView {
 	/**
 	 * Sets the {@code value} serialized with {@code codec} to be associated with {@code key}, if
 	 * it is non-null.
-	 * 
+	 *
 	 * @param <A> The type to be serialized with {@code codec}.
-	 * 
+	 *
 	 * @param key The key to associate.
 	 * @param value The value serialize and associate with {@code key}.
 	 * @param codec The codec to use in serializing {@code value}
@@ -43,9 +43,9 @@ public interface DataWriteView {
 	/**
 	 * Sets the {@code value} serialized with {@code codec} to be associated with {@code key}, of
 	 * it is present.
-	 * 
+	 *
 	 * @param <A> The type to be serialized with {@code codec}.
-	 * 
+	 *
 	 * @param key The key to associate.
 	 * @param value The value serialize and associate with {@code key}.
 	 * @param codec The codec to use in serializing {@code value}
@@ -114,7 +114,7 @@ public interface DataWriteView {
 
 	public interface WriteViewCreator<T> {
 		public DataWriteView create(T data, DynamicOps<T> ops, DynamicParser<T> parser);
-	
+
 		default Function<T, DataWriteView> withArguments(DynamicOps<T> ops, DynamicParser<T> parser) {
 			return Functions.with(this::create, ops, parser);
 		}

@@ -1,12 +1,12 @@
 package io.github.xrickastley.sevenelements.element;
 
-import org.slf4j.Logger;
-
 import com.mojang.serialization.DynamicOps;
 
+import org.slf4j.Logger;
+
 import io.github.xrickastley.sevenelements.SevenElements;
-import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException;
 import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException.Operation;
+import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -68,7 +68,7 @@ public class ElementalApplications {
 	 *
 	 * <p>Once an entity exists, an instance of {@code ElementalApplication} may be created through
 	 * {@link ElementalApplication.Builder#build(LivingEntity) Builder#build()}.
-	 * 
+	 *
 	 * @deprecated Use {@link ElementalApplication#builder()} instead!
 	 */
 	@Deprecated(forRemoval = true)
@@ -79,7 +79,7 @@ public class ElementalApplications {
 	/**
 	 * Gets the timer text of a provided {@link ElementalApplication}, or the standard text if
 	 * unapplicable.
-	 * 
+	 *
 	 * @deprecated Use {@link ElementalApplication#getText()} instead!
 	 */
 	@Deprecated(forRemoval = true)

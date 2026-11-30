@@ -38,7 +38,7 @@ public final class Predicates {
 	public static <A, B, C, D> Predicate<A> map(Function<A, B> fn1, Function<B, C> fn2, Function<C, D> fn3, Predicate<D> predicate) {
 		return a -> predicate.test(fn3.compose(fn2.compose(fn1)).apply(a));
 	}
-	
+
 	public static <T, U> Predicate<T> with(BiPredicate<T, U> predicate, U value) {
 		return t -> predicate.test(t, value);
 	}

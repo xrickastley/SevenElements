@@ -12,6 +12,7 @@ import io.github.xrickastley.sevenelements.component.cca.ElementComponentImpl;
 import io.github.xrickastley.sevenelements.events.ElementEvents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
+
 import net.minecraft.entity.LivingEntity;
 
 public final class ElementHolder {
@@ -35,7 +36,7 @@ public final class ElementHolder {
 		this.owner = owner;
 		this.element = element;
 		this.applicationStack = new ElementalApplicationStack();
-		
+
 		if (this.shouldDoElements())
 			this.applicationStack.set(application, false);
 	}
@@ -57,10 +58,10 @@ public final class ElementHolder {
 	}
 
 	public ElementalApplication getOrCreate(double gaugeUnits, boolean aura) {
-		if (!this.shouldDoElements()) 
+		if (!this.shouldDoElements())
 			throw new IllegalStateException("The Game Rule \"doElements\" is false! Check if you can apply elements through ElementHolder#shouldDoElements before calling this method!");
 
-		if (this.applicationStack.isEmpty()) 
+		if (this.applicationStack.isEmpty())
 			this.set(ElementalApplication.create(owner, element, gaugeUnits, aura));
 
 		return this.applicationStack.get();
@@ -68,14 +69,14 @@ public final class ElementHolder {
 
 	/**
 	 * Sets a temporary elemental application to this element holder.
-	 * 
+	 *
 	 * <p>This will allow the elemental application to be properly exposed to elemental reactions.
-	 * However, you <b>must</b>, on the same tick, either remove the temporary elemental 
+	 * However, you <b>must</b>, on the same tick, either remove the temporary elemental
 	 * application or apply it as an aura element.
-	 * 
-	 * <p>If you fail to do so, the temporary elemental application will be applied as an aura 
+	 *
+	 * <p>If you fail to do so, the temporary elemental application will be applied as an aura
 	 * element on the next tick.
-	 * 
+	 *
 	 * @param application The elemental application to set to this element holder.
 	 * @throws IllegalArgumentException if the elemental application isn't an aura element.
 	 */
@@ -85,7 +86,7 @@ public final class ElementHolder {
 
 	/**
 	 * Sets an elemental application to this element holder.
-	 * 
+	 *
 	 * @param application The elemental application to set to this element holder.
 	 * @throws IllegalArgumentException if the elemental application isn't an aura element.
 	 */
@@ -119,7 +120,7 @@ public final class ElementHolder {
 	/**
 	 * Sets an elemental application to this element holder, or reapplies the element if it already
 	 * exists.
-	 * 
+	 *
 	 * @param application The elemental application to set to or refresh in this element holder.
 	 */
 	public void setOrReapply(ElementalApplication application) {
@@ -190,7 +191,7 @@ public final class ElementHolder {
 		if (this.applicationStack.hasTemporary()) {
 			SevenElements.sublogger().warn("Unremoved temporary elemental application! It will automatically be set as an aura element!");
 
-			if (this.element.canBeAura()) 
+			if (this.element.canBeAura())
 				this.applicationStack.shiftTemporary();
 		}
 
@@ -239,9 +240,9 @@ public final class ElementHolder {
 
 		public @Nullable ElementalApplication popTemporary() {
 			final @Nullable ElementalApplication temp = this.temporary;
-			
+
 			this.temporary = null;
-			
+
 			return temp;
 		}
 

@@ -66,13 +66,13 @@ public final class ClassInstanceUtil {
 	}
 
 	/**
-	 * If {@code obj} is not {@code null}, calls {@code ifPresent} with the value of {@code obj}. 
+	 * If {@code obj} is not {@code null}, calls {@code ifPresent} with the value of {@code obj}.
 	 * Otherwise, calls {@code ifAbsent}.
 	 *
 	 * @param <T> The type of the object.
 	 * @param <R> The type of the result.
 	 * @param obj The possibly null object.
-	 * @param ifPresent A function that takes an instance of {@code T} and returns {@code R}, if 
+	 * @param ifPresent A function that takes an instance of {@code T} and returns {@code R}, if
 	 * {@code obj} is not {@code null}.
 	 * @param ifAbsent A supplier returning an instance of {@code R}, to be computed if {@code obj}
 	 * is {@code null}.
@@ -87,13 +87,13 @@ public final class ClassInstanceUtil {
 	}
 
 	/**
-	 * If {@code obj} is not {@code null}, calls {@code ifPresent} with the value of {@code obj}. 
+	 * If {@code obj} is not {@code null}, calls {@code ifPresent} with the value of {@code obj}.
 	 * Otherwise, returns the value of {@code ifAbsent}.
 	 *
 	 * @param <T> The type of the object.
 	 * @param <R> The type of the result.
 	 * @param obj The possibly null object.
-	 * @param ifPresent A function that takes an instance of {@code T} and returns {@code R}, if 
+	 * @param ifPresent A function that takes an instance of {@code T} and returns {@code R}, if
 	 * {@code obj} is not {@code null}.
 	 * @param ifAbsent An instance of {@code R}, returned if {@code obj} is {@code null}.
 	 *

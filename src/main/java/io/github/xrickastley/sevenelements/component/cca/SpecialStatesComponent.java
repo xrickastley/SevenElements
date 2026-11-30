@@ -17,7 +17,7 @@ import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.states.BaseState;
 import io.github.xrickastley.sevenelements.component.states.StateType;
 
-public sealed interface SpecialStatesComponent 
+public sealed interface SpecialStatesComponent
 	extends Iterable<BaseState<?>>, AutoSyncedComponent, ClientTickingComponent, ServerTickingComponent, RespawnableComponent<SpecialStatesComponentImpl>
 	permits SpecialStatesComponentImpl
 {

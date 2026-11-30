@@ -1,5 +1,9 @@
 package io.github.xrickastley.sevenelements.component.cca;
 
+import com.google.common.collect.Sets;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -15,9 +19,7 @@ import java.util.stream.Stream;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
-import com.google.common.collect.Sets;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementHolder;
@@ -40,8 +42,6 @@ import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
 import io.github.xrickastley.sevenelements.util.serialization.OpsContext;
 import io.github.xrickastley.sevenelements.util.serialization.Overwritable;
 import io.github.xrickastley.sevenelements.util.serialization.SerializationContext;
-
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -72,7 +72,7 @@ public final class ElementComponentImpl implements ElementComponent {
 		this.verdantDew = new VerdantDew();
 		this.freezeDecayHandler = new FreezeDecayHandler();
 
-		for (final Element element : Element.values()) 
+		for (final Element element : Element.values())
 			elementHolders.put(element, ElementHolder.of(owner, element));
 	}
 
@@ -194,7 +194,7 @@ public final class ElementComponentImpl implements ElementComponent {
 		application = application.asAuraElement();
 
 		if (
-			application.getOwner().getWorld().isClient 
+			application.getOwner().getWorld().isClient
 			|| !application.getOwner().getWorld().getGameRules().getBoolean(SevenElementsGameRules.DO_ELEMENTS)
 			|| application.isEmpty()
 		) return false;
@@ -205,7 +205,7 @@ public final class ElementComponentImpl implements ElementComponent {
 			holder.get().reapply(application);
 		else
 			holder.set(application);
-		
+
 		return true;
 	}
 
@@ -304,7 +304,7 @@ public final class ElementComponentImpl implements ElementComponent {
 			.stream()
 			.anyMatch(ElementHolder::hasEmptyApplication);
 
-		if (hasRemovedElements) 
+		if (hasRemovedElements)
 			ElementComponent.sync(owner);
 	}
 
@@ -314,7 +314,7 @@ public final class ElementComponentImpl implements ElementComponent {
 			.getAppliedElements()
 			.stream()
 			// element with highest priority is the minimum element (first)
-			.min(Element.PriorityFunction.createComparator()) 
+			.min(Element.PriorityFunction.createComparator())
 			.map(ElementalApplication::getElementPriority);
 	}
 
@@ -367,7 +367,7 @@ public final class ElementComponentImpl implements ElementComponent {
 	 *
 	 * <h3>Priority Upgrade</h3>
 	 *
-	 * After a reaction is triggered, an attempt to upgrade the priority is made, so long as the 
+	 * After a reaction is triggered, an attempt to upgrade the priority is made, so long as the
 	 * previous reaction allows it, where the newer priority must be lesser than the previous one.
 	 *
 	 * <p>This happens before an attempt to find another reaction is made.
@@ -490,7 +490,7 @@ public final class ElementComponentImpl implements ElementComponent {
 				Codec.LONG.fieldOf("FreezeReappliedAt").forGetter(handler -> handler.freezeReappliedAt),
 				Codec.INT.fieldOf("FreezeTicks").forGetter(handler -> handler.freezeTicks),
 				Codec.INT.fieldOf("UnfreezeTicks").forGetter(handler -> handler.unfreezeTicks)
-			).apply(instance, FreezeDecayHandler::new)), 
+			).apply(instance, FreezeDecayHandler::new)),
 			FreezeDecayHandler.BACKWARDS_COMPATIBLE_CODEC
 		);
 

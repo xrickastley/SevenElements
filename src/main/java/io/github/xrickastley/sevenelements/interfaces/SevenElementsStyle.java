@@ -12,12 +12,12 @@ import net.minecraft.text.Style;
  */
 public interface SevenElementsStyle {
 	/**
-	 * A specialized method for {@code StyleProperty} instances that hold a boolean value. 
+	 * A specialized method for {@code StyleProperty} instances that hold a boolean value.
 	 * {@return if the provided {@code property} is {@code true}}
-	 * 
+	 *
 	 * <p>This is the custom version of the {@code Style#is<>()} methods for {@code StyleProperty}
 	 * instances.
-	 * 
+	 *
 	 * @param property The property to check for.
 	 */
 	default boolean is(StyleProperty<Boolean> property) {
@@ -26,10 +26,10 @@ public interface SevenElementsStyle {
 
 	/**
 	 * {@return the value of the provided {@code property}}
-	 * 
+	 *
 	 * <p>This is the custom version of the {@code Style#get<>()} methods for {@code StyleProperty}
 	 * instances.
-	 * 
+	 *
 	 * @param <T> The type of the property.
 	 * @param property The property to get.
 	 */
@@ -40,10 +40,10 @@ public interface SevenElementsStyle {
 	/**
 	 * {@return a new style with the provided {@code property} set to the provided {@code value}
 	 * and all other attributes of this style}
-	 * 
-	 * <p>This is the custom version of the {@code Style#with<>()} methods for 
+	 *
+	 * <p>This is the custom version of the {@code Style#with<>()} methods for
 	 * {@code StyleProperty} instances.
-	 * 
+	 *
 	 * @param <T> The type of the property.
 	 * @param property The property to set.
 	 * @param value The value to set to the property.

@@ -5,12 +5,12 @@ import com.mojang.serialization.DataResult;
 import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
 
 /**
- * An adapter for parsing different data formats supporting sequential (array) and map-like 
+ * An adapter for parsing different data formats supporting sequential (array) and map-like
  * (key-value) structures.
- * 
+ *
  * <p>This interface allows {@link DataSerializer} to read and write to various serialization formats
  * without knowing the specific format being used.
- * 
+ *
  * @param <T> The base type this interface parses.
  */
 public interface DynamicParser<T> {
@@ -22,7 +22,7 @@ public interface DynamicParser<T> {
 	public boolean contains(T input, T key);
 
 	/**
-	 * {@return a {@link DataResult} representing the value associated with {@code key} in 
+	 * {@return a {@link DataResult} representing the value associated with {@code key} in
 	 * {@code input}}
 	 * @param input The serialized value.
 	 * @param key The key to retreive.

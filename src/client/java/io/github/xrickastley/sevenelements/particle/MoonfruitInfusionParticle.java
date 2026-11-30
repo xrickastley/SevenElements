@@ -22,13 +22,13 @@ public class MoonfruitInfusionParticle extends SpriteBillboardParticle {
 		this.maxAge = this.random.nextBetween(30, 50);
 		this.alpha = 1f;
 		this.scale = 0.1f;
-		
-        this.velocityX = this.random.nextBetween(-5, 5) / 25f;
-        this.velocityY = this.random.nextBetween(-5, 5) / 25f;
-        this.velocityZ = this.random.nextBetween(-5, 5) / 25f;
-        this.velocityMultiplier = 1.0f;
-        this.collidesWithWorld = true;
-        this.setSprite(spriteProvider);
+
+		this.velocityX = this.random.nextBetween(-5, 5) / 25f;
+		this.velocityY = this.random.nextBetween(-5, 5) / 25f;
+		this.velocityZ = this.random.nextBetween(-5, 5) / 25f;
+		this.velocityMultiplier = 1.0f;
+		this.collidesWithWorld = true;
+		this.setSprite(spriteProvider);
 
 		this.target = target;
 	}
@@ -49,14 +49,14 @@ public class MoonfruitInfusionParticle extends SpriteBillboardParticle {
 			return;
 
 		final Vec3d velocity = this.targetPos.multiply((this.age - 15) * 0.05f);
-		
+
 		this.alpha = Math.clamp(1 - ((this.age - (this.maxAge / 1.5f)) / 20), 0, 1);
 		this.velocityX = velocity.x;
 		this.velocityY = velocity.y;
 		this.velocityZ = velocity.z;
 
 		if (distanceFromEntity > 0.35) return;
-		
+
 		this.alpha = 0f;
 		this.markDead();
 	}

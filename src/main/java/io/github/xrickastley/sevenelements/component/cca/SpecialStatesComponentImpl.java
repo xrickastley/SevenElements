@@ -1,5 +1,9 @@
 package io.github.xrickastley.sevenelements.component.cca;
 
+import com.google.common.collect.Iterators;
+import com.google.common.collect.Sets;
+import com.mojang.serialization.Codec;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Map;
@@ -17,19 +21,15 @@ import org.ladysnake.cca.api.v3.entity.RespawnCopyStrategy;
 import org.ladysnake.cca.internal.entity.SwitchablePlayerEntity;
 import org.slf4j.Logger;
 
-import com.google.common.collect.Iterators;
-import com.google.common.collect.Sets;
-import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectMap;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.states.BaseState;
-import io.github.xrickastley.sevenelements.component.states.StateType;
-import io.github.xrickastley.sevenelements.component.states.StateType.CopyPersistence;
 import io.github.xrickastley.sevenelements.component.states.StateType.CopyPersistence.CopyResult;
+import io.github.xrickastley.sevenelements.component.states.StateType.CopyPersistence;
+import io.github.xrickastley.sevenelements.component.states.StateType;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-
-import it.unimi.dsi.fastutil.objects.Reference2ObjectMap;
-import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -59,7 +59,7 @@ public final class SpecialStatesComponentImpl implements SpecialStatesComponent 
 	private static void onPlayerCopy(ServerPlayerEntity oldEntity, ServerPlayerEntity newEntity, boolean wasAlive) {
 		SpecialStatesComponentImpl.onEntityCopy(oldEntity, newEntity, wasAlive, false, newEntity.getWorld().getGameRules().getBoolean(GameRules.KEEP_INVENTORY), !((SwitchablePlayerEntity) oldEntity).cca$isSwitchingCharacter());
 	}
-	
+
 	private static void onMobConversion(LivingEntity oldEntity, LivingEntity newEntity, boolean keepEquipment) {
 		SpecialStatesComponentImpl.onEntityCopy(oldEntity, newEntity, true, true, newEntity.getWorld().getGameRules().getBoolean(GameRules.KEEP_INVENTORY), true);
 	}
@@ -99,7 +99,7 @@ public final class SpecialStatesComponentImpl implements SpecialStatesComponent 
 	@Override
 	public <T extends BaseState<?>> @Nullable T getOrDefault(StateType<T> type, T fallback) {
 		final T object = this.get(type);
-		
+
 		return object != null ? object : fallback;
 	}
 
@@ -138,7 +138,7 @@ public final class SpecialStatesComponentImpl implements SpecialStatesComponent 
 		return Spliterators.spliterator(this.iterator(), this.size(), Spliterator.SIZED | Spliterator.NONNULL);
 	}
 
-	@Override 
+	@Override
 	public Stream<BaseState<?>> stream() {
 		return StreamSupport.stream(this.spliterator(), false);
 	}

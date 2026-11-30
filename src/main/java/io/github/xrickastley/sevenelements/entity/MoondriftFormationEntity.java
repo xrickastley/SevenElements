@@ -7,6 +7,8 @@ import java.util.UUID;
 
 import org.jetbrains.annotations.ApiStatus;
 
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+
 import io.github.xrickastley.sevenelements.entity.util.EntityUtils;
 import io.github.xrickastley.sevenelements.util.MathHelper2;
 import io.github.xrickastley.sevenelements.util.Scheduler;
@@ -14,13 +16,13 @@ import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
 import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
 import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
 import io.github.xrickastley.sevenelements.util.serialization.SerializationContext;
-import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.DataTracker.Builder;
+import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.nbt.NbtCompound;
@@ -52,7 +54,7 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 		this.contributors = new ObjectLinkedOpenHashSet<>();
 		this.ignoreCameraFrustum = true;
 	}
-	
+
 	@ApiStatus.Internal
 	public static final MoondriftFormationEntity getOrCreate(ServerWorld world, LivingEntity target) {
 		final List<MoondriftFormationEntity> moondrifts = world.getNonSpectatingEntities(MoondriftFormationEntity.class, Box.of(target.getLerpedPos(1f), MAX_RADIUS * 2, MAX_RADIUS * 2, MAX_RADIUS * 2));
@@ -117,7 +119,7 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 
 		this.scheduler.tick(this.getWorld());
 
-		this.killOldEntities(MoondriftFormationEntity.MAX_RADIUS, MoondriftFormationEntity.MAX_FOR_RADIUS);		
+		this.killOldEntities(MoondriftFormationEntity.MAX_RADIUS, MoondriftFormationEntity.MAX_FOR_RADIUS);
 		this.setDuration(this.getDuration() + 1);
 
 		if (this.getWorld().isClient)

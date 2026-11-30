@@ -12,6 +12,7 @@ import io.github.xrickastley.sevenelements.entity.CrystallizeShardEntity;
 import io.github.xrickastley.sevenelements.entity.SevenElementsEntityType;
 import io.github.xrickastley.sevenelements.util.MathHelper2;
 import io.github.xrickastley.sevenelements.util.Predicates;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;

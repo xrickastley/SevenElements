@@ -20,8 +20,8 @@ import java.lang.annotation.Target;
  * 	<li>annotating the element with {@code @Sealed} and permitting its own subtypes, or</li>
  * 	<li>annotating the element with {@code @NonSealed}, allowing open inheritance.</li>
  * </ul>
- * 
- * <p>This behavior may be opted to be enforced within the method itself, possibly via sealed 
+ *
+ * <p>This behavior may be opted to be enforced within the method itself, possibly via sealed
  * interfaces and custom handling behavior.
  */
 @Documented

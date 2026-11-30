@@ -114,9 +114,9 @@ public class SevenElementsRecipeProvider extends FabricRecipeProvider {
 	public static void offerSmithingAttunementRecipe(RecipeExporter exporter, Item template, Item ingredient, Identifier recipeId) {
 		SmithingModificationRecipeJsonBuilder
 			.create(
-				RecipeCategory.MISC, 
-				Ingredient.ofItems(template), 
-				Ingredient.fromTag(SevenElementsItemTags.ALL_SMITHABLE), 
+				RecipeCategory.MISC,
+				Ingredient.ofItems(template),
+				Ingredient.fromTag(SevenElementsItemTags.ALL_SMITHABLE),
 				Ingredient.ofItems(ingredient)
 			)
 			.criterion(hasItem(template), conditionsFromItem(template))

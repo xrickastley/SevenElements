@@ -1,5 +1,8 @@
 package io.github.xrickastley.sevenelements.util;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DynamicOps;
+
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -10,11 +13,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.DynamicOps;
-
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.util.functions.TriConsumer;
+
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.nbt.NbtCompound;
@@ -24,15 +25,15 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryOps.RegistryInfo;
 import net.minecraft.registry.RegistryOps.RegistryInfoGetter;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 
 public final class DataHelper {
 	/**
 	 * A registry info getter instance for static registries.
-	 * 
+	 *
 	 * <p>Use this along with {@link RegistryOps#of} to create a dynamic ops instance that can
 	 * serialize and deserialize entries of static registries.
 	 */
@@ -98,7 +99,7 @@ public final class DataHelper {
 			: RegistryOps.of(NbtOps.INSTANCE, DataHelper.STATIC_REGISTRY_LOOKUP);
 
 		nbt.put(
-			key, 
+			key,
 			codec
 				.encodeStart(dynamicOps, value)
 				.resultOrPartial(LOGGER::error)
@@ -175,7 +176,7 @@ public final class DataHelper {
 		@SuppressWarnings("unchecked")
 		public <T> Optional<RegistryInfo<T>> getRegistryInfo(RegistryKey<? extends Registry<? extends T>> registryRef) {
 			return (Optional<RegistryInfo<T>>) cache.computeIfAbsent(
-				registryRef, 
+				registryRef,
 				ref -> Optional
 					.ofNullable((Registry<T>) Registries.REGISTRIES.get(ClassInstanceUtil.castOrNull(ref, RegistryKey.class)))
 					.map(registry -> new RegistryInfo<T>(registry.getEntryOwner(), registry.getReadOnlyWrapper(), registry.getLifecycle()))

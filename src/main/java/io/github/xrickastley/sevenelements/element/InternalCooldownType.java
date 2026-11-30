@@ -20,14 +20,14 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.dynamic.Codecs;
 
 /**
- * An {@code InternalCooldownType} is a class used for holding different types of Internal 
- * Cooldowns by having various instances of the "Reset Interval" and the "Gauge Sequence" 
+ * An {@code InternalCooldownType} is a class used for holding different types of Internal
+ * Cooldowns by having various instances of the "Reset Interval" and the "Gauge Sequence"
  * variables.
  *
  * <h2>Parameters</h2>
  *
  * The <b>id</b> is the unique {@code Identifier} that seperates this {@code InternalCooldownType}
- * instance from the rest. Regardless of the <b>reset interval</b> or <b>gauge sequence</b>'s 
+ * instance from the rest. Regardless of the <b>reset interval</b> or <b>gauge sequence</b>'s
  * values; if the value for the {@code id} is different, that {@code InternalCooldownType} instance
  * is regarded to be different from one that has the same values.
  *
@@ -44,7 +44,7 @@ import net.minecraft.util.dynamic.Codecs;
  *
  * {@code InternalCooldownType} instances aren't validated or registered against the registry, so a
  * "hardcoded" {@code InternalCooldownType} instance may exist. However, due to the fact that these
- * instances aren't registered against the registry, there may be instances where two seperate 
+ * instances aren't registered against the registry, there may be instances where two seperate
  * {@code InternalCooldownType} instances have the same {@code id}.
  *
  * <p>Though harmless in practice, it may be confusing to have two {@code InternalCooldownType}
@@ -57,8 +57,8 @@ import net.minecraft.util.dynamic.Codecs;
  * 	registered to the dynamic Internal Cooldown Type registry. This hardcoded instance is <i>not</i>
  * 	overwritable by data-driven means.</li>
  * </ul>
- * 
- * As such, it's more preferable to use the 
+ *
+ * As such, it's more preferable to use the
  * {@link InternalCooldownType#registered(Identifier, int, int) InternalCooldownType.registered()}
  * method, as it both prevents data-driven rewrites and eventually adds the entry to the registry,
  * allowing its id to be validated against the other entries.

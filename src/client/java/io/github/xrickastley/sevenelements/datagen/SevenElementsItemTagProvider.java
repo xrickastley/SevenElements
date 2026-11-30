@@ -19,7 +19,7 @@ public class SevenElementsItemTagProvider extends FabricTagProvider<Item> {
 
 	@Override
 	protected void configure(RegistryWrapper.WrapperLookup wrapperLookup) {
-		getOrCreateTagBuilder(SevenElementsItemTags.HEAVY_WEAPON)	
+		getOrCreateTagBuilder(SevenElementsItemTags.HEAVY_WEAPON)
 			.forceAddTag(ItemTags.AXES)
 			.forceAddTag(ItemTags.PICKAXES)
 			.add(Items.MACE);

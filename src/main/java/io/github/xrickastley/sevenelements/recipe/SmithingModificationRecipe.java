@@ -45,7 +45,7 @@ public class SmithingModificationRecipe implements SmithingRecipe {
 			return ItemStack.EMPTY;
 
 		final ItemStack result = itemStack.copy();
-		
+
 		result.applyChanges(template.getComponentChanges());
 
 		if (ItemStack.areEqual(result, itemStack))

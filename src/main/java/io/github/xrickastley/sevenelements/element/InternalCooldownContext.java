@@ -16,7 +16,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
 
 /**
- * An {@code InternalCooldownContext} is a class used for holding the various 
+ * An {@code InternalCooldownContext} is a class used for holding the various
  * {@code InternalCooldown} components together in a single class. It also contains utility
  * functions for getting the {@code InternalCooldown} instance from it.
  *
@@ -25,18 +25,18 @@ import net.minecraft.text.Text;
  * <b>ICD</b> is the commonly used shorthand term for <b>Internal Cooldown</b>, a system that
  * handles how frequent elements (of the same type) are applied by the same attack.
  *
- * <p>The <b>origin</b> is the {@code LivingEntity} the elemental attack comes from. Each 
+ * <p>The <b>origin</b> is the {@code LivingEntity} the elemental attack comes from. Each
  * {@code LivingEntity} has their own seperate Internal Cooldown, ensuring that same {@code tag}
  * and {@code type}(s) that come from different entities are handled respectively, allowing the
  * Internal Cooldown of entity "A" to not conflict with that of entity "B".
  *
- * <p>The <b>tag</b>, referred to as the {@link InternalCooldownTag} in this codebase, is 
- * internally a {@code String} that identifes the attack. This tag can be shared or differ across 
- * different elemental attacks, and is one of the factors that dictate whether two elemental 
+ * <p>The <b>tag</b>, referred to as the {@link InternalCooldownTag} in this codebase, is
+ * internally a {@code String} that identifes the attack. This tag can be shared or differ across
+ * different elemental attacks, and is one of the factors that dictate whether two elemental
  * attacks (with the same Element) share ICD.
  *
  * <p>The <b>type</b>, referred to as the {@link InternalCooldownType} in this codebase, is an
- * instance of {@code InternalCooldownType} that controls the "Reset Interval" and the "Gauge 
+ * instance of {@code InternalCooldownType} that controls the "Reset Interval" and the "Gauge
  * Sequence" for an attack. Much like the tag, this type can be shared or differ across different
  * elemental attacks, and is also one of the factors that dictate whether two elemental attacks
  * (with the same Element) share ICD.
@@ -56,12 +56,12 @@ import net.minecraft.text.Text;
  *
  * <h2>"Removing" ICD</h2>
  *
- * Internal Cooldown is <b>only</b> taken into account when an {@code origin} exists. If no 
+ * Internal Cooldown is <b>only</b> taken into account when an {@code origin} exists. If no
  * {@code origin} exists, the element is regarded to have been applied by <i>other</i> means, such
  * as the environment.
  *
  * <p>The Internal Cooldown may still be taken into account without an {@code origin} by using
- * {@link InternalCooldownContext#forced() InternalCooldownContext#forced}. All forced Internal 
+ * {@link InternalCooldownContext#forced() InternalCooldownContext#forced}. All forced Internal
  * Cooldowns without an {@code origin} are grouped under this holder.
  */
 public final class InternalCooldownContext {

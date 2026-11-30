@@ -8,10 +8,10 @@ import java.util.Set;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
-import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
-import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent.TickedReactionData;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalAttributes;
@@ -112,7 +112,7 @@ public final class LunarChargedElementalReaction extends TickingElementalReactio
 		final LunarThundercloudEntity thundercloud = LunarThundercloudEntity.createOrMove(world, target);
 
 		thundercloud.reset();
-		
+
 		final Set<LivingEntity> contributors = this.getContributors(data.getOrigin(), auraElement, triggeringElement);
 		final SpecialReactionStrengthContext strengthContext = this.getIndirectSpecialReactionStrength(contributors, thundercloud.getWorld());
 
@@ -127,9 +127,9 @@ public final class LunarChargedElementalReaction extends TickingElementalReactio
 			InternalCooldownContext.ofNone(origin)
 		).disableModifierTypes(ModifierType.DMG_BONUS, ModifierType.BASE_REACTION_COEFFICIENT, ModifierType.REACTION_DMG_BONUS);
 		source.sevenelements$isCrit(strengthContext.isCrit());
-	
+
 		target.damage(source, strengthContext.strength());
-	
+
 		this.triggerCooldownFor(target);
 		this.sendDisplayPacket(thundercloud, List.of(target));
 	}

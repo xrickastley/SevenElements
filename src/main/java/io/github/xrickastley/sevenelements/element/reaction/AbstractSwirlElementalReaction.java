@@ -24,7 +24,7 @@ public abstract sealed class AbstractSwirlElementalReaction
 	 *
 	 * <p>The specified <b>aura element</b> will serve as the "swirlable" element.
 	 *
-	 * <p>For example, if the Aura Element is {@link Element#PYRO}, then the Pyro element is 
+	 * <p>For example, if the Aura Element is {@link Element#PYRO}, then the Pyro element is
 	 * swirled and spread to nearby targets (r=3m).
 	 *
 	 * <p>For the Gauge Units applied by the Swirl reaction, as well as its duration, you may refer
@@ -50,7 +50,7 @@ public abstract sealed class AbstractSwirlElementalReaction
 	 * Swirl Elemental Application</a>
 	 *
 	 * @param settings The {@code Settings} for this {@code ElementalReaction}.
-	 * @param spreadElementOnly Whether Swirl will <i>only</i> deal its damage to the Swirled 
+	 * @param spreadElementOnly Whether Swirl will <i>only</i> deal its damage to the Swirled
 	 * target instead, i.e. the entity the Swirl reaction was triggered on.
 	 */
 	AbstractSwirlElementalReaction(Settings settings, boolean spreadElementOnly) {

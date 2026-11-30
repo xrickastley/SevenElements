@@ -1,5 +1,8 @@
 package io.github.xrickastley.sevenelements.util.serialization;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DynamicOps;
+
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
@@ -8,9 +11,6 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
-
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.DynamicOps;
 
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.serialization.parser.DynamicParser;
@@ -30,9 +30,9 @@ public interface DataReadView {
 
 	/**
 	 * {@return the value associated with {@code key}, read with the provided {@code codec}}
-	 * 
-	 * @param <A> The expected type of the decoded value. 
-	 * 
+	 *
+	 * @param <A> The expected type of the decoded value.
+	 *
 	 * @param key The key to retrieve.
 	 * @param codec The codec to use in reading the value associated with {@code key}.
 	 */
@@ -40,12 +40,12 @@ public interface DataReadView {
 
 	/**
 	 * {@return the value associated with {@code key}, read with the provided {@code codec}}
-	 * 
+	 *
 	 * <p>If deserialization fails, or if the key does not exist, an empty {@link Optional} is
 	 * returned.
-	 * 
-	 * @param <A> The expected type of the decoded value. 
-	 * 
+	 *
+	 * @param <A> The expected type of the decoded value.
+	 *
 	 * @param key The key to retrieve.
 	 * @param codec The codec to use in reading the value associated with {@code key}.
 	 * @see #getStrictOptional(String, Codec) for strict optional parsing.
@@ -60,12 +60,12 @@ public interface DataReadView {
 
 	/**
 	 * {@return the value associated with {@code key}, read with the provided {@code codec}}
-	 * 
-	 * <p>If the key does not exist, an empty {@link Optional} is returned. If deserialization 
-	 * fails, a {@link DataException} is thrown. 
-	 * 
-	 * @param <A> The expected type of the decoded value. 
-	 * 
+	 *
+	 * <p>If the key does not exist, an empty {@link Optional} is returned. If deserialization
+	 * fails, a {@link DataException} is thrown.
+	 *
+	 * @param <A> The expected type of the decoded value.
+	 *
 	 * @param key The key to retrieve.
 	 * @param codec The codec to use in reading the value associated with {@code key}.
 	 */
@@ -115,13 +115,13 @@ public interface DataReadView {
 
 	/**
 	 * Overwrites all elements in the provided {@code collection} with the deserialized values.
-	 * 
+	 *
 	 * <p>The codec used in reading the value associated with {@code key} <b>must</b> decode to a
 	 * {@link Collection}.
-	 * 
+	 *
 	 * @param <A> The type of the elements of the collection.
 	 * @param <C> The full type of the collection.
-	 * 
+	 *
 	 * @param key The key to retrieve.
 	 * @param codec The codec to use in reading the value associated with {@code key}.
 	 * @param collection The collection to overwrite values for.
@@ -138,14 +138,14 @@ public interface DataReadView {
 
 	/**
 	 * Overwrites all entries in the provided {@code map} with the deserialized values.
-	 * 
+	 *
 	 * <p>The codec used in reading the value associated with {@code key} <b>must</b> decode to a
 	 * {@link Map}.
-	 * 
+	 *
 	 * @param <K> The type of the map keys.
 	 * @param <V> The type of the map elements.
 	 * @param <M> The full type of the map.
-	 * 
+	 *
 	 * @param key The key to retrieve.
 	 * @param codec The codec to use in reading the value associated with {@code key}.
 	 * @param map The map to overwrite values for.
@@ -153,9 +153,9 @@ public interface DataReadView {
 	default <K, V, M extends Map<K, V>> void overwrite(String key, Codec<M> codec, M map) {
 		if (!this.contains(key))
 			return;
-	
+
 		final M newMap = this.get(key, codec);
-	
+
 		map.clear();
 		map.putAll(newMap);
 	}
@@ -163,9 +163,9 @@ public interface DataReadView {
 	/**
 	 * Overwrites the data tracked value associated with {@code trackedData} with the deserialized
 	 * value.
-	 * 
+	 *
 	 * @param <A> The type of the data tracked value.
-	 * 
+	 *
 	 * @param key The key to retrieve.
 	 * @param codec The codec to use in reading the value associated with {@code key}.
 	 * @param dataTracker The data tracker holding the tracked data.
@@ -201,7 +201,7 @@ public interface DataReadView {
 
 	public interface ReadViewCreator<T> {
 		public DataReadView create(T data, DynamicOps<T> ops, DynamicParser<T> parser);
-	
+
 		default Function<T, DataReadView> withArguments(DynamicOps<T> ops, DynamicParser<T> parser) {
 			return Functions.with(this::create, ops, parser);
 		}

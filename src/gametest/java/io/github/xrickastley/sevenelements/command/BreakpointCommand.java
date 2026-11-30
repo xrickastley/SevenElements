@@ -32,7 +32,7 @@ public class BreakpointCommand {
 	}
 
 	private static int breakpointEntity(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-		final Entity entity = Util2.pauseFor(() -> 
+		final Entity entity = Util2.pauseFor(() ->
 			EntityArgumentType.getEntity(context, "entity")
 		);
 

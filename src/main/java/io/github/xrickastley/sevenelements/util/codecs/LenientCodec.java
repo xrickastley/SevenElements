@@ -1,18 +1,18 @@
 package io.github.xrickastley.sevenelements.util.codecs;
 
-import java.util.Optional;
-
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 
+import java.util.Optional;
+
 public class LenientCodec<A> implements Codec<Optional<A>> {
 	private final Codec<A> elementCodec;
 
 	public LenientCodec(final Codec<A> elementCodec) {
-    	this.elementCodec = elementCodec;
-    }
+		this.elementCodec = elementCodec;
+	}
 
 	public static <A> LenientCodec<A> of(final Codec<A> elementCodec) {
 		return new LenientCodec<>(elementCodec);

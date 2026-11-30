@@ -58,10 +58,10 @@ public record FrozenState(
 				owner.getFrozenTicks()
 			)
 		);
-		
+
 		owner.setSilent(true);
 
-		if (owner instanceof final MobEntity mob) 
+		if (owner instanceof final MobEntity mob)
 			mob.setAiDisabled(true);
 	}
 
@@ -78,7 +78,7 @@ public record FrozenState(
 		if (owner instanceof final MobEntity mob) mob.setAiDisabled(state.hadNoAi);
 
 		owner.setFrozenTicks(state.ticksFrozen);
-		
+
 		states.set(StateTypes.FROZEN, null);
 	}
 

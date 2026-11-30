@@ -85,7 +85,7 @@ public final class LunarThundercloudEntity extends SevenElementsEntity {
 			.orElse(pos);
 	}
 
-	@SafeVarargs 
+	@SafeVarargs
 	private List<LivingEntity> getTargets(Predicate<? super LivingEntity>... targetPredicates) {
 		return ElementalReaction.createAoEContext(LivingEntity.class)
 			.of(this.getGroundPos(), this.getWorld(), 2.5, targetPredicates)
@@ -104,7 +104,7 @@ public final class LunarThundercloudEntity extends SevenElementsEntity {
 
 	private boolean isValidTarget(LivingEntity target) {
 		final ElementComponent component = ElementComponent.KEY.get(target);
-				
+
 		return component.hasElementalApplication(Element.HYDRO) && component.hasElementalApplication(Element.ELECTRO);
 	}
 
@@ -164,7 +164,7 @@ public final class LunarThundercloudEntity extends SevenElementsEntity {
 
 				world.addParticle(SevenElementsParticleTypes.LUNAR_THUNDERCLOUDS.getType(), false, pos.x + randX, pos.y + randY, pos.z + randZ, velX, velY, velZ);
 			}
-			
+
 			return;
 		}
 

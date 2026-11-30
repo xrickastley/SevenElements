@@ -9,7 +9,7 @@ import net.minecraft.text.Style;
 
 /**
  * An interface giving access to {@code Style#sevenelements$setProperty()}.
- * 
+ *
  * <p>This interface is not injected and is annotated with {@code @ApiStatus.Internal} as it breaks
  * the immutability of custom style properties, and is only here for {@code StyleProperty} to set
  * values <b>once</b> during decoding.

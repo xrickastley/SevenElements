@@ -10,6 +10,7 @@ import io.github.xrickastley.sevenelements.element.ElementalAttributes;
 import io.github.xrickastley.sevenelements.entity.MoondriftFormationEntity;
 import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.TextHelper;
+
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 

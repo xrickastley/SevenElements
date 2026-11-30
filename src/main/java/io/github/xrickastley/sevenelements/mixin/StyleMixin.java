@@ -20,6 +20,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
+
 import io.github.xrickastley.sevenelements.interfaces.ISevenElementsStyle;
 import io.github.xrickastley.sevenelements.interfaces.SevenElementsStyle;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
@@ -30,8 +32,6 @@ import net.minecraft.text.HoverEvent;
 import net.minecraft.text.Style;
 import net.minecraft.text.TextColor;
 import net.minecraft.util.Identifier;
-
-import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 
 @Mixin(Style.class)
 public class StyleMixin implements SevenElementsStyle, ISevenElementsStyle {

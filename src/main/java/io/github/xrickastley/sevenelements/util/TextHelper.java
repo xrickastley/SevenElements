@@ -187,31 +187,31 @@ public final class TextHelper {
 	}
 
 	/**
-     * {@return a {@code Collector} that concatenates Text elements into a single {@code Text}, in
+	 * {@return a {@code Collector} that concatenates Text elements into a single {@code Text}, in
 	 * encounter order}
-     */
+	 */
 	public static Collector<Text, ?, Text> joiningCollector() {
 		return TextHelper.joiningCollector(Text.empty());
 	}
 
 	/**
-     * {@return a {@code Collector} that concatenates Text elements, separated by the specified
+	 * {@return a {@code Collector} that concatenates Text elements, separated by the specified
 	 * delimiter, in encounter order}
-     *
-     * @param delimiter The delimiter to be used between each element.
-     */
+	 *
+	 * @param delimiter The delimiter to be used between each element.
+	 */
 	public static Collector<Text, ?, Text> joiningCollector(Text delimiter) {
 		return TextHelper.joiningCollector(delimiter, Text.empty(), Text.empty());
 	}
 
 	/**
-     * {@return a {@code Collector} that concatenates Text elements, separated by the specified
+	 * {@return a {@code Collector} that concatenates Text elements, separated by the specified
 	 * delimiter, with the specified prefix and suffix, in encounter order}
-     *
-     * @param delimiter The delimiter to be used between each element.
-     * @param prefix The sequence of characters to be used at the beginning of the joined result.
-     * @param suffix The sequence of characters to be used at the end of the joined result.
-     */
+	 *
+	 * @param delimiter The delimiter to be used between each element.
+	 * @param prefix The sequence of characters to be used at the beginning of the joined result.
+	 * @param suffix The sequence of characters to be used at the end of the joined result.
+	 */
 	public static Collector<Text, ?, Text> joiningCollector(Text delimiter, Text prefix, Text suffix) {
 		return new Collector<Text, MutableText, Text>() {
 			private boolean useDelimiter;

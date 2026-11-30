@@ -22,12 +22,12 @@ public final class SuperconductElementalReaction extends AbstractSuperconductEle
 	@Override
 	protected double reduceElementalGauges(ElementalApplication auraElement, ElementalApplication triggeringElement) {
 		double reducedGauge = super.reduceElementalGauges(auraElement, triggeringElement);
-		
+
 		final ElementComponent component = ElementComponent.KEY.get(auraElement.getOwner());
 
 		if (component.hasElementalApplication(Element.FREEZE)) {
 			reducedGauge += component.reduceElementalApplication(Element.FREEZE, triggeringElement.getCurrentGauge());
-			
+
 			triggeringElement.reduceGauge(Double.MAX_VALUE); // Prevents further reactions from triggering.
 		}
 

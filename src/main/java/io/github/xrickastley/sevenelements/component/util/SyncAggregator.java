@@ -1,12 +1,12 @@
 package io.github.xrickastley.sevenelements.component.util;
 
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
+
 import java.util.HashMap;
 import java.util.Map;
 
 import org.ladysnake.cca.api.v3.component.ComponentKey;
-
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
@@ -57,7 +57,7 @@ public final class SyncAggregator {
 		SyncAggregator.hasPerformedSync = true;
 	}
 
-	static {	
+	static {
 		ServerTickEvents.START_SERVER_TICK.register(SyncAggregator::onStartServerTick);
 		ServerTickEvents.END_SERVER_TICK.register(SyncAggregator::onEndServerTick);
 	}

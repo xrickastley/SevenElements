@@ -40,7 +40,7 @@ public class SingleMoondriftFormationEntityModel extends EntityModel<MoondriftFo
 		base.addChild("base_cube3", ModelPartBuilder.create().uv(0, 0).cuboid(-1.0F, -2.0F, 0.0F, 1.0F, 2.0F, 1.0F), ModelTransform.of(0.0F, 0.0F, 0.0F, 2.3595F, 0.7887F, 2.1909F));
 
 		modelPartData.addChild(
-			"holder", 
+			"holder",
 			ModelPartBuilder.create()
 				.uv(4, 0).cuboid(-0.5F, -5.0F, -0.5F, 1.0F, 3.0F, 1.0F)
 				.uv(8, 0).cuboid(-1.5F, -6.0F, -0.5F, 3.0F, 1.0F, 1.0F)

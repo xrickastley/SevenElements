@@ -108,7 +108,7 @@ public final class ElementalDamageSource
 			ElementalApplication.builder()
 				.element(Element.PHYSICAL)
 				.gaugeUnits(0.0),
-			source.getAttacker() != null 
+			source.getAttacker() != null
 				// Physical element anyways, ICD is not needed.
 				? InternalCooldownContext.ofNone(source.getAttacker())
 				: InternalCooldownContext.ofNone()
@@ -120,7 +120,7 @@ public final class ElementalDamageSource
 	 *
 	 * <p>If the provided {@code source} is already an {@code ElementalDamageSource}, it is returned.
 	 * Otherwise, the returned {@code ElementalDamageSource} will be of the {@link Element#PHYSICAL}
-	 * element with {@code 0.0} gauge units with an Internal Cooldown tag and type of 
+	 * element with {@code 0.0} gauge units with an Internal Cooldown tag and type of
 	 * {@link InternalCooldownTag#NONE} and {@link InternalCooldownType#NONE}, respectively.
 	 *
 	 * @param source The {@code DamageSource} to create a standard {@code ElementalDamageSource} out of.
@@ -134,8 +134,8 @@ public final class ElementalDamageSource
 	/**
 	 * Creates a standard {@code ElementalDamageSource} from the provided {@code DamageSource}.
 	 *
-	 * <p>If the provided {@code source} is already an {@code ElementalDamageSource}, it is 
-	 * returned. Otherwise, a new {@code ElementalDamageSource} is created with the provided 
+	 * <p>If the provided {@code source} is already an {@code ElementalDamageSource}, it is
+	 * returned. Otherwise, a new {@code ElementalDamageSource} is created with the provided
 	 * {@code application} and {@code internalCooldown} and returned.
 	 *
 	 * @param source The {@code DamageSource} to create a standard {@code ElementalDamageSource} out of.
@@ -171,8 +171,8 @@ public final class ElementalDamageSource
 	/**
 	 * Sets whether the Elemental DMG Bonus% should be included in the DMG calculation for this
 	 * {@code ElementalDamageSource}.
-	 * 
-	 * @deprecated Use either {@link ElementalDamageSource#removeDamageModifiers()} or 
+	 *
+	 * @deprecated Use either {@link ElementalDamageSource#removeDamageModifiers()} or
 	 * {@link ElementalDamageSource#addDamageModifiers()} instead.
 	 */
 	@Deprecated
@@ -185,8 +185,8 @@ public final class ElementalDamageSource
 	/**
 	 * Sets whether the Elemental RES% should be included in the DMG calculation for this
 	 * {@code ElementalDamageSource}.
-	 * 
-	 * @deprecated Use either {@link ElementalDamageSource#removeDamageModifiers()} or 
+	 *
+	 * @deprecated Use either {@link ElementalDamageSource#removeDamageModifiers()} or
 	 * {@link ElementalDamageSource#addDamageModifiers()} instead.
 	 */
 	@Deprecated
@@ -195,7 +195,7 @@ public final class ElementalDamageSource
 			? this.enableModifierTypes(ModifierType.RES)
 			: this.disableModifierTypes(ModifierType.RES);
 	}
-	
+
 	/**
 	 * Sets whether this {@code ElementalDamageSource} should be infusable with another Element,
 	 * given that its Element is of the {@link Element#PHYSICAL} element.

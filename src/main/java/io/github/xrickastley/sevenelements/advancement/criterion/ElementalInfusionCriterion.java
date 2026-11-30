@@ -35,8 +35,8 @@ public class ElementalInfusionCriterion extends AbstractCriterion<ElementalInfus
 		public static AdvancementCriterion<Conditions> infusion() {
 			return SevenElementsCriteria.ELEMENTAL_INFUSION.create(
 				new ElementalInfusionCriterion.Conditions(
-					Optional.empty(), 
-					Optional.empty(), 
+					Optional.empty(),
+					Optional.empty(),
 					Optional.empty()
 				)
 			);
@@ -45,8 +45,8 @@ public class ElementalInfusionCriterion extends AbstractCriterion<ElementalInfus
 		public static AdvancementCriterion<Conditions> infusion(Element element) {
 			return SevenElementsCriteria.ELEMENTAL_INFUSION.create(
 				new ElementalInfusionCriterion.Conditions(
-					Optional.empty(), 
-					Optional.empty(), 
+					Optional.empty(),
+					Optional.empty(),
 					Optional.of(element)
 				)
 			);

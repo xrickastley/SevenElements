@@ -12,14 +12,14 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.data.server.loottable.LootTableGenerator;
 import net.minecraft.data.server.loottable.LootTableProvider;
 import net.minecraft.loot.LootPool;
-import net.minecraft.loot.LootTable;
-import net.minecraft.loot.context.LootContextTypes;
-import net.minecraft.loot.entry.ItemEntry;
 import net.minecraft.loot.LootTable.Builder;
+import net.minecraft.loot.LootTable;
 import net.minecraft.loot.condition.AllOfLootCondition;
 import net.minecraft.loot.condition.KilledByPlayerLootCondition;
 import net.minecraft.loot.condition.RandomChanceWithEnchantedBonusLootCondition;
 import net.minecraft.loot.condition.SurvivesExplosionLootCondition;
+import net.minecraft.loot.context.LootContextTypes;
+import net.minecraft.loot.entry.ItemEntry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
 
@@ -91,11 +91,11 @@ public class SevenElementsLootTableProvider extends LootTableProvider {
 		}
 	}
 
-	static class BlockContextGenerator extends BaseLootTableGenerator {	
+	static class BlockContextGenerator extends BaseLootTableGenerator {
 		BlockContextGenerator(RegistryWrapper.WrapperLookup wrapperLookup) {
 			super(wrapperLookup);
 		}
-		
+
 		@Override
 		public void accept(BiConsumer<RegistryKey<LootTable>, Builder> lootTableBiConsumer) {
 			lootTableBiConsumer.accept(

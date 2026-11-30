@@ -3,6 +3,7 @@ package io.github.xrickastley.sevenelements.events;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
+
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.entity.EntityData;

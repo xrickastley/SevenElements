@@ -7,8 +7,9 @@ import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
-import io.github.xrickastley.sevenelements.util.SevenElementsTestContext;
 import io.github.xrickastley.sevenelements.util.SevenElementsTestContext.ElementalReactionCount;
+import io.github.xrickastley.sevenelements.util.SevenElementsTestContext;
+
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -656,7 +657,7 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 		context.killTestEntityAndEnd();
 	}
-	
+
 
 	/* Cryo + Quicken - Simultaneous Reaction Priorities */
 	// Cryo + Quicken => + Pyro
@@ -709,7 +710,7 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 		context.killTestEntityAndEnd();
 	}
-	
+
 
 	/* Cryo + Quicken + Dendro - Simultaneous Reaction Priorities */
 	// Cryo + Quicken + Dendro => + Pyro
@@ -721,7 +722,7 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.addElementalApplication(Element.ELECTRO, 1.0);
 
 		context.addElementalApplication(Element.DENDRO, 1.0);
-		
+
 		context.addElementalApplication(Element.CRYO, 1.0);
 
 		context.addElementalApplication(Element.PYRO, 1.0);
@@ -768,7 +769,7 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 		context.killTestEntityAndEnd();
 	}
-	
+
 
 	/* Freeze + Hydro - Simultaneous Reaction Priorities */
 	// Freeze + Hydro => + Pyro

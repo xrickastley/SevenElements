@@ -6,14 +6,15 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
+
 import net.minecraft.entity.LivingEntity;
 
 public record ReactionTriggerContext(
-	ElementalReaction reaction, 
-	@Nullable ElementalApplication auraElement, 
+	ElementalReaction reaction,
+	@Nullable ElementalApplication auraElement,
 	@NotNull ElementalApplication triggeringElement,
-	double reducedGauge, 
-	LivingEntity target, 
+	double reducedGauge,
+	LivingEntity target,
 	@Nullable LivingEntity origin
 ) {
 	/**

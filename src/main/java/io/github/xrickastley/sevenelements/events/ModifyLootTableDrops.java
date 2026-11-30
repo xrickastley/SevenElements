@@ -25,7 +25,7 @@ public interface ModifyLootTableDrops {
 	 * @param entry The loot table's registry entry.
 	 * @param context The loot context for the current drops.
 	 * @param drops The list of drops from the loot table. This list is <b>mutable</b>, meaning
-	 * items may be added to the list of dropped items. 
+	 * items may be added to the list of dropped items.
 	 */
 	public void modifyLootTableDrops(RegistryEntry<LootTable> entry, LootContext context, List<ItemStack> drops);
 }

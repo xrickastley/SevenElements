@@ -1,5 +1,7 @@
 package io.github.xrickastley.sevenelements.util;
 
+import com.google.common.collect.Sets;
+
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -13,8 +15,6 @@ import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.google.common.collect.Sets;
-
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
@@ -27,9 +27,9 @@ import io.github.xrickastley.sevenelements.mixin.TestContextAccess;
 
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributeModifier.Operation;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.attribute.EntityAttributeModifier.Operation;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.test.GameTestException;
 import net.minecraft.test.GameTestState;
@@ -76,7 +76,7 @@ public class SevenElementsTestContext extends TestContext {
 
 		throw new IllegalStateException("Expected no target test entity before executing this method!");
 	}
-	
+
 	public final <E extends MobEntity> E spawnTestEntity(EntityType<E> type, double x, double y, double z) {
 		return this.spawnTestEntity(type, new Vec3d(x, y, z));
 	}
@@ -132,7 +132,7 @@ public class SevenElementsTestContext extends TestContext {
 
 	public final void addElementalApplication(Element element, double gaugeUnits, @Nullable LivingEntity origin) {
 		this.requireTestEntity();
-		
+
 		this.getElementComponent()
 			.addElementalApplication(element, InternalCooldownContext.ofDefault(origin, "seven-elements:gametest"), gaugeUnits);
 	}
@@ -149,7 +149,7 @@ public class SevenElementsTestContext extends TestContext {
 
 		throw new GameTestException(String.format("Expected reactions: %s, received only: %s", stringify(this.reactions), stringify(reactions)));
 	}
-	
+
 	@SafeVarargs
 	public final void expectReactionOrder(ElementalReaction... reactions) {
 		final Set<ElementalReaction> reactionSet = Stream.of(reactions).collect(Collectors.toCollection(LinkedHashSet::new));
@@ -179,7 +179,7 @@ public class SevenElementsTestContext extends TestContext {
 	@SafeVarargs
 	public final void expectAppliedElements(Element... elements) {
 		this.requireTestEntity();
-		
+
 		final ElementComponent component = this.getElementComponent();
 
 		final Set<Element> currentElements = component.getAppliedElements().stream().map(ElementalApplication::getElement).collect(Collectors.toSet());

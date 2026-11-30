@@ -21,6 +21,9 @@ import java.util.stream.Stream;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+
 import io.github.xrickastley.sevenelements.advancement.criterion.SevenElementsCriteria;
 import io.github.xrickastley.sevenelements.annotation.Sealed;
 import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
@@ -43,9 +46,6 @@ import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.Predicates;
 import io.github.xrickastley.sevenelements.util.TextHelper;
-
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 import net.fabricmc.fabric.api.event.registry.RegistryEntryAddedCallback;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
@@ -172,8 +172,8 @@ public abstract class ElementalReaction {
 
 	public static boolean isValidTarget(Entity entity) {
 		return entity instanceof final LivingEntity livingEntity
-			&& !livingEntity.isDead() 
-			&& !livingEntity.getType().isIn(SevenElementsEntityTypeTags.IGNORED_TARGETS) 
+			&& !livingEntity.isDead()
+			&& !livingEntity.getType().isIn(SevenElementsEntityTypeTags.IGNORED_TARGETS)
 			&& !livingEntity.isInCreativeMode();
 	}
 
@@ -201,7 +201,7 @@ public abstract class ElementalReaction {
 		return new SpecialReactionStrengthContext(
 			mainReaction.getReactionCoefficient(world, origin) * ElementalReaction.getLevelMultiplier(world)
 				* bonusReactionMultiplier
-				* critContext.multiplier(), 
+				* critContext.multiplier(),
 			critContext.isCrit()
 		);
 	}
@@ -307,7 +307,7 @@ public abstract class ElementalReaction {
 		return new SpecialReactionStrengthContext(
 			this.getReactionCoefficient(world, origin) * ElementalReaction.getLevelMultiplier(world)
 				* this.getBonusReactionMultiplier(origin)
-				* critContext.multiplier(), 
+				* critContext.multiplier(),
 			critContext.isCrit()
 		);
 	}
@@ -396,9 +396,9 @@ public abstract class ElementalReaction {
 		final ElementalApplication auraElement = component.getElementalApplication(this.auraElement.element);
 		final ElementalApplication trigElement = component.getElementalApplication(this.triggeringElement.element);
 
-		return auraElement != null 
-			&& trigElement != null 
-			&& !auraElement.isEmpty() 
+		return auraElement != null
+			&& trigElement != null
+			&& !auraElement.isEmpty()
 			&& !trigElement.isEmpty()
 			&& (
 				(auraElement.isAuraElement() && (!trigElement.isAuraElement() || this.allowsDoubleAura))
@@ -413,7 +413,7 @@ public abstract class ElementalReaction {
 
 	public final boolean trigger(LivingEntity entity, @Nullable LivingEntity origin) {
 		if (!this.isTriggerable(entity)) return false;
-		
+
 		final Pair<ElementalApplication, ElementalApplication> applications = this.getElementalApplications(ElementComponent.KEY.get(entity));
 
 		final ElementalApplication auraElement = applications.getLeft();
@@ -441,11 +441,11 @@ public abstract class ElementalReaction {
 	/**
 	 * {@return a pair containing elemental application instances representing the aura element and
 	 * triggering element, respectively}
-	 * 
-	 * <p>The implementation <b>must</b> guarantee that the right-hand side of the pair: the 
-	 * triggering element, is not {@code null}, as it is used for the 
+	 *
+	 * <p>The implementation <b>must</b> guarantee that the right-hand side of the pair: the
+	 * triggering element, is not {@code null}, as it is used for the
 	 * {@link SevenElementsCriteria#REACTION_TRIGGERED} advancement criterion.
-	 * 
+	 *
 	 * @param component The element component of the target.
 	 */
 	protected Pair<ElementalApplication, @NotNull ElementalApplication> getElementalApplications(final ElementComponent component) {
@@ -462,9 +462,9 @@ public abstract class ElementalReaction {
 	}
 
 	/**
-	 * {@return the highest amount of elemental gauge units reduced from both elemental 
+	 * {@return the highest amount of elemental gauge units reduced from both elemental
 	 * applications}
-	 * 
+	 *
 	 * @param auraElement The aura element.
 	 * @param triggeringElement The triggering element.
 	 */
@@ -490,7 +490,7 @@ public abstract class ElementalReaction {
 	/**
 	 * The function to execute after the Elemental Reaction has been triggered, executed after both
 	 * elements have reacted and have been reduced.
-	 * 
+	 *
 	 * @param target The {@code LivingEntity} this Elemental Reaction was triggered on.
 	 * @param auraElement The aura element that triggered this reaction.
 	 * @param triggeringElement The triggering element that reacted with the aura element.
@@ -603,7 +603,7 @@ public abstract class ElementalReaction {
 		/**
 		 * Sets the aura element of the Elemental Reaction.
 		 *
-		 * <p>This is the element that <b>must</b> be applied onto the entity in order for the 
+		 * <p>This is the element that <b>must</b> be applied onto the entity in order for the
 		 * reaction to be triggered by applying the triggering element onto the entity.
 		 *
 		 * @param element The aura element of the elemental reaction.
@@ -615,7 +615,7 @@ public abstract class ElementalReaction {
 		/**
 		 * Sets the aura element of the Elemental Reaction.
 		 *
-		 * <p>This is the element that <b>must</b> be applied onto the entity in order for the 
+		 * <p>This is the element that <b>must</b> be applied onto the entity in order for the
 		 * reaction to be triggered by applying the triggering element onto the entity.
 		 *
 		 * <p>However, when the elemental reaction is considered "reversible" through
@@ -645,12 +645,12 @@ public abstract class ElementalReaction {
 		/**
 		 * Sets the triggering element of the Elemental Reaction.
 		 *
-		 * <p>This is the element that <b>must</b> be applied onto the entity with the specified 
+		 * <p>This is the element that <b>must</b> be applied onto the entity with the specified
 		 * aura element in order for the reaction to be triggered.
 		 *
 		 * <p>However, when the elemental reaction is considered "reversible" through
 		 * {@link Settings#reversible(boolean) Settings#reversible()}, the triggering element may
-		 * be considered as the aura element, and the aura element may be considered as the 
+		 * be considered as the aura element, and the aura element may be considered as the
 		 * triggering element.
 		 *
 		 * @param element The triggering element of the elemental reaction.
@@ -661,7 +661,7 @@ public abstract class ElementalReaction {
 		public Settings triggeringElement(Element element, int priority) {
 			return this.triggeringElement(element, OptionalInt.of(priority));
 		}
-		
+
 		private Settings triggeringElement(Element element, OptionalInt priority) {
 			this.triggeringElement = new ReactionElement(element, priority);
 
@@ -669,12 +669,12 @@ public abstract class ElementalReaction {
 		}
 
 		/**
-		 * Sets the entity attributes that serve as the DMG Bonus% multipliers of the Elemental 
+		 * Sets the entity attributes that serve as the DMG Bonus% multipliers of the Elemental
 		 * Reaction.
-		 * 
+		 *
 		 * <p>Note that the attributes <b>must</b> be represented in percent rather than decimal,
 		 * i.e. 100% = x1.00, 120% = x1.20.
-		 *  
+		 *
 		 * @param attributes The entity attributes that serve as the DMG Bonus% multipliers of the
 		 * elemental reaction.
 		 */
@@ -687,12 +687,12 @@ public abstract class ElementalReaction {
 		}
 
 		/**
-		 * Sets the entity attributes that serve as the DMG Bonus% multipliers of the Elemental 
+		 * Sets the entity attributes that serve as the DMG Bonus% multipliers of the Elemental
 		 * Reaction, ignoring future calls.
-		 * 
+		 *
 		 * <p>Note that the attributes <b>must</b> be represented in percent rather than decimal,
 		 * i.e. 100% = x1.00, 120% = x1.20.
-		 *  
+		 *
 		 * @param attributes The entity attributes that serve as the DMG Bonus% multipliers of the
 		 * elemental reaction.
 		 */
@@ -706,12 +706,12 @@ public abstract class ElementalReaction {
 
 		/**
 		 * Sets the key of this reaction.
-		 * 
-		 * <p>Reactions are grouped under the same key: if a reaction with a specified key 
+		 *
+		 * <p>Reactions are grouped under the same key: if a reaction with a specified key
 		 * {@code k} is triggered, all other reactions with the same key cannot be triggered.
-		 * 
+		 *
 		 * <p>When unspecified, the key will be the instance of the elemental reaction itself.
-		 * 
+		 *
 		 * @param key The key for this elemental reaction.
 		 */
 		public Settings reactionKey(ElementalReaction key) {
@@ -722,14 +722,14 @@ public abstract class ElementalReaction {
 
 		/**
 		 * Sets the priority of this elemental reaction.
-		 * 
+		 *
 		 * <p>This is a separate priority from elemental priority, and is <b>only</b> applied when
 		 * two elemental reactions have the same elemental priority.
-		 * 
-		 * <p>This setting has a default value of {@code 0}, which applies to most elemental 
+		 *
+		 * <p>This setting has a default value of {@code 0}, which applies to most elemental
 		 * reactions. Reaction priority uses reverse ordering, also known as descending order or
 		 * "greatest to least".
-		 * 
+		 *
 		 * @param priority The priority of this elemental reaction against other reactions with the
 		 * same elemental priority.
 		 */
@@ -743,7 +743,7 @@ public abstract class ElementalReaction {
 		 * Sets the display order when this reaction is displayed.
 		 *
 		 * <p>This <b>must</b> contain <b>only</b> the Aura and Triggering element, as an
-		 * {@code IllegalArgumentException} will be thrown when a different unexpected 
+		 * {@code IllegalArgumentException} will be thrown when a different unexpected
 		 * {@code Element} is added instead.
 		 *
 		 * @param displayOrder The order of the elements when this reaction is displayed.
@@ -767,7 +767,7 @@ public abstract class ElementalReaction {
 		/**
 		 * Sets the Elemental Reaction as reversible.
 		 *
-		 * <p>For reversible reactions, the <b>Triggering Element</b> can be considered as an 
+		 * <p>For reversible reactions, the <b>Triggering Element</b> can be considered as an
 		 * <b>Aura Element</b>.
 		 */
 		public Settings reversible() {
@@ -777,7 +777,7 @@ public abstract class ElementalReaction {
 		/**
 		 * Sets whether or not the Elemental Reaction is reversible.
 		 *
-		 * <p>When this is {@code true}, the <b>Triggering Element</b> can be considered as an 
+		 * <p>When this is {@code true}, the <b>Triggering Element</b> can be considered as an
 		 * <b>Aura Element</b>.
 		 *
 		 * @param reversible Whether the Elemental Reaction is reversible.
@@ -793,7 +793,7 @@ public abstract class ElementalReaction {
 		 * triggered.
 		 *
 		 * <p>Once all possible Elemental Reactions have been triggered, the triggering element may
-		 * have some Gauge Units left. This setting allows for the remaining Gauge Units to be 
+		 * have some Gauge Units left. This setting allows for the remaining Gauge Units to be
 		 * applied as an Elemental Aura.
 		 *
 		 * <p>If multiple Elemental Reactions are triggered, all triggered Elemental Reactions must
@@ -812,7 +812,7 @@ public abstract class ElementalReaction {
 		 * been triggered.
 		 *
 		 * <p>Once all possible Elemental Reactions have been triggered, the triggering element may
-		 * have some Gauge Units left. This setting allows for the remaining Gauge Units to be 
+		 * have some Gauge Units left. This setting allows for the remaining Gauge Units to be
 		 * applied as an Elemental Aura.
 		 *
 		 * <p>If multiple Elemental Reactions are triggered, all triggered Elemental Reactions must
@@ -832,10 +832,10 @@ public abstract class ElementalReaction {
 		}
 
 		/**
-		 * Sets that triggering this reaction should prevent other reactions from triggering 
+		 * Sets that triggering this reaction should prevent other reactions from triggering
 		 * after.
 		 *
-		 * <p>Once a reaction is triggered, an attempt to trigger another is made. This will 
+		 * <p>Once a reaction is triggered, an attempt to trigger another is made. This will
 		 * prevent any other reaction to be triggered after triggering this reaction.
 		 */
 		public Settings endsReactionTrigger() {
@@ -846,7 +846,7 @@ public abstract class ElementalReaction {
 		 * Sets whether triggering this reaction should prevent other reactions from triggering
 		 * after.
 		 *
-		 * <p>Once a reaction is triggered, an attempt to trigger another is made. This setting 
+		 * <p>Once a reaction is triggered, an attempt to trigger another is made. This setting
 		 * controls whether other reactions are to be triggered after triggering this reaction.
 		 *
 		 * @param endsReactionTrigger Whether reactions can be triggered after this reaction.
@@ -860,11 +860,11 @@ public abstract class ElementalReaction {
 		/**
 		 * Sets that this reaction prevents the element priority upgrade.
 		 *
-		 * <p>Once a reaction is triggered, an attempt to trigger another is made. If no reactions 
-		 * were found, an attempt to upgrade the "element priority" is done. This setting denies 
+		 * <p>Once a reaction is triggered, an attempt to trigger another is made. If no reactions
+		 * were found, an attempt to upgrade the "element priority" is done. This setting denies
 		 * that attempt after triggering this reaction.
 		 *
-		 * <p>However, the attempt to upgrade the priority will only be denied <b>once</b> after 
+		 * <p>However, the attempt to upgrade the priority will only be denied <b>once</b> after
 		 * this reaction. Succeeding reactions <b>must</b> also have this property enabled in order
 		 * for the upgrade to be <i>fully</i> denied.
 		 */
@@ -875,11 +875,11 @@ public abstract class ElementalReaction {
 		/**
 		 * Sets whether this reaction prevents the element priority upgrade.
 		 *
-		 * <p>Once a reaction is triggered, an attempt to trigger another is made. If no reactions 
-		 * were found, an attempt to upgrade the "element priority" is done. This setting denies 
+		 * <p>Once a reaction is triggered, an attempt to trigger another is made. If no reactions
+		 * were found, an attempt to upgrade the "element priority" is done. This setting denies
 		 * that attempt after triggering this reaction.
 		 *
-		 * <p>However, the attempt to upgrade the priority will only be denied <b>once</b> after 
+		 * <p>However, the attempt to upgrade the priority will only be denied <b>once</b> after
 		 * this reaction. Succeeding reactions <b>must</b> also have this property enabled in order
 		 * for the upgrade to be <i>fully</i> denied.
 		 *
@@ -934,7 +934,7 @@ public abstract class ElementalReaction {
 
 		/**
 		 * Sets the extra condition required for this reaction to be triggered.
-		 * 
+		 *
 		 * @param condition The extra condition for this elemental reaction.
 		 */
 		public Settings condition(ReactionPredicate condition) {
@@ -982,13 +982,13 @@ public abstract class ElementalReaction {
 
 		/**
 		 * Gets the reaction coefficient.
-		 * 
+		 *
 		 * <p>If {@code world} and {@code origin} are both supplied, gets the custom reaction
 		 * coefficient, whose value may vary.
-		 * 
+		 *
 		 * <p>Otherwise, gets the base reaction coefficient, which is the "standard" reaction
 		 * coefficient of the elemental reaction.
-		 * 
+		 *
 		 * @param world The world this elemental reaction is triggered in.
 		 * @param origin The origin of this elemental reaction.
 		 * @return
@@ -1047,12 +1047,12 @@ public abstract class ElementalReaction {
 		public static final ReactionPredicate and(ReactionPredicate... predicates) {
 			return (a, b) -> Stream.of(predicates).allMatch(predicate -> predicate.test(a, b));
 		}
-		
+
 		@SafeVarargs
 		public static final ReactionPredicate or(ReactionPredicate... predicates) {
 			return (a, b) -> Stream.of(predicates).anyMatch(predicate -> predicate.test(a, b));
 		}
-		
+
 		public static final ReactionPredicate not(ReactionPredicate predicate) {
 			return (a, b) -> !predicate.test(a, b);
 		}
@@ -1110,32 +1110,32 @@ public abstract class ElementalReaction {
 
 		public final AoEContext<E> at(Vec3d pos) {
 			this.pos = pos;
-			
+
 			return this;
 		}
 
 		public final AoEContext<E> world(World world) {
 			this.world = world;
-			
+
 			return this;
 		}
 
 		public final AoEContext<E> radius(double radius) {
 			this.radius = OptionalDouble.of(radius);
-			
+
 			return this;
 		}
 
 		public final AoEContext<E> filter(Predicate<? super E> filter) {
 			this.filters.add(filter);
-			
+
 			return this;
 		}
 
 		@SafeVarargs
 		public final AoEContext<E> filters(Predicate<? super E>... filters) {
 			this.filters.addAll(List.of(filters));
-			
+
 			return this;
 		}
 
@@ -1202,9 +1202,9 @@ public abstract class ElementalReaction {
 				.stream()
 				.distinct()
 				.filter(
-					entity -> 
+					entity ->
 						entity != this.origin
-						&& entity.squaredDistanceTo(pos) <= radius * radius 
+						&& entity.squaredDistanceTo(pos) <= radius * radius
 						&& this.filters.stream().allMatch(Predicates.with(Predicate::test, entity))
 						&& (!this.onlyValid || ElementalReaction.isValidTarget(entity))
 				)

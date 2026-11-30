@@ -1,8 +1,8 @@
 package io.github.xrickastley.sevenelements.util.serialization;
 
-import java.util.function.BiFunction;
-
 import com.mojang.serialization.DynamicOps;
+
+import java.util.function.BiFunction;
 
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.codecs.dynamic.WorldOps;

@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import io.github.xrickastley.sevenelements.recipe.SmithingModificationRecipe;
+
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementCriterion;
 import net.minecraft.advancement.AdvancementRequirements;
@@ -52,7 +53,7 @@ public class SmithingModificationRecipeJsonBuilder {
 		this.criteria.forEach(builder::criterion);
 
 		final SmithingModificationRecipe smithingTransformRecipe = new SmithingModificationRecipe(this.template, this.base, this.addition);
-		
+
 		exporter.accept(recipeId, smithingTransformRecipe, builder.build(recipeId.withPrefixedPath("recipes/" + this.category.getName() + "/")));
 	}
 
@@ -61,5 +62,5 @@ public class SmithingModificationRecipeJsonBuilder {
 			throw new IllegalStateException("No way of obtaining recipe " + recipeId);
 		}
 	}
-	
+
 }

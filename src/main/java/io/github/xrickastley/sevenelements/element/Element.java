@@ -26,6 +26,7 @@ import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
 import io.netty.buffer.ByteBuf;
+
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -192,13 +193,13 @@ public enum Element {
 		this.settings = settings;
 		this.linkedElements = new ArrayList<>();
 
-		this.damageTag = settings.createTags 
+		this.damageTag = settings.createTags
 			? TagKey.of(RegistryKeys.DAMAGE_TYPE, SevenElements.identifier("elemental_damage/" + id.getPath()))
 			: null;
-		this.entityTag = settings.createTags 
+		this.entityTag = settings.createTags
 			? TagKey.of(RegistryKeys.ENTITY_TYPE, SevenElements.identifier("deals_elemental_damage/" + id.getPath()))
 			: null;
-		this.itemTag = settings.createTags 
+		this.itemTag = settings.createTags
 			? TagKey.of(RegistryKeys.ITEM, SevenElements.identifier("innate_infusion/" + id.getPath()))
 			: null;
 
@@ -246,10 +247,10 @@ public enum Element {
 	}
 
 	/**
-	 * Gets the registry entry of the {@link EntityAttribute} that refers to the DMG Bonus% 
+	 * Gets the registry entry of the {@link EntityAttribute} that refers to the DMG Bonus%
 	 * attribute of this element.
-	 * 
-	 * This is guaranteed to be not null for elements that are used in DMG types, and is 
+	 *
+	 * This is guaranteed to be not null for elements that are used in DMG types, and is
 	 * nullable for elements that are mainly auras (e.g. Freeze, Quicken, Burning).
 	 */
 	public RegistryEntry<EntityAttribute> getDamageBonusAttribute() {
@@ -259,8 +260,8 @@ public enum Element {
 	/**
 	 * Gets the registry entry of the {@link EntityAttribute} that refers to the RES% attribute of
 	 * this element.
-	 * 
-	 * This is guaranteed to be not null for elements that are used in DMG types, and is 
+	 *
+	 * This is guaranteed to be not null for elements that are used in DMG types, and is
 	 * nullable for elements that are mainly auras (e.g. Freeze, Quicken, Burning).
 	 */
 	public RegistryEntry<EntityAttribute> getResistanceAttribute() {
@@ -305,13 +306,13 @@ public enum Element {
 
 	/**
 	 * {@return the damage tag of this element}
-	 * 
+	 *
 	 * <p>This returns a {@link TagKey} containing {@link DamageType} instances that should be
 	 * dealing damage of this element, if none was set prior to damage infusion.
-	 * 
-	 * <p>The ID for the damage tag follows the format 
+	 *
+	 * <p>The ID for the damage tag follows the format
 	 * {@code seven-elements:elemental_damage/<id>}, and its tag entry in a datapack must be
-	 * placed under {@code seven-elements/tags/damage_type/elemental_damage/<id>}, where the 
+	 * placed under {@code seven-elements/tags/damage_type/elemental_damage/<id>}, where the
 	 * namespace of the id: {@code seven-elements} must be omitted from the path.
 	 */
 	public TagKey<DamageType> getDamageTag() {
@@ -320,16 +321,16 @@ public enum Element {
 
 		return this.damageTag;
 	}
-	
+
 	/**
 	 * {@return the entity tag of this element}
-	 * 
+	 *
 	 * <p>This returns a {@link TagKey} containing {@link EntityType} instances that should be
 	 * innately dealing damage of this element, if none was set prior to entity damage infusion.
-	 * 
-	 * <p>The ID for the entity tag follows the format 
+	 *
+	 * <p>The ID for the entity tag follows the format
 	 * {@code seven-elements:deals_elemental_damage/<id>}, and its tag entry in a datapack must be
-	 * placed under {@code seven-elements/tags/damage_type/deals_elemental_damage/<id>}, where the 
+	 * placed under {@code seven-elements/tags/damage_type/deals_elemental_damage/<id>}, where the
 	 * namespace of the id: {@code seven-elements} must be omitted from the path.
 	 */
 	public TagKey<EntityType<?>> getEntityTag() {
@@ -341,13 +342,13 @@ public enum Element {
 
 	/**
 	 * {@return the damage tag of this element}
-	 * 
+	 *
 	 * <p>This returns a {@link TagKey} containing {@link Item} instances that should be innately
 	 * dealing damage of this element, if none was set prior to item innate infusion.
-	 * 
-	 * <p>The ID for the item tag follows the format 
+	 *
+	 * <p>The ID for the item tag follows the format
 	 * {@code seven-elements:innate_infusion/<id>}, and its tag entry in a datapack must be
-	 * placed under {@code seven-elements/tags/damage_type/innate_infusion/<id>}, where the 
+	 * placed under {@code seven-elements/tags/damage_type/innate_infusion/<id>}, where the
 	 * namespace of the id: {@code seven-elements} must be omitted from the path.
 	 */
 	public TagKey<Item> getItemTag() {
@@ -412,7 +413,7 @@ public enum Element {
 
 		/**
 		 * Sets the texture of this element.
-		 * 
+		 *
 		 * @param texture The texture of this element.
 		 */
 		public ElementSettings texture(Identifier texture) {
@@ -423,9 +424,9 @@ public enum Element {
 
 		/**
 		 * Sets the color of this element.
-		 * 
+		 *
 		 * <p>This is normally applied to the damage text attributed with this element.
-		 * 
+		 *
 		 * @param color The color of this element.
 		 */
 		public ElementSettings color(Color color) {
@@ -437,7 +438,7 @@ public enum Element {
 		/**
 		 * Sets the damage bonus attribute of this element.
 		 *
-		 * @param attribute The registry entry of the entity attribute that refers to the DMG 
+		 * @param attribute The registry entry of the entity attribute that refers to the DMG
 		 * Bonus% attribute of this element.
 		 */
 		public ElementSettings damageBonusAttribute(@NotNull RegistryEntry<EntityAttribute> attribute) {
@@ -461,14 +462,14 @@ public enum Element {
 		/**
 		 * Sets the priority function of this element.
 		 *
-		 * <p>An element's <b>priority</b> dictates when it can be reacted with or when it is 
-		 * rendered on top of the entity. Element priority uses reverse ordering, also known as 
+		 * <p>An element's <b>priority</b> dictates when it can be reacted with or when it is
+		 * rendered on top of the entity. Element priority uses reverse ordering, also known as
 		 * descending order or "greatest to least".
 		 *
 		 * <p>For more information, you may refer to the methods that use Element priority.
 		 *
 		 * @param priorityFunction The priority of this element.
-		 * 
+		 *
 		 * @see ElementComponent#getPrioritizedElements() ElementComponent#getPrioritizedElements
 		 * @see ElementComponentImpl#triggerReactions(ElementalApplication, net.minecraft.entity.LivingEntity) ElementComponentImpl#triggerReactions
 		 * @see ElementComponentImpl#attemptReapply(ElementalApplication) ElementComponentImpl#attemptReapply
@@ -520,7 +521,7 @@ public enum Element {
 
 		/**
 		 * Sets if this element can be an Aura Element.
-		 * 
+		 *
 		 * @param aura If this element can be an Aura Element.
 		 */
 		public ElementSettings canBeAura(boolean aura) {
@@ -531,7 +532,7 @@ public enum Element {
 
 		/**
 		 * Sets if this element has <a href="https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory#Decay_Rate_Inheritance">decay rate inheritance</a>.
-		 * 
+		 *
 		 * @param decayInheritance If this element has decay rate inheritance.
 		 */
 		public ElementSettings decayInheritance(boolean decayInheritance) {
@@ -542,7 +543,7 @@ public enum Element {
 
 		/**
 		 * Sets if this Elemental Application tied to this element is tied to can bypass <a href="https://genshin-impact.fandom.com/wiki/Internal_Cooldown">Internal Cooldown</a>.
-		 * 
+		 *
 		 * @param bypassesCooldown If this Elemental Application tied to this element can bypass Internal Cooldown.
 		 */
 		public ElementSettings bypassesCooldown(boolean bypassesCooldown) {
@@ -554,7 +555,7 @@ public enum Element {
 		/**
 		 * Sets if this element, when applied as an Aura Element, would have its Gauge Units
 		 * deducted by the <a href="https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory#Aura_Tax">Aura Tax</a>.
-		 * 
+		 *
 		 * @param auraTax If this element's Gauge Units should be deducted by the Aura Tax.
 		 */
 		public ElementSettings hasAuraTax(boolean auraTax) {
@@ -565,11 +566,11 @@ public enum Element {
 
 		/**
 		 * Sets if this element should have tags created for datapack integration.
-		 * 
+		 *
 		 * <p>Each element contains unique registry tags that allow integrations to be implemented
 		 * through datapacks. This setting allows these tags to be created and considered.
-		 * 
-		 * @param createTags Whether tags should be created for this element for datapack 
+		 *
+		 * @param createTags Whether tags should be created for this element for datapack
 		 * integration.
 		 */
 		public ElementSettings createTags(boolean createTags) {
@@ -582,10 +583,10 @@ public enum Element {
 		 * Links this element using the provided {@code elementLink}.
 		 *
 		 * <p>Upon linking, if this element provided has its elemental gauge reduced and it does not
-		 * originate from the gauge decay, the reduction will be <i>synced</i> to this elemental 
+		 * originate from the gauge decay, the reduction will be <i>synced</i> to this elemental
 		 * gauge units of this element, if it exists.
 		 *
-		 * <p>Do note that linking isn't a <i>recursive</i> operation, i.e. Element A linked to 
+		 * <p>Do note that linking isn't a <i>recursive</i> operation, i.e. Element A linked to
 		 * Element B and Element B linked to Element C will not sync the gauge reduction on Element
 		 * A, B and C, only Element A and B.
 		 *
@@ -632,7 +633,7 @@ public enum Element {
 
 		private final Function<@Nullable ElementalApplication, Integer> priorityFn;
 		private final Function<@Nullable ElementalApplication, Integer> renderPriorityFn;
-		
+
 		private PriorityFunction(Function<@Nullable ElementalApplication, Integer> priorityFn) {
 			this(priorityFn, priorityFn);
 		}
@@ -661,11 +662,11 @@ public enum Element {
 		/**
 		 * Creates a comparator for {@code Element} instances, comparing them in <b>reverse
 		 * order</b>, the natural ordering for element priority.
-		 * 
+		 *
 		 * <p>This means that, when sorted, the first element is the element with the highest
 		 * priority and the last element is the element with the lowest priority. As such, when
 		 * using {@link Stream#max} or {@link Stream#min}, the logic must be inverted.
-		 * 
+		 *
 		 * @param component The element component to use in creating the comparator.
 		 */
 		public static Comparator<ElementalApplication> createComparator() {
@@ -675,7 +676,7 @@ public enum Element {
 		/**
 		 * Creates a comparator for {@code Element} instances, comparing them in <b>reverse
 		 * order</b>, the natural ordering for element priority.
-		 * 
+		 *
 		 * @param component The element component to use in creating the comparator.
 		 */
 		public static Comparator<Element> createComparator(final ElementComponent component) {
@@ -709,7 +710,7 @@ public enum Element {
 
 		/**
 		 * {@return the decay rate of the provided {@code application}, in seconds/GU}
-		 * 
+		 *
 		 * @param application This elemental application to get the decay rate of.
 		 */
 		default double getDecayRate(ElementalApplication application) {

@@ -2,6 +2,7 @@ package io.github.xrickastley.sevenelements.events;
 
 import io.github.xrickastley.sevenelements.annotation.ExpectedEnvironment;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
+
 import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
@@ -23,7 +24,7 @@ public final class ElementEvents {
 	/**
 	 * Called when an element is reapplied. Not to be confused with {@link ElementEvents#REFRESHED}.
 	 *
-	 * <p>An element is "reapplied" when its corresponding Elemental Application is reapplied 
+	 * <p>An element is "reapplied" when its corresponding Elemental Application is reapplied
 	 * through the {@link ElementalApplication#reapply(double) ElementalApplication#reapply()}
 	 * method.
 	 */
@@ -48,7 +49,7 @@ public final class ElementEvents {
 	/**
 	 * Called when an element is removed.
 	 *
-	 * <p>An element is "removed" when its corresponding Elemental Application expires or is 
+	 * <p>An element is "removed" when its corresponding Elemental Application expires or is
 	 * removed.
 	 */
 	public static final Event<ElementRemoved> REMOVED = EventFactory.createArrayBacked(ElementRemoved.class,

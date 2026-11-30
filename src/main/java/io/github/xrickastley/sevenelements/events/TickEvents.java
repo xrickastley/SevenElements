@@ -7,7 +7,7 @@ import net.minecraft.world.World;
 public class TickEvents {
 	/**
 	 * Called at the start of the world tick.
-	 * 
+	 *
 	 * <p>This event is called on both the client and server side.
 	 */
 	public static final Event<StartWorldTick> START_WORLD_TICK = EventFactory.createArrayBacked(StartWorldTick.class,
@@ -18,7 +18,7 @@ public class TickEvents {
 
 	/**
 	 * Called at the end of the world tick.
-	 * 
+	 *
 	 * <p>This event is called on both the client and server side.
 	 */
 	public static final Event<EndWorldTick> END_WORLD_TICK = EventFactory.createArrayBacked(EndWorldTick.class,

@@ -73,8 +73,8 @@ public abstract sealed class ElementalStatusEffect
 
 	public static void applyPossibleStatusEffect(ElementalApplication application) {
 		ClassInstanceUtil.ifPresentMapped(
-			application.getElement(), 
-			ElementalStatusEffect::getEffectForElement, 
+			application.getElement(),
+			ElementalStatusEffect::getEffectForElement,
 			Consumers.with(ElementalStatusEffect::applyStatusEffect, application)
 		);
 	}

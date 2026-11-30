@@ -60,10 +60,10 @@ public abstract class ItemStackMixin implements ComponentHolder, IItemStack {
 	@Shadow
 	public abstract boolean hasGlint();
 
-	@Unique 
+	@Unique
 	private <T extends HolderContextedTooltipAppender> void sevenelements$appendTooltip(ComponentType<T> componentType, Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type) {
 		final T tooltipAppender = this.get(componentType);
-		
+
 		if (tooltipAppender != null)
 			tooltipAppender.appendTooltip((ItemStack)(Object) this, context, textConsumer, type);
 	}

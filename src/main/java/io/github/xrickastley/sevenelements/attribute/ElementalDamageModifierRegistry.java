@@ -51,7 +51,7 @@ public final class ElementalDamageModifierRegistry {
 			Element.PHYSICAL, DamagePhase.INITIAL,
 			ElementalDamageModifier.baseBuilder(SevenElementsAttributes.PHYSICAL_DMG_BONUS, SevenElementsAttributes.PHYSICAL_RES)
 		);
-		
+
 		ElementalDamageModifierRegistry.register(
 			Element.PYRO, DamagePhase.INITIAL,
 			ElementalDamageModifier.baseBuilder(SevenElementsAttributes.PYRO_DMG_BONUS, SevenElementsAttributes.PYRO_RES)
@@ -79,7 +79,7 @@ public final class ElementalDamageModifierRegistry {
 					ElementalReactions.LUNAR_CHARGED::getBonusReactionMultiplier, EntityContext.ATTACKER
 				)
 		);
-		
+
 		ElementalDamageModifierRegistry.register(
 			Element.ELECTRO, DamagePhase.INITIAL,
 			ElementalDamageModifier.builder()

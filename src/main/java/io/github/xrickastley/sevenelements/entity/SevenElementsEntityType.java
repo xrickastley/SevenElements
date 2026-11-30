@@ -3,6 +3,7 @@ package io.github.xrickastley.sevenelements.entity;
 import java.util.function.Supplier;
 
 import io.github.xrickastley.sevenelements.SevenElements;
+
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;

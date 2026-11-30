@@ -1,12 +1,12 @@
 package io.github.xrickastley.sevenelements.attribute;
 
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.Multimap;
+
 import java.util.Collection;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Stream;
-
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
 
 import io.github.xrickastley.sevenelements.element.ElementalAttribute;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
@@ -189,7 +189,7 @@ public final class ElementalDamageModifier {
 			this.condition = condition;
 		}
 
-		public abstract double getModifierValue(LivingEntity attacker, LivingEntity target); 
+		public abstract double getModifierValue(LivingEntity attacker, LivingEntity target);
 
 		final boolean canApplyEntry(LivingEntity attacker, LivingEntity target, ElementalDamageSource source) {
 			return this.condition.canApply(attacker, target, source);
@@ -216,7 +216,7 @@ public final class ElementalDamageModifier {
 		@Override
 		public double getModifierValue(LivingEntity attacker, LivingEntity target) {
 			return this.context.getEntity(attacker, target).getAttributeValue(this.attribute);
-		}	
+		}
 	}
 
 	public static final class ProvidedEntry extends Entry {
@@ -239,10 +239,10 @@ public final class ElementalDamageModifier {
 		@Override
 		public double getModifierValue(LivingEntity attacker, LivingEntity target) {
 			return this.provider.apply(this.context.getEntity(attacker, target));
-		}	
+		}
 	}
 
-	@FunctionalInterface 
+	@FunctionalInterface
 	public static interface ModifierCondition {
 		public static final ModifierCondition TRUE = (a, t, s) -> true;
 

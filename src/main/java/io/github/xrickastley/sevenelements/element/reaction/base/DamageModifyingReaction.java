@@ -9,6 +9,7 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Predicates;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
 

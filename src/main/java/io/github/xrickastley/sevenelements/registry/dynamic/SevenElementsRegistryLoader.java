@@ -309,7 +309,7 @@ public final class SevenElementsRegistryLoader {
 	 * Variant of Entry that creates a "builder" object, then passes an Identifier to create the
 	 * target object.
 	 *
-	 * <p>Here, {@code T} is the "builder" for the serialized data and {@code T} is the result 
+	 * <p>Here, {@code T} is the "builder" for the serialized data and {@code T} is the result
 	 * object of the builder.
 	 */
 	public static class IdentifiedEntry<T, R> extends Entry<T, R> {

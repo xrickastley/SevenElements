@@ -13,7 +13,10 @@ import java.util.WeakHashMap;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
@@ -147,7 +150,7 @@ public abstract class PlayerEntityMixin
 	}
 
 	private DamageSource sevenelements$addCritDamageSource(DamageSource source, boolean crit, float critDmg) {
-		if (sevenelements$critDamageSources == null) 
+		if (sevenelements$critDamageSources == null)
 			sevenelements$critDamageSources = new WeakHashMap<>();
 
 		if (crit)

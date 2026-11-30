@@ -1,11 +1,11 @@
 package io.github.xrickastley.sevenelements.renderer.genshin;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+
 import java.util.Map;
 import java.util.WeakHashMap;
 
 import org.joml.Matrix4f;
-
-import com.mojang.blaze3d.systems.RenderSystem;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
@@ -42,7 +42,7 @@ public final class EntityVerdantDewRenderer {
 	private static final int FADE_TICKS = 10;
 	private static final int FADE_START_TICKS = 5;
 	private static final Map<LivingEntity, State> STATE_MAP = new WeakHashMap<>();
-	
+
 	private EntityVerdantDewRenderer() {}
 
 	public void render(final LivingEntity entity, final MatrixStack matrixStack, final Camera camera, final float tickDelta) {
@@ -95,7 +95,7 @@ public final class EntityVerdantDewRenderer {
 		int i = 0;
 		for (; i < state.consumedVerdantDew; i += 1)
 			this.renderVerdantDew(i, 1f, 5f, consumeAlpha, angleShift, matrixStack, tickDelta);
-		
+
 		for (; i < 3 + add; i += 1) {
 			final float alpha = i == 2 + add
 				? (float) MathHelper2.clampedLerpProgress(animationTick, EntityVerdantDewRenderer.TICKS_PER_DEW * (0.25 + (add - 1)), EntityVerdantDewRenderer.TICKS_PER_DEW * add)
@@ -142,15 +142,15 @@ public final class EntityVerdantDewRenderer {
 
 		for (int j = 0; j <= EntityVerdantDewRenderer.CIRCLE_RESOLUTION; j++) {
 			final double theta = 2 * Math.PI * ((double) j / EntityVerdantDewRenderer.CIRCLE_RESOLUTION);
-		
+
 			final float x = (float) (EntityVerdantDewRenderer.CIRCLE_SCALE * Math.cos(theta));
 			final float y = (float) (EntityVerdantDewRenderer.CIRCLE_SCALE * Math.sin(theta));
-		
+
 			buffer.vertex(positionMatrix, x, y, 0).color(0x30000000);
 		}
 
 		matrixStack.pop();
-		
+
 		positionMatrix = matrixStack.peek().getPositionMatrix();
 
 		RenderSystem.enableBlend();

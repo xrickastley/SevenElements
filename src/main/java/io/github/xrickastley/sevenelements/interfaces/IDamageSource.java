@@ -5,7 +5,7 @@ import net.minecraft.entity.damage.DamageSource;
 public interface IDamageSource {
 	/**
 	 * Sets whether the damage text should be displayed.
-	 * 
+	 *
 	 * @param display Whether the damage text associated with this damage source should be
 	 * displayed.
 	 */
@@ -15,10 +15,10 @@ public interface IDamageSource {
 
 	/**
 	 * Sets whether the damage attributed with this source should be considered a critical hit.
-	 * 
+	 *
 	 * <p>This will <b>not</b> modify anything else, other than the way it is rendered on the
 	 * client.
-	 * 
+	 *
 	 * @param is Whether the damage attributed with this damage source is considered a critical
 	 * hit.
 	 */

@@ -25,12 +25,12 @@ public final class ServerEntityEquipmentEvents {
 		}
 	);
 
-	@FunctionalInterface 
+	@FunctionalInterface
 	public interface EquipmentRemoved {
 		void onEquipmentRemoved(LivingEntity entity, EquipmentSlot slot, ItemStack stack);
 	}
 
-	@FunctionalInterface 
+	@FunctionalInterface
 	public interface EquipmentApplied {
 		void onEquipmentApplied(LivingEntity entity, EquipmentSlot slot, ItemStack stack);
 	}

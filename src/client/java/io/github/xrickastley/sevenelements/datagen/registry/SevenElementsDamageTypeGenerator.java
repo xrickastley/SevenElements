@@ -1,6 +1,7 @@
 package io.github.xrickastley.sevenelements.datagen.registry;
 
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
+
 import net.minecraft.entity.damage.DamageEffects;
 import net.minecraft.entity.damage.DamageScaling;
 import net.minecraft.entity.damage.DamageType;
@@ -9,9 +10,9 @@ import net.minecraft.registry.Registerable;
 public class SevenElementsDamageTypeGenerator {
 	public static void bootstrap(Registerable<DamageType> registry) {
 		registry.register(
-			SevenElementsDamageTypes.BURNING, 
+			SevenElementsDamageTypes.BURNING,
 			new DamageType(
-				"burning", 
+				"burning",
 				DamageScaling.NEVER,
 				0,
 				DamageEffects.BURNING
@@ -19,63 +20,63 @@ public class SevenElementsDamageTypeGenerator {
 		);
 
 		registry.register(
-			SevenElementsDamageTypes.DENDRO_CORE, 
+			SevenElementsDamageTypes.DENDRO_CORE,
 			new DamageType(
-				"dendro_core", 
+				"dendro_core",
 				DamageScaling.NEVER,
 				0
 			)
 		);
 
 		registry.register(
-			SevenElementsDamageTypes.ELECTRO_CHARGED, 
+			SevenElementsDamageTypes.ELECTRO_CHARGED,
 			new DamageType(
-				"electro-charged", 
+				"electro-charged",
 				DamageScaling.NEVER,
 				0
 			)
 		);
 
 		registry.register(
-			SevenElementsDamageTypes.OVERLOADED, 
+			SevenElementsDamageTypes.OVERLOADED,
 			new DamageType(
-				"overloaded", 
+				"overloaded",
 				DamageScaling.NEVER,
 				0
 			)
 		);
 
 		registry.register(
-			SevenElementsDamageTypes.SHATTER, 
+			SevenElementsDamageTypes.SHATTER,
 			new DamageType(
-				"shatter", 
+				"shatter",
 				DamageScaling.NEVER,
 				0
 			)
 		);
 
 		registry.register(
-			SevenElementsDamageTypes.SUPERCONDUCT, 
+			SevenElementsDamageTypes.SUPERCONDUCT,
 			new DamageType(
-				"superconduct", 
+				"superconduct",
 				DamageScaling.NEVER,
 				0
 			)
 		);
 
 		registry.register(
-			SevenElementsDamageTypes.SWIRL, 
+			SevenElementsDamageTypes.SWIRL,
 			new DamageType(
-				"swirl", 
+				"swirl",
 				DamageScaling.NEVER,
 				0
 			)
 		);
 
 		registry.register(
-			SevenElementsDamageTypes.MOONDRIFT_ROCK, 
+			SevenElementsDamageTypes.MOONDRIFT_ROCK,
 			new DamageType(
-				"moondrift_rock", 
+				"moondrift_rock",
 				DamageScaling.NEVER,
 				0
 			)

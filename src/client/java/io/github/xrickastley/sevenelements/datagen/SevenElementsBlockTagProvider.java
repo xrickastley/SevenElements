@@ -25,7 +25,7 @@ public class SevenElementsBlockTagProvider extends FabricTagProvider<Block> {
 
 		getOrCreateTagBuilder(BlockTags.NEEDS_IRON_TOOL)
 			.add(SevenElementsBlocks.INFUSION_TABLE);
-		
+
 		getOrCreateTagBuilder(SevenElementsBlockTags.PROGRESSES_DENDRO_ATTUNEMENT)
 			.forceAddTag(BlockTags.BEE_GROWABLES)
 			.forceAddTag(BlockTags.FLOWERS)

@@ -1,11 +1,11 @@
 package io.github.xrickastley.sevenelements.entity;
 
+import com.google.common.base.Predicates;
+
 import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
-
-import com.google.common.base.Predicates;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -16,7 +16,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /**
- * Base class for all <i>special</i> entities for Seven Elements that don't need to be living 
+ * Base class for all <i>special</i> entities for Seven Elements that don't need to be living
  * entities.
  */
 public abstract sealed class SevenElementsEntity
