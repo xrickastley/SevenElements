@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "seven-elements",
 	"version": "${version}",
-	"name": "Seven Elements",
+	"name": "Seven Elements: Song of the Welkin Moon",
 	"description": "A Minecraft mod that brings a faithful implementation of Genshin Impact's Elemental Combat system in Minecraft",
 	"authors": [
 		"_xRickAstley"
