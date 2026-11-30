@@ -29,7 +29,7 @@ public class SevenElementsCCAComponents implements EntityComponentInitializer, I
 
 	@Override
 	public void registerItemComponentMigrations(ItemComponentMigrationRegistry registry) {
-		registry.registerMigration(SevenElements.identifier("elemental_infusions"), SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT);
+		registry.registerMigration(SevenElements.identifier("elemental_infusion"), SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT);
 	}
 
 	private static class TransientComponentImpl extends TransientComponent.SimpleImpl {
