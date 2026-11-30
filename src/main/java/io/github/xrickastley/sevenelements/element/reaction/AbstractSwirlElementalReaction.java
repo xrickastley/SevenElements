@@ -17,7 +17,7 @@ public abstract sealed class AbstractSwirlElementalReaction
 	permits PyroSwirlElementalReaction, HydroSwirlElementalReaction, ElectroSwirlElementalReaction, CryoSwirlElementalReaction, FrozenSwirlElementalReaction
 {
 	private final Element swirlElement;
-	private final boolean elementalAbsorptionOnly;
+	private final boolean spreadElementOnly;
 
 	/**
 	 * Creates a Swirl reaction with the specified settings.
@@ -50,11 +50,11 @@ public abstract sealed class AbstractSwirlElementalReaction
 	 * Swirl Elemental Application</a>
 	 *
 	 * @param settings The {@code Settings} for this {@code ElementalReaction}.
-	 * @param elementalAbsorptionOnly Whether Swirl will <i>only</i> deal its Elemental Absorption
-	 * damage to the Swirl target instead, i.e. the entity the Swirl reaction was triggered on.
+	 * @param spreadElementOnly Whether Swirl will <i>only</i> deal its damage to the Swirled 
+	 * target instead, i.e. the entity the Swirl reaction was triggered on.
 	 */
-	AbstractSwirlElementalReaction(Settings settings, boolean elementalAbsorptionOnly) {
-		this(settings, settings.getAuraElement(), elementalAbsorptionOnly);
+	AbstractSwirlElementalReaction(Settings settings, boolean spreadElementOnly) {
+		this(settings, settings.getAuraElement(), spreadElementOnly);
 	}
 
 	/**
@@ -84,7 +84,7 @@ public abstract sealed class AbstractSwirlElementalReaction
 		);
 
 		this.swirlElement = swirlElement;
-		this.elementalAbsorptionOnly = elementalAbsorptionOnly;
+		this.spreadElementOnly = elementalAbsorptionOnly;
 	}
 
 	@Override
@@ -104,15 +104,9 @@ public abstract sealed class AbstractSwirlElementalReaction
 				.of(mainTarget, 6)
 				.ignored(origin)
 		) {
-			final float damage = !elementalAbsorptionOnly || target == mainTarget
+			final float damage = !spreadElementOnly || target == mainTarget
 				? this.getReactionStrength(mainTarget.getWorld(), origin)
 				: 0f;
-
-			/*
-			 * There isn't much documentation on the DMG of Elemental Absorption, but from tests,
-			 * there *are* instances in which Swirl DMG = Elemental Absorption DMG. As such, it is
-			 * used instead.
-			 */
 
 			final ElementalDamageSource source = new ElementalDamageSource(
 				mainTarget
