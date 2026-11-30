@@ -13,6 +13,7 @@ public final class LunarQuickenBloomElementalReaction extends AbstractLunarBloom
 				.auraElement(Element.QUICKEN)
 				.triggeringElement(Element.HYDRO, 4)
 				.reactionKey(ElementalReactions.QUICKEN_BLOOM)
+				.allowDoubleAura()
 		);
 	}
 }

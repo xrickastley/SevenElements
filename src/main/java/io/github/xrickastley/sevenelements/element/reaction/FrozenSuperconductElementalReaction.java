@@ -14,6 +14,7 @@ public final class FrozenSuperconductElementalReaction extends AbstractSupercond
 				.triggeringElement(Element.ELECTRO, 7)
 				.reversible()
 				.preventsPriorityUpgrade()
+				.allowDoubleAura()
 		);
 	}
 }

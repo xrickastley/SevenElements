@@ -1025,6 +1025,38 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 
 
+	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	public final void no_aggravate_on_other_reaction(SevenElementsTestContext context) {
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+
+		context.addElementalApplication(Element.DENDRO, 1.0);
+		context.addElementalApplication(Element.ELECTRO, 1.0);
+		context.addElementalApplication(Element.ELECTRO, 1.0);
+
+		context.addElementalApplication(Element.GEO, 1.0);
+		context.expectReactionOrder(ElementalReactions.QUICKEN, ElementalReactions.AGGRAVATE, ElementalReactions.ELECTRO_CRYSTALLIZE);
+
+		context.killTestEntityAndEnd();
+	}
+
+
+
+	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	public final void no_spread_on_other_reaction(SevenElementsTestContext context) {
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+
+		context.addElementalApplication(Element.DENDRO, 1.0);
+		context.addElementalApplication(Element.ELECTRO, 1.0);
+		context.addElementalApplication(Element.DENDRO, 1.0);
+
+		context.addElementalApplication(Element.GEO, 1.0);
+		context.expectReactionOrder(ElementalReactions.QUICKEN, ElementalReactions.SPREAD);
+
+		context.killTestEntityAndEnd();
+	}
+
+
+
 	@Override
 	public final void invokeTestMethod(TestContext context, Method method) {
 		FabricGameTest.super.invokeTestMethod(SevenElementsTestContext.of(context), method);

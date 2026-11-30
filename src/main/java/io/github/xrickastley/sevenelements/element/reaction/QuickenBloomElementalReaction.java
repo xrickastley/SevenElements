@@ -12,6 +12,7 @@ public final class QuickenBloomElementalReaction extends AbstractBloomElementalR
 				.reactionConsumption(2.0)
 				.auraElement(Element.QUICKEN)
 				.triggeringElement(Element.HYDRO, 4)
+				.allowDoubleAura()
 		);
 	}
 }

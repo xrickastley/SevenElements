@@ -40,7 +40,8 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 				.triggeringElement(Element.HYDRO, 6)
 				.reactionBonusAttributes(SevenElementsAttributes.ELECTRO_CHARGED_DMG_BONUS)
 				.reversible()
-				.applyResultAsAura(),
+				.applyResultAsAura()
+				.allowDoubleAura(),
 			20
 		);
 	}

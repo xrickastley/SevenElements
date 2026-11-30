@@ -82,6 +82,7 @@ public abstract class ElementalReaction {
 	protected final boolean applyResultAsAura;
 	protected final boolean endsReactionTrigger;
 	protected final boolean preventsPriorityUpgrade;
+	protected final boolean allowsDoubleAura;
 	protected final Set<Identifier> preventsReactionsAfter;
 	protected final List<Element> reactionDisplayOrder;
 	protected final ReactionPredicate condition;
@@ -106,6 +107,7 @@ public abstract class ElementalReaction {
 		this.endsReactionTrigger = settings.endsReactionTrigger;
 		this.preventsPriorityUpgrade = settings.preventsPriorityUpgrade;
 		this.preventsReactionsAfter = settings.preventsReactionsAfter;
+		this.allowsDoubleAura = settings.allowDoubleAura;
 		this.condition = settings.condition;
 
 		final Stream<Element> reactionDisplayOrder = settings.reactionDisplayOrder.isEmpty()
@@ -384,7 +386,8 @@ public abstract class ElementalReaction {
 	}
 
 	public boolean isTriggerable(Entity entity) {
-		return entity instanceof final LivingEntity livingEntity && isTriggerable(livingEntity);
+		return entity instanceof final LivingEntity livingEntity
+			&& this.isTriggerable(livingEntity);
 	}
 
 	public boolean isTriggerable(LivingEntity entity) {
@@ -397,8 +400,10 @@ public abstract class ElementalReaction {
 			&& trigElement != null 
 			&& !auraElement.isEmpty() 
 			&& !trigElement.isEmpty()
-			// reversible, if not reversible, if aura element.
-			&& (reversible || auraElement.isAuraElement())
+			&& (
+				(auraElement.isAuraElement() && (!trigElement.isAuraElement() || this.allowsDoubleAura))
+				|| (reversible && (!auraElement.isAuraElement() || this.allowsDoubleAura) && trigElement.isAuraElement())
+			)
 			&& this.condition.test(auraElement, trigElement);
 	}
 
@@ -524,6 +529,7 @@ public abstract class ElementalReaction {
 		private boolean applyResultAsAura = false;
 		private boolean endsReactionTrigger = false;
 		private boolean preventsPriorityUpgrade = false;
+		private boolean allowDoubleAura = false;
 		private ElementalReaction reactionKey;
 		private Set<Identifier> preventsReactionsAfter = new HashSet<>();
 		private List<Element> reactionDisplayOrder = new ArrayList<>();
@@ -882,6 +888,32 @@ public abstract class ElementalReaction {
 		 */
 		public Settings preventsPriorityUpgrade(boolean preventsPriorityUpgrade) {
 			this.preventsPriorityUpgrade = preventsPriorityUpgrade;
+
+			return this;
+		}
+
+		/**
+		 * Sets that this reaction allows a double aura.
+		 *
+		 * <p>When triggering an elemental reaction, one element must be an aura element, and the
+		 * other element must be a non-aura element. This setting allows both elements to be aura
+		 * elements.
+		 */
+		public Settings allowDoubleAura() {
+			return this.allowDoubleAura(true);
+		}
+
+		/**
+		 * Sets whether this reaction allows a double aura.
+		 *
+		 * <p>When triggering an elemental reaction, one element must be an aura element, and the
+		 * other element must be a non-aura element. This setting allows both elements to be aura
+		 * elements.
+		 *
+		 * @param allowDoubleAura Whether the reaction can be triggered by two aura elements.
+		 */
+		public Settings allowDoubleAura(boolean allowDoubleAura) {
+			this.allowDoubleAura = allowDoubleAura;
 
 			return this;
 		}

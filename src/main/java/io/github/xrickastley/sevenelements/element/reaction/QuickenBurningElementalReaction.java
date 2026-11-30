@@ -13,6 +13,7 @@ public final class QuickenBurningElementalReaction extends AbstractBurningElemen
 				.auraElement(Element.QUICKEN)
 				.triggeringElement(Element.PYRO, 6)
 				.applyResultAsAura()
+				.allowDoubleAura()
 		);
 	}
 }
