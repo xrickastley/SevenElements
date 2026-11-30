@@ -76,35 +76,35 @@ public interface DataReadView {
 	}
 
 	default byte getByte(String key) {
-		return this.get(key, Codec.BYTE);
+		return this.getOptional(key, Codec.BYTE).orElse((byte) 0);
 	}
 
 	default short getShort(String key) {
-		return this.get(key, Codec.SHORT);
+		return this.getOptional(key, Codec.SHORT).orElse((short) 0);
 	}
 
 	default int getInt(String key) {
-		return this.get(key, Codec.INT);
+		return this.getOptional(key, Codec.INT).orElse(0);
 	}
 
 	default long getLong(String key) {
-		return this.get(key, Codec.LONG);
+		return this.getOptional(key, Codec.LONG).orElse(0L);
 	}
 
 	default float getFloat(String key) {
-		return this.get(key, Codec.FLOAT);
+		return this.getOptional(key, Codec.FLOAT).orElse(0f);
 	}
 
 	default double getDouble(String key) {
-		return this.get(key, Codec.DOUBLE);
+		return this.getOptional(key, Codec.DOUBLE).orElse(0d);
 	}
 
 	default String getString(String key) {
-		return this.get(key, Codec.STRING);
+		return this.getOptional(key, Codec.STRING).orElse("");
 	}
 
 	default boolean getBoolean(String key) {
-		return this.get(key, Codec.BOOL);
+		return this.getOptional(key, Codec.BOOL).orElse(false);
 	}
 
 	public ListView<DataReadView> getList(String key);
