@@ -47,6 +47,7 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
+import net.fabricmc.fabric.api.event.registry.RegistryEntryAddedCallback;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
@@ -201,6 +202,11 @@ public abstract class ElementalReaction {
 				* critContext.multiplier(), 
 			critContext.isCrit()
 		);
+	}
+
+	private static void onRegistryEntryAdd(int rawId, Identifier id, ElementalReaction reaction) {
+		if (!reaction.getId().equals(id))
+			throw new IllegalArgumentException("The elemental reaction '" + id + "' must have its registry id and set id equal! Registry ID: '" + id + "', Set ID: '" + reaction.getId() + "'");
 	}
 
 	public boolean hasElement(Element element) {
@@ -1196,5 +1202,11 @@ public abstract class ElementalReaction {
 		private int toInt(boolean b) {
 			return b ? 1 : 0;
 		}
+	}
+
+	static {
+		RegistryEntryAddedCallback
+			.event(SevenElementsRegistries.ELEMENTAL_REACTION)
+			.register(ElementalReaction::onRegistryEntryAdd);
 	}
 }
