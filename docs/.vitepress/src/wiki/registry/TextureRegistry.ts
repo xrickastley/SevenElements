@@ -46,7 +46,7 @@ class TextureRegistry {
 		const value = TextureRegistry.getInstance().getTexture(id);
 
 		if (!value)
-			throw new Error(`No texture found: ${value}!`);
+			throw new Error(`No texture found for: ${id}!`);
 
 		return value;
 	}

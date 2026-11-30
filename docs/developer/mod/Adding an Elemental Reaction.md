@@ -16,7 +16,7 @@ Similarly to blocks and items, Elemental Reactions take an `ElementalReaction.Se
 public final class RimegrassElementalReaction extends ElementalReaction {
 	public RimegrassElementalReaction() {
 		super(
-			new ElementalReaction.Settings("Rimegrass", Identifier.of("tutorial", "rimegrass"), TextHelper.reaction("reaction.tutorial.rimegrass", "#c6f7b4"))
+			new ElementalReaction.Settings(Identifier.of("tutorial", "rimegrass"), TextHelper.reaction("reaction.tutorial.rimegrass", "#c6f7b4"))
 				.setReactionCoefficient(1.0)
 				.setAuraElement(Element.CRYO, 5)
 				.setTriggeringElement(Element.DENDRO, 5)
@@ -28,8 +28,7 @@ public final class RimegrassElementalReaction extends ElementalReaction {
 
 This is quite a lot to digest, so let's go over it one-by-one:
 
-- We create a new instance of `ElementalReaction.Settings`, which requires three parameters: `String name`, `Identifier id` and `Text text`.
-	- `name` is the name we are giving this Elemental Reaction.
+- We create a new instance of `ElementalReaction.Settings`, which requires two parameters: `Identifier id` and `Text text`.
 	- `id` is the unique `Identifier` of the Elemental Reaction.
 	- `text` is an instance of `Text` describing how the reaction is displayed.
 
@@ -38,7 +37,7 @@ This is quite a lot to digest, so let's go over it one-by-one:
 - We set the [Reaction Coefficient](../../guide/elements/Elemental%20Gauge%20Theory.md#triggering-elements-and-elemental-reactions) to `1.0`.
 - We set the Aura Element to `CRYO` and give it a priority of `5`
 - We set the Triggering Element to `DENDRO` and give it a priority of `5`
-- We set `reversable` to `true`.
+- We set `reversable` to `true`, allolwing the reaction to be triggered in reverse order.
 
 In Seven Elements, priority is sorted in natural order, in order of decreasing priority, i.e. least (most priority) to greatest (least priority).
 
@@ -94,11 +93,11 @@ public final class RimegrassElementalReaction extends ElementalReaction {
 To briefly explain the parameters of this method:
 
 - `LivingEntity entity` is the entity the reaction was triggered on.
-- `ElementalApplication auraElement` is the elemental application of the Aura Element.
-	- Note that if your Elemental Reaction is **reversable**, this can be the Triggering Element!
-- `ElementalApplication triggeringElement` is the elemental application of the Triggering Element.
-	- Note that if your Elemental Reaction is **reversable**, this can be the Aura Element!
-- `double reducedGauge` is the reduced amount of [gauge units](../../guide/elements/Elemental%20Gauge%20Theory.md#elemental-auras-and-the-aura-tax) from both elemental applications.
+- `ElementalApplication auraElement` is the elemental application of the aura element. 
+	- In other words, this was the elemental application currently on the entity, which means that if your Elemental Reaction is **reversable**, this can be the triggering element!
+- `ElementalApplication triggeringElement` is the elemental application of the triggering element.
+	- In other words, this is the elemental application currently being inflicted on the entity, which means that if your Elemental Reaction is **reversable**, this can be the aura element!
+- `double reducedGauge` is the reduced amount of [gauge units](../../guide/elements/Elemental%20Gauge%20Theory.md#elemental-auras-and-the-aura-tax).
 - `@Nullable LivingEntity origin` is the living entity that triggered the reaction
 	- This is annotated as `@Nullable` since reactions triggered by [Natural Element Sources](../../guide/elements/Elemental%20Combat.md#natural-element-sources) have no `origin`.
 
@@ -122,7 +121,7 @@ Additionally, a blank implementation has been provided for `ElementalReaction#on
 public final class ThunderstrikeElementalReaction extends AmplifyingElementalReaction {
 	public ThunderstrikeElementalReaction() {
 		super(
-			new ElementalReaction.Settings("Thunderstrike", Identifier.of("tutorial", "thunderstrike"), TextHelper.reaction("reaction.your-mod.thunderstrike", "#eab4d4"))
+			new ElementalReaction.Settings(Identifier.of("tutorial", "thunderstrike"), TextHelper.reaction("reaction.your-mod.thunderstrike", "#eab4d4"))
 				.setReactionCoefficient(2)
 				.setReactionMultiplier(2.0)
 				.setAuraElement(Element.PYRO)
@@ -144,7 +143,7 @@ Like [Amplifying Elemental Reactions](#amplifying-elemental-reactions), a blank 
 public final class HydrolyzeElementalReaction extends AdditiveElementalReaction {
 	public HydrolyzeElementalReaction() {
 		super(
-			new ElementalReaction.Settings("Hydrolyze", Identifier.of("tutorial", "hydrolyze"), TextHelper.reaction("reaction.your-mod.hydrolyze", "#acc4ff"))
+			new ElementalReaction.Settings(Identifier.of("tutorial", "hydrolyze"), TextHelper.reaction("reaction.your-mod.hydrolyze", "#acc4ff"))
 				.setReactionCoefficient(2)
 				.setReactionMultiplier(1.10)
 				.setAuraElement(Element.HYDRO)
@@ -153,27 +152,6 @@ public final class HydrolyzeElementalReaction extends AdditiveElementalReaction 
 	}
 }
 ```
-
-## Advanced Elemental Reaction Triggers
-
-There may be instances where you want to modify *how* an Elemental Reaction is triggered. This is easily done by overriding the `ElementalReaction#trigger` method.
-
-```java
-public final class RimegrassElementalReaction extends ElementalReaction {
-	// ...
-
-	@Override
-	public boolean trigger(LivingEntity entity, @Nullable LivingEntity origin) {
-		// custom logic here
-	}
-}
-```
-
-This is done by both **Electro-Charged** and the derivatives of the **Bloom** reaction: **Hyperbloom** and **Burgeon**.
-
-When modifying the trigger condition, ensure that you call the `ElementalReaction#onTrigger` method, which handles reaction display and sound, calling the `onReaction` method and Reaction-related events.
-
-If you cannot call `ElementalReaction#onTrigger` due to custom mechanics, like the derivatives of the **Bloom** reaction, ensure that you call the necessary methods called by `ElementalReaction#onTrigger` in your `ElementalReaction#trigger` method, as other mods may rely on it being triggered to properly function.
 
 ## Registering your Elemental Reaction
 
@@ -191,3 +169,5 @@ public class MyMod implements ModInitializer {
 		Registry.register(SevenElementsRegistries.ELEMENTAL_REACTION, RIMEGRASS.getId(), RIMEGRASS);
 	}
 ```
+
+Note that you **must** use the id you provide to the settings constructor, otherwise, an exception will be thrown.

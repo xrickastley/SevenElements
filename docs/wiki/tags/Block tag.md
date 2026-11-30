@@ -2,6 +2,8 @@
 
 A block [tag](https://minecraft.wiki/w/Tag_(Java_Edition)) is a group of [blocks](https://minecraft.wiki/w/Block). They are used in [advancement](https://minecraft.wiki/w/Advancement) and [world generation](https://minecraft.wiki/w/World_generation) files to determine which block types meet a condition. Some block tags enable special behavior for the contained blocks. They can also be used when testing for block arguments in commands with `#<resource location>`, which succeeds if the block matches any of the blocks specified in the tag.
 
+Block tags are stored under the folder `data/<namespace>/tags/block` of a [data pack](https://minecraft.wiki/w/Data_pack).
+
 ## List of tags
 
 ### progresses_dendro_attunement

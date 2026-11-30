@@ -28,27 +28,21 @@ When Electro-Charged DMG is dealt, it will also be dealt to nearby opponents wit
 
 ## Damage
 
+::: note
+*See also: [Damage § Transformative Reaction Damage](../misc/Damage.md#transformative-reaction-damage)*
+:::
+
 Electro-Charged DMG is calculated as $2.5 \times \text{Level Multiplier}$, where the level multiplier is based on the value of the `seven-elements:level_multiplier` game rule.
 
 Electro-Charged DMG is only affected by the Elemental Mastery and Electro-Charged DMG Bonus% of the entity causing the reaction, as well as the target's Electro RES. It ignores the target's DEF and cannot deal CRIT Hits. The Elemental Mastery and Electro-Charged DMG Bonuses are applied additively with each other, while it and the target's RES multiplier are applied multiplicatively with the Base DMG.
 
 ## Preview
 
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elemental_reactions/electro-charged.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-</div>
+<custom-video src="../.media/elemental_reactions/electro-charged.mp4" controls />
 
 When there are nearby entities that are affected by <span class="hydro">**Hydro**</span>, <span class="electro">**Electro DMG**</span> is also dealt to them when the Electro-Charged entity takes Electro-Charged DMG, indicated by the "lightning" effect on the target.
 
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elemental_reactions/electro-charged-AoE.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-</div>
+<custom-video src="../.media/elemental_reactions/electro-charged-AoE.mp4" controls />
 
 ## Data values
 

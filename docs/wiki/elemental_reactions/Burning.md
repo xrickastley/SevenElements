@@ -18,18 +18,17 @@ This reaction deals <span class="pyro">**AoE Pyro DMG**</span> and applies 1 [ga
 
 ## Damage
 
+::: note
+*See also: [Damage § Transformative Reaction Damage](../misc/Damage.md#transformative-reaction-damage)*
+:::
+
 Burning DMG is calculated as $0.25 \times \text{Level Multiplier}$, where the level multiplier is based on the value of the `seven-elements:level_multiplier` game rule.
 
 Burning DMG is only affected by the Elemental Mastery and Burning DMG Bonus% of the entity causing the reaction, as well as the target's Pyro RES. It ignores the target's DEF and cannot deal CRIT Hits. The Elemental Mastery and Burning DMG Bonuses are applied additively with each other, while it and the target's RES multiplier are applied multiplicatively with the Base DMG.
 
 ## Preview
 
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elemental_reactions/burning.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-</div>
+<custom-video src="../.media/elemental_reactions/burning.mp4" controls />
 
 ## Data values
 

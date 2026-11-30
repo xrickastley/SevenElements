@@ -38,8 +38,8 @@ const src = image.mapLeft(id => id.toString()).unwrap() ?? "";
 <template>
 	<div class="infobox">
 		<h2>{{ title }}</h2>
-		<img-texture :src="src" v-if="image.left()" v-bind="$attrs" :style="{ width: props.width ?? 'auto', height: props.height ?? 'auto' }" />
-		<img :src="src" v-else-if="image.right()" v-bind="$attrs" :style="{ width: props.width ?? 'auto', height: props.height ?? 'auto' }" />
+		<img-texture :src="src" v-if="image.left() && src" v-bind="$attrs" :style="{ width: props.width ?? 'auto', height: props.height ?? 'auto' }" />
+		<img :src="src" v-else-if="image.right() && src" v-bind="$attrs" :style="{ width: props.width ?? 'auto', height: props.height ?? 'auto' }" />
 		<div class="contents">
 			<slot></slot>
 		</div>

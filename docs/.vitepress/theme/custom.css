@@ -285,3 +285,9 @@ h1, h2, h3, h4, h5, h6, hr {
 .custom-block {
 	display: flow-root;
 }
+
+.center-box {
+	text-align: center;
+	justify-content: center;
+	justify-items: center;
+}

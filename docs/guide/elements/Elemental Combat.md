@@ -1,6 +1,6 @@
 # Elemental Combat
 
-Seven Elements expands upon Minecraft's combat, adding an *Elemental* alignment to attacks, which applies the corresponding Element onto entities, triggering various [Elemental Reactions](./Elemental%20Reactions.md) under certain conditions.
+Seven Elements expands upon Minecraft's combat, adding an *Elemental* alignment to attacks, which can apply the corresponding Element onto entities, triggering various [Elemental Reactions](./Elemental%20Reactions.md) under certain conditions.
 
 When an entity receives an instance of damage aligned with the Elements, the corresponding Element is applied onto the target, when possible.
 
@@ -8,7 +8,7 @@ There are 8 damage types (not to be confused with [Minecraft/Damage type](https:
 
 Any instance of damage not aligned with an Element is considered **Physical**.
 
-There are various ways elements may be applied to entities.
+There are also various ways elements may be applied to entities.
 
 ## Elemental Infusion
 
@@ -60,34 +60,19 @@ In Seven Elements, there are also a couple of ways you can be applied with an el
 
 When in fire, <span class="pyro">**Pyro**</span> is applied on you. This is toggled with the `seven-elements:pyro_from_fire` gamerule.
 
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elements/pyro_from_fire.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-</div>
+<custom-video src="../.media/elements/pyro_from_fire.mp4" controls />
 
 <br>
 
 When in water, <span class="hydro">**Hydro**</span> is applied on you. This is toggled with the `seven-elements:hydro_from_water` gamerule!
 
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elements/hydro_from_water.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-</div>
+<custom-video src="../.media/elements/hydro_from_water.mp4" controls />
 
 <br>
 
 When struck by lightning, <span class="electro">**Electro**</span> is applied on you. This is toggled with the `seven-elements:electro_from_thunder` gamerule!
 
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elements/electro_from_thunder.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-</div>
+<custom-video src="../.media/elements/electro_from_thunder.mp4" controls />
 
 ## Implementation
 
@@ -98,6 +83,10 @@ As much as possible, **Seven Elements** wishes a one-to-one recreation of the El
 However, there are *some* changes upon *transposing* the Elemental system into Minecraft, ensuring a proper integration with Minecraft rather than a "I made Minecraft into Genshin" experience.
 
 ### Cryo Status
+
+::: note
+*See also: [Cryo (Status Effect)](../../wiki/status_effects/Cryo%20(Status%20Effect).md)*
+:::
 
 When afflicted with the <span class="cryo">**Cryo**</span> element, your Movement Speed and Attack Speed is decreased multiplicatively by 15%, Seven Elements's *translation* of Genshin Impact's "-15% Animation Speed" in Minecraft.
 
@@ -115,15 +104,19 @@ In simpler terms, <span class="pyro">**Pyro DMG**</span> works like vanilla Mine
 
 In addition to this, Pyro-infused projectiles will apply Fire-related effects, such as setting [mobs](https://minecraft.wiki/w/Mob) on fire, lighting [campfires](https://minecraft.wiki/w/Campfire) and [TNT](https://minecraft.wiki/w/TNT), as well as explode a [Minecart with TNT](https://minecraft.wiki/w/Minecart_with_TNT), like a bow enchanted with [Flame](https://minecraft.wiki/w/Flame). This is toggled with the `seven-elements:pyro_does_fire_effects` game rule.
 
-### Damage Type Tags
+### Reaction Damage
 
-**All** DMG dealt from reactions:
+::: note
+*See also: [Damage § Elemental Reaction Damage](../../wiki/misc/Damage.md#elemental-reaction-damage)*
+:::
 
-- Bypasses Minecraft's DMG cooldown ([`#minecraft:bypasses_cooldown`](https://minecraft.wiki/w/Damage_type_tag_(Java_Edition)#bypasses_cooldown))
-- Bypasses Shields ([`#minecraft:bypasses_shields`](https://minecraft.wiki/w/Damage_type_tag_(Java_Edition)#bypasses_shields))
-- Has no impact ([`#minecraft:no_impact`](https://minecraft.wiki/w/Damage_type_tag_(Java_Edition)#no_impact))
-- Does no knockback ([`#minecraft:no_knockback`](https://minecraft.wiki/w/Damage_type_tag_(Java_Edition)#no_knockback))
-- Doesn't trigger the DMG cooldown ([`#seven-elements:prevents_cooldown_trigger`](../../wiki/tags/Damage%20type%20tag.md#prevents_cooldown_trigger))
+**All** DMG dealt from reactions
+
+- bypasses Minecraft's DMG cooldown ([`#minecraft:bypasses_cooldown`](https://minecraft.wiki/w/Damage_type_tag_(Java_Edition)#bypasses_cooldown)),
+- bypasses Shields ([`#minecraft:bypasses_shields`](https://minecraft.wiki/w/Damage_type_tag_(Java_Edition)#bypasses_shields)),
+- have no impact ([`#minecraft:no_impact`](https://minecraft.wiki/w/Damage_type_tag_(Java_Edition)#no_impact)),
+- do no knockback ([`#minecraft:no_knockback`](https://minecraft.wiki/w/Damage_type_tag_(Java_Edition)#no_knockback)), and
+- do not trigger the DMG cooldown ([`#seven-elements:prevents_cooldown_trigger`](../../wiki/tags/Damage%20type%20tag.md#prevents_cooldown_trigger))
 
 Unlike **Genshin Impact**, Transformative Reactions (e.g. Overloaded, Superconduct) may also be affected by Minecraft's DMG-amplifying effects such as [Protection](https://minecraft.wiki/w/Protection), [Resistance](https://minecraft.wiki/w/Resistance), [Armor and Armor Toughness](https://minecraft.wiki/w/Armor#Damage_reduction), etc.
 

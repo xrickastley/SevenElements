@@ -54,19 +54,17 @@ Shatter DMG is only affected by the Elemental Mastery and Shatter DMG Bonus% of 
 
 ## Preview
 
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elemental_reactions/frozen.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-</div>
+::: center
+<custom-video src="../.media/elemental_reactions/frozen.mp4" controls />
 
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elemental_reactions/shatter.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-</div>
+*Triggering the **Frozen** reaction.*
+:::
+
+::: center
+<custom-video src="../.media/elemental_reactions/shatter.mp4" controls />
+
+*Triggering the **Shatter** reaction.*
+:::
 
 ## Data values
 

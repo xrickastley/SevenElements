@@ -1,0 +1,13 @@
+{
+	"name": "Teardrop of the Moon",
+	"link": "Teardrop_of_the_Moon",
+	"icon": "seven-elements:textures/item/teardrop_of_the_moon.png",
+	"inventory_icon": "seven-elements:textures/item/teardrop_of_the_moon.png",
+	"rarity": "RARE",
+	"loot_function": {
+		"type": "seven-elements:standard",
+		"quantity": 1,
+		"chance": 0.15,
+		"chance_per_looting_level": 0.01
+	}
+}

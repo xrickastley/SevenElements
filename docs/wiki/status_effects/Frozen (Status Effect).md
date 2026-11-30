@@ -1,3 +1,7 @@
+---
+title: Frozen (Status Effect)
+---
+
 # Frozen
 
 ::: note

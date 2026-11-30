@@ -13,7 +13,7 @@ hero:
       text: Get Started
       link: /guide/
     - theme: alt
-      text: Download
+      text: "Download \u2197\uFE0E"
       link: https://modrinth.com/mod/seven-elements
 
 features:

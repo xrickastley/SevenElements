@@ -191,6 +191,16 @@ export default defineConfig({
 						: `</note>`;
 				}
 			} satisfies markdownItContainer.ContainerOpts);
+
+			md.use(markdownItContainer, "center", {
+				render(tokens, idx) {
+					const token = tokens[idx];
+
+					return token.nesting === 1
+						? `<div class="center-box">\n`
+						: `</div>`;
+				}
+			} satisfies markdownItContainer.ContainerOpts);
 		}
 	},
 	vite: {
@@ -214,6 +224,7 @@ export default defineConfig({
 				img: ["src"],
 				image: ["xlink:href", "href"],
 				use: ["xlink:href", "href"],
+				"custom-video": ["src"],
 				"Infobox": ["imageSrc"]
 			}
 		}

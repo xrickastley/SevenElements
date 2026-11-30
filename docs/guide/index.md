@@ -50,5 +50,6 @@ You can also search the wiki for what you need, either via the searchbar or `Ctr
 </p>
 
 #### Special thanks to:
-- YaBoiYin (yin_n_yang @ Discord) - Entity Models
+- YaBoiYin (yin_n_yang @ Discord) - Entity Models and Textures
 - [LW-Arqiu1shz](https://github.com/LW-Arqiu1shz) - ZH-CN localization
+- [rainfall1717](https://github.com/rainfall1717) - Entity Textures and Item Textures

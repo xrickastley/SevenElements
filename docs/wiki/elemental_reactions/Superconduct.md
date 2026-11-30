@@ -26,18 +26,17 @@ This effect will not apply to the entity that triggered the Superconduct reactio
 
 ## Damage
 
+::: note
+*See also: [Damage § Transformative Reaction Damage](../misc/Damage.md#transformative-reaction-damage)*
+:::
+
 Superconduct DMG is calculated as $1.5 \times \text{Level Multiplier}$, where the level multiplier is based on the value of the `seven-elements:level_multiplier` game rule.
 
 Superconduct DMG is only affected by the Elemental Mastery and Superconduct DMG Bonus% of the entity causing the reaction, as well as the target's Cryo RES. It ignores the target's DEF and cannot deal CRIT Hits. The Elemental Mastery and Superconduct DMG Bonuses are applied additively with each other, while it and the target's RES multiplier are applied multiplicatively with the Base DMG.
 
 ## Preview
 
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elemental_reactions/superconduct.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-</div>
+<custom-video src="../.media/elemental_reactions/superconduct.mp4" controls />
 
 ## Data values
 

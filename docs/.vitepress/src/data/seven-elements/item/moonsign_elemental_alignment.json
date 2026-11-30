@@ -1,0 +1,21 @@
+{
+	"name": "Moonsign Elemental Alignment",
+	"link": "Moonsign_Elemental_Alignment",
+	"icon": "seven-elements:textures/item/moonsign_elemental_alignment.png",
+	"inventory_icon": "seven-elements:textures/item/moonsign_elemental_alignment.png",
+	"rarity": "EPIC",
+	"loot_function": {
+		"type": "seven-elements:standard",
+		"quantity": 1,
+		"chance": 0.025,
+		"chance_per_looting_level": 0.01
+	},
+	"lore": [
+		"§7Smithing Template",
+		"",
+		"§7Applies to:",
+		"§9&nbsp;Weapons",
+		"§7Ingredients:",
+		"§9&nbsp;Teardrop of the Moon"
+	]
+}

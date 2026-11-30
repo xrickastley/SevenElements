@@ -58,12 +58,7 @@ The Crystallize Shield **does not** apply its effectiveness on the excess DMG.
 
 ## Preview
 
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elemental_reactions/crystallize.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-</div>
+<custom-video src="../.media/elemental_reactions/crystallize.mp4" controls />
 
 ## Data values
 

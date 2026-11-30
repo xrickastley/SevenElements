@@ -16,14 +16,15 @@ This reaction increases the damage of the <span class="pyro">**Pyro**</span> or 
 
 <TableOfContents/>
 
+## Damage
+
+::: note
+*See also: [Damage § Amplifying Damage Bonus](../misc/Damage.md#amplifying-damage-bonus)*
+:::
+
 ## Preview
 
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elemental_reactions/melt.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-</div>
+<custom-video src="../.media/elemental_reactions/melt.mp4" controls />
 
 ## Data values
   

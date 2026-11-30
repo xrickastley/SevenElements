@@ -32,6 +32,14 @@ $$
 
 ## Damage Bonus
 
+::: note
+*Main article: [Damage § Additive Damage Bonus](../misc/Damage.md#additive-damage-bonus)*
+:::
+
+::: note
+*See also: [Damage § Additive Base DMG Bonus](../misc/Damage.md#additive-base-dmg-bonus)*
+:::
+
 The Spread and Aggravate reactions add an additive Base DMG Bonus to the attack that triggered the reaction.
 
 The Base DMG Bonus is calculated as:
@@ -43,12 +51,7 @@ The Base DMG Bonus will then be multiplied by the reaction multipliers provided 
 
 ## Preview
 
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elemental_reactions/quicken.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-</div>
+<custom-video src="../.media/elemental_reactions/quicken.mp4" controls />
 
 ## Data values
 

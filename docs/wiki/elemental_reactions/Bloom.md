@@ -34,6 +34,10 @@ DMG dealt to the owners of all Bloom-related reactions will always be **2%** of 
 
 ## Damage
 
+::: note
+*See also: [Damage § Transformative Reaction Damage](../misc/Damage.md#transformative-reaction-damage)*
+:::
+
 ### Bloom
 
 Bloom DMG is calculated as $2 \times \text{Level Multiplier}$, where the level multiplier is based on the value of the `seven-elements:level_multiplier` game rule.
@@ -48,32 +52,23 @@ Burgeon/Hyperbloom DMG is only affected by the Elemental Mastery and the Burgeon
 
 ## Preview
 
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elemental_reactions/bloom.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-	
+::: center
+<custom-video src="../.media/elemental_reactions/bloom.mp4" controls />
+
 *Triggering the **Bloom** reaction.*
-</div>
+::: 
 
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elemental_reactions/burgeon.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-	
+::: center
+<custom-video src="../.media/elemental_reactions/burgeon.mp4" controls />
+
 *Triggering the **Burgeon** reaction.*
-</div>
+:::
 
-<div align="center">
-	<video width="75%" height="auto" controls>
-		<source src="../.media/elemental_reactions/hyperbloom.mp4" type="video/mp4">
-		Your browser does not support the video tag.
-	</video>
-	
+::: center
+<custom-video src="../.media/elemental_reactions/hyperbloom.mp4" controls />
+
 *Triggering the **Hyperbloom** reaction.*
-</div>
+:::
 
 ## Data values
 
