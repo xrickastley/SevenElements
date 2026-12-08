@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -75,6 +76,7 @@ public abstract class PersistentProjectileEntityMixin extends ProjectileEntity {
 		return original;
 	}
 
+	@Unique
 	@Override
 	public @Nullable ItemStack sevenelements$getOriginStack() {
 		return JavaScriptUtil.nullishCoalesing(
@@ -83,6 +85,7 @@ public abstract class PersistentProjectileEntityMixin extends ProjectileEntity {
 		);
 	}
 
+	@Unique
 	@Override
 	public @Nullable ItemStack sevenelements$getProjectileStack() {
 		return JavaScriptUtil.nullishCoalesing(

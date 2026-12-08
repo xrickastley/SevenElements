@@ -66,6 +66,7 @@ public abstract class ProjectileEntityMixin
 		writeView.putNullable("seven-elements:projectile_stack", this.sevenelements$getProjectileStack(), ItemStack.CODEC);
 	}
 
+	@Unique
 	@Override
 	protected boolean sevenelements$modifyOnFire(boolean original) {
 		return original
@@ -86,11 +87,13 @@ public abstract class ProjectileEntityMixin
 		this.sevenelements$projectileStack = ClassInstanceUtil.mapOrNull(projectileStack, ItemStack::copy);
 	}
 
+	@Unique
 	@Override
 	public @Nullable ItemStack sevenelements$getOriginStack() {
 		return this.sevenelements$originStack;
 	}
 
+	@Unique
 	@Override
 	public @Nullable ItemStack sevenelements$getProjectileStack() {
 		return this.sevenelements$projectileStack;
