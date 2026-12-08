@@ -63,6 +63,7 @@ public final class ElementComponentImpl implements ElementComponent {
 	private final VerdantDew verdantDew;
 	@Nullable LastReaction lastReaction = null;
 	@Nullable CrystallizeShield crystallizeShield = null;
+	Map<ElementalReaction, ElementalReaction> triggeredReactions = null;
 
 	public ElementComponentImpl(LivingEntity owner) {
 		this.owner = owner;
@@ -403,19 +404,25 @@ public final class ElementComponentImpl implements ElementComponent {
 
 		Optional<ElementalReaction> optional = this
 			.getTriggerableReactions(priority, application)
+			.filter(r -> this.triggeredReactions == null || !this.triggeredReactions.containsKey(r.getReactionKey()))
 			.findFirst();
 
 		boolean applyElementAsAura = true;
-		final Map<ElementalReaction, ElementalReaction> triggeredReactions = new LinkedHashMap<>();
+		boolean setTriggeredReactions = false;
+
+		if (this.triggeredReactions == null) {
+			this.triggeredReactions = new LinkedHashMap<>();
+			setTriggeredReactions = true;
+		}
 
 		while (optional.isPresent() && (application.getCurrentGauge() > 0 || optional.get().isTriggerable(owner))) {
 			final ElementalReaction reaction = optional.get();
 
+			this.triggeredReactions.put(reaction.getReactionKey(), reaction);
+
 			reaction.trigger(owner, origin);
 
 			applyElementAsAura = applyElementAsAura && reaction.shouldApplyResultAsAura();
-
-			triggeredReactions.put(reaction.getReactionKey(), reaction);
 
 			if (reaction.shouldEndReactionTrigger()) break;
 
@@ -424,16 +431,16 @@ public final class ElementComponentImpl implements ElementComponent {
 
 			optional = this
 				.getTriggerableReactions(priority, application)
-				.filter(r -> !triggeredReactions.containsKey(r.getReactionKey()) && !reaction.preventsReaction(r))
+				.filter(r -> !this.triggeredReactions.containsKey(r.getReactionKey()) && !reaction.preventsReaction(r))
 				.findFirst();
 		}
 
-		final Optional<ElementalReaction> firstReaction = triggeredReactions.values().stream().findFirst();
+		final Optional<ElementalReaction> firstReaction = this.triggeredReactions.values().stream().findFirst();
 
 		firstReaction.ifPresent(reaction -> this.lastReaction = new LastReaction(reaction, this.owner.getWorld().getTime()));
 
 		final boolean canBeAura = holder.getElement().canBeAura();
-		final boolean hasTriggeredReactions = !triggeredReactions.isEmpty();
+		final boolean hasTriggeredReactions = !this.triggeredReactions.isEmpty();
 
 		if (canBeAura && !application.isEmpty() && (!hasTriggeredReactions || applyElementAsAura)) {
 			holder.setOrReapply(application.asAuraElement());
@@ -441,7 +448,12 @@ public final class ElementComponentImpl implements ElementComponent {
 			holder.setTemporary(null);
 		}
 
-		return new LinkedHashSet<>(triggeredReactions.values());
+		final Set<ElementalReaction> triggeredReactions = new LinkedHashSet<>(this.triggeredReactions.values());
+
+		if (setTriggeredReactions)
+			this.triggeredReactions = null;
+
+		return triggeredReactions;
 	}
 
 
