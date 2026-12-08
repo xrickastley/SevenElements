@@ -60,7 +60,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Pair;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -414,10 +413,10 @@ public abstract class ElementalReaction {
 	public final boolean trigger(LivingEntity entity, @Nullable LivingEntity origin) {
 		if (!this.isTriggerable(entity)) return false;
 
-		final Pair<ElementalApplication, ElementalApplication> applications = this.getElementalApplications(ElementComponent.KEY.get(entity));
+		final ApplicationContext context = this.getElementalApplications(ElementComponent.KEY.get(entity));
 
-		final ElementalApplication auraElement = applications.getLeft();
-		final ElementalApplication triggeringElement = applications.getRight();
+		final ElementalApplication auraElement = context.auraElement;
+		final ElementalApplication triggeringElement = context.triggeringElement;
 
 		final double reducedGauge = this.reduceElementalGauges(auraElement, triggeringElement);
 
@@ -448,7 +447,7 @@ public abstract class ElementalReaction {
 	 *
 	 * @param component The element component of the target.
 	 */
-	protected Pair<ElementalApplication, @NotNull ElementalApplication> getElementalApplications(final ElementComponent component) {
+	protected ApplicationContext getElementalApplications(final ElementComponent component) {
 		ElementalApplication auraElement = component.getElementalApplication(this.auraElement.element);
 		ElementalApplication triggeringElement = component.getElementalApplication(this.triggeringElement.element);
 
@@ -458,7 +457,7 @@ public abstract class ElementalReaction {
 			auraElement = a;
 		}
 
-		return new Pair<>(auraElement, triggeringElement);
+		return new ApplicationContext(auraElement, triggeringElement);
 	}
 
 	/**
@@ -1067,6 +1066,41 @@ public abstract class ElementalReaction {
 
 		public static final ReactionPredicate hasAttribute(ElementalAttribute attribute) {
 			return ReactionPredicates.anyOfBoth(application -> application != null && application.hasAttribute(attribute));
+		}
+	}
+
+	protected static record ApplicationContext(@Nullable ElementalApplication auraElement, @NotNull ElementalApplication triggeringElement) {
+		public static ApplicationContext fromElements(ElementComponent component, @Nullable ReactionElement auraElement, @NotNull ReactionElement triggeringElement) {
+			return ApplicationContext.fromElements(
+				component, 
+				ClassInstanceUtil.mapOrNull(auraElement, ReactionElement::element), 
+				triggeringElement.element
+			);
+		}
+
+		public static ApplicationContext fromElements(ElementComponent component, @Nullable Element auraElement, @NotNull Element triggeringElement) {
+			return new ApplicationContext(
+				ClassInstanceUtil.mapOrNull(auraElement, component::getElementalApplication),
+				component.getElementalApplication(triggeringElement)
+			);
+		}
+		
+		public static ApplicationContext withDefaulted(ElementComponent component, @Nullable ReactionElement auraElement, @NotNull ReactionElement triggeringElement) {
+			return ApplicationContext.withDefaulted(
+				component,
+				ClassInstanceUtil.mapOrNull(auraElement, ReactionElement::element),
+				triggeringElement.element
+			);
+		}
+
+		public static ApplicationContext withDefaulted(ElementComponent component, @Nullable Element auraElement, @NotNull Element triggeringElement) {
+			return new ApplicationContext(
+				ClassInstanceUtil.mapOrNull(auraElement, component::getElementalApplication),
+				ClassInstanceUtil.computeIfAbsent(
+					component.getElementalApplication(triggeringElement), 
+					() -> ElementalApplication.create(component.getOwner(), triggeringElement, 0.0)
+				)
+			);
 		}
 	}
 

@@ -30,7 +30,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Pair;
 
 public final class LunarChargedElementalReaction extends TickingElementalReaction {
 	LunarChargedElementalReaction() {
@@ -86,11 +85,8 @@ public final class LunarChargedElementalReaction extends TickingElementalReactio
 	}
 
 	@Override
-	protected Pair<ElementalApplication, ElementalApplication> getElementalApplications(ElementComponent component) {
-		return new Pair<>(
-			component.getElementalApplication(this.auraElement.element()),
-			component.getElementalApplication(this.triggeringElement.element())
-		);
+	protected ApplicationContext getElementalApplications(ElementComponent component) {
+		return ApplicationContext.fromElements(component, this.auraElement, this.triggeringElement);
 	}
 
 	@Override

@@ -14,7 +14,6 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.Pair;
 
 /*
  * DEV NOTE: No concept of "Poise" exists within Seven Elements, therefore the implementation of
@@ -38,10 +37,13 @@ public abstract sealed class AbstractShatterElementalReaction
 	}
 
 	@Override
-	protected Pair<ElementalApplication, ElementalApplication> getElementalApplications(ElementComponent component) {
-		return new Pair<>(
+	protected ApplicationContext getElementalApplications(ElementComponent component) {
+		return new ApplicationContext(
 			component.getElementalApplication(this.auraElement.element()),
-			JavaScriptUtil.nullishCoalesing(component.getElementalApplication(this.triggeringElement.element()), ElementalApplication.create(component.getOwner(), Element.PHYSICAL, 0.0))
+			JavaScriptUtil.nullishCoalesing(
+				component.getElementalApplication(this.triggeringElement.element()),
+				ElementalApplication.create(component.getOwner(), Element.PHYSICAL, 0.0)
+			)
 		);
 	}
 

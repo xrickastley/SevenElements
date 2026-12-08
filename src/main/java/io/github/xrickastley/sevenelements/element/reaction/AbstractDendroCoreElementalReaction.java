@@ -8,7 +8,6 @@ import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.entity.DendroCoreEntity;
 
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.Pair;
 
 public abstract sealed class AbstractDendroCoreElementalReaction
 	extends ElementalReaction
@@ -29,11 +28,8 @@ public abstract sealed class AbstractDendroCoreElementalReaction
 	}
 
 	@Override
-	protected Pair<ElementalApplication, ElementalApplication> getElementalApplications(ElementComponent component) {
-		return new Pair<>(
-			null,
-			ElementalApplication.create(component.getOwner(), this.triggeringElement.element(), 0, true)
-		);
+	protected ApplicationContext getElementalApplications(ElementComponent component) {
+		return ApplicationContext.withDefaulted(component, null, this.triggeringElement);
 	}
 
 	@Override

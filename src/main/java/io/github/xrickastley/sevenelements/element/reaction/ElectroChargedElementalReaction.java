@@ -26,7 +26,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Pair;
 
 public final class ElectroChargedElementalReaction extends TickingElementalReaction {
 	static final Identifier DATA_KEY = SevenElements.identifier("electro-charged");
@@ -75,11 +74,8 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 	}
 
 	@Override
-	protected Pair<ElementalApplication, ElementalApplication> getElementalApplications(ElementComponent component) {
-		return new Pair<>(
-			component.getElementalApplication(this.auraElement.element()),
-			component.getElementalApplication(this.triggeringElement.element())
-		);
+	protected ApplicationContext getElementalApplications(ElementComponent component) {
+		return ApplicationContext.fromElements(component, this.auraElement, this.triggeringElement);
 	}
 
 	@Override
