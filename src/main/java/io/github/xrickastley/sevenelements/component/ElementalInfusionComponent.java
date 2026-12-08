@@ -61,6 +61,10 @@ public record ElementalInfusionComponent(ElementalApplication.Builder elementalI
 			ElementalInfusionComponent::applyInnateInfusion
 		);
 
+	public ElementalInfusionComponent {
+		elementalInfusion = elementalInfusion.toImmutable();
+	}
+
 	@ApiStatus.Internal
 	public static InfusionContext generateAndApplyInfusion(ItemStack stack, World world) {
 		final ComponentMap components = stack.getComponents();
