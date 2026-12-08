@@ -37,12 +37,9 @@ import net.minecraft.world.World;
 
 public record WildernessState() implements BaseState<LivingEntity> {
 	public static final Codec<WildernessState> CODEC = Codec.unit(WildernessState::new);
-	public static final double MAX_HP_INCREASE = 1.00;
-	public static final double ATTACK_INCREASE = 0.25;
-	public static final double SPEED_DECREASE = -0.25;
-	public static final Identifier MAX_HEALTH_MODIFIER_ID = SevenElements.identifier("wilderness/max_hp_increase");
-	public static final Identifier ATTACK_DAMAGE_MODIFIER_ID = SevenElements.identifier("wilderness/attack_increase");
-	public static final Identifier MOVEMENT_SPEED_MODIFIER_ID = SevenElements.identifier("wilderness/speed_decrease");
+	public static final EntityAttributeModifier MAX_HEALTH_MODIFIER = new EntityAttributeModifier(SevenElements.identifier("wilderness/max_hp_increase"), 1.00, Operation.ADD_MULTIPLIED_BASE);
+	public static final EntityAttributeModifier ATTACK_DAMAGE_MODIFIER = new EntityAttributeModifier(SevenElements.identifier("wilderness/attack_increase"), 0.25, Operation.ADD_MULTIPLIED_TOTAL);
+	public static final EntityAttributeModifier MOVEMENT_SPEED_MODIFIER = new EntityAttributeModifier(SevenElements.identifier("wilderness/speed_decrease"), -0.25, Operation.ADD_MULTIPLIED_TOTAL);
 	public static final Identifier LOOT_TABLE_ID = SevenElements.identifier("entities/special/wilderness");
 	private static final double STATE_CHANCE = 0.025;
 	private static final int PARTICLE_COUNT = 2;
@@ -92,39 +89,37 @@ public record WildernessState() implements BaseState<LivingEntity> {
 	public void onSet(LivingEntity owner) {
 		final EntityAttributeInstance instance = owner.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
 
-		if (instance.hasModifier(WildernessState.MAX_HEALTH_MODIFIER_ID))
+		if (instance.hasModifier(WildernessState.MAX_HEALTH_MODIFIER.id()))
 			return;
 
 		final float healthRatio = owner.getHealth() / owner.getMaxHealth();
 
-		instance.addPersistentModifier(
-			new EntityAttributeModifier(WildernessState.MAX_HEALTH_MODIFIER_ID, WildernessState.MAX_HP_INCREASE, Operation.ADD_MULTIPLIED_BASE)
-		);
+		instance.addPersistentModifier(WildernessState.MAX_HEALTH_MODIFIER);
 
 		owner.setHealth(healthRatio * owner.getMaxHealth());
 
 		owner
 			.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE)
-			.addPersistentModifier(new EntityAttributeModifier(WildernessState.ATTACK_DAMAGE_MODIFIER_ID, WildernessState.ATTACK_INCREASE, Operation.ADD_MULTIPLIED_TOTAL));
+			.addPersistentModifier(WildernessState.ATTACK_DAMAGE_MODIFIER);
 
 		owner
 			.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED)
-			.addPersistentModifier(new EntityAttributeModifier(WildernessState.MOVEMENT_SPEED_MODIFIER_ID, WildernessState.SPEED_DECREASE, Operation.ADD_MULTIPLIED_TOTAL));
+			.addPersistentModifier(WildernessState.MOVEMENT_SPEED_MODIFIER);
 	}
 
 	@Override
 	public void onRemove(LivingEntity owner) {
 		owner
 			.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH)
-			.removeModifier(WildernessState.MAX_HEALTH_MODIFIER_ID);
+			.removeModifier(WildernessState.MAX_HEALTH_MODIFIER);
 
 		owner
 			.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE)
-			.removeModifier(WildernessState.ATTACK_DAMAGE_MODIFIER_ID);
+			.removeModifier(WildernessState.ATTACK_DAMAGE_MODIFIER);
 
 		owner
 			.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED)
-			.removeModifier(WildernessState.MOVEMENT_SPEED_MODIFIER_ID);
+			.removeModifier(WildernessState.MOVEMENT_SPEED_MODIFIER);
 
 		owner
 			.sevenelements$getSpecialStates()
