@@ -44,8 +44,8 @@ public final class MoondriftRockEntityRenderer extends EntityRenderer<MoondriftR
 		for (int u = 0; u < 4; u++) {
 			matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180.0F));
 
-			this.renderQuad(entry, consumer, a, b, c, d, light);
-			this.renderQuad(entry, consumer, d, c, b, a, light);
+			this.renderQuad(entry, consumer, a, b, c, d, 0xffffff);
+			this.renderQuad(entry, consumer, d, c, b, a, 0xffffff);
 		}
 
 	    matrices.pop();

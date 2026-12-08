@@ -40,7 +40,7 @@ public final class CrystallizeShardEntityRenderer extends SevenElementsEntityRen
 		this.shadowOpacity = 0f;
 		this.shadowRadius = 0f;
 
-		super.render(crystallizeShard, f, g, matrixStack, vertexConsumerProvider, i);
+		super.render(crystallizeShard, f, g, matrixStack, vertexConsumerProvider, 0xffffff);
 	}
 
 	@Override

@@ -38,7 +38,7 @@ public final class DendroCoreEntityRenderer extends LivingEntityRenderer<DendroC
 		this.shadowOpacity = 0f;
 		this.shadowRadius = 0f;
 
-		super.render(dendroCore, f, g, matrixStack, vertexConsumerProvider, i);
+		super.render(dendroCore, f, g, matrixStack, vertexConsumerProvider, 0xffffff);
 	}
 
 	@Override

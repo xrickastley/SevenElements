@@ -50,7 +50,7 @@ public class MoondriftFormationEntityRenderer extends SevenElementsEntityRendere
 			matrixStack.translate(position.x, position.y, position.z);
 			matrixStack.multiply(new Quaternionf().rotateY((float) Math.atan(position.x / position.z)));
 
-			super.render(moondrift, yaw, tickDelta, matrixStack, vertexConsumerProvider, light);
+			super.render(moondrift, yaw, tickDelta, matrixStack, vertexConsumerProvider, 0xffffff);
 
 			matrixStack.pop();
 		}
