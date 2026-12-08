@@ -53,6 +53,7 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 		this.triggerCount = 0;
 		this.contributors = new ObjectLinkedOpenHashSet<>();
 		this.ignoreCameraFrustum = true;
+		this.affectedByExternalVelocity = false;
 	}
 
 	@ApiStatus.Internal

@@ -60,6 +60,7 @@ public final class CrystallizeShardEntity
 
 		this.shieldHealth = shieldHealth;
 		this.owner = ClassInstanceUtil.mapOrNull(owner, LivingEntity::getUuid);
+		this.noClip = false;
 
 		this.getDataTracker()
 			.set(CrystallizeShardEntity.ELEMENT, JavaScriptUtil.nullishCoalesing(element, Element.GEO));

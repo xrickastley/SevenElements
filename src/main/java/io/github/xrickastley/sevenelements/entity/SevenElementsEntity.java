@@ -9,8 +9,10 @@ import java.util.Queue;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.MovementType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -28,13 +30,28 @@ public abstract sealed class SevenElementsEntity
 		super(entityType, world);
 	}
 
+	/**
+	 * When {@code true}, <b>all</b> changes to velocity must be done via 
+	 * {@link #setVelocityInternal}, as all changes to velocity made through 
+	 * {@link Entity#setVelocity} are ignored.
+	 */
+	protected boolean affectedByExternalVelocity = true;
+	protected boolean ignoreFriction = false;
+
 	@Override
 	public void tick() {
 		super.tick();
+		
+		this.applyGravity();
 
-		final Vec3d newPos = this.getPos().add(this.getVelocity());
+		final BlockPos blockPos = this.getVelocityAffectingPos();
+		final float slipperiness = this.getWorld().getBlockState(blockPos).getBlock().getSlipperiness();
+		final float friction = this.isOnGround() ? slipperiness * 0.91F : 0.91F;
 
-		this.setPos(newPos.x, newPos.y, newPos.z);
+		this.move(MovementType.SELF, this.getVelocity());
+
+		if (!this.ignoreFriction)
+			this.setVelocity(this.getVelocity().multiply(friction, 0.98, friction));
 	}
 
 	@Override
@@ -47,6 +64,14 @@ public abstract sealed class SevenElementsEntity
 		return EntityAttributes.GENERIC_GRAVITY.value().getDefaultValue();
 	}
 
+	@Override
+	protected void applyGravity() {
+		double gravity = this.getFinalGravity();
+
+		if (gravity != 0.0)
+			this.setVelocity(this.getVelocity().add(0.0, -gravity, 0.0));
+	}
+	
 	protected void killOldEntities(int maxRadius, int maxForRadius) {
 		if (!(this.getWorld() instanceof ServerWorld)) return;
 
@@ -61,5 +86,39 @@ public abstract sealed class SevenElementsEntity
 
 		while (queue.peek() != null && queue.size() > maxForRadius)
 			queue.remove().kill();
+	}
+
+	@Override
+	public void setVelocity(Vec3d velocity) {
+		if (this.affectedByExternalVelocity)
+			super.setVelocity(velocity);
+	}
+
+	/**
+	 * A protected version of {@link Entity#setVelocity(double, double, double)}, to be mainly used
+	 * by instances of the class.
+	 * 
+	 * <p>This bypasses {@code setVelocity}, preventing external modifications to the velocity done
+	 * by events such as explosions and knockback while permitting internal velocity modification.
+	 * 
+	 * @param x The x-component of the velocity.
+	 * @param y The y-component of the velocity.
+	 * @param z The z-component of the velocity.
+	 */
+	protected void setVelocityInternal(double x, double y, double z) {
+		this.setVelocityInternal(new Vec3d(x, y, z));
+	}
+
+	/**
+	 * A protected version of {@link Entity#setVelocity(Vec3d)}, to be mainly used by instances of
+	 * the class.
+	 * 
+	 * <p>This bypasses {@code setVelocity}, preventing external modifications to the velocity done
+	 * by events such as explosions and knockback while permitting internal velocity modification.
+	 * 
+	 * @param velocity The velocity as a {@link Vec3d} instance.
+	 */
+	protected void setVelocityInternal(Vec3d velocity) {
+		super.setVelocity(velocity);
 	}
 }

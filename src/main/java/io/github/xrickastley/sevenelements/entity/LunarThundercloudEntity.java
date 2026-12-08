@@ -54,6 +54,8 @@ public final class LunarThundercloudEntity extends SevenElementsEntity {
 		super(entityType, world);
 
 		this.createdAt = world.getTime();
+		this.affectedByExternalVelocity = false;
+		this.ignoreFriction = true;
 	}
 
 	@ApiStatus.Internal
@@ -189,7 +191,7 @@ public final class LunarThundercloudEntity extends SevenElementsEntity {
 		if (!Box.of(this.targetPos, LENIENCY_MULTIPLIER, LENIENCY_MULTIPLIER, LENIENCY_MULTIPLIER).contains(this.getPos()))
 			this.setVelocityToTargetPos();
 		else
-			this.setVelocity(new Vec3d(0, 0, 0));
+			this.setVelocityInternal(new Vec3d(0, 0, 0));
 
 		if ((this.getWorld().getTime() - this.createdAt) % ((TickingElementalReaction) ElementalReactions.LUNAR_CHARGED).getCooldown() == 0)
 			this.trigger();
@@ -212,7 +214,7 @@ public final class LunarThundercloudEntity extends SevenElementsEntity {
 	}
 
 	private void setVelocityToTargetPos() {
-		this.setVelocity(
+		this.setVelocityInternal(
 			this.targetPos
 				.subtract(this.getPos())
 				.normalize()
