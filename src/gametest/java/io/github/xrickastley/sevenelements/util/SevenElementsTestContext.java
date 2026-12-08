@@ -19,6 +19,7 @@ import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
+import io.github.xrickastley.sevenelements.element.ElementalAttribute;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
@@ -120,6 +121,10 @@ public class SevenElementsTestContext extends TestContext {
 		this.addInstantFinalTask(testEntity::kill);
 	}
 
+	public final void end() {
+		this.addInstantFinalTask(() -> {});
+	}
+
 	public final ElementComponent getElementComponent() {
 		this.requireTestEntity();
 
@@ -127,14 +132,35 @@ public class SevenElementsTestContext extends TestContext {
 	}
 
 	public final void addElementalApplication(Element element, double gaugeUnits) {
-		this.addElementalApplication(element, gaugeUnits, null);
+		this.addElementalApplication(element, gaugeUnits, null, Set.of());
 	}
 
-	public final void addElementalApplication(Element element, double gaugeUnits, @Nullable LivingEntity origin) {
+	public final void addElementalApplication(Element element, double gaugeUnits, Set<ElementalAttribute> attributes) {
+		this.addElementalApplication(element, gaugeUnits, null, attributes);
+	}
+
+	public final void addElementalApplication(Element element, double gaugeUnits, @Nullable LivingEntity origin, Set<ElementalAttribute> attributes) {
 		this.requireTestEntity();
 
 		this.getElementComponent()
-			.addElementalApplication(element, InternalCooldownContext.ofDefault(origin, "seven-elements:gametest"), gaugeUnits);
+			.addElementalApplication(
+				ElementalApplication.create(this.getTestEntity(), element, gaugeUnits, true, attributes),
+				InternalCooldownContext.ofDefault(origin, "seven-elements:gametest")
+			);
+	}
+
+	public final void addElementalApplication(ElementalApplication.Builder builder) {
+		this.addElementalApplication(builder, null);
+	}
+
+	public final void addElementalApplication(ElementalApplication.Builder builder, @Nullable LivingEntity origin) {
+		this.requireTestEntity();
+
+		this.getElementComponent()
+			.addElementalApplication(
+				builder.build(this.getTestEntity()),
+				InternalCooldownContext.ofDefault(origin, "seven-elements:gametest")
+			);
 	}
 
 	public final void dealElementalDamage(ElementalDamageSource source, float amount) {
@@ -147,7 +173,7 @@ public class SevenElementsTestContext extends TestContext {
 	public final void expectReactions(ElementalReaction... reactions) {
 		if (Stream.of(reactions).allMatch(this.reactions::contains)) return;
 
-		throw new GameTestException(String.format("Expected reactions: %s, received only: %s", stringify(this.reactions), stringify(reactions)));
+		throw new GameTestException(String.format("Expected reactions: %s, received only: %s", stringify(reactions), stringify(this.reactions)));
 	}
 
 	@SafeVarargs

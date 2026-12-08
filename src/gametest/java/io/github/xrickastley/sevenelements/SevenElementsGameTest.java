@@ -1,12 +1,24 @@
 package io.github.xrickastley.sevenelements;
 
 import java.lang.reflect.Method;
+import java.util.Set;
 
+import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
+import io.github.xrickastley.sevenelements.element.ElementalAttributes;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
+import io.github.xrickastley.sevenelements.element.InternalCooldownTag;
+import io.github.xrickastley.sevenelements.element.InternalCooldownType;
+import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
+import io.github.xrickastley.sevenelements.entity.CrystallizeShardEntity;
+import io.github.xrickastley.sevenelements.entity.MoondriftFormationEntity;
+import io.github.xrickastley.sevenelements.entity.MoondriftRockEntity;
+import io.github.xrickastley.sevenelements.entity.SevenElementsEntityType;
+import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.util.SevenElementsTestContext.ElementalReactionCount;
 import io.github.xrickastley.sevenelements.util.SevenElementsTestContext;
 
@@ -15,21 +27,28 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.VindicatorEntity;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 public final class SevenElementsGameTest implements FabricGameTest {
 	private static final InternalCooldownContext INTERNAL_COOLDOWN = InternalCooldownContext.ofDefault(null, "seven-elements:gametest");
-	private static final Vec3d SPAWN_POS = new Vec3d(2.50, 2, 2.50);
-	private static final String EMPTY_TEST_STRUCTURE = "seven-elements:test";
+	private static final BlockPos BASE_SPAWN_BLOCK_POS = new BlockPos(2, 2, 2);
+	private static final Vec3d BASE_SPAWN_POS = SevenElementsGameTest.BASE_SPAWN_BLOCK_POS.toBottomCenterPos();
+	private static final String BASE_TEST_STRUCTURE = "seven-elements:base";
+	
+	private static final BlockPos LARGE_SPAWN_BLOCK_POS = new BlockPos(4, 2, 4);
+	private static final Vec3d LARGE_SPAWN_POS = SevenElementsGameTest.LARGE_SPAWN_BLOCK_POS.toBottomCenterPos();
+	private static final String LARGE_TEST_STRUCTURE = "seven-elements:large";
 
 	/* "Standard" Reactions */
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void overloaded(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.PYRO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
@@ -39,9 +58,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void superconduct(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.CRYO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
@@ -51,9 +70,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void superconduct_freeze(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.CRYO, 1.0);
 		context.addElementalApplication(Element.HYDRO, 1.0);
@@ -64,46 +83,49 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void bloom_hydro(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.DENDRO, 1.0);
 		context.addElementalApplication(Element.HYDRO, 1.0);
 
 		context.expectReactions(ElementalReactions.HYDRO_BLOOM);
+		context.expectEntityAround(SevenElementsEntityType.DENDRO_CORE, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1);
 
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void bloom_dendro(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.HYDRO, 1.0);
 		context.addElementalApplication(Element.DENDRO, 1.0);
 
 		context.expectReactions(ElementalReactions.DENDRO_BLOOM);
+		context.expectEntityAround(SevenElementsEntityType.DENDRO_CORE, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1);
 
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void bloom_quicken(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.DENDRO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
 		context.addElementalApplication(Element.HYDRO, 1.0);
 
 		context.expectReactions(ElementalReactions.QUICKEN, ElementalReactions.QUICKEN_BLOOM);
+		context.expectEntityAround(SevenElementsEntityType.DENDRO_CORE, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1);
 
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void vaporize_forward(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		final float damage = 5.0f;
 
@@ -123,9 +145,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void vaporize_reverse(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		final float damage = 5.0f;
 
@@ -145,9 +167,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void melt_forward_cryo(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		final float damage = 5.0f;
 
@@ -167,9 +189,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void melt_forward_freeze(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		final float damage = 5.0f;
 
@@ -190,9 +212,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void melt_reverse(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		final float damage = 5.0f;
 
@@ -212,9 +234,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void quicken(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.DENDRO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
@@ -225,9 +247,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void quicken_spread(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.DENDRO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
@@ -247,9 +269,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void quicken_aggravate(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.DENDRO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
@@ -269,14 +291,15 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void electro_charged(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.HYDRO, 2.0);
 		context.addElementalApplication(Element.ELECTRO, 2.0);
 
-		context.runAtTick(61, () -> {
+		// 20 - cooldown; 4 - expected counts; 1 - off by one to account for tick 0, +1 ensures no "race condition" possibility
+		context.runAtTick((20 * (4 - 1)) + 1, () -> {
 			context.expectReactionCount(
 				new ElementalReactionCount(ElementalReactions.ELECTRO_CHARGED, 4)
 			);
@@ -285,9 +308,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		});
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void burning(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.PYRO, 1.0);
 		context.addElementalApplication(Element.DENDRO, 1.0);
@@ -297,9 +320,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void frozen(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.CRYO, 1.0);
 		context.addElementalApplication(Element.HYDRO, 1.0);
@@ -310,9 +333,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void shatter_geo(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.CRYO, 1.0);
 		context.addElementalApplication(Element.HYDRO, 1.0);
@@ -328,9 +351,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void shatter_heavy(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS.add(0, 0, -1));
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS.add(0, 0, -1));
 
 		context.addElementalApplication(Element.CRYO, 1.0);
 		context.addElementalApplication(Element.HYDRO, 1.0);
@@ -338,7 +361,7 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.expectOnlyAppliedElements(Element.FREEZE);
 		context.expectReactions(ElementalReactions.FROZEN);
 
-		final MobEntity attacker = context.spawnEntity(EntityType.VINDICATOR, SevenElementsGameTest.SPAWN_POS.add(0, 0, 1));
+		final MobEntity attacker = context.spawnEntity(EntityType.VINDICATOR, SevenElementsGameTest.BASE_SPAWN_POS.add(0, 0, 1));
 
 		attacker.setAiDisabled(true);
 		attacker.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
@@ -351,12 +374,108 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.killTestEntityAndEnd();
 	}
 
+	private final void baseSwirl(SevenElementsTestContext context, Element swirl, ElementalReaction expected, boolean spreadOnly) {
+		this.baseSwirl(context, swirl, swirl, expected, spreadOnly);
+	}
+
+	private final void baseSwirl(SevenElementsTestContext context, Element swirl, Element expectedSwirledElement, ElementalReaction expectedReaction, boolean spreadOnly) {
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS.add(0, 0, -1));
+
+		final VillagerEntity other = context.spawnEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS.add(0, 0, 1));
+
+		context.addElementalApplication(swirl, 2.0);
+		context.addElementalApplication(Element.ANEMO, 1.0);
+
+		context.expectReactions(expectedReaction);
+		context.expectAppliedElements(swirl);
+
+		context.setTestEntity(other);
+		context.expectAppliedElements(expectedSwirledElement);
+
+		if (spreadOnly)
+			context.assertEquals(context.getTestEntity().getHealth(), context.getTestEntity().getMaxHealth(), "health");
+
+		context.killAllEntities();
+		context.end();
+	}
+
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
+	public final void pyro_swirl(SevenElementsTestContext context) {
+		this.baseSwirl(context, Element.PYRO, ElementalReactions.PYRO_SWIRL, false);
+	}
+
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
+	public final void hydro_swirl(SevenElementsTestContext context) {
+		this.baseSwirl(context, Element.HYDRO, ElementalReactions.HYDRO_SWIRL, true);
+	}
+
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
+	public final void electro_swirl(SevenElementsTestContext context) {
+		this.baseSwirl(context, Element.ELECTRO, ElementalReactions.ELECTRO_SWIRL, false);
+	}
+
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
+	public final void cryo_swirl(SevenElementsTestContext context) {
+		this.baseSwirl(context, Element.CRYO, ElementalReactions.CRYO_SWIRL, false);
+	}
+
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
+	public final void frozen_swirl(SevenElementsTestContext context) {
+		this.baseSwirl(context, Element.FREEZE, Element.CRYO, ElementalReactions.FROZEN_SWIRL, false);
+	}
+
+	private final void baseCrystallize(SevenElementsTestContext context, Element crystallize, ElementalReaction expected) {
+		this.baseCrystallize(context, ElementalApplication.builder().element(crystallize).gaugeUnits(1.0).isFromAttack(), crystallize, expected);
+	}
+
+	private final void baseCrystallize(SevenElementsTestContext context, ElementalApplication.Builder element, Element shieldElement, ElementalReaction expected) {
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
+
+		context.addElementalApplication(element);
+		context.addElementalApplication(Element.GEO, 1.0);
+
+		context.expectReactions(expected);
+		context.expectEntityAround(SevenElementsEntityType.CRYSTALLIZE_SHARD, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1);
+		
+		final CrystallizeShardEntity crystallizeShard = context
+			.getEntitiesAround(SevenElementsEntityType.CRYSTALLIZE_SHARD, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1)
+			.get(0);
+
+		context.assertEquals(crystallizeShard.getElement(), shieldElement, "Crystallize Shield element");
+		context.killTestEntityAndEnd();
+	}
+
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
+	public final void pyro_crystallize(SevenElementsTestContext context) {
+		this.baseCrystallize(context, Element.PYRO, ElementalReactions.PYRO_CRYSTALLIZE);
+	}
+
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
+	public final void hydro_crystallize(SevenElementsTestContext context) {
+		this.baseCrystallize(context, Element.HYDRO, ElementalReactions.HYDRO_CRYSTALLIZE);
+	}
+
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
+	public final void electro_crystallize(SevenElementsTestContext context) {
+		this.baseCrystallize(context, Element.ELECTRO, ElementalReactions.ELECTRO_CRYSTALLIZE);
+	}
+
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
+	public final void cryo_crystallize(SevenElementsTestContext context) {
+		this.baseCrystallize(context, Element.CRYO, ElementalReactions.CRYO_CRYSTALLIZE);
+	}
+
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
+	public final void frozen_crystallize(SevenElementsTestContext context) {
+		this.baseCrystallize(context, ElementalApplication.builder().element(Element.FREEZE).gaugeUnits(9.0), Element.CRYO, ElementalReactions.FROZEN_CRYSTALLIZE);
+	}
+
 
 
 	/* Double Auras */
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void cryo_dendro_double_aura(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.CRYO, 1.0);
 		context.addElementalApplication(Element.DENDRO, 1.0);
@@ -366,9 +485,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void hydro_electro_electro_charged(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.HYDRO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
@@ -383,9 +502,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	/* Theory Mechanics */
 	/* Electro + Hydro - Simultaneous Reaction Priorities */
 	// Electro + Hydro => + Pyro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void overvape_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.ELECTRO, 1.0);
 		context.addElementalApplication(Element.HYDRO, 1.0);
@@ -397,9 +516,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Electro + Hydro => + Cryo
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void superfreeze_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.ELECTRO, 1.0);
 		context.addElementalApplication(Element.HYDRO, 1.0);
@@ -411,9 +530,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Electro + Hydro => + Anemo
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void hydro_electro_double_swirl_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.ELECTRO, 1.0);
 		context.addElementalApplication(Element.HYDRO, 1.0);
@@ -425,9 +544,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Electro + Hydro => + Geo
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void hydro_electro_double_crystallize_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.ELECTRO, 1.0);
 		context.addElementalApplication(Element.HYDRO, 1.0);
@@ -439,9 +558,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// 2U Electro + 2U Hydro => + 2U Dendro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void quickbloom_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.ELECTRO, 2.0);
 		context.addElementalApplication(Element.HYDRO, 2.0);
@@ -453,9 +572,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// 2U Electro + 4U Hydro => + 2U Dendro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void quickbloom_overflow_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.ELECTRO, 2.0);
 		context.addElementalApplication(Element.HYDRO, 4.0);
@@ -469,9 +588,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 	/* Quicken + Electro - Simultaneous Reaction Priorities */
 	// Quicken + Electro => + Dendro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void quickspread_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.ELECTRO, 1.0);
 		context.addElementalApplication(Element.DENDRO, 1.0);
@@ -487,9 +606,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// 1.6U Quicken + 2U Electro => + 1U Hydro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void bloom_charged_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.ELECTRO, 2.0);
 		context.addElementalApplication(Element.DENDRO, 2.0);
@@ -505,9 +624,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// 1.6U Quicken + 2U Electro => + 2U Hydro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void bloom_charged_overflow_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.ELECTRO, 2.0);
 		context.addElementalApplication(Element.DENDRO, 2.0);
@@ -523,9 +642,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// 1.6U Quicken + 2U Electro => + 1U Hydro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void overburn_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.ELECTRO, 2.0);
 		context.addElementalApplication(Element.DENDRO, 2.0);
@@ -541,9 +660,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// 1.6U Quicken + 2U Electro => + 2U Hydro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void overburn_overflow_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.ELECTRO, 2.0);
 		context.addElementalApplication(Element.DENDRO, 2.0);
@@ -561,9 +680,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 	/* Quicken + Dendro - Simultaneous Reaction Priorities */
 	// Quicken + Dendro => + Electro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void quicken_aggravate_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.ELECTRO, 1.0);
 		context.addElementalApplication(Element.DENDRO, 1.0);
@@ -579,9 +698,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Quicken + Dendro => + Pyro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void quickburn_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.ELECTRO, 1.0);
 		context.addElementalApplication(Element.DENDRO, 1.0);
@@ -597,9 +716,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Quicken + Dendro => + Hydro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void quickbloom_dendro_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.ELECTRO, 1.0);
 		context.addElementalApplication(Element.DENDRO, 1.0);
@@ -617,9 +736,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 	/* Cryo + Dendro - Simultaneous Reaction Priorities */
 	// Cryo + Dendro => + Pyro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void burnmelt_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.CRYO, 1.0);
 		context.addElementalApplication(Element.DENDRO, 1.0);
@@ -631,9 +750,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Cryo + Dendro => + Electro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void superquicken_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.CRYO, 1.0);
 		context.addElementalApplication(Element.DENDRO, 1.0);
@@ -645,9 +764,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Cryo + Dendro => + Hydro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void fridge_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.CRYO, 1.0);
 		context.addElementalApplication(Element.DENDRO, 1.0);
@@ -661,9 +780,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 	/* Cryo + Quicken - Simultaneous Reaction Priorities */
 	// Cryo + Quicken => + Pyro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void quicken_burnmelt_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.DENDRO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
@@ -678,9 +797,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Cryo + Quicken => + Electro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void quicken_superaggravate_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.DENDRO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
@@ -695,9 +814,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Cryo + Quicken => + Hydro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void quicken_fridge_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.DENDRO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
@@ -714,9 +833,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 	/* Cryo + Quicken + Dendro - Simultaneous Reaction Priorities */
 	// Cryo + Quicken + Dendro => + Pyro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void quicken_dendro_burnmelt_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.DENDRO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
@@ -733,9 +852,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Cryo + Quicken + Dendro => + Electro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void quicken_dendro_superaggravate_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.DENDRO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
@@ -752,9 +871,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Cryo + Quicken + Dendro => + Hydro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void quicken_dendro_fridge_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.DENDRO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
@@ -773,9 +892,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 	/* Freeze + Hydro - Simultaneous Reaction Priorities */
 	// Freeze + Hydro => + Pyro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void freeze_hydro_melt_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.HYDRO, 2.0);
 		context.addElementalApplication(Element.CRYO, 1.0);
@@ -789,9 +908,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Freeze + Hydro => + Electro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void freeze_hydro_superconduct_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.HYDRO, 4.0);
 		context.addElementalApplication(Element.CRYO, 2.0);
@@ -805,9 +924,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Freeze + Hydro => + Anemo
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void freeze_hydro_double_swirl_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.HYDRO, 4.0);
 		context.addElementalApplication(Element.CRYO, 2.0);
@@ -821,9 +940,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Freeze + Hydro => + Geo
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void freeze_hydro_shatterize_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.HYDRO, 2.0);
 		context.addElementalApplication(Element.CRYO, 1.0);
@@ -839,9 +958,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 	/* Freeze + Cryo - Simultaneous Reaction Priorities */
 	// Freeze + Cryo => + Pyro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void freeze_cryo_melt_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.CRYO, 2.0);
 		context.addElementalApplication(Element.HYDRO, 1.0);
@@ -855,9 +974,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Freeze + Cryo => + Electro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void freeze_cryo_superconduct_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.CRYO, 2.0);
 		context.addElementalApplication(Element.HYDRO, 1.0);
@@ -871,9 +990,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Freeze + Cryo => + Anemo
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void freeze_cryo_swirl_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.CRYO, 2.0);
 		context.addElementalApplication(Element.HYDRO, 1.0);
@@ -887,9 +1006,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Freeze + Cryo => + Geo
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void freeze_cryo_shatterize_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.CRYO, 2.0);
 		context.addElementalApplication(Element.HYDRO, 1.0);
@@ -905,9 +1024,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 	/* Burning + Pyro - Simultaneous Reaction Priorities */
 	// 2U Burning + 2U Pyro => + 1U Hydro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void burning_vaporize_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.PYRO, 2.0);
 		context.addElementalApplication(Element.DENDRO, 2.0);
@@ -919,9 +1038,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// 2U Burning + 2U Pyro => + 1U Electro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void burning_overloaded_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.PYRO, 2.0);
 		context.addElementalApplication(Element.DENDRO, 2.0);
@@ -933,9 +1052,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Burning + Pyro => + Anemo
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void burning_swirl_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.PYRO, 1.0);
 		context.addElementalApplication(Element.DENDRO, 1.0);
@@ -947,9 +1066,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// Burning + Pyro => + Geo
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void burning_crystallize_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.PYRO, 1.0);
 		context.addElementalApplication(Element.DENDRO, 1.0);
@@ -963,9 +1082,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 	/* Pyro/Burning + Dendro - Simultaneous Reaction Priorities */
 	// 2U Burning + 2U Pyro + 2U Dendro => + 2U Hydro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void burning_vapebloom_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.PYRO, 1.0);
 		context.addElementalApplication(Element.DENDRO, 1.0);
@@ -977,9 +1096,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// 2U Burning + 2U Pyro + 2U Dendro => + 4U Electro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void burning_quickloaded_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.PYRO, 1.0);
 		context.addElementalApplication(Element.DENDRO, 1.0);
@@ -993,9 +1112,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 	/* Pyro/Burning + Quicken - Simultaneous Reaction Priorities */
 	// 2U Burning + 2U Pyro + 1.6U Quicken => + 2U Hydro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void burning_quickbloom_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.DENDRO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
@@ -1009,9 +1128,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	}
 
 	// 2U Burning + 2U Pyro + 1.6U Quicken => + 4U Electro
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void burning_overaggravate_interaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.DENDRO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
@@ -1026,9 +1145,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void no_aggravate_on_other_reaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.DENDRO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
@@ -1042,9 +1161,9 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 
 
-	@GameTest(templateName = SevenElementsGameTest.EMPTY_TEST_STRUCTURE)
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
 	public final void no_spread_on_other_reaction(SevenElementsTestContext context) {
-		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.SPAWN_POS);
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
 		context.addElementalApplication(Element.DENDRO, 1.0);
 		context.addElementalApplication(Element.ELECTRO, 1.0);
@@ -1054,6 +1173,87 @@ public final class SevenElementsGameTest implements FabricGameTest {
 		context.expectReactionOrder(ElementalReactions.QUICKEN, ElementalReactions.SPREAD);
 
 		context.killTestEntityAndEnd();
+	}
+
+
+
+	@GameTest(templateName = SevenElementsGameTest.LARGE_TEST_STRUCTURE)
+	public final void lunar_charged(SevenElementsTestContext context) {
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.LARGE_SPAWN_POS);
+
+		context.addElementalApplication(Element.HYDRO, 2.0, Set.of(ElementalAttributes.MOONSIGN));
+		context.addElementalApplication(Element.ELECTRO, 2.0);
+
+		context.expectReactions(ElementalReactions.LUNAR_CHARGED);
+		context.expectEntityAround(SevenElementsEntityType.LUNAR_THUNDERCLOUD, SevenElementsGameTest.LARGE_SPAWN_BLOCK_POS, 5);
+
+		// 40 - cooldown; 3 - expected counts; 1 - off by one to account for tick 0, +1 ensures no "race condition" possibility
+		context.runAtTick((40 * (3 - 1)) + 1, () -> {
+			context.expectReactionCount(
+				new ElementalReactionCount(ElementalReactions.LUNAR_CHARGED, 3)
+			);
+
+			context.killTestEntityAndEnd();
+		});
+	}
+
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
+	public final void lunar_bloom(SevenElementsTestContext context) {
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS.add(0, 0, -1));
+
+		context.addElementalApplication(Element.HYDRO, 1.0, Set.of(ElementalAttributes.MOONSIGN));
+
+		final MobEntity attacker = context.spawnEntity(EntityType.VINDICATOR, SevenElementsGameTest.BASE_SPAWN_POS.add(0, 0, 1));
+		final ItemStack stack = new ItemStack(Items.IRON_AXE);
+
+		stack.set(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT, new ElementalInfusionComponent(
+			ElementalApplication.builder()
+				.element(Element.DENDRO)
+				.gaugeUnits(1.0),
+			InternalCooldownContext.builder()
+				.tag(InternalCooldownTag.of("seven-elements:elemental_infusion"))
+				.type(InternalCooldownType.DEFAULT)
+		));
+
+		attacker.setAiDisabled(true);
+		attacker.equipStack(EquipmentSlot.MAINHAND, stack);
+		attacker.tryAttack(context.getTestEntity());
+
+		context.expectReactions(ElementalReactions.LUNAR_DENDRO_BLOOM);
+
+		// 2.5s * 20 ticks/s
+		context.runAtTick(50 + 1, () -> {
+			context.assertEquals(ElementComponent.KEY.get(attacker).getVerdantDew().getAmount(), 1, "attacker's Verdant Dew");
+
+			context.killAllEntities(VindicatorEntity.class);
+			context.killTestEntityAndEnd();
+		});
+	}
+
+	@GameTest(templateName = SevenElementsGameTest.BASE_TEST_STRUCTURE)
+	public final void lunar_crystallize(SevenElementsTestContext context) {
+		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
+
+		context.addElementalApplication(Element.HYDRO, 2.0, Set.of(ElementalAttributes.MOONSIGN));
+		context.addElementalApplication(Element.GEO, 1.0);
+
+		context.expectReactions(ElementalReactions.LUNAR_CRYSTALLIZE);
+		context.expectEntityAround(SevenElementsEntityType.MOONDRIFT_FORMATION, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1);
+
+		context.addElementalApplication(Element.GEO, 1.0);
+		context.addElementalApplication(Element.GEO, 1.0);
+
+		context.expectReactionCount(
+			new ElementalReactionCount(ElementalReactions.LUNAR_CRYSTALLIZE, 3)
+		);
+
+		context.runAtTick(4, () -> {
+			context.expectEntityAround(SevenElementsEntityType.MOONDRIFT_ROCK, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 8);
+
+			context.killAllEntities(MoondriftFormationEntity.class);
+			context.killAllEntities(MoondriftRockEntity.class);
+			context.killTestEntityAndEnd();
+		});
 	}
 
 
