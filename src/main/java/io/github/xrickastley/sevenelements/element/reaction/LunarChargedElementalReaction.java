@@ -46,6 +46,7 @@ public final class LunarChargedElementalReaction extends TickingElementalReactio
 				.reactionPriority(1)
 				.reversible()
 				.applyResultAsAura()
+				.allowDoubleAura()
 				.condition(ReactionPredicates.hasAttribute(ElementalAttributes.MOONSIGN)),
 			40
 		);
