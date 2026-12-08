@@ -37,7 +37,6 @@ import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Pair;
 import net.minecraft.world.World;
 
 public record ElementalInfusionComponent(ElementalApplication.Builder elementalInfusion, @Nullable InternalCooldownContext.Builder internalCooldown) implements HolderContextedTooltipAppender {
@@ -63,7 +62,7 @@ public record ElementalInfusionComponent(ElementalApplication.Builder elementalI
 		);
 
 	@ApiStatus.Internal
-	public static Pair<Element, Double> generateAndApplyInfusion(ItemStack stack, World world) {
+	public static InfusionContext generateAndApplyInfusion(ItemStack stack, World world) {
 		final ComponentMap components = stack.getComponents();
 
 		final Element element = components.contains(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT)
@@ -81,7 +80,7 @@ public record ElementalInfusionComponent(ElementalApplication.Builder elementalI
 				.type(InternalCooldownType.DEFAULT)
 		);
 
-		return new Pair<>(element, gaugeUnits);
+		return new InfusionContext(element, gaugeUnits);
 	}
 
 	public static Optional<ElementalDamageSource> applyInfusion(DamageSource source) {
@@ -283,6 +282,8 @@ public record ElementalInfusionComponent(ElementalApplication.Builder elementalI
 				.append(icdType.getText(true).formatted(Formatting.DARK_GRAY))
 		);
 	}
+
+	public record InfusionContext(Element element, double gaugeUnits) {}
 
 	static {
 		ElementComponent.INFUSION_METHOD.addPhaseOrdering(ElementalInfusionComponent.BY_INFUSION_COMPONENT_PHASE, ElementalInfusionComponent.BY_INNATE_INFUSION_PHASE);
