@@ -596,8 +596,15 @@ public final class ElementalApplication {
 		public static Text getText(Builder builder, @Nullable DecimalFormat gaugeFormat) {
 			gaugeFormat = JavaScriptUtil.nullishCoalesing(gaugeFormat, GAUGE_UNIT_FORMAT);
 
+			final Text symbols = !builder.attributes.isEmpty()
+				? builder.attributes
+					.stream()
+					.map(ElementalAttribute::getSymbol)
+					.collect(TextHelper.joiningCollector(Text.literal(" "), Text.literal(" "), Text.empty()))
+				: Text.empty();
+
 			return TextHelper.color(
-				Text.translatable("formats.seven-elements.elemental_application", gaugeFormat.format(builder.gaugeUnits), builder.element.getString()),
+				Text.translatable("formats.seven-elements.elemental_application", gaugeFormat.format(builder.gaugeUnits), symbols, builder.element.getString()),
 				builder.element.getColor()
 			);
 		}
