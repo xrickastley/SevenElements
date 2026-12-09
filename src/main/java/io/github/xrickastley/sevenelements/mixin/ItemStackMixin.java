@@ -8,7 +8,6 @@ import com.llamalad7.mixinextras.sugar.Local;
 
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,17 +17,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
+import io.github.xrickastley.sevenelements.component.ElementalAttributeComponent;
 import io.github.xrickastley.sevenelements.component.ElementalAttunementComponent;
 import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
 import io.github.xrickastley.sevenelements.component.interfaces.AttributeModifyingComponent;
 import io.github.xrickastley.sevenelements.component.interfaces.ElementModifyingComponent;
-import io.github.xrickastley.sevenelements.component.interfaces.ElementModifyingComponentImpl;
+import io.github.xrickastley.sevenelements.component.interfaces.StackContextedTooltipProvider;
 import io.github.xrickastley.sevenelements.component.interfaces.TooltipProvider;
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.interfaces.IItemStack;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 import io.github.xrickastley.sevenelements.util.Util;
 
@@ -69,14 +68,14 @@ public abstract class ItemStackMixin implements IItemStack {
 
 		final Element element = component.getElement();
 
-		final String symbols = ElementModifyingComponentImpl.getComponentsOf(ClassInstanceUtil.cast(this))
-			.filter(Functions.withArgument(ElementModifyingComponent::shouldModify, component))
-			.map(emc -> " " + emc.getSymbol().getString())
-			.collect(Collectors.joining());
+		final Text symbols = ElementModifyingComponent.getComponents((ItemStack)(Object) this)
+			.map(ElementModifyingComponent::getSymbol)
+			.collect(TextHelper.joiningCollector(Text.literal(" "), Text.literal(" "), Text.empty()));
 
-		return Text.empty()
-			.append(original)
-			.append(TextHelper.noModifiers(TextHelper.color(" [" + element.getString() + symbols + "]", element.getDamageColor())));
+		return TextHelper.join(
+			original,
+			TextHelper.noModifiers(TextHelper.color(TextHelper.join(" [", element.getText(), symbols, "]"), element.getColor()))
+		);
 	}
 
 	@Inject(
@@ -89,6 +88,7 @@ public abstract class ItemStackMixin implements IItemStack {
 		)
 	)
 	private void addAttunementData(@Nullable PlayerEntity player, TooltipContext context, CallbackInfoReturnable<List<Text>> cir, @Local List<Text> list) {
+		TooltipProvider.appendTooltip(ElementalAttributeComponent.KEY, (ItemStack)(Object) this, player, context, list::add);
 		TooltipProvider.appendTooltip(ElementalAttunementComponent.KEY, (ItemStack)(Object) this, player, context, list::add);
 	}
 
@@ -97,12 +97,12 @@ public abstract class ItemStackMixin implements IItemStack {
 		at = @At(
 			value = "INVOKE",
 			target = "Ljava/util/List;add(Ljava/lang/Object;)Z",
-			ordinal = 18,
-			shift = At.Shift.AFTER
+			ordinal = 16,
+			shift = At.Shift.BEFORE
 		)
 	)
 	private void addInfusionData(@Nullable PlayerEntity player, TooltipContext context, CallbackInfoReturnable<List<Text>> cir, @Local List<Text> list) {
-		TooltipProvider.appendTooltip(ElementalInfusionComponent.KEY, (ItemStack)(Object) this, player, context, list::add);
+		StackContextedTooltipProvider.appendTooltip(ElementalInfusionComponent.KEY, (ItemStack)(Object) this, player, context, list::add);
 	}
 
 	@ModifyReturnValue(

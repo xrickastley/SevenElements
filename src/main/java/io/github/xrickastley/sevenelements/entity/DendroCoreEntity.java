@@ -1,62 +1,76 @@
 package io.github.xrickastley.sevenelements.entity;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
+import java.util.Set;
+import java.util.SortedSet;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.jetbrains.annotations.Nullable;
 
-import io.github.xrickastley.sevenelements.SevenElements;
-import io.github.xrickastley.sevenelements.component.ElementComponent;
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
+import io.github.xrickastley.sevenelements.component.ElementalAttributeComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
+import io.github.xrickastley.sevenelements.element.ElementalApplication;
+import io.github.xrickastley.sevenelements.element.ElementalAttributes;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
+import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction.SpecialReactionStrengthContext;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
+import io.github.xrickastley.sevenelements.entity.util.EntityUtils;
+import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
-import io.github.xrickastley.sevenelements.networking.SevenElementsPayload;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
-import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
+import io.github.xrickastley.sevenelements.util.BackportUtil;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Functions;
-import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
+import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
+import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
+import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
+import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
+import io.github.xrickastley.sevenelements.util.serialization.SerializationContext;
 
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandler;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtHelper;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.dynamic.Codecs;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-// Should technically extend Entity, but extends LivingEntity instead to NOT deal with more Networking and Spawn Packets.
-public final class DendroCoreEntity extends SevenElementsEntity {
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+
+// Should technically extend Entity, but extends LivingEntity instead since reactions are triggerable on it.
+public final class DendroCoreEntity extends SevenElementsLivingEntity {
+	private static final int MAX_DURATION = 120;
 	private static final double SPRAWLING_SHOT_SPEED = 0.75;
 	private static final double SPRAWLING_SHOT_GRAVITY = -0.05;
 	private static final double SPRAWLING_SHOT_RADIUS = 24;
 	private static final int SPRAWLING_SHOT_DELAY = 6;
 	private static final double DENDRO_CORES_IN_RADIUS = 64;
 
-	private List<UUID> owners;
+	private static final TrackedData<Type> TYPE = DataTracker.registerData(DendroCoreEntity.class, Type.DATA_HANDLER);
+	private static final TrackedData<Boolean> IS_MOONFRUIT = DataTracker.registerData(DendroCoreEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+
+	private SortedSet<UUID> owners;
 	private @Nullable UUID target;
-	private Type type = Type.NORMAL;
 	private boolean exploded = false;
 	private int hyperbloomAge = 0;
 	private int curTicksInHitbox = 0;
@@ -69,116 +83,135 @@ public final class DendroCoreEntity extends SevenElementsEntity {
 	public DendroCoreEntity(EntityType<? extends LivingEntity> entityType, World world, @Nullable LivingEntity owner) {
 		super(entityType, world);
 
-		this.owners = new ArrayList<>();
-		if (owner != null) this.owners.add(owner.getUuid());
+		this.owners = new ObjectLinkedOpenHashSet<>();
+
+		if (owner != null)
+			this.owners.add(owner.getUuid());
 	}
 
-	public DendroCoreEntity setOwner(LivingEntity owner) {
-		this.owners = new ArrayList<>();
+	public static DefaultAttributeContainer.Builder createDendroCoreAttributes() {
+		return LivingEntity.createLivingAttributes()
+			.add(EntityAttributes.GENERIC_MAX_HEALTH, 1);
+	}
 
-		if (owner != null) this.owners.add(owner.getUuid());
+	private boolean isDendroCoreType(DendroCoreEntity.Type type) {
+		return this.getDendroCoreType() == type;
+	}
+
+	private DendroCoreEntity.Type getDendroCoreType() {
+		return this.getDataTracker().get(DendroCoreEntity.TYPE);
+	}
+
+	private void setDendroCoreType(DendroCoreEntity.Type type) {
+		this.getDataTracker().set(DendroCoreEntity.TYPE, type);
+	}
+
+	@Override
+	public int getMaxDuration() {
+		return DendroCoreEntity.MAX_DURATION;
+	}
+
+	public DendroCoreEntity setOwner(@Nullable LivingEntity owner) {
+		this.owners = new ObjectLinkedOpenHashSet<>();
+
+		if (owner != null)
+			this.owners.add(owner.getUuid());
 
 		return this;
 	}
 
-	public DendroCoreEntity addOwner(LivingEntity owner) {
-		if (owner != null) this.owners.add(owner.getUuid());
+	public DendroCoreEntity addOwner(@Nullable LivingEntity owner) {
+		if (owner != null)
+			this.owners.add(owner.getUuid());
 
 		return this;
 	}
 
 	public void setAsHyperbloom() {
-		if (this.type != Type.NORMAL) throw new IllegalStateException("This DendroCoreEntity has already been transformed! Type: " + this.type);
+		if (!this.isDendroCoreType(Type.NORMAL)) throw new IllegalStateException("This DendroCoreEntity has already been transformed! Type: " + this.getDendroCoreType());
 
-		this.type = Type.HYPERBLOOM;
+		this.setDendroCoreType(Type.HYPERBLOOM);
 		this.hyperbloomAge = this.age;
 		this.noClip = true;
 		this.setNoGravity(true);
 
-		final @Nullable LivingEntity target = ElementalReaction
-			.getEntitiesInAoE(this, DendroCoreEntity.SPRAWLING_SHOT_RADIUS)
+		final @Nullable LivingEntity target = ElementalReaction.createAoEContext(LivingEntity.class)
+			.of(this, DendroCoreEntity.SPRAWLING_SHOT_RADIUS)
+			.onlyValid()
+			.ignored(this.getRecentOwner(), this.getOwners())
+			.prioritize(Comparator.comparing(e -> e.squaredDistanceTo(this)))
 			.stream()
-			.filter(e -> !(this.owners.contains(e.getUuid()) || e.isDead() || e instanceof SevenElementsEntity || e.getType().isIn(SevenElementsEntityTypeTags.IGNORED_TARGETS) || e.sevenelements$isInCreativeMode()))
-			.min(Comparator.comparing(e -> e.squaredDistanceTo(this)))
+			.findFirst()
 			.orElse(null);
 
 		if (target == null) return;
 
 		this.target = target.getUuid();
-		this.sendStateUpdate();
 	}
 
 	public void setAsBurgeon() {
-		if (this.type != Type.NORMAL) throw new IllegalStateException("This DendroCoreEntity has already been transformed! Type: " + this.type);
+		if (!this.isDendroCoreType(Type.NORMAL)) throw new IllegalStateException("This DendroCoreEntity has already been transformed! Type: " + this.getDendroCoreType());
 
-		this.type = Type.BURGEON;
-		this.explode(ElementalReactions.BURGEON.getReactionStrength(this.getRecentOwner(), this.getWorld()));
+		this.setDendroCoreType(Type.BURGEON);
+		this.explode(ElementalReactions.BURGEON);
 	}
 
 	public boolean isNormal() {
-		return this.type == Type.NORMAL;
+		return this.isDendroCoreType(Type.NORMAL);
 	}
 
 	public boolean isHyperbloom() {
-		return this.type == Type.HYPERBLOOM;
+		return this.isDendroCoreType(Type.HYPERBLOOM);
 	}
 
 	public boolean isBurgeon() {
-		return this.type == Type.BURGEON;
+		return this.isDendroCoreType(Type.BURGEON);
+	}
+
+	public boolean isMoonfruit() {
+		return this.getDataTracker().get(DendroCoreEntity.IS_MOONFRUIT);
+	}
+
+	@Override
+	protected void initDataTracker() {
+		super.initDataTracker();
+
+		this.dataTracker.startTracking(DendroCoreEntity.TYPE, Type.NORMAL);
+		this.dataTracker.startTracking(DendroCoreEntity.IS_MOONFRUIT, false);
 	}
 
 	@Override
 	public void writeCustomDataToNbt(NbtCompound nbt) {
 		super.writeCustomDataToNbt(nbt);
 
-		nbt.putString("Type", this.type.toString());
-		nbt.putBoolean("Direct", this.direct);
+		final DataWriteView writeView = new DataSerializer<>(nbt, SerializationContext.NBT)
+			.writer();
 
-		if (target != null) nbt.putUuid("Target", target);
-
-		final NbtList list = new NbtList();
-
-		this.owners.forEach(
-			Functions.consumer(Functions.compose(NbtHelper::fromUuid, list::add))
-		);
-
-		nbt.put("Owners", list);
+		writeView.put("Type", this.getDendroCoreType(), Type.CODEC);
+		writeView.putBoolean("Direct", this.direct);
+		writeView.putNullable("Target", this.target, Uuids.INT_STREAM_CODEC);
+		writeView.put("Owners", this.owners, BackportUtil.Codecs.UUID_LINKED_SET);
+		writeView.putBoolean("IsMoonfruit", this.isMoonfruit());
 	}
 
 	@Override
 	public void readCustomDataFromNbt(NbtCompound nbt) {
 		super.readCustomDataFromNbt(nbt);
 
-		this.type = JavaScriptUtil.nullishCoalesing(
-			nbt.contains("Type")
-				? Type.valueOf(nbt.getString("Type"))
-				: null,
-			Type.NORMAL
-		);
+		final DataReadView readView = new DataSerializer<>(nbt, SerializationContext.NBT)
+			.reader();
 
-		this.target = nbt.contains("Target")
-			? nbt.getUuid("Target")
-			: null;
-
-		this.direct = nbt.contains("Direct")
-			? nbt.getBoolean("Direct")
-			: false;
-
-		this.owners.clear();
-
-		nbt.getList("Owners", NbtElement.LIST_TYPE)
-			.forEach(
-				Functions.consumer(Functions.compose(NbtHelper::toUuid, this.owners::add))
-			);
+		readView.overwrite("Type", Type.CODEC, this.getDataTracker(), DendroCoreEntity.TYPE);
+		readView.overwrite("IsMoonfruit", Codec.BOOL, this.getDataTracker(), DendroCoreEntity.IS_MOONFRUIT);
+		this.direct = readView.getBoolean("Direct");
+		this.target = readView.getNullable("Target", Uuids.INT_STREAM_CODEC);
+		this.owners = readView.getOptional("Owners", BackportUtil.Codecs.UUID_LINKED_SET).<SortedSet<UUID>>map(ObjectLinkedOpenHashSet::new).orElse(this.owners);
 	}
 
 	private void doHyperbloom() {
-		if (!(this.getWorld() instanceof final ServerWorld world)) return;
-
 		final int hyperbloomTick = this.age - this.hyperbloomAge;
-		final LivingEntity target = ClassInstanceUtil.castOrNull(world.getEntity(this.target), LivingEntity.class);
 
-		if (target != null) {
+		if (EntityUtils.getEntityFromUuid(this.getWorld(), this.target) instanceof final LivingEntity target) {
 			final Vec3d targetPos = target.getEyePos().subtract(this.getPos());
 			final double distance = Math.sqrt(targetPos.x * targetPos.x + targetPos.z * targetPos.z);
 			final int ticks = Math.max(1, (int) (distance / DendroCoreEntity.SPRAWLING_SHOT_SPEED));
@@ -204,8 +237,11 @@ public final class DendroCoreEntity extends SevenElementsEntity {
 
 			if (this.curTicksInHitbox < DendroCoreEntity.SPRAWLING_SHOT_DELAY) return;
 
-			for (final Entity target2 : ElementalReaction.getEntitiesInAoE(target, 1.0, e -> !owners.contains(e.getUuid())))
-				target2.damage(this.createDamageSource(target), ElementalReactions.HYPERBLOOM.getReactionStrength(this.getRecentOwner(), this.getWorld()));
+			for (
+				final LivingEntity target2 : ElementalReaction
+					.createAoEContext(LivingEntity.class)
+					.of(target, 1.0)
+			) this.damageTarget(target2, ElementalReactions.HYPERBLOOM);
 
 			this.remove(RemovalReason.KILLED);
 
@@ -220,14 +256,33 @@ public final class DendroCoreEntity extends SevenElementsEntity {
 
 	@Override
 	public void kill() {
-		this.explode(ElementalReactions.DENDRO_BLOOM.getReactionStrength(this.getRecentOwner(), this.getWorld()));
+		this.explode(ElementalReactions.DENDRO_BLOOM);
 	}
 
 	@Override
 	public boolean damage(DamageSource source, float amount) {
-		if (!this.isNormal()) return false;
+		if (!(this.getWorld() instanceof final ServerWorld world))
+			return false;
 
-		final ElementalDamageSource eds = ElementComponent.applyElementalInfusions(source, this);
+		if (source.getAttacker() instanceof final LivingEntity attacker && !source.isIndirect() && ElementalAttributeComponent.hasAttribute(attacker.sevenelements$getWeaponStack(), ElementalAttributes.MOONSIGN) && !this.isMoonfruit()) {
+			final boolean consumeVerdantDew = ElementComponent.KEY.get(attacker).getVerdantDew().consume();
+
+			this.getDataTracker().set(DendroCoreEntity.IS_MOONFRUIT, consumeVerdantDew);
+
+			if (consumeVerdantDew) {
+				world.playSound(null, this.getBlockPos(), SevenElementsSoundEvents.MOONFRUIT_CORE_TRANSFORM, SoundCategory.PLAYERS, 1.0f, 1.0f);
+
+				for (int i = 0; i < 25; i++)
+					world.spawnParticles(SevenElementsParticleTypes.MOONFRUIT_INFUSION, this.getX(), this.getBodyY(0.5), this.getZ(), 0, this.getId(), 0f, 0f, 1f);
+			}
+
+			this.addOwner(attacker);
+		}
+
+		source = ElementComponent.applyElementalInfusions(source);
+
+		if (!(source instanceof final ElementalDamageSource eds) || !this.isNormal()) return false;
+
 		final Element element = eds.getElementalApplication().getElement();
 
 		if (element != Element.PYRO && element != Element.ELECTRO) return false;
@@ -245,19 +300,19 @@ public final class DendroCoreEntity extends SevenElementsEntity {
 	public void tick() {
 		super.tick();
 
-		if (this.age == 1) this.removeOldDendroCores();
+		if (this.getWorld().isClient)
+			return;
 
-		if (this.type == Type.HYPERBLOOM) this.doHyperbloom();
+		if (this.isDendroCoreType(Type.HYPERBLOOM))
+			this.doHyperbloom();
 
-		if (this.age >= 120 && type != Type.HYPERBLOOM) {
-			this.explode(ElementalReactions.DENDRO_BLOOM.getReactionStrength(this.getRecentOwner(), this.getWorld()));
+		if (this.age == 1)
+			this.removeOldDendroCores();
+
+		if (this.age >= 120 && !this.isDendroCoreType(Type.HYPERBLOOM)) {
+			this.explode(ElementalReactions.DENDRO_BLOOM);
 			this.remove(RemovalReason.KILLED);
 		}
-	}
-
-	public void syncFromPacket(SyncDendroCoreStateS2CPayload packet) {
-		this.type = packet.type;
-		this.age = packet.age;
 	}
 
 	private void removeOldDendroCores() {
@@ -275,23 +330,19 @@ public final class DendroCoreEntity extends SevenElementsEntity {
 		while (queue.peek() != null && queue.size() > 5) queue.remove().kill();
 	}
 
-	private boolean explode(final float damage) {
-		if (this.exploded) return false;
+	private boolean explode(final ElementalReaction asReaction) {
+		if (this.exploded)
+			return false;
 
 		this.exploded = true;
 		this.age = 117;
-		this.sendStateUpdate();
 
-		final @Nullable LivingEntity recentOwner = this.getRecentOwner();
-
-		for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(this, 5.0)) {
-			if (target instanceof DendroCoreEntity) continue;
-
-			final ElementalDamageSource source = this.createDamageSource(target, recentOwner);
-			final float damageMultiplier = this.owners.contains(target.getUuid()) ? 0.02f : 1f;
-
-			target.damage(source, damage * damageMultiplier);
-		}
+		for (
+			final LivingEntity target : ElementalReaction
+				.createAoEContext(LivingEntity.class)
+				.of(this, 5.0)
+				.onlyValid()
+		) this.damageTarget(target, asReaction);
 
 		this.getWorld()
 			.playSound(null, this.getBlockPos(), SevenElementsSoundEvents.DENDRO_CORE_EXPLOSION, SoundCategory.PLAYERS, 0.5f, 1.0f);
@@ -299,93 +350,67 @@ public final class DendroCoreEntity extends SevenElementsEntity {
 		return true;
 	}
 
+	private void damageTarget(LivingEntity target, ElementalReaction mainReaction) {
+		final @Nullable LivingEntity recentOwner = this.getRecentOwner();
+
+		final ElementalDamageSource source = this.createDamageSource(target, recentOwner);
+		final SpecialReactionStrengthContext damageContext = this.isMoonfruit()
+			? ElementalReaction.getIndirectSpecialMultiReactionStrength(this.getOwners(), this.getWorld(), mainReaction, ElementalReactions.LUNAR_DENDRO_BLOOM)
+			: new SpecialReactionStrengthContext(mainReaction.getReactionStrength(this.getWorld(), recentOwner), false);
+
+		final float damageMultiplier = this.owners.contains(target.getUuid()) || ClassInstanceUtil.compute(this.getRecentOwner(), Functions.with(Entity::isTeammate, target), false)
+			? 0.02f
+			: 1f;
+
+		source.sevenelements$isCrit(damageContext.isCrit());
+
+		target.damage(source, damageContext.strength() * damageMultiplier);
+	}
+
 	private @Nullable LivingEntity getRecentOwner() {
-		return !owners.isEmpty() && this.getWorld() instanceof ServerWorld
-			? this.getEntityFromUUID(owners.get(owners.size() - 1))
+		return !owners.isEmpty() && this.getWorld() instanceof final ServerWorld world
+			? owners
+				.stream()
+				.<LivingEntity>mapMulti((e, consumer) -> ClassInstanceUtil.ifInstanceOf(world.getEntity(e), LivingEntity.class, consumer))
+				.reduce((a, b) -> b)
+				.orElse(null)
 			: null;
 	}
 
-	private ElementalDamageSource createDamageSource(final LivingEntity target) {
-		final @Nullable LivingEntity recentOwner = this.getRecentOwner();
-
-		return this.createDamageSource(target, recentOwner);
+	private Set<LivingEntity> getOwners() {
+		return !owners.isEmpty() && this.getWorld() instanceof final ServerWorld world
+			? this.owners
+				.stream()
+				.<LivingEntity>mapMulti((e, consumer) -> ClassInstanceUtil.ifInstanceOf(world.getEntity(e), LivingEntity.class, consumer))
+				.collect(Collectors.toUnmodifiableSet())
+			: Set.of();
 	}
 
 	private ElementalDamageSource createDamageSource(final LivingEntity target, final LivingEntity recentOwner) {
+		final ElementalApplication.Builder app = ElementalApplication.builder()
+			.element(Element.DENDRO)
+			.gaugeUnits(0.0);
+
+		if (this.isMoonfruit())
+			app.attributes(ElementalAttributes.MOONSIGN);
+
 		return new ElementalDamageSource(
 			this.getWorld()
 				.getDamageSources()
 				.create(SevenElementsDamageTypes.DENDRO_CORE, this, recentOwner),
-			ElementalApplications.gaugeUnits(target, Element.DENDRO, 0.0),
+			app,
 			InternalCooldownContext.ofNone(recentOwner)
-		).shouldApplyDMGBonus(false);
-	}
-
-	private void sendStateUpdate() {
-		if (this.getWorld().isClient) return;
-
-		final SyncDendroCoreStateS2CPayload packet = new SyncDendroCoreStateS2CPayload(this);
-
-		for (final ServerPlayerEntity otherPlayer : PlayerLookup.tracking(this))
-			ServerPlayNetworking.send(otherPlayer, packet);
+		).disableModifierTypes(ModifierType.DMG_BONUS, ModifierType.REACTION_DMG_BONUS);
 	}
 
 	static {
-		ElementComponent.denyElementsFor(DendroCoreEntity.class);
+		TrackedDataHandlerRegistry.register(Type.DATA_HANDLER);
 	}
 
 	private static enum Type {
 		NORMAL, HYPERBLOOM, BURGEON;
 
-		private static final Codec<Type> CODEC = Codecs.NON_EMPTY_STRING.xmap(Type::valueOf, Type::toString);
-	}
-
-	public static class SyncDendroCoreStateS2CPayload implements SevenElementsPayload {
-		public static final Codec<SyncDendroCoreStateS2CPayload> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			Codec.INT.fieldOf("entityId").forGetter(SyncDendroCoreStateS2CPayload::entityId),
-			Codec.INT.fieldOf("age").forGetter(SyncDendroCoreStateS2CPayload::age),
-			DendroCoreEntity.Type.CODEC.fieldOf("type").forGetter(SyncDendroCoreStateS2CPayload::type)
-		).apply(instance, SyncDendroCoreStateS2CPayload::new));
-
-		public static final SevenElementsPayload.Id<SyncDendroCoreStateS2CPayload> ID = new SevenElementsPayload.Id<>(
-			SevenElements.identifier("s2c/sync_dendro_core_state"),
-			SyncDendroCoreStateS2CPayload.CODEC
-		);
-
-		private final int entityId;
-		private final int age;
-		private final DendroCoreEntity.Type type;
-
-		public SyncDendroCoreStateS2CPayload(final DendroCoreEntity dendroCore) {
-			this(dendroCore.getId(), dendroCore.age, dendroCore.type);
-		}
-
-		private SyncDendroCoreStateS2CPayload(int entityId, int age, DendroCoreEntity.Type type) {
-			this.entityId = entityId;
-			this.age = age;
-			this.type = type;
-		}
-
-		public int entityId() {
-			return this.entityId;
-		}
-
-		private int age() {
-			return this.age;
-		}
-
-		public DendroCoreEntity.Type type() {
-			return type;
-		}
-
-		@Override
-		public Id<? extends SevenElementsPayload> getId() {
-			return ID;
-		}
-
-		@Override
-		public Codec<SyncDendroCoreStateS2CPayload> getCodec() {
-			return CODEC;
-		}
+		private static final Codec<Type> CODEC = EnumCodec.byConstant(Type.class);
+		private static final TrackedDataHandler<Type> DATA_HANDLER = TrackedDataHandler.ofEnum(Type.class);
 	}
 }

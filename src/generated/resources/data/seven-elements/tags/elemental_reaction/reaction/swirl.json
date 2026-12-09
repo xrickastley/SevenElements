@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "seven-elements:swirl/pyro",
+    "seven-elements:swirl/hydro",
+    "seven-elements:swirl/electro",
+    "seven-elements:swirl/cryo",
+    "seven-elements:swirl/frozen"
+  ]
+}

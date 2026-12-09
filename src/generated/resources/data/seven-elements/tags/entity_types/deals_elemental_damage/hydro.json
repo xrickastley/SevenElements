@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:axolotl",
+    "minecraft:drowned",
+    "minecraft:elder_guardian",
+    "minecraft:guardian"
+  ]
+}

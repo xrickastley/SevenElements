@@ -2,14 +2,14 @@ package io.github.xrickastley.sevenelements.element;
 
 /**
  * An {@code InternalCooldown} is a class used for holding the various {@code InternalCooldown}
- * components together in a single class. <br> <br>
+ * components together in a single class.
  *
- * In addition to this, this class is also the handler for the Internal Cooldown system. <br> <br>
+ * <p>In addition to this, this class is also the handler for the Internal Cooldown system.
  *
- * When the Internal Cooldown is considered active through {@link InternalCooldown#isInInternalCooldown()},
- * elements should <b>not</b> be applied or refreshed. <br> <br>
+ * <p>When the Internal Cooldown is considered active through {@link InternalCooldown#isInInternalCooldown()},
+ * elements should <b>not</b> be applied or refreshed.
  *
- * To read more about the {@code InternalCooldown}, refer to the {@link InternalCooldownContext} class.
+ * <p>To read more about the {@code InternalCooldown}, refer to the {@link InternalCooldownContext} class.
  */
 public final class InternalCooldown {
 	private final InternalCooldownHolder holder;
@@ -37,9 +37,9 @@ public final class InternalCooldown {
 	}
 
 	/**
-	 * Checks if an element can be applied based on this Internal Cooldown. <br> <br>
+	 * Checks if an element can be applied based on this Internal Cooldown.
 	 *
-	 * For registering a hit and checking the Internal Cooldown after, use
+	 * <p>For registering a hit and checking the Internal Cooldown after, use
 	 * {@link InternalCooldown#handleInternalCooldown} instead.
 	 *
 	 * @see InternalCooldown#handleInternalCooldown
@@ -49,12 +49,12 @@ public final class InternalCooldown {
 	}
 
 	/**
-	 * Handles the Internal Cooldown. <br> <br>
+	 * Handles the Internal Cooldown.
 	 *
-	 * Upon using this method, a hit is registered, and it returns Whether the element can
-	 * be applied. <br> <br>
+	 * <p>Upon using this method, a hit is registered, and it returns Whether the element can
+	 * be applied.
 	 *
-	 * For only checking the Internal Cooldown without registering a hit, use
+	 * <p>For only checking the Internal Cooldown without registering a hit, use
 	 * {@link InternalCooldown#isInInternalCooldown} instead.
 	 *
 	 * @see InternalCooldown#isInInternalCooldown

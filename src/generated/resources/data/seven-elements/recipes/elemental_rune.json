@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:smooth_stone"
+    },
+    "C": {
+      "item": "minecraft:ice"
+    },
+    "D": {
+      "tag": "minecraft:leaves"
+    },
+    "E": {
+      "item": "minecraft:lightning_rod"
+    },
+    "G": {
+      "tag": "minecraft:stone_crafting_materials"
+    },
+    "H": {
+      "item": "minecraft:water_bucket"
+    },
+    "P": {
+      "item": "minecraft:fire_charge"
+    }
+  },
+  "pattern": [
+    "GPH",
+    "CB ",
+    "D E"
+  ],
+  "result": {
+    "count": 2,
+    "item": "seven-elements:elemental_rune"
+  },
+  "show_notification": true
+}

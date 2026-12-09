@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "minecraft:diamond"
+    },
+    "R": {
+      "item": "seven-elements:elemental_rune"
+    },
+    "S": {
+      "item": "seven-elements:elemental_attunement_smithing_template"
+    },
+    "T": {
+      "item": "minecraft:totem_of_undying"
+    }
+  },
+  "pattern": [
+    "#S#",
+    "#T#",
+    "#R#"
+  ],
+  "result": {
+    "count": 2,
+    "item": "seven-elements:elemental_attunement_smithing_template"
+  },
+  "show_notification": true
+}

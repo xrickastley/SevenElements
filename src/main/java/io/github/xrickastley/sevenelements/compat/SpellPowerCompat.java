@@ -6,14 +6,11 @@ import java.util.Map;
 import org.jetbrains.annotations.ApiStatus;
 
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.element.ElementalApplication.Type;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.InternalCooldownTag;
 import io.github.xrickastley.sevenelements.element.InternalCooldownType;
-import io.github.xrickastley.sevenelements.element.PartialElementalDamageSource;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 
 import net.fabricmc.loader.api.FabricLoader;
@@ -32,10 +29,9 @@ public class SpellPowerCompat {
 	public static void registerInfusion(Identifier spellSchoolId, Element element) {
 		SpellPowerCompat.registerInfusion(
 			spellSchoolId,
-			ElementalApplications.builder()
-				.setElement(element)
-				.setType(Type.GAUGE_UNIT)
-				.setGaugeUnits(1.0)
+			ElementalApplication.builder()
+				.element(element)
+				.gaugeUnits(1.0)
 		);
 	}
 
@@ -50,8 +46,8 @@ public class SpellPowerCompat {
 			spellSchoolId,
 			infusionBuilder,
 			InternalCooldownContext.builder()
-				.setTag(InternalCooldownTag.of("spell_power:spell_school"))
-				.setType(InternalCooldownType.DEFAULT)
+				.tag(InternalCooldownTag.of("spell_power:spell_school"))
+				.type(InternalCooldownType.DEFAULT)
 		);
 	}
 
@@ -71,35 +67,18 @@ public class SpellPowerCompat {
 	}
 
 	@ApiStatus.Internal
-	public static DamageSource create(LivingEntity target, DamageSource source, Identifier spellSchoolId) {
-		if (!FabricLoader.getInstance().isModLoaded("spell_power")) return source;
-
-		return SpellPowerCompat.SPELL_INFUSIONS.containsKey(spellSchoolId)
-			? SpellPowerCompat.SPELL_INFUSIONS.get(spellSchoolId).create(target, source)
-			: source;
-	}
-
-	@ApiStatus.Internal
 	public static DamageSource create(DamageSource source, Identifier spellSchoolId) {
-		if (!FabricLoader.getInstance().isModLoaded("spell_power")) return source;
+		if (!FabricLoader.getInstance().isModLoaded("spell_power"))
+			return source;
 
 		return SpellPowerCompat.SPELL_INFUSIONS.containsKey(spellSchoolId)
 			? SpellPowerCompat.SPELL_INFUSIONS.get(spellSchoolId).create(source)
 			: source;
 	}
 
-	@ApiStatus.Internal
 	private static final record Entry(ElementalApplication.Builder infusionBuilder, InternalCooldownContext.Builder icdBuilder) {
-		public ElementalDamageSource create(LivingEntity target, DamageSource source) {
+		public ElementalDamageSource create(DamageSource source) {
 			return new ElementalDamageSource(
-				source,
-				infusionBuilder.build(target),
-				icdBuilder.build(ClassInstanceUtil.castOrNull(source.getAttacker(), LivingEntity.class))
-			);
-		}
-
-		public PartialElementalDamageSource create(DamageSource source) {
-			return new PartialElementalDamageSource(
 				source,
 				infusionBuilder,
 				icdBuilder.build(ClassInstanceUtil.castOrNull(source.getAttacker(), LivingEntity.class))

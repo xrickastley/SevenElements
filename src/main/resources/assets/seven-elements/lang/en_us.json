@@ -33,6 +33,9 @@
 
 	"entity.seven-elements.dendro_core": "Dendro Core",
 	"entity.seven-elements.crystallize_shard": "Crystallize Shard",
+	"entity.seven-elements.lunar_thundercloud": "Lunar Thundercloud",
+	"entity.seven-elements.moondrift_formation": "Moondrift Formation",
+	"entity.seven-elements.moondrift_rock": "Moondrift Rock",
 
 	"effect.seven-elements.cryo": "Cryo",
 	"effect.seven-elements.frozen": "Frozen",
@@ -66,6 +69,10 @@
 	"death.attack.swirl.item": "%1$s was swept away by the wind due to %2$s using %3$s",
 	"death.attack.swirl.player": "%1$s was swept away by the wind whilst trying to escape %2$s",
 
+	"death.attack.moondrift_rock": "%1$s was shot with kuuvahki-infused rocks",
+	"death.attack.moondrift_rock.item": "%1$s was shot with kuuvahki-infused rocks by %2$s using %3$s",
+	"death.attack.moondrift_rock.player": "%1$s was shot with kuuvahki-infused rocks whilst trying to escape %2$s",
+
 	"commands.bossbar.set.entity.success": "Custom bossbar %s now is now linked to %s",
 	"commands.bossbar.get.entity.success": "Custom bossbar %s is linked to entity %s",
 	"commands.bossbar.get.entity.none": "Custom bossbar %s is not linked to any entities",
@@ -93,18 +100,18 @@
 	"commands.element.attune.remove.none": "%s's item already has no elemental attunement!",
 	"commands.element.attune.remove.success": "Removed elemental attunement from %s's item",
 
-	"item.seven-elements.components.infusion.infusion": "Elemental Infusion: ",
-	"item.seven-elements.components.infusion.tag": "ICD Tag: ",
-	"item.seven-elements.components.infusion.type": "ICD Type: ",
-	"item.seven-elements.components.attunement.attunement": "Elemental Attunement: ",
+	"item.seven-elements.components.elemental_infusion.infusion": "Elemental Infusion: ",
+	"item.seven-elements.components.elemental_infusion.tag": "ICD Tag: ",
+	"item.seven-elements.components.elemental_infusion.type": "ICD Type: ",
+	"item.seven-elements.components.elemental_attunement.attunement": "Elemental Attunement: ",
+	"item.seven-elements.components.elemental_attribute.attribute": "Elemental Attribute: ",
 	
 	"formats.seven-elements.icd_type": "%ss/%s hits",
 	"formats.seven-elements.icd_context": "%s/%s",
-	"formats.seven-elements.elemental_application.gauge_unit": "%sU %s",
-	"formats.seven-elements.elemental_application.duration": "%sU %s/%ss",
-	"formats.seven-elements.elemental_application.duration.timer": "%sU %s (%ss left)",
+	"formats.seven-elements.elemental_application": "%sU%s %s",
 
 	"symbols.seven-elements.elemental_infusion.elemental_attunment": "✨",
+	"symbols.seven-elements.elemental_attribute.seven-elements.moonsign": "☽",
 
 	"seven-elements.element.physical": "Physical",
 	"seven-elements.element.pyro": "Pyro",
@@ -134,6 +141,11 @@
 	"reaction.seven-elements.crystallize": "Crystallize",
 	"reaction.seven-elements.hyperbloom": "Hyperbloom",
 	"reaction.seven-elements.burgeon": "Burgeon",
+	"reaction.seven-elements.lunar-charged": "Lunar-Charged",
+	"reaction.seven-elements.lunar-bloom": "Lunar-Bloom",
+	"reaction.seven-elements.lunar-crystallize": "Lunar-Crystallize",
+
+	"elemental_attribute.seven-elements.moonsign": "Moonsign",
 
 	"container.seven-elements.infusion_table": "Infusion Table",
 	"container.seven-elements.infusion_table.infuse": "Infuse",
@@ -144,6 +156,7 @@
 	
 	"item.seven-elements.infusion_table": "Infusion Table",
 	"item.seven-elements.elemental_rune": "Elemental Rune",
+	"item.seven-elements.teardrop_of_the_moon": "Teardrop of the Moon",
 	"item.seven-elements.elemental_attunement_smithing_template": "Elemental Attunement Smithing Template",
 	"item.seven-elements.pyro_attunement_smithing_template": "Smithing Template",
 	"item.seven-elements.hydro_attunement_smithing_template": "Smithing Template",
@@ -152,6 +165,7 @@
 	"item.seven-elements.dendro_attunement_smithing_template": "Smithing Template",
 	"item.seven-elements.cryo_attunement_smithing_template": "Smithing Template",
 	"item.seven-elements.geo_attunement_smithing_template": "Smithing Template",
+	"item.seven-elements.moonsign_enhancement_smithing_template": "Smithing Template",
 	
 	"item.seven-elements.elemental_attunement_smithing_template.tip": "A blank smithing template capable of holding immense elemental power.\n\nPerhaps keeping it in your inventory and attuning yourself to the elements might yield something...",
 
@@ -160,20 +174,37 @@
 	"item.seven-elements.smithing_template.elemental_attunement.base_slot_description": "Add a piece of armor or a weapon",
 	"item.seven-elements.smithing_template.elemental_attunement.ingredients": "Elemental Rune",
 
-	"elemental_attunement.seven-elements.pyro": "Pyro Elemental Attunement",
-	"elemental_attunement.seven-elements.hydro": "Hydro Elemental Attunement",
-	"elemental_attunement.seven-elements.anemo": "Anemo Elemental Attunement",
-	"elemental_attunement.seven-elements.electro": "Electro Elemental Attunement",
-	"elemental_attunement.seven-elements.dendro": "Dendro Elemental Attunement",
-	"elemental_attunement.seven-elements.cryo": "Cryo Elemental Attunement",
-	"elemental_attunement.seven-elements.geo": "Geo Elemental Attunement",
+	"item.seven-elements.smithing_template.elemental_attribute.applies_to": "Weapons",
+	"item.seven-elements.smithing_template.elemental_attribute.base_slot_description": "Add a weapon",
 
-	"tag.item.seven-elements.attunable_items": "Attunable Items",
-	"tag.item.seven-elements.heavy_weapon": "Heavy Weapon",
+	"item.seven-elements.smithing_template.elemental_attribute.seven-elements.moonsign.additions_slot_description": "Add Teardrop of the Moon",
+	"item.seven-elements.smithing_template.elemental_attribute.seven-elements.moonsign.ingredients": "Teardrop of the Moon",	
+	"item.seven-elements.smithing_template.elemental_attribute.seven-elements.moonsign.title": "Moonsign Enhancement",
+
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.pyro.title": "Pyro Elemental Attunement",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.hydro.title": "Hydro Elemental Attunement",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.anemo.title": "Anemo Elemental Attunement",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.electro.title": "Electro Elemental Attunement",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.dendro.title": "Dendro Elemental Attunement",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.cryo.title": "Cryo Elemental Attunement",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.geo.title": "Geo Elemental Attunement",
+
+	"tag.item.seven-elements.smithable.all": "Smithable Items (Seven Elements)",
+	"tag.item.seven-elements.smithable.armor": "Smithable Armor (Seven Elements)",
+	"tag.item.seven-elements.smithable.weapon": "Smithable Weapons (Seven Elements)",
+	"tag.item.seven-elements.innate_infusion.pyro": "Has Innate Pyro Infusion (Seven Elements)",
+	"tag.item.seven-elements.innate_infusion.hydro": "Has Innate Hydro Infusion (Seven Elements)",
+	"tag.item.seven-elements.innate_infusion.anemo": "Has Innate Anemo Infusion (Seven Elements)",
+	"tag.item.seven-elements.innate_infusion.electro": "Has Innate Electro Infusion (Seven Elements)",
+	"tag.item.seven-elements.innate_infusion.dendro": "Has Innate Dendro Infusion (Seven Elements)",
+	"tag.item.seven-elements.innate_infusion.cryo": "Has Innate Cryo Infusion (Seven Elements)",
+	"tag.item.seven-elements.innate_infusion.geo": "Has Innate Geo Infusion (Seven Elements)",
+	"tag.item.seven-elements.heavy_weapon": "Heavy Weapon (Seven Elements)",
 
 	"subtitles.seven-elements.elemental_reaction": "Elemental Reaction is triggered",
 	"subtitles.seven-elements.entity.dendro_core.explode": "Dendro Core explodes",
 	"subtitles.seven-elements.entity.dendro_core.hit": "Sprawling Shot hits",
+	"subtitles.seven-elements.entity.dendro_core.transform": "Dendro Core is transformed",
 	"subtitles.seven-elements.entity.crystallize_shield.absorb": "Crystallize Shard is absorbed",
 	"subtitles.seven-elements.entity.crystallize_shield.hit": "Crystallize Shield hit",
 	"subtitles.seven-elements.entity.crystallize_shield.break": "Crystallize Shield breaks",
@@ -214,5 +245,8 @@
 	"advancements.seven-elements.freeze.title": "Freeze!",
 	"advancements.seven-elements.freeze.description": "Infuse a blank Elemental Attunement Smithing Template with the power of Cryo by freezing.",
 	"advancements.seven-elements.the_wrath_of_the_rock.title": "The Wrath of the Rock",
-	"advancements.seven-elements.the_wrath_of_the_rock.description": "Infuse a blank Elemental Attunement Smithing Template with the power of Geo by suffocating in stone deep within the world."
+	"advancements.seven-elements.the_wrath_of_the_rock.description": "Infuse a blank Elemental Attunement Smithing Template with the power of Geo by suffocating in stone deep within the world.",
+	"advancements.seven-elements.the_eternal_trilune.title": "The Eternal Trilune",
+	"advancements.seven-elements.the_eternal_trilune.description.0": "Obtain a ",
+	"advancements.seven-elements.the_eternal_trilune.description.1": "-aligned weapon."
 }

@@ -1,10 +1,13 @@
 package io.github.xrickastley.sevenelements.mixin;
 
+import com.llamalad7.mixinextras.expression.Definition;
+import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 
 import java.util.Map;
+import java.util.function.Predicate;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,20 +20,24 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import io.github.xrickastley.sevenelements.component.ElementComponent;
-import io.github.xrickastley.sevenelements.component.ElementComponentImpl;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.component.interfaces.AttributeModifyingComponent;
+import io.github.xrickastley.sevenelements.component.states.StateTypes;
+import io.github.xrickastley.sevenelements.effect.ElementalStatusEffect;
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
+import io.github.xrickastley.sevenelements.element.ElementHolder;
+import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.InternalCooldownType;
-import io.github.xrickastley.sevenelements.entity.DendroCoreEntity;
-import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
+import io.github.xrickastley.sevenelements.events.ServerEntityEquipmentEvents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
 import io.github.xrickastley.sevenelements.interfaces.ILivingEntity;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypeTags;
-import io.github.xrickastley.sevenelements.util.BoxUtil;
+import io.github.xrickastley.sevenelements.util.CritMultiplierContext;
+import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Predicates;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -39,9 +46,12 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
 @Mixin(LivingEntity.class)
@@ -55,7 +65,31 @@ public abstract class LivingEntityMixin
 	}
 
 	@Shadow
+	protected boolean dead;
+
+	@Shadow
 	public abstract double getAttributeValue(EntityAttribute attribute);
+
+	@Shadow
+	public abstract boolean hasStatusEffect(StatusEffect effect);
+
+	@Shadow
+	public abstract boolean removeStatusEffect(StatusEffect effect);
+
+	@Shadow
+	public abstract Random getRandom();
+
+	@Shadow
+	public abstract Hand getActiveHand();
+
+	@Shadow
+	public abstract ItemStack getStackInHand(Hand hand);
+
+	@Shadow
+	public abstract boolean isUsingRiptide();
+
+	@Shadow
+	public abstract ItemStack getMainHandStack();
 
 	@Unique
 	private boolean sevenelements$blockedByCrystallizeShield = true; // true ONLY if ALL received DMG is blocked.
@@ -66,6 +100,44 @@ public abstract class LivingEntityMixin
 	)
 	private static DefaultAttributeContainer.Builder addToLivingAttributes(DefaultAttributeContainer.Builder builder) {
 		return SevenElementsAttributes.apply(builder);
+	}
+
+	@Inject(
+		method = "onDeath",
+		at = @At(
+			value = "INVOKE",
+			target = "Lnet/minecraft/entity/LivingEntity;setPose(Lnet/minecraft/entity/EntityPose;)V"
+		)
+	)
+	private void applyOnDeathEffects(DamageSource damageSource, CallbackInfo ci) {
+		ElementalStatusEffect
+			.getElementEffects()
+			.forEach(this::removeStatusEffect);
+
+		final ElementComponent component = ElementComponent.KEY.get(this);
+
+		component
+			.getAppliedElements()
+			.stream()
+			.map(Functions.map(ElementalApplication::getElement, component::getElementHolder))
+			.forEach(ElementHolder::reset);
+	}
+
+	@Inject(
+		method = "tick",
+		at = @At("HEAD")
+	)
+	private void removeExpiredElementEffects(CallbackInfo ci) {
+		final ElementComponent component = ElementComponent.KEY.get(this);
+
+		ElementalStatusEffect
+			.getElementEffects()
+			.stream()
+			.filter(this::hasStatusEffect)
+			.filter(Predicate.not(
+				Predicates.map(ElementalStatusEffect::getElement, component::hasElementalApplication)
+			))
+			.forEach(this::removeStatusEffect);
 	}
 
 	@Inject(
@@ -165,6 +237,7 @@ public abstract class LivingEntityMixin
 	)
 	private void applyAttributeModifyingComponents$1(CallbackInfoReturnable<Map<EquipmentSlot, ItemStack>> cir, @Local(ordinal = 0) ItemStack itemStack, @Local(ordinal = 0) EquipmentSlot slot) {
 		AttributeModifyingComponent.removeModifiers((LivingEntity)(Entity) this, slot, itemStack);
+		ServerEntityEquipmentEvents.REMOVED.invoker().onEquipmentRemoved((LivingEntity)(Entity) this, slot, itemStack);
 	}
 
 	@Inject(
@@ -174,21 +247,30 @@ public abstract class LivingEntityMixin
 			target = "Lnet/minecraft/entity/attribute/AttributeContainer;addTemporaryModifiers(Lcom/google/common/collect/Multimap;)V"
 		)
 	)
-	private void applyAttributeModifyingComponents$2(CallbackInfoReturnable<Map<EquipmentSlot, ItemStack>> cir, @Local(ordinal = 1) ItemStack itemStack2, @Local(ordinal = 0) EquipmentSlot slot) {
-		AttributeModifyingComponent.applyModifiers((LivingEntity)(Entity) this, slot, itemStack2);
+	private void applyAttributeModifyingComponents$2(CallbackInfoReturnable<Map<EquipmentSlot, ItemStack>> cir, @Local(ordinal = 0) ItemStack itemStack, @Local(ordinal = 0) EquipmentSlot slot) {
+		AttributeModifyingComponent.applyModifiers((LivingEntity)(Entity) this, slot, itemStack);
+		ServerEntityEquipmentEvents.APPLIED.invoker().onEquipmentApplied((LivingEntity)(Entity) this, slot, itemStack);
 	}
 
-	@Unique
-	private void sevenelements$triggerDendroCoreReactions(final DamageSource source) {
-		final ElementalDamageSource eds = ElementComponentImpl.resolve(source, (LivingEntity)(Entity) this);
+	@ModifyReturnValue(
+		method = "isDead",
+		at = @At("RETURN")
+	)
+	private boolean considerWildernessIsDead(boolean original) {
+		return (original && this.sevenelements$getSpecialStates().mapPresentState(StateTypes.WILDERNESS, s -> s.isTrulyDead(this), true))
+			|| this.dead;
+	}
 
-		final Element element = eds.getElementalApplication().getElement();
 
-		if (element != Element.PYRO && element != Element.ELECTRO) return;
-
-		this.getWorld()
-			.getEntitiesByClass(DendroCoreEntity.class, BoxUtil.multiplyBox(this.getBoundingBox(), 2), dc -> true)
-			.forEach(dc -> dc.damage(source, 1));
+	@Definition(id = "getHealth", method = "Lnet/minecraft/entity/LivingEntity;getHealth()F")
+	@Expression("this.getHealth() > ?")
+	@ModifyExpressionValue(
+		method = "isAlive",
+		at = @At("MIXINEXTRAS:EXPRESSION")
+	)
+	private boolean considerWildernessIsDeadInIsAlive(boolean original) {
+		return original
+			|| this.sevenelements$getSpecialStates().mapPresentState(StateTypes.WILDERNESS, s -> !s.isTrulyDead(this), false);
 	}
 
 	@Unique
@@ -201,6 +283,12 @@ public abstract class LivingEntityMixin
 	@Override
 	public boolean sevenelements$isInCreativeMode() {
 		return false;
+	}
+
+	@Unique
+	@Override
+	public ItemStack sevenelements$getWeaponStack() {
+		return this.isUsingRiptide() ? this.getStackInHand(this.getActiveHand()) : this.getMainHandStack();
 	}
 
 	@Unique
@@ -220,5 +308,20 @@ public abstract class LivingEntityMixin
 	protected boolean sevenelements$modifyKnockback(boolean doesKnockback, Entity entity) {
 		return doesKnockback
 			&& !(entity instanceof final LivingEntity livingEntity && ElementComponent.KEY.get(livingEntity).reducedCrystallizeShield());
+	}
+
+	@Unique 
+	@Override
+	public CritMultiplierContext sevenelements$generateCritMultiplierContext() {
+		final boolean isCrit = this.getRandom().nextDouble() < (this.getAttributeValue(SevenElementsAttributes.CRITICAL_RATE) / 100);
+		final double multiplier = isCrit ? this.sevenelements$getCritMultiplier() : 0;
+
+		return new CritMultiplierContext(1 + multiplier, isCrit);
+	}
+
+	@Unique 
+	@Override
+	public double sevenelements$getCritMultiplier() {
+		return this.getAttributeValue(SevenElementsAttributes.CRITICAL_DAMAGE) / 100.0;
 	}
 }

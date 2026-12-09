@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_hydro_attunement_smithing_template": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "seven-elements:hydro_attunement_smithing_template"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "seven-elements:hydro_attunement_smithing_template_smithing_attunement"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_hydro_attunement_smithing_template",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "seven-elements:hydro_attunement_smithing_template_smithing_attunement"
+    ]
+  },
+  "sends_telemetry_event": false
+}

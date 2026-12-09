@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -22,14 +23,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import io.github.xrickastley.sevenelements.component.ElementComponent;
-import io.github.xrickastley.sevenelements.component.FrozenEffectComponent;
-import io.github.xrickastley.sevenelements.element.DurationElementalApplication;
-import io.github.xrickastley.sevenelements.element.Element;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent.CrystallizeShield;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
+import io.github.xrickastley.sevenelements.component.states.StateTypes;
+import io.github.xrickastley.sevenelements.component.states.instances.FrozenState;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.renderer.genshin.ElementEntry;
+import io.github.xrickastley.sevenelements.renderer.genshin.EntityVerdantDewRenderer;
 import io.github.xrickastley.sevenelements.renderer.genshin.SpecialEffectsRenderer;
+import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.ClientConfig;
 import io.github.xrickastley.sevenelements.util.Color;
 import io.github.xrickastley.sevenelements.util.SphereRenderer;
@@ -49,7 +52,6 @@ import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Pair;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 
@@ -70,6 +72,8 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		this.sevenelements$renderElementsIfPresent(entity, matrixStack, tickDelta);
 		this.sevenelements$renderElementalGauges(entity, matrixStack, tickDelta);
 		this.sevenelements$renderCrystallizeShield(entity, matrixStack);
+
+		EntityVerdantDewRenderer.INSTANCE.render(entity, matrixStack, dispatcher.camera, tickDelta);
 	}
 
 	@Unique
@@ -80,8 +84,8 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		final List<ElementEntry> elementArray = new ArrayList<>();
 
 		if (component.hasValidLastReaction()) {
-			final ElementalReaction reaction = component.getLastReaction().getLeft();
-			final long reactionAt = component.getLastReaction().getRight();
+			final ElementalReaction reaction = component.getLastReaction().reaction();
+			final long reactionAt = component.getLastReaction().time();
 
 			reaction
 				.getReactionDisplayOrder()
@@ -89,14 +93,18 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		} else {
 			if (component.getAppliedElements().isEmpty()) return;
 
-			final Optional<Integer> priority = component.getHighestElementPriority();
+			final Optional<Integer> priority = component
+				.getAppliedElements()
+				.stream()
+				.map(a -> a.getElement().getPriorityFunction().getRenderPriority(a))
+				.max(Comparator.naturalOrder());
 
 			if (priority.isEmpty()) return;
 
 			elementArray.addAll(
 				component
 					.getAppliedElements()
-					.filter(application -> application.getElement().getPriority() == priority.get())
+					.filter(a -> a.getElement().getPriorityFunction().getRenderPriority(a) == priority.get())
 					.map(a -> ElementEntry.of(a, tickDelta))
 			);
 		}
@@ -140,9 +148,9 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		if (!entity.isAlive()) return;
 
 		final ElementComponent component = ElementComponent.KEY.get(entity);
-		final ArrayList<ElementalApplication> appliedElements = new ArrayList<>(component
-			.getAppliedElements()
-			.sortElements((a, b) -> a.getElement().getPriority() - b.getElement().getPriority()));
+		final List<ElementalApplication> appliedElements = new ArrayList<>(component.getAppliedElements());
+
+		appliedElements.sort((a, b) -> b.getElement().getPriorityFunction().getRenderPriority(b) - a.getElement().getPriorityFunction().getRenderPriority(a));
 
 		final int elementCount = appliedElements.size();
 		final Iterator<ElementalApplication> aeIterator = appliedElements.iterator();
@@ -171,9 +179,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		matrixStack.scale(-GAUGE_SCALE, GAUGE_SCALE * 0.5f, GAUGE_SCALE);
 
 		final float xOffset = (float) (entity.getBoundingBox().getXLength() * 1.5f) / GAUGE_SCALE;
-		final float gaugeWidth = application.isGaugeUnits()
-			? (float) Math.min(SCALE_PER_GU * application.getGaugeUnits(), SCALE_PER_GU * 4)
-			: 2 * SCALE_PER_GU;
+		final float gaugeWidth = (float) Math.min(SCALE_PER_GU * application.getGaugeUnits(), SCALE_PER_GU * 4);
 
 		final Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
 
@@ -187,10 +193,8 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		tessellator.draw();
 
 		final float progress = this.sevenelements$getProgress(application, tickDelta);
-		final Color elementColor = application.getElement().getDamageColor();
-		final int color = application.isGaugeUnits()
-			? elementColor.asARGB()
-			: elementColor.multiply(1, 1, 1, 0.5).asARGB();
+		final Color elementColor = application.getElement().getColor();
+		final int color = elementColor.asARGB();
 
 		buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
 		buffer.vertex(positionMatrix, xOffset, 0 - yOffset, -0.0001f).color(color).next();
@@ -199,18 +203,6 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		buffer.vertex(positionMatrix, xOffset, 1 - yOffset, -0.0001f).color(color).next();
 
 		tessellator.draw();
-
-		if (application.isDuration()) {
-			final float gaugeProgress = (float) (application.getCurrentGauge() / application.getGaugeUnits());
-
-			buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-			buffer.vertex(positionMatrix, xOffset, 0 - yOffset, 0.0001f).color(color).next();
-			buffer.vertex(positionMatrix, (gaugeWidth * gaugeProgress) + xOffset, 0 - yOffset, 0.0001f).color(color).next();
-			buffer.vertex(positionMatrix, (gaugeWidth * gaugeProgress) + xOffset, 1 - yOffset, 0.0001f).color(color).next();
-			buffer.vertex(positionMatrix, xOffset, 1 - yOffset, 0.0001f).color(color).next();
-
-			tessellator.draw();
-		}
 
 		RenderSystem.setShader(GameRenderer::getRenderTypeLinesProgram);
 		RenderSystem.disableCull();
@@ -257,9 +249,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 
 	@Unique
 	private float sevenelements$getProgress(ElementalApplication application, float tickDelta) {
-		return application instanceof final DurationElementalApplication durationApp
-			? (float) ((application.getRemainingTicks() - tickDelta) / durationApp.getDuration())
-			: (float) (application.getCurrentGauge() / application.getGaugeUnits());
+		return (float) (application.getCurrentGauge() / application.getGaugeUnits());
 	}
 
 	@Unique
@@ -269,7 +259,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		if (!SpecialEffectsRenderer.shouldRender(entity)) return;
 
 		final ElementComponent component = ElementComponent.KEY.get(entity);
-		final @Nullable Pair<Element, Double> crystallizeShield = component.getCrystallizeShield();
+		final @Nullable CrystallizeShield.View crystallizeShield = component.getCrystallizeShield();
 
 		if (crystallizeShield == null) return;
 
@@ -291,7 +281,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 			(float) (lengthY / 2 * 1.25),
 			config.rendering.elements.sphereResolution,
 			config.rendering.elements.sphereResolution * 2,
-			pos -> crystallizeShield.getLeft().getDamageColor().multiply(1, 1, 1, 0.75 * Math.pow(pos.x, 4)).asARGB()
+			pos -> crystallizeShield.element().getColor().multiply(1, 1, 1, 0.75 * Math.pow(pos.x, 4)).asARGB()
 		);
 
 		RenderSystem.depthMask(true);
@@ -302,17 +292,8 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 	}
 
 	@Unique
-	private FrozenEffectComponent sevenelements$getComponent(LivingEntity entity) {
-		return FrozenEffectComponent.KEY.get(entity);
-	}
-
-	@Unique
-	private <R> R sevenelements$ifFrozen(LivingEntity entity, Function<FrozenEffectComponent, R> ifFrozen, R ifNotFrozen) {
-		final FrozenEffectComponent component = FrozenEffectComponent.KEY.get(entity);
-
-		return component.isFrozen()
-			? ifFrozen.apply(component)
-			: ifNotFrozen;
+	private <R> R sevenelements$ifFrozen(LivingEntity entity, Function<FrozenState, R> ifFrozen, R ifNotFrozen) {
+		return ClassInstanceUtil.compute(entity.sevenelements$getSpecialStates().get(StateTypes.FROZEN), ifFrozen, ifNotFrozen);
 	}
 
 	@ModifyExpressionValue(
@@ -333,7 +314,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		at = @At("RETURN")
 	)
 	private boolean isShakingWhenFrozen(boolean original, @Local(argsOnly = true) LivingEntity entity) {
-		return original || this.sevenelements$getComponent(entity).isFrozen();
+		return original || entity.sevenelements$getSpecialStates().contains(StateTypes.FROZEN);
 	}
 
 	@Inject(
@@ -341,9 +322,10 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		at = @At("HEAD")
 	)
 	private void forceFrozenPose(T livingEntity, float f, float g, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, CallbackInfo ci, @Local(argsOnly = true) LivingEntity entity) {
-		final FrozenEffectComponent component = FrozenEffectComponent.KEY.get(entity);
+		final FrozenState state = entity.sevenelements$getSpecialStates().get(StateTypes.FROZEN);
 
-		if (component.isFrozen()) livingEntity.setPose(component.getForcePose());
+		if (state != null)
+			livingEntity.setPose(state.forcePose());
 	}
 
 	@ModifyExpressionValue(
@@ -355,7 +337,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		)
 	)
 	private float forceFrozenBodyYaw(float original, @Local(argsOnly = true) LivingEntity entity) {
-		return this.sevenelements$ifFrozen(entity, FrozenEffectComponent::getForceBodyYaw, original);
+		return this.sevenelements$ifFrozen(entity, FrozenState::forceBodyYaw, original);
 	}
 
 	@ModifyExpressionValue(
@@ -367,7 +349,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		)
 	)
 	private float forceFrozenHeadYaw(float original, @Local(argsOnly = true) LivingEntity entity) {
-		return this.sevenelements$ifFrozen(entity, FrozenEffectComponent::getForceHeadYaw, original);
+		return this.sevenelements$ifFrozen(entity, FrozenState::forceHeadYaw, original);
 	}
 
 	@ModifyExpressionValue(
@@ -379,7 +361,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		)
 	)
 	private float forceFrozenPitch(float original, @Local(argsOnly = true) LivingEntity entity) {
-		return this.sevenelements$ifFrozen(entity, FrozenEffectComponent::getForcePitch, original);
+		return this.sevenelements$ifFrozen(entity, FrozenState::forcePitch, original);
 	}
 
 	@ModifyExpressionValue(
@@ -390,7 +372,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		)
 	)
 	private float forceFrozenLimbDistance(float original, @Local(argsOnly = true) LivingEntity entity) {
-		return this.sevenelements$ifFrozen(entity, FrozenEffectComponent::getForceLimbDistance, original);
+		return this.sevenelements$ifFrozen(entity, FrozenState::forceLimbDistance, original);
 	}
 
 	@ModifyExpressionValue(
@@ -401,6 +383,6 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		)
 	)
 	private float forceFrozenLimbAngle(float original, @Local(argsOnly = true) LivingEntity entity) {
-		return this.sevenelements$ifFrozen(entity, FrozenEffectComponent::getForceLimbAngle, original);
+		return this.sevenelements$ifFrozen(entity, FrozenState::forceLimbAngle, original);
 	}
 }

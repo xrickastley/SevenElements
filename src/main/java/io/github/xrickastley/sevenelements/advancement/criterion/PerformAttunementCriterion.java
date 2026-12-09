@@ -8,7 +8,7 @@ import java.util.Optional;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Predicates;
 
 import net.minecraft.advancement.criterion.AbstractCriterion;
 import net.minecraft.advancement.criterion.AbstractCriterionConditions;
@@ -34,16 +34,24 @@ public class PerformAttunementCriterion extends AbstractCriterion<PerformAttunem
 	}
 
 	public void trigger(ServerPlayerEntity player, Element attunement) {
-		this.trigger(player, Functions.withArgument(Conditions::requirementsMet, attunement));
+		this.trigger(player, Predicates.with(Conditions::requirementsMet, attunement));
 	}
 
-	public class Conditions extends AbstractCriterionConditions {
+	public static class Conditions extends AbstractCriterionConditions {
 		private final Optional<Element> element;
 
 		private Conditions(LootContextPredicate player, Optional<Element> element) {
 			super(PerformAttunementCriterion.ID, player);
 
 			this.element = element;
+		}
+
+		public static PerformAttunementCriterion.Conditions attunement() {
+			return new PerformAttunementCriterion.Conditions(LootContextPredicate.EMPTY, Optional.empty());
+		}
+
+		public static PerformAttunementCriterion.Conditions attunement(Element element) {
+			return new PerformAttunementCriterion.Conditions(LootContextPredicate.EMPTY, Optional.of(element));
 		}
 
 		public boolean requirementsMet(Element attunement) {

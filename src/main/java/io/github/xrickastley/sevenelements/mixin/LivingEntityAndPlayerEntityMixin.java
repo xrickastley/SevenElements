@@ -6,16 +6,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import io.github.xrickastley.sevenelements.component.states.instances.MoonlightPurificationState;
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
-import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.entity.DendroCoreEntity;
 import io.github.xrickastley.sevenelements.interfaces.ILivingEntity;
 import io.github.xrickastley.sevenelements.interfaces.IPlayerEntity;
 import io.github.xrickastley.sevenelements.networking.ShowElementalDamageS2CPayload;
 import io.github.xrickastley.sevenelements.util.BoxUtil;
-import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
+import io.github.xrickastley.sevenelements.util.TextHelper;
 
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -25,7 +24,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.math.Box;
+import net.minecraft.text.Style;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -54,7 +53,7 @@ public abstract class LivingEntityAndPlayerEntityMixin
 		if (element != Element.PYRO && element != Element.ELECTRO) return;
 
 		this.getWorld()
-			.getEntitiesByClass(DendroCoreEntity.class, BoxUtil.multiplyBox(this.getBoundingBox(), 2), dc -> true)
+			.getEntitiesByClass(DendroCoreEntity.class, BoxUtil.multiply(this.getBoundingBox(), 2), dc -> true)
 			.forEach(dc -> dc.damage(source, 1));
 	}
 
@@ -63,27 +62,25 @@ public abstract class LivingEntityAndPlayerEntityMixin
 		at = @At("TAIL")
 	)
 	private void elementDamageHandler(final DamageSource source, float amount, CallbackInfo ci) {
-		if (this.getWorld().isClient || !source.sevenelements$displayDamage() || (this.sevenelements$subdamage += amount) < 1) return;
+		if (Float.isInfinite(amount) || amount >= Float.MAX_VALUE)
+			return;
 
-		final ElementalDamageSource eds = source instanceof final ElementalDamageSource eds2
-			? eds2
-			: new ElementalDamageSource(source, ElementalApplications.gaugeUnits(ClassInstanceUtil.cast(this), Element.PHYSICAL, 0), InternalCooldownContext.ofNone(source.getAttacker()));
+		final ElementalDamageSource eds = ElementalDamageSource.create(source);
+
+		MoonlightPurificationState.applyDamage((LivingEntity)(Entity) this, eds, amount);
+
+		if (this.getWorld().isClient || !source.sevenelements$displayDamage() || (this.sevenelements$subdamage += amount) < 1) return;
 
 		final float wholeDamage = (float) Math.floor(this.sevenelements$subdamage);
 
 		this.sevenelements$subdamage -= wholeDamage;
 
-		final Box boundingBox = this.getBoundingBox();
+		final Vec3d pos = TextHelper.getRandomTextPosFor(this);
+		final boolean isCrit = source.sevenelements$isCrit()
+			|| (source.getAttacker() instanceof final PlayerEntity player && ((IPlayerEntity) player).sevenelements$isCrit(eds));
 
-		final double x = this.getX() + (boundingBox.getXLength() * Math.random());
-		final double y = this.getY() + (boundingBox.getYLength() * (0.25 + (Math.random() / 2.0)));
-		final double z = this.getZ() + (boundingBox.getZLength() * Math.random());
-		final Vec3d pos = new Vec3d(x, y, z);
-		final boolean isCrit = source.getAttacker() instanceof final PlayerEntity player
-			&& ((IPlayerEntity) player).sevenelements$isCrit(eds);
-
-		final Element element = eds.getElementalApplication().getElement();
-		final ShowElementalDamageS2CPayload showElementalDMGPacket = new ShowElementalDamageS2CPayload(pos, element, wholeDamage, isCrit);
+		final Style style = eds.getElementalApplication().getAttributes().stream().reduce(eds.getElementalApplication().getElement().getTextStyle(), (s, a) -> a.applyStyle(s, eds.getElementalApplication().getElement()), Style::withParent);
+		final ShowElementalDamageS2CPayload showElementalDMGPacket = new ShowElementalDamageS2CPayload(pos, wholeDamage, isCrit, style);
 
 		for (final ServerPlayerEntity player : PlayerLookup.tracking(this)) {
 			if (player.getId() == this.getId()) continue;

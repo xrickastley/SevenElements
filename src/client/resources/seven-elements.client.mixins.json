@@ -11,11 +11,13 @@
     "BossBarHudMixin",
     "BufferBuilderStorageMixin",
     "BuiltinModelItemRendererMixin",
+    "GlyphRendererMixin",
     "InGameHudMixin",
-    "ItemStackMixin",
     "ItemRendererMixin",
     "LivingEntityMixin",
-    "LivingEntityRendererMixin"
+    "LivingEntityRendererMixin",
+    "TextRenderer$DrawerMixin",
+    "TextRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

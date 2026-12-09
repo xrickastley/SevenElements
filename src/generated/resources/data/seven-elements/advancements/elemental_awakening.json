@@ -1,0 +1,37 @@
+{
+  "parent": "seven-elements:root",
+  "criteria": {
+    "place_infusion_table": {
+      "conditions": {
+        "location": [
+          {
+            "block": "seven-elements:infusion_table",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.seven-elements.elemental_awakening.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "seven-elements:infusion_table"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.seven-elements.elemental_awakening.title"
+    }
+  },
+  "requirements": [
+    [
+      "place_infusion_table"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

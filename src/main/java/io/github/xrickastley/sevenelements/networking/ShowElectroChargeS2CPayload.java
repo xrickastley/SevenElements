@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.Entity;
 
 public record ShowElectroChargeS2CPayload(int mainEntity, List<Integer> otherEntities) implements SevenElementsPayload {
 	public static final Codec<ShowElectroChargeS2CPayload> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -21,8 +21,8 @@ public record ShowElectroChargeS2CPayload(int mainEntity, List<Integer> otherEnt
 		ShowElectroChargeS2CPayload.CODEC
 	);
 
-	public ShowElectroChargeS2CPayload(LivingEntity mainEntity, List<LivingEntity> otherEntities) {
-		this(mainEntity.getId(), otherEntities.stream().map(LivingEntity::getId).collect(Collectors.toList()));
+	public ShowElectroChargeS2CPayload(Entity mainEntity, List<? extends Entity> otherEntities) {
+		this(mainEntity.getId(), otherEntities.stream().map(Entity::getId).collect(Collectors.toList()));
 	}
 
 	@Override

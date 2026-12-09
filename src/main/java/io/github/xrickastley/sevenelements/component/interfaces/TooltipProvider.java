@@ -11,7 +11,7 @@ import net.minecraft.text.Text;
 
 import dev.onyxstudios.cca.api.v3.component.ComponentKey;
 
-public interface TooltipProvider {
+public interface TooltipProvider extends StackContextedTooltipProvider {
 	public static void appendTooltip(ComponentKey<? extends TooltipProvider> component, ItemStack stack, @Nullable PlayerEntity player, TooltipContext context, Consumer<Text> textConsumer) {
 		final TooltipProvider provider = component.get(stack);
 
@@ -21,4 +21,9 @@ public interface TooltipProvider {
 	}
 
 	public void appendTooltip(@Nullable PlayerEntity player, TooltipContext context, Consumer<Text> textConsumer);
+
+	@Override
+	default void appendTooltip(ItemStack stack, @Nullable PlayerEntity player, TooltipContext context, Consumer<Text> textConsumer) {
+		this.appendTooltip(player, context, textConsumer);
+	}
 }

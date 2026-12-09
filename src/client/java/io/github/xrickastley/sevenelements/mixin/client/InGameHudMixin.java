@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import io.github.xrickastley.sevenelements.SevenElements;
-import io.github.xrickastley.sevenelements.component.ElementComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
@@ -95,10 +95,10 @@ public class InGameHudMixin {
 		final Set<Identifier> existing = new HashSet<>();
 		final Array<Identifier> appliedElements = component
 			.getAppliedElements()
-			.map(Functions.compose(ElementalApplication::getElement, Element::getTexture))
+			.map(Functions.map(ElementalApplication::getElement, Element::getTexture))
 			.filter(existing::add);
 
-		if (component.getCrystallizeShield() != null && component.getCrystallizeShield().getRight() > 0)
+		if (component.getCrystallizeShield() != null && component.getCrystallizeShield().amount() > 0)
 			appliedElements.add(SevenElements.identifier("textures/status_effect/defense.png"));
 
 		for (int i = 0; i < appliedElements.length(); i++) {

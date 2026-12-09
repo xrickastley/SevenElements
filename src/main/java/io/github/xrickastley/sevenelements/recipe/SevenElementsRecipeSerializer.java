@@ -8,10 +8,10 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 
 public class SevenElementsRecipeSerializer {
-	public static final RecipeSerializer<SmithingAttunementRecipe> SMITHING_ATTUNEMENT = new SmithingAttunementRecipe.Serializer();
+	public static final RecipeSerializer<SmithingModificationRecipe> SMITHING_MODIFICATION = new SmithingModificationRecipe.Serializer();
 
 	public static void register() {
-		register("smithing_attunement", SevenElementsRecipeSerializer.SMITHING_ATTUNEMENT);
+		register("smithing_modification", SevenElementsRecipeSerializer.SMITHING_MODIFICATION);
 	}
 
 	public static <S extends RecipeSerializer<T>, T extends Recipe<?>> void register(String id, S serializer) {

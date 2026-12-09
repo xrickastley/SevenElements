@@ -1,0 +1,38 @@
+{
+  "criteria": {
+    "infusion_table": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "seven-elements:infusion_table"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
+    "description": {
+      "translate": "advancements.seven-elements.root.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:nether_star"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.seven-elements.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "infusion_table"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

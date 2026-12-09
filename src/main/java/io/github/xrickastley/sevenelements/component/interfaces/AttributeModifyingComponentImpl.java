@@ -1,6 +1,6 @@
 package io.github.xrickastley.sevenelements.component.interfaces;
 
-import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +25,7 @@ public class AttributeModifyingComponentImpl {
 		AttributeModifyingComponentImpl.ATTRIBUTE_COMPONENTS.add(key);
 	}
 
-	static Stream<HashMultimap<EntityAttribute, EntityAttributeModifier>> getModifiers(EquipmentSlot slot, ItemStack stack) {
+	static Stream<Multimap<EntityAttribute, EntityAttributeModifier>> getModifiers(EquipmentSlot slot, ItemStack stack) {
 		return ATTRIBUTE_COMPONENTS
 			.stream()
 			.<AttributeModifyingComponent>mapMulti((key, consumer) -> ClassInstanceUtil.ifPresentMapped(stack, getComponent(key), consumer))

@@ -1,12 +1,12 @@
 package io.github.xrickastley.sevenelements.mixin.compat.spell_power;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.sugar.Local;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 
-import io.github.xrickastley.sevenelements.annotation.mixin.Local;
 import io.github.xrickastley.sevenelements.compat.SpellPowerCompat;
 
 import net.minecraft.entity.damage.DamageSource;

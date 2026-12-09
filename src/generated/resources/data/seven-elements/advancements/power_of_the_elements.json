@@ -1,0 +1,30 @@
+{
+  "parent": "seven-elements:elemental_awakening",
+  "criteria": {
+    "infuse_item": {
+      "conditions": {},
+      "trigger": "seven-elements:elemental_infusion"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.seven-elements.power_of_the_elements.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "seven-elements:infusion_table"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.seven-elements.power_of_the_elements.title"
+    }
+  },
+  "requirements": [
+    [
+      "infuse_item"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

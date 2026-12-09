@@ -8,7 +8,7 @@ import java.util.Optional;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Predicates;
 
 import net.minecraft.advancement.criterion.AbstractCriterion;
 import net.minecraft.advancement.criterion.AbstractCriterionConditions;
@@ -37,10 +37,10 @@ public class ElementalInfusionCriterion extends AbstractCriterion<ElementalInfus
 	}
 
 	public void trigger(ServerPlayerEntity player, ItemStack stack, Element infused) {
-		this.trigger(player, Functions.withArgument(ElementalInfusionCriterion.Conditions::requirementsMet, stack, infused));
+		this.trigger(player, Predicates.with(Conditions::requirementsMet, stack, infused));
 	}
 
-	public class Conditions extends AbstractCriterionConditions {
+	public static class Conditions extends AbstractCriterionConditions {
 		private final ItemPredicate item;
 		private final Optional<Element> element;
 
@@ -57,6 +57,14 @@ public class ElementalInfusionCriterion extends AbstractCriterion<ElementalInfus
 
 		public Optional<Element> element() {
 			return element;
+		}
+
+		public static ElementalInfusionCriterion.Conditions infusion() {
+			return new ElementalInfusionCriterion.Conditions(LootContextPredicate.EMPTY, ItemPredicate.ANY, Optional.empty());
+		}
+
+		public static ElementalInfusionCriterion.Conditions infusion(Element element) {
+			return new ElementalInfusionCriterion.Conditions(LootContextPredicate.EMPTY, ItemPredicate.ANY, Optional.of(element));
 		}
 
 		public boolean requirementsMet(ItemStack stack, Element infused) {

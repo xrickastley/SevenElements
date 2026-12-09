@@ -1,0 +1,32 @@
+{
+  "parent": "seven-elements:elements_reborn",
+  "criteria": {
+    "perform_pyro_attunement": {
+      "conditions": {
+        "element": "PYRO"
+      },
+      "trigger": "seven-elements:perform_attunement"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.seven-elements.this_is_fine.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "item": "seven-elements:pyro_attunement_smithing_template"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.seven-elements.this_is_fine.title"
+    }
+  },
+  "requirements": [
+    [
+      "perform_pyro_attunement"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

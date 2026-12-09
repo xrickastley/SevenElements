@@ -9,20 +9,18 @@ import io.github.xrickastley.sevenelements.renderer.entity.model.CrystallizeShar
 
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
-public class CrystallizeShardEntityRenderer extends LivingEntityRenderer<CrystallizeShardEntity, EntityModel<CrystallizeShardEntity>> {
+public final class CrystallizeShardEntityRenderer extends SevenElementsEntityRenderer<CrystallizeShardEntity, EntityModel<CrystallizeShardEntity>> {
 	private static final Set<Element> VALID_ELEMENTS = Set.of(Element.PYRO, Element.HYDRO, Element.ELECTRO, Element.CRYO, Element.GEO);
 
 	public CrystallizeShardEntityRenderer(EntityRendererFactory.Context context) {
 		super(
 			context,
-			CrystallizeShardEntityRenderer.createModel(context),
-			0.5f
+			CrystallizeShardEntityRenderer.createModel(context)
 		);
 	}
 
@@ -43,7 +41,7 @@ public class CrystallizeShardEntityRenderer extends LivingEntityRenderer<Crystal
 		this.shadowOpacity = 0f;
 		this.shadowRadius = 0f;
 
-		super.render(crystallizeShard, f, g, matrixStack, vertexConsumerProvider, i);
+		super.render(crystallizeShard, f, g, matrixStack, vertexConsumerProvider, 0xffffff);
 	}
 
 	@Override

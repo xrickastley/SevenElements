@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "seven-elements:elemental_rune"
+    },
+    "B": {
+      "item": "seven-elements:elemental_attunement_smithing_template"
+    },
+    "S": {
+      "item": "seven-elements:hydro_attunement_smithing_template"
+    }
+  },
+  "pattern": [
+    "S",
+    "B",
+    "#"
+  ],
+  "result": {
+    "count": 2,
+    "item": "seven-elements:hydro_attunement_smithing_template"
+  },
+  "show_notification": true
+}
