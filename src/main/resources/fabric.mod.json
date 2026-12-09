@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "seven-elements",
 	"version": "${version}",
-	"name": "Seven Elements",
+	"name": "Seven Elements: Song of the Welkin Moon",
 	"description": "A Minecraft mod that brings a faithful implementation of Genshin Impact's Elemental Combat system in Minecraft",
 	"authors": [
 		"_xRickAstley"
@@ -22,6 +22,9 @@
 		"client": [
 			"io.github.xrickastley.sevenelements.SevenElementsClient"
 		],
+		"fabric-datagen": [
+			"io.github.xrickastley.sevenelements.SevenElementsDataGenerator"
+		],
 		"modmenu": [
 			"io.github.xrickastley.sevenelements.SevenElementsModMenu"
 		],
@@ -37,15 +40,25 @@
 			"environment": "client"
 		}
 	],
+	"accessWidener": "seven-elements.accesswidener",
 	"depends": {
 		"fabricloader": ">=0.16.2",
 		"minecraft": "1.20.2",
 		"java": ">=17",
-		"fabric-api": "*",
+		"fabric-api": ">=0.91.6",
 		"cloth-config": "*"	
+	},
+	"breaks": {
+		"spell_power": "<0.10.2"
 	},
 	"custom": {
 		"loom:injected_interfaces": {
+			"net/minecraft/class_327": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsTextRenderer"
+			],
+			"net/minecraft/class_382": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsGlyphRenderer"
+			],
 			"net/minecraft/class_1259": [
 				"io/github/xrickastley/sevenelements/interfaces/IBossBar"
 			],
@@ -66,13 +79,18 @@
 			],
 			"net/minecraft/class_1799": [
 				"io/github/xrickastley/sevenelements/interfaces/IItemStack"
+			],
+			"net/minecraft/class_2583": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsStyle"
 			]
 		},
 		"cardinal-components": [
 			"seven-elements:elements",
+			"seven-elements:elemental_attribute",
 			"seven-elements:elemental_attunement",
 			"seven-elements:elemental_infusion",
-			"seven-elements:frozen_effect"
+			"seven-elements:frozen_effect",
+			"seven-elements:special_states"
 		]
 	}
 }

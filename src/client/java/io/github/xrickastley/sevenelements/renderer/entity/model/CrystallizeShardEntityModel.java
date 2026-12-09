@@ -17,7 +17,7 @@ import net.minecraft.client.render.entity.animation.Transformation;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.SinglePartEntityModelWithChildTransform;
 
-public class CrystallizeShardEntityModel extends SinglePartEntityModelWithChildTransform<CrystallizeShardEntity> {
+public final class CrystallizeShardEntityModel extends SinglePartEntityModelWithChildTransform<CrystallizeShardEntity> {
 	public static final EntityModelLayer MODEL_LAYER = new EntityModelLayer(SevenElements.identifier("crystallize_shard"), "crystal");
 
 	private final ModelPart root;

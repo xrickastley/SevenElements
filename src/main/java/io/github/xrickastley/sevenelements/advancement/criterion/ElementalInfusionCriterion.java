@@ -8,8 +8,8 @@ import java.util.Optional;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.util.Functions;
-
+import io.github.xrickastley.sevenelements.util.Predicates;
+import net.minecraft.advancement.AdvancementCriterion;
 import net.minecraft.advancement.criterion.AbstractCriterion;
 import net.minecraft.advancement.criterion.AbstractCriterionConditions;
 import net.minecraft.item.ItemStack;
@@ -31,10 +31,10 @@ public class ElementalInfusionCriterion extends AbstractCriterion<ElementalInfus
 	}
 
 	public void trigger(ServerPlayerEntity player, ItemStack stack, Element infused) {
-		this.trigger(player, Functions.withArgument(ElementalInfusionCriterion.Conditions::requirementsMet, stack, infused));
+		this.trigger(player, Predicates.with(Conditions::requirementsMet, stack, infused));
 	}
 
-	public class Conditions extends AbstractCriterionConditions {
+	public static class Conditions extends AbstractCriterionConditions {
 		private final Optional<ItemPredicate> item;
 		private final Optional<Element> element;
 
@@ -53,6 +53,26 @@ public class ElementalInfusionCriterion extends AbstractCriterion<ElementalInfus
 			return element;
 		}
 
+		public static AdvancementCriterion<Conditions> infusion() {
+			return SevenElementsCriteria.ELEMENTAL_INFUSION.create(
+				new ElementalInfusionCriterion.Conditions(
+					Optional.empty(),
+					Optional.empty(),
+					Optional.empty()
+				)
+			);
+		}
+
+		public static AdvancementCriterion<Conditions> infusion(Element element) {
+			return SevenElementsCriteria.ELEMENTAL_INFUSION.create(
+				new ElementalInfusionCriterion.Conditions(
+					Optional.empty(),
+					Optional.empty(),
+					Optional.of(element)
+				)
+			);
+		}
+
 		public boolean requirementsMet(ItemStack stack, Element infused) {
 			return SevenElementsCriteria.emptyOrEqual(element, infused)
 				&& SevenElementsCriteria.emptyOrPasses(item, ItemPredicate::test, stack);
@@ -61,7 +81,7 @@ public class ElementalInfusionCriterion extends AbstractCriterion<ElementalInfus
 		@Override
 		public JsonObject toJson() {
 			JsonObject jsonObject = super.toJson();
-			jsonObject.add("item", this.item.map(ItemPredicate::toJson).orElse(JsonNull.INSTANCE));
+			SevenElementsCriteria.optionalToJson(this.item, jsonObject, "item", ItemPredicate::toJson);
 			jsonObject.add("element", SevenElementsCriteria.optionalEncodeStart(Element.CODEC, JsonOps.INSTANCE, this.element).orElse(JsonNull.INSTANCE));
 			return jsonObject;
 		}

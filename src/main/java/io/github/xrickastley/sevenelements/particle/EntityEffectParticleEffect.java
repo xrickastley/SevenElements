@@ -1,11 +1,10 @@
 package io.github.xrickastley.sevenelements.particle;
 
-import com.mojang.serialization.MapCodec;
-
 import java.util.Locale;
 
-import io.github.xrickastley.sevenelements.util.dynamic.SevenElementsCodecs;
+import com.mojang.serialization.MapCodec;
 
+import io.github.xrickastley.sevenelements.util.dynamic.SevenElementsCodecs;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleType;

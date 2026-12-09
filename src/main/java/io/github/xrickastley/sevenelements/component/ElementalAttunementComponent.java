@@ -1,8 +1,7 @@
 package io.github.xrickastley.sevenelements.component;
 
 import com.google.common.collect.HashMultimap;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
+import com.google.common.collect.Multimap;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
@@ -17,8 +16,6 @@ import io.github.xrickastley.sevenelements.component.interfaces.AttributeModifyi
 import io.github.xrickastley.sevenelements.component.interfaces.ElementModifyingComponent;
 import io.github.xrickastley.sevenelements.component.interfaces.TooltipProvider;
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes.ModifierType;
-import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
@@ -32,7 +29,6 @@ import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.NbtString;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -48,15 +44,6 @@ public final class ElementalAttunementComponent
 	private static final Logger LOGGER = SevenElements.sublogger();
 
 	public static final ComponentKey<ElementalAttunementComponent> KEY = ComponentRegistry.getOrCreate(SevenElements.identifier("elemental_attunement"), ElementalAttunementComponent.class);
-
-	public static final Codec<Element> CODEC = Element.CODEC.comapFlatMap(ElementalAttunementComponent::validate, e -> e);
-
-	private static DataResult<Element> validate(Element element) {
-		if (ElementalAttunementComponent.isValidForAttunement(element))
-			return DataResult.success(element);
-		else
-			return DataResult.error(() -> "Not a valid Element for attunement: " + element);
-	}
 
 	public ElementalAttunementComponent(ItemStack stack) {
 		super(stack);
@@ -92,9 +79,15 @@ public final class ElementalAttunementComponent
 			.orElse(false);
 	}
 
+	public static boolean hasAttunement(ItemStack stack, Element element) {
+		return ElementalAttunementComponent.hasAttunement(stack)
+			&& ElementalAttunementComponent.get(stack).element() == element;
+	}
+
 	public static boolean isValidForAttunement(Element element) {
 		return element != Element.PHYSICAL
-			&& SevenElementsAttributes.hasElementalAttribute(element);
+			&& element.getDamageBonusAttribute() != null
+			&& element.getResistanceAttribute() != null;
 	}
 
 	public static @Nullable ElementalAttunementComponent get(ItemStack stack) {
@@ -103,7 +96,7 @@ public final class ElementalAttunementComponent
 
 	public @Nullable Element element() {
 		return this.hasElementalAttunement()
-			? ElementalAttunementComponent.CODEC
+			? Element.CODEC
 				.parse(NbtOps.INSTANCE, this.getTag("element", NbtElement.STRING_TYPE))
 				.resultOrPartial(LOGGER::error)
 				.orElseThrow()
@@ -115,25 +108,26 @@ public final class ElementalAttunementComponent
 	}
 
 	private void setElementalAttunement(Element element) {
-		this.putString(
+		this.getOrCreateRootTag().put(
 			"element",
-			((NbtString) ElementalAttunementComponent.CODEC.encodeStart(NbtOps.INSTANCE, element)
+			Element.CODEC
+				.encodeStart(NbtOps.INSTANCE, element)
 				.resultOrPartial(LOGGER::error)
-				.orElseThrow()).asString()
+				.orElseThrow()
 		);
 	}
 
 	@Override
-	public HashMultimap<EntityAttribute, EntityAttributeModifier> getModifiers(ItemStack itemStack, EquipmentSlot slot) {
+	public Multimap<EntityAttribute, EntityAttributeModifier> getModifiers(ItemStack itemStack, EquipmentSlot slot) {
 		final HashMultimap<EntityAttribute, EntityAttributeModifier> attributeMultimap = HashMultimap.create();
 
 		if (!this.hasElementalAttunement()) return attributeMultimap;
 
 		if (itemStack.getItem() instanceof final ArmorItem armor) {
 			if (slot == armor.getSlotType())
-				attributeMultimap.put(SevenElementsAttributes.getElementalAttribute(this.element(), ModifierType.RES), this.createAttributeModifier(slot, 15, Operation.ADDITION));
+				attributeMultimap.put(this.element().getResistanceAttribute(), this.createAttributeModifier(slot, 15, Operation.ADDITION));
 		} else if (slot == EquipmentSlot.MAINHAND) {
-			attributeMultimap.put(SevenElementsAttributes.getElementalAttribute(this.element(), ModifierType.DMG_BONUS), this.createAttributeModifier(slot, 50, Operation.ADDITION));
+			attributeMultimap.put(this.element().getDamageBonusAttribute(), this.createAttributeModifier(slot, 50, Operation.ADDITION));
 		}
 
 		return attributeMultimap;
@@ -155,13 +149,13 @@ public final class ElementalAttunementComponent
 	}
 
 	@Override
-	public Text getSymbol() {
+	public @Nullable Text getSymbol() {
 		return Text.translatable("symbols.seven-elements.elemental_infusion.elemental_attunment");
 	}
 
 	@Override
-	public boolean shouldModify(ElementalInfusionComponent infusion) {
-		return infusion.getElement() == this.element();
+	public boolean shouldModify(ElementalInfusionComponent component) {
+		return component.getElement() == this.element();
 	}
 
 	@Override
@@ -170,20 +164,20 @@ public final class ElementalAttunementComponent
 
 		textConsumer.accept(
 			Text.empty()
-				.append(Text.translatable("item.seven-elements.components.attunement.attunement")).formatted(Formatting.GRAY)
+				.append(Text.translatable("item.seven-elements.components.elemental_attunement.attunement")).formatted(Formatting.GRAY)
 				.append(
 					TextHelper.color(
 						Text.literal("[")
 							.append(this.element().getText())
 							.append("]"),
-						this.element().getDamageColor()
+						this.element().getColor()
 					)
 				)
 		);
 	}
 
 	static {
-		AttributeModifyingComponent.addAttributeComponent(ElementalAttunementComponent.KEY);
-		ElementModifyingComponent.addElementModifyingComponent(ElementalAttunementComponent.KEY);
+		AttributeModifyingComponent.register(ElementalAttunementComponent.KEY);
+		ElementModifyingComponent.register(ElementalAttunementComponent.KEY);
 	}
 }

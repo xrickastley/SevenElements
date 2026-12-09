@@ -3,13 +3,15 @@ package io.github.xrickastley.sevenelements.element.reaction;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
+import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.NonEntityDamagingExplosion;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
@@ -25,24 +27,25 @@ import net.minecraft.world.explosion.ExplosionBehavior;
 public class OverloadedElementalReaction extends ElementalReaction {
 	OverloadedElementalReaction() {
 		super(
-			new Settings("Overloaded", SevenElements.identifier("overloaded"), TextHelper.reaction("reaction.seven-elements.overloaded", "#fc7fa4"))
-				.setReactionCoefficient(1.0)
-				.setReactionMultiplier(2.75)
-				.setAuraElement(Element.PYRO, 2)
-				.setTriggeringElement(Element.ELECTRO, 3)
-				.reversable(true)
+			new Settings(SevenElements.identifier("overloaded"), TextHelper.reaction("reaction.seven-elements.overloaded", Colors.OVERLOADED))
+				.reactionConsumption(1.0)
+				.reactionCoefficient(2.75)
+				.auraElement(Element.PYRO, 2)
+				.triggeringElement(Element.ELECTRO, 3)
+				.reactionBonusAttributes(SevenElementsAttributes.OVERLOADED_DMG_BONUS)
+				.reversible()
 		);
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		final World world = entity.getWorld();
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		final World world = target.getWorld();
 
 		if (world.isClient) return;
 
-		final double x = entity.getX();
-		final double y = entity.getY();
-		final double z = entity.getZ();
+		final double x = target.getX();
+		final double y = target.getY();
+		final double z = target.getZ();
 		final float power = 3;
 
 		final NonEntityDamagingExplosion explosion = new NonEntityDamagingExplosion(
@@ -87,21 +90,22 @@ public class OverloadedElementalReaction extends ElementalReaction {
 	}
 
 	private void damage(Entity entity, @Nullable Entity origin) {
-		if (!(entity instanceof final LivingEntity living)) return;
+		if (!(entity instanceof final LivingEntity target)) return;
 
-		final ElementalApplication application = ElementalApplications.gaugeUnits(living, Element.PYRO, 0);
 		final ElementalDamageSource source = new ElementalDamageSource(
-			entity
+			target
 				.getDamageSources()
 				.create(SevenElementsDamageTypes.OVERLOADED, origin),
-			application,
-			InternalCooldownContext.ofNone(entity)
-		).shouldApplyDMGBonus(false);
+			ElementalApplication.builder()
+				.element(Element.PYRO)
+				.gaugeUnits(0),
+			InternalCooldownContext.ofNone(target)
+		).disableModifierTypes(ModifierType.DMG_BONUS);
 
-		float amount = this.getReactionStrength(origin, entity.getWorld());
+		final float amount = target == origin || (origin != null && origin.isTeammate(target))
+			? 0
+			: this.getReactionStrength(target.getWorld(), origin);
 
-		if (entity == origin) amount = 0;
-
-		entity.damage(source, amount);
+		target.damage(source, amount);
 	}
 }

@@ -17,12 +17,12 @@ public final class FilteredIterator<T> implements Iterator<T> {
 	}
 
 	/**
-	 * Creates a {@code FilteredIterator} instance from the provided {@code Iterator}. <br> <br>
+	 * Creates a {@code FilteredIterator} instance from the provided {@code Iterator}.
 	 *
-	 * This {@code FilteredIterator} contains all elements of {@code iterator} such that for each
-	 * element {@code e}, {@code predicate.test(e)} is {@code true} <br> <br>
+	 * <p>This {@code FilteredIterator} contains all elements of {@code iterator} such that for
+	 * each element {@code e}, {@code predicate.test(e)} is {@code true}
 	 *
-	 * If an element {@code e} in the underlying {@code Iterator} exists such that
+	 * <p>If an element {@code e} in the underlying {@code Iterator} exists such that
 	 * {@code predicate.test(e)} is {@code false}, the element is ignored and is not removable with
 	 * {@link Iterator#remove()}, retrievable with {@link Iterator#next()} or counted as an element
 	 * with {@link Iterator#hasNext()}.

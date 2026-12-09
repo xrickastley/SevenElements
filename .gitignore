@@ -31,6 +31,7 @@ bin/
 # fabric
 
 run/
+src/generated/resources/.cache
 
 # java
 
@@ -38,3 +39,7 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# Seven Elements-specific
+
+format-imports.js

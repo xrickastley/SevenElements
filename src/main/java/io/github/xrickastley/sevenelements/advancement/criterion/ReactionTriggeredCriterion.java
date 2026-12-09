@@ -12,7 +12,7 @@ import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistryKeys;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Predicates;
 import io.github.xrickastley.sevenelements.util.dynamic.SevenElementsCodecs;
 
 import net.minecraft.advancement.criterion.AbstractCriterion;
@@ -42,10 +42,10 @@ public class ReactionTriggeredCriterion extends AbstractCriterion<ReactionTrigge
 	}
 
 	public void trigger(ServerPlayerEntity player, ElementalReaction reaction, Element triggeringElement) {
-		this.trigger(player, Functions.withArgument(Conditions::requirementsMet, reaction, triggeringElement));
+		this.trigger(player, Predicates.with(Conditions::requirementsMet, reaction, triggeringElement));
 	}
 
-	public class Conditions extends AbstractCriterionConditions {
+	public static class Conditions extends AbstractCriterionConditions {
 		private final Optional<RegistryEntryList<ElementalReaction>> elementalReactions;
 		private final Optional<Element> triggeringElement;
 

@@ -6,7 +6,6 @@ import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementalAttunementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
-import io.github.xrickastley.sevenelements.mixin.client.EnchantmentScreenAccessor;
 import io.github.xrickastley.sevenelements.networking.FinishElementalInfusionS2CPayload;
 import io.github.xrickastley.sevenelements.screen.ElementalInfusionScreenHandler;
 import io.github.xrickastley.sevenelements.util.ClientConfig;
@@ -27,15 +26,15 @@ public class ElementalInfusionScreen extends HandledScreen<ElementalInfusionScre
 	private static final Identifier TEXTURE = SevenElements.identifier("textures/gui/container/infusion_table.png");
 	private static final Identifier UNINFUSE_TEXTURE = SevenElements.identifier("textures/gui/container/infusion_table_uninfuse.png");
 
-	private static final Identifier SLOT_DISABLED_TEXTURE = EnchantmentScreenAccessor.getEnchantmentSlotDisabledTexture();
-	private static final Identifier SLOT_HIGHLIGHTED_TEXTURE = EnchantmentScreenAccessor.getEnchantmentSlotHighlightedTexture();
-	private static final Identifier SLOT_TEXTURE = EnchantmentScreenAccessor.getEnchantmentSlotTexture();
+	private static final Identifier SLOT_DISABLED_TEXTURE = Identifier.of("minecraft", "textures/gui/sprites/container/enchanting_table/enchantment_slot_disabled.png");
+	private static final Identifier SLOT_HIGHLIGHTED_TEXTURE = Identifier.of("minecraft", "textures/gui/sprites/container/enchanting_table/enchantment_slot_highlighted.png");
+	private static final Identifier SLOT_TEXTURE = Identifier.of("minecraft", "textures/gui/sprites/container/enchanting_table/enchantment_slot.png");
 
-	private static final Identifier INFUSE_LEVEL_ENABLED_TEXTURE = SevenElements.identifier("container/infusion_table/level_enabled");
-	private static final Identifier INFUSE_LEVEL_DISABLED_TEXTURE = SevenElements.identifier("container/infusion_table/level_disabled");
+	private static final Identifier INFUSE_LEVEL_ENABLED_TEXTURE = SevenElements.identifier("textures/gui/sprites/container/infusion_table/level_enabled.png");
+	private static final Identifier INFUSE_LEVEL_DISABLED_TEXTURE = SevenElements.identifier("textures/gui/sprites/container/infusion_table/level_disabled.png");
 
-	private static final Identifier UNINFUSE_LEVEL_ENABLED_TEXTURE = EnchantmentScreenAccessor.getLevelTextures()[1];
-	private static final Identifier UNINFUSE_LEVEL_DISABLED_TEXTURE = EnchantmentScreenAccessor.getLevelDisabledTextures()[1];
+	private static final Identifier UNINFUSE_LEVEL_ENABLED_TEXTURE = Identifier.of("minecraft", "textures/gui/sprites/container/enchanting_table/level_2.png");
+	private static final Identifier UNINFUSE_LEVEL_DISABLED_TEXTURE = Identifier.of("minecraft", "textures/gui/sprites/container/enchanting_table/level_2_disabled.png");
 
 	private static final int LOCK_TICKS = 10;
 	private final PlayerEntity player;
@@ -147,8 +146,8 @@ public class ElementalInfusionScreen extends HandledScreen<ElementalInfusionScre
 			: 0x685E4A;
 
 		RenderSystem.enableBlend();
-		context.drawGuiTexture(texture, x1, y1, width, height);
-		context.drawGuiTexture(expTexture, x2 - 24, y2 - 16, 24, 16);
+		context.drawTexture(texture, x1, y1, 0, 0, width, height, 90, 19);
+		context.drawTexture(expTexture, x2 - 24, y2 - 16, 0, 0, 24, 16, 24, 16);
 		context.drawText(this.textRenderer, Text.translatable("container.seven-elements.infusion_table.infuse"), x1 + 6, y1 + 6, color, false);
 		RenderSystem.disableBlend();
 	}
@@ -184,8 +183,8 @@ public class ElementalInfusionScreen extends HandledScreen<ElementalInfusionScre
 			: 0x685E4A;
 
 		RenderSystem.enableBlend();
-		context.drawGuiTexture(texture, x1, y1, width, height);
-		context.drawGuiTexture(expTexture, x2 - 18, y2 - 16, 16, 16);
+		context.drawTexture(texture, x1, y1, 0, 0, width, height, 90, 19);
+		context.drawTexture(expTexture, x2 - 18, y2 - 16, 0, 0, 16, 16, 16, 16);
 		context.drawText(this.textRenderer, Text.translatable("container.seven-elements.infusion_table.uninfuse"), x1 + 6, y1 + 6, color, false);
 		RenderSystem.disableBlend();
 	}

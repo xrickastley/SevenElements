@@ -8,8 +8,8 @@ import java.util.Optional;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.util.Functions;
-
+import io.github.xrickastley.sevenelements.util.Predicates;
+import net.minecraft.advancement.AdvancementCriterion;
 import net.minecraft.advancement.criterion.AbstractCriterion;
 import net.minecraft.advancement.criterion.AbstractCriterionConditions;
 import net.minecraft.predicate.entity.AdvancementEntityPredicateDeserializer;
@@ -28,16 +28,34 @@ public class PerformAttunementCriterion extends AbstractCriterion<PerformAttunem
 	}
 
 	public void trigger(ServerPlayerEntity player, Element attunement) {
-		this.trigger(player, Functions.withArgument(Conditions::requirementsMet, attunement));
+		this.trigger(player, Predicates.with(Conditions::requirementsMet, attunement));
 	}
 
-	public class Conditions extends AbstractCriterionConditions {
+	public static class Conditions extends AbstractCriterionConditions {
 		private final Optional<Element> element;
 
 		private Conditions(Optional<LootContextPredicate> player, Optional<Element> element) {
 			super(player);
 
 			this.element = element;
+		}
+
+		public static AdvancementCriterion<Conditions> attunement() {
+			return SevenElementsCriteria.PERFORM_ATTUNEMENT.create(
+				new PerformAttunementCriterion.Conditions(
+					Optional.empty(),
+					Optional.empty()
+				)
+			);
+		}
+
+		public static AdvancementCriterion<Conditions> attunement(Element element) {
+			return SevenElementsCriteria.PERFORM_ATTUNEMENT.create(
+				new PerformAttunementCriterion.Conditions(
+					Optional.empty(),
+					Optional.of(element)
+				)
+			);
 		}
 
 		public boolean requirementsMet(Element attunement) {

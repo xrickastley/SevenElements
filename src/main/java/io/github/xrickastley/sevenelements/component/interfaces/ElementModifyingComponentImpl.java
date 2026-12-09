@@ -4,9 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
-import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
+import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
+import io.github.xrickastley.sevenelements.util.Predicates;
 
 import net.minecraft.item.ItemStack;
 
@@ -19,10 +21,15 @@ public class ElementModifyingComponentImpl {
 		ElementModifyingComponentImpl.COMPONENTS.add(key);
 	}
 
-	@ApiStatus.Internal
-	public static Stream<? extends ElementModifyingComponent> getComponentsOf(ItemStack stack) {
-		return ElementModifyingComponentImpl.COMPONENTS
-			.stream()
-			.mapMulti((key, consumer) -> ClassInstanceUtil.ifPresentMapped(stack, key::get, consumer));
+	static Stream<? extends ElementModifyingComponent> getComponentsOf(ItemStack stack) {
+		final @Nullable ElementalInfusionComponent component = ElementalInfusionComponent.get(stack);
+
+		return component == null
+			? Stream.empty()
+			: ElementModifyingComponentImpl.COMPONENTS
+				.stream()
+				.<ElementModifyingComponent>mapMulti((key, consumer) -> ClassInstanceUtil.ifPresentMapped(stack, key::get, consumer))
+				.filter(Predicates.with(ElementModifyingComponent::shouldModify, component))
+				.sorted();
 	}
 }

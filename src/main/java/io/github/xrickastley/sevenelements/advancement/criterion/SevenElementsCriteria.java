@@ -1,11 +1,14 @@
 package io.github.xrickastley.sevenelements.advancement.criterion;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
 
 import java.util.Optional;
 import java.util.function.BiPredicate;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 import org.jetbrains.annotations.Nullable;
@@ -52,5 +55,9 @@ public class SevenElementsCriteria {
 	static <A, T> Optional<T> optionalEncodeStart(Codec<A> codec, DynamicOps<T> ops, Optional<A> input) {
 		return input
 			.flatMap(v -> codec.encodeStart(ops, v).result());
+	}
+
+	static <C> void optionalToJson(Optional<C> optional, JsonObject json, String key, Function<C, JsonElement> toJson) {
+		optional.ifPresent(o -> json.add(key, toJson.apply(o)));
 	}
 }

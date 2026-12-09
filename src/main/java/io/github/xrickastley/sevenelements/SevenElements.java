@@ -12,9 +12,8 @@ import io.github.xrickastley.sevenelements.command.ElementArgumentType;
 import io.github.xrickastley.sevenelements.command.ElementCommand;
 import io.github.xrickastley.sevenelements.command.InternalCooldownTagType;
 import io.github.xrickastley.sevenelements.element.InternalCooldownType;
-import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
+import io.github.xrickastley.sevenelements.events.TickEvents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsFactories;
-import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistryKeys;
 import io.github.xrickastley.sevenelements.registry.dynamic.DynamicRegistries;
 import io.github.xrickastley.sevenelements.registry.dynamic.DynamicRegistryLoadEvents.RegistryContext;
@@ -23,14 +22,13 @@ import io.github.xrickastley.sevenelements.registry.dynamic.DynamicRegistryLoadE
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.serialize.ConstantArgumentSerializer;
-import net.minecraft.entity.Entity;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.util.Identifier;
-import net.minecraft.world.World;
 
 public class SevenElements implements ModInitializer {
 	public static final String MOD_ID = "seven-elements";
@@ -69,6 +67,8 @@ public class SevenElements implements ModInitializer {
 			InternalCooldownTagType.class,
 			ConstantArgumentSerializer.of(InternalCooldownTagType::new)
 		);
+		ServerTickEvents.START_WORLD_TICK.register(TickEvents.START_WORLD_TICK.invoker()::onStartTick);
+		ServerTickEvents.END_WORLD_TICK.register(TickEvents.END_WORLD_TICK.invoker()::onEndTick);
 	}
 
 	public static Identifier identifier(String path) {
@@ -91,25 +91,6 @@ public class SevenElements implements ModInitializer {
 
 	public static Logger sublogger(Object sublogger) {
 		return LoggerFactory.getLogger(MOD_ID + "/" + sublogger.getClass().getSimpleName());
-	}
-
-	/**
-	 * @deprecated Use {@link ElementalReaction#getLevelMultiplier()} instead.
-	 */
-	@Deprecated(forRemoval = true)
-	public static float getLevelMultiplier(Entity entity) {
-		return getLevelMultiplier(entity.getWorld());
-	}
-
-	/**
-	 * @deprecated Use {@link ElementalReaction#getLevelMultiplier()} instead.
-	 */
-	@Deprecated(forRemoval = true)
-	public static float getLevelMultiplier(World world) {
-		return (float) world
-			.getGameRules()
-			.get(SevenElementsGameRules.LEVEL_MULTIPLIER)
-			.get();
 	}
 
 	private static void onCommandRegistration(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess, CommandManager.RegistrationEnvironment environment) {

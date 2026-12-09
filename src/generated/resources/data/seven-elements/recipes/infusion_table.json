@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": {
+      "item": "seven-elements:elemental_rune"
+    },
+    "_": {
+      "item": "minecraft:smooth_stone_slab"
+    },
+    "|": {
+      "item": "minecraft:gold_block"
+    }
+  },
+  "pattern": [
+    "R",
+    "|",
+    "_"
+  ],
+  "result": {
+    "count": 2,
+    "item": "seven-elements:infusion_table"
+  },
+  "show_notification": true
+}

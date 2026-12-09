@@ -1,6 +1,6 @@
 package io.github.xrickastley.sevenelements.effect;
 
-import io.github.xrickastley.sevenelements.component.FrozenEffectComponent;
+import io.github.xrickastley.sevenelements.component.states.instances.FrozenState;
 import io.github.xrickastley.sevenelements.element.Element;
 
 import net.minecraft.entity.LivingEntity;
@@ -20,13 +20,13 @@ public final class FrozenStatusEffect extends ElementalStatusEffect {
 	public void onApplied(LivingEntity entity, int amplifier) {
 		super.onApplied(entity, amplifier);
 
-		FrozenEffectComponent.KEY.get(entity).freeze();
+		FrozenState.freeze(entity);
 	}
 
 	@Override
 	public void onRemoved(LivingEntity entity, int amplifier) {
 		super.onRemoved(entity, amplifier);
 
-		FrozenEffectComponent.KEY.get(entity).unfreeze();
+		FrozenState.unfreeze(entity);
 	}
 }

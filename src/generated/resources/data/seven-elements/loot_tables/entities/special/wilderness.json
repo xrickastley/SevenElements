@@ -1,0 +1,56 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:all_of",
+          "terms": [
+            {
+              "condition": "minecraft:killed_by_player"
+            },
+            {
+              "chance": 0.025,
+              "condition": "minecraft:random_chance_with_looting",
+              "looting_multiplier": 0.01
+            }
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "seven-elements:moonsign_enhancement_smithing_template"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:all_of",
+          "terms": [
+            {
+              "condition": "minecraft:killed_by_player"
+            },
+            {
+              "chance": 0.15,
+              "condition": "minecraft:random_chance_with_looting",
+              "looting_multiplier": 0.01
+            }
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "seven-elements:teardrop_of_the_moon"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "seven-elements:entities/special/wilderness"
+}
