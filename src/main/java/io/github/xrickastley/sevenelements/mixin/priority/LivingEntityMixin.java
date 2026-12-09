@@ -7,8 +7,10 @@ import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -26,6 +28,7 @@ import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifierRegi
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.effect.ElementalStatusEffect;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
+import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.element.reaction.base.DamageModifyingReaction.Phase;
@@ -33,8 +36,6 @@ import io.github.xrickastley.sevenelements.element.reaction.base.DamageModifying
 import io.github.xrickastley.sevenelements.interfaces.ILivingEntity;
 import io.github.xrickastley.sevenelements.interfaces.IPlayerEntity;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.Consumers;
-import io.github.xrickastley.sevenelements.util.Functions;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -147,17 +148,23 @@ public abstract class LivingEntityMixin
 
 		savedEffects.set(new ArrayList<>());
 
-		value
-			.keySet()
-			.stream()
-			.filter(
-				e -> ElementalStatusEffect
-					.asElementEffect(e)
-					.map(Functions.map(ElementalStatusEffect::getElement, component::hasElementalApplication, b -> !b))
-					.orElse(false)
-			)
-			.peek(Consumers.map(value::get, savedEffects.get()::add))
-			.forEach(value::remove);
+		final Iterator<RegistryEntry<StatusEffect>> iterator = value.keySet().iterator();
+
+		while (iterator.hasNext()) {
+			final RegistryEntry<StatusEffect> effect = iterator.next();
+			final Optional<ElementalStatusEffect> elementalEffect = ElementalStatusEffect.asElementEffect(effect);
+
+			if (elementalEffect.isEmpty())
+				continue;
+
+			final Element element = elementalEffect.get().getElement();
+
+			if (!component.hasElementalApplication(element))
+				continue;
+
+			savedEffects.get().add(value.get(effect));
+			iterator.remove();
+		}
 
 		return value;
 	}
