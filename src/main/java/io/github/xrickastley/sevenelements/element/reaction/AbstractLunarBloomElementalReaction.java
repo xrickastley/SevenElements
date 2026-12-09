@@ -16,6 +16,7 @@ public abstract sealed class AbstractLunarBloomElementalReaction
 	AbstractLunarBloomElementalReaction(Settings settings) {
 		super(
 			settings
+				.type(Type.SPECIAL)
 				.reactionCoefficient(1.0)
 				.reactionPriority(1)
 				.condition(ReactionPredicates.hasAttribute(ElementalAttributes.MOONSIGN))

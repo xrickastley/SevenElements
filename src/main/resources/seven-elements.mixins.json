@@ -16,7 +16,6 @@
     "EnderDragonEntityMixin",
     "EnderDragonFightMixin",
     "EntityMixin",
-    "EntityInvoker",
     "ExplosionAccessor",
     "GrindstoneScreenHandler$23Mixin",
     "GrindstoneScreenHandler$4Mixin",
