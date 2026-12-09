@@ -1,5 +1,6 @@
 package io.github.xrickastley.sevenelements.util;
 
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import org.jetbrains.annotations.Nullable;
@@ -43,5 +44,11 @@ public final class Util {
 
 	public static <T, R> MemoizedFunction<T, R> memoize(final Function<T, R> function) {
 		return new MemoizedFunction<>(function);
+	}
+
+	@SafeVarargs
+	public static <T> void pass(final T o, Consumer<T>... consumers) {
+		for (final Consumer<T> consumer : consumers)
+			consumer.accept(o);
 	}
 }

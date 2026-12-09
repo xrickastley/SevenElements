@@ -33,6 +33,9 @@
 
 	"entity.seven-elements.dendro_core": "草原核",
 	"entity.seven-elements.crystallize_shard": "结晶盾",
+	"entity.seven-elements.lunar_thundercloud": "月感电雷暴云",
+	"entity.seven-elements.moondrift_formation": "月笼阵",
+	"entity.seven-elements.moondrift_rock": "月笼岩",
 
 	"effect.seven-elements.cryo": "冰",
 	"effect.seven-elements.frozen": "冻结",
@@ -66,6 +69,10 @@
 	"death.attack.swirl.item": "%1$s 被 %2$s 用 %3$s 刮起的强风刮飞了",
 	"death.attack.swirl.player": "%1$s 在逃离 %2$s 时被强风刮飞了",
 
+	"death.attack.moondrift_rock": "%1$s 被月矩力充盈的石头砸得脑瓜子嗡嗡响",
+	"death.attack.moondrift_rock.item": "%1$s 被 %2$s 用 %3$s 砸出的月矩力充盈的石头击毙了",
+	"death.attack.moondrift_rock.player": "%1$s 在逃离 %2$s 时被月矩力充盈的石头击毙了",
+
 	"commands.bossbar.set.entity.success": "自定义首领血量条 %s 已被链接到 %s",
 	"commands.bossbar.get.entity.success": "自定义首领血量条 %s 已被链接到实体 %s",
 	"commands.bossbar.get.entity.none": "自定义首领血量条 %s 未被链接到任何实体!",
@@ -93,18 +100,18 @@
 	"commands.element.attune.remove.none": "%s 的物品已经没有元素调谐了!",
 	"commands.element.attune.remove.success": "已从 %s 的物品移除元素调谐",
 
-	"item.seven-elements.components.infusion.infusion": "元素灌注: ",
-	"item.seven-elements.components.infusion.tag": "内置反应冷却标签: ",
-	"item.seven-elements.components.infusion.type": "内置反应冷却种类: ",
-	"item.seven-elements.components.attunement.attunement": "元素调谐: ",
+	"item.seven-elements.components.elemental_infusion.infusion": "元素灌注: ",
+	"item.seven-elements.components.elemental_infusion.tag": "内置反应冷却标签: ",
+	"item.seven-elements.components.elemental_infusion.type": "内置反应冷却种类: ",
+	"item.seven-elements.components.elemental_attunement.attunement": "元素调谐: ",
+	"item.seven-elements.components.elemental_attribute.attribute": "元素属性: ",
 	
 	"formats.seven-elements.icd_type": "%ss/%s 次击中",
 	"formats.seven-elements.icd_context": "%s/%s",
-	"formats.seven-elements.elemental_application.gauge_unit": "%sU %s",
-	"formats.seven-elements.elemental_application.duration": "%sU %s/%ss",
-	"formats.seven-elements.elemental_application.duration.timer": "%sU %s (剩余%ss)",
+	"formats.seven-elements.elemental_application": "%sU %s",
 
 	"symbols.seven-elements.elemental_infusion.elemental_attunment": "✨",
+	"symbols.seven-elements.elemental_attribute.seven-elements.moonsign": "☽",
 
 	"seven-elements.element.physical": "物理",
 	"seven-elements.element.pyro": "火",
@@ -134,6 +141,11 @@
 	"reaction.seven-elements.crystallize": "结晶",
 	"reaction.seven-elements.hyperbloom": "超绽放",
 	"reaction.seven-elements.burgeon": "烈绽放",
+	"reaction.seven-elements.lunar-charged": "月感电",
+	"reaction.seven-elements.lunar-bloom": "月绽放",
+	"reaction.seven-elements.lunar-crystallize": "月结晶",
+
+	"elemental_attribute.seven-elements.moonsign": "月兆",
 
 	"container.seven-elements.infusion_table": "元素灌注台",
 	"container.seven-elements.infusion_table.infuse": "灌注元素",
@@ -144,6 +156,7 @@
 	
 	"item.seven-elements.infusion_table": "元素灌注台",
 	"item.seven-elements.elemental_rune": "元素符文",
+	"item.seven-elements.teardrop_of_the_moon": "凝月泪滴",
 	"item.seven-elements.elemental_attunement_smithing_template": "空白元素调谐锻造模板",
 	"item.seven-elements.pyro_attunement_smithing_template": "元素调谐·火",
 	"item.seven-elements.hydro_attunement_smithing_template": "元素调谐·水",
@@ -152,28 +165,46 @@
 	"item.seven-elements.dendro_attunement_smithing_template": "元素调谐·草",
 	"item.seven-elements.cryo_attunement_smithing_template": "元素调谐·冰",
 	"item.seven-elements.geo_attunement_smithing_template": "元素调谐·岩",
+	"item.seven-elements.moonsign_enhancement_smithing_template": "月兆强化",
 	
 	"item.seven-elements.elemental_attunement_smithing_template.tip": "一个空白的锻造模板，其包含丰富的异色元素力。\n\n或许将它放在你的背包中并给自己调谐元素可能会发生些什么……",
 
-	"item.seven-elements.smithing_template.elemental_attunement.additions_slot_description": "添加元素符文",
+	"item.seven-elements.smithing_template.elemental_attunement.additions_slot_description": "放入元素符文",
 	"item.seven-elements.smithing_template.elemental_attunement.applies_to": "装备",
 	"item.seven-elements.smithing_template.elemental_attunement.base_slot_description": "放入盔甲或武器……",
 	"item.seven-elements.smithing_template.elemental_attunement.ingredients": "元素符文",
 
-	"elemental_attunement.seven-elements.pyro": "元素调谐·火",
-	"elemental_attunement.seven-elements.hydro": "元素调谐·水",
-	"elemental_attunement.seven-elements.anemo": "元素调谐·风",
-	"elemental_attunement.seven-elements.electro": "元素调谐·雷",
-	"elemental_attunement.seven-elements.dendro": "元素调谐·草",
-	"elemental_attunement.seven-elements.cryo": "元素调谐·冰",
-	"elemental_attunement.seven-elements.geo": "元素调谐·岩",
+	"item.seven-elements.smithing_template.elemental_attribute.applies_to": "武器",
+	"item.seven-elements.smithing_template.elemental_attribute.base_slot_description": "放入武器……",
 
-	"tag.item.seven-elements.attunable_items": "可调谐物品",
+	"item.seven-elements.smithing_template.elemental_attribute.seven-elements.moonsign.additions_slot_description": "放入凝月泪滴",
+	"item.seven-elements.smithing_template.elemental_attribute.seven-elements.moonsign.ingredients": "凝月泪滴",	
+	"item.seven-elements.smithing_template.elemental_attribute.seven-elements.moonsign.title": "月兆强化",
+
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.pyro.title": "元素调谐·火",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.hydro.title": "元素调谐·水",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.anemo.title": "元素调谐·风",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.electro.title": "元素调谐·雷",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.dendro.title": "元素调谐·草",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.cryo.title": "元素调谐·冰",
+	"item.seven-elements.smithing_template.elemental_attunement.seven-elements.geo.title": "元素调谐·岩",
+
+	"tag.item.seven-elements.smithable.all": "可锻造物品 (元素有七)",
+	"tag.item.seven-elements.smithable.armor": "可锻造盔甲 (元素有七)",
+	"tag.item.seven-elements.smithable.weapon": "可锻造武器 (元素有七)",
+	"tag.item.seven-elements.innate_infusion.pyro": "具有固有火元素注入 (元素有七)",
+	"tag.item.seven-elements.innate_infusion.hydro": "具有固有水元素注入 (元素有七)",
+	"tag.item.seven-elements.innate_infusion.anemo": "具有固有风元素注入 (元素有七)",
+	"tag.item.seven-elements.innate_infusion.electro": "具有固有雷元素注入 (元素有七)",
+	"tag.item.seven-elements.innate_infusion.dendro": "具有固有草元素注入 (元素有七)",
+	"tag.item.seven-elements.innate_infusion.cryo": "具有固有冰元素注入 (元素有七)",
+	"tag.item.seven-elements.innate_infusion.geo": "具有固有岩元素注入 (元素有七)",
 	"tag.item.seven-elements.heavy_weapon": "重武器",
 
 	"subtitles.seven-elements.elemental_reaction": "元素反应已被触发",
-	"subtitles.seven-elements.entity.dendro_core.explode": "草原核迸发了",
+	"subtitles.seven-elements.entity.dendro_core.explode": "草原核已迸发",
 	"subtitles.seven-elements.entity.dendro_core.hit": "蔓生弹命中了目标",
+	"subtitles.seven-elements.entity.dendro_core.transform": "草原核已被转换",
 	"subtitles.seven-elements.entity.crystallize_shield.absorb": "结晶盾被吸收了",
 	"subtitles.seven-elements.entity.crystallize_shield.hit": "结晶盾被击中了",
 	"subtitles.seven-elements.entity.crystallize_shield.break": "结晶盾破碎了",
@@ -214,5 +245,8 @@
 	"advancements.seven-elements.freeze.title": "冻结吧!老实点!",
 	"advancements.seven-elements.freeze.description": "通过体验刺骨的寒冷，为空白元素调谐锻造模板灌注冰元素",
 	"advancements.seven-elements.the_wrath_of_the_rock.title": "你惹到了石头……",
-	"advancements.seven-elements.the_wrath_of_the_rock.description": "通过把你的头卡进世界深处的石头里，为空白元素调谐锻造模板灌注岩元素"
+	"advancements.seven-elements.the_wrath_of_the_rock.description": "通过把你的头卡进世界深处的石头里，为空白元素调谐锻造模板灌注岩元素",
+	"advancements.seven-elements.the_eternal_trilune.title": "三月交辉之刻！",
+	"advancements.seven-elements.the_eternal_trilune.description.0": "获取一把",
+	"advancements.seven-elements.the_eternal_trilune.description.1": "强化的武器"
 } 

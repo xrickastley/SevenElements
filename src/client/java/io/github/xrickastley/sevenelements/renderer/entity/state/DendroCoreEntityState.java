@@ -8,6 +8,7 @@ public class DendroCoreEntityState extends LivingEntityRenderState {
 	public boolean normal;
 	public boolean hyperbloom;
 	public boolean burgeon;
+	public boolean isMoonfruit;
 
 	public boolean isNormal() {
 		return this.normal;
@@ -25,5 +26,6 @@ public class DendroCoreEntityState extends LivingEntityRenderState {
 		this.normal = dendroCore.isNormal();
 		this.hyperbloom = dendroCore.isHyperbloom();
 		this.burgeon = dendroCore.isBurgeon();
+		this.isMoonfruit = dendroCore.isMoonfruit();
 	}
 }

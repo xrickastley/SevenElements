@@ -1,0 +1,32 @@
+{
+  "criteria": {
+    "infusion_table": {
+      "conditions": {
+        "items": [
+          {
+            "items": "seven-elements:infusion_table"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
+    "description": {
+      "translate": "advancements.seven-elements.root.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancements.seven-elements.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "infusion_table"
+    ]
+  ]
+}

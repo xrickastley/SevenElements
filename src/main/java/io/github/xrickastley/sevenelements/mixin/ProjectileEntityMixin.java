@@ -1,7 +1,7 @@
 package io.github.xrickastley.sevenelements.mixin;
 
 import java.util.Optional;
-import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -10,26 +10,25 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
-import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.interfaces.InfusableProjectile;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
+import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
+import io.github.xrickastley.sevenelements.util.serialization.DataSerializer;
+import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
+import io.github.xrickastley.sevenelements.util.serialization.OpsContext;
+import io.github.xrickastley.sevenelements.util.serialization.SerializationContext;
 
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.Ownable;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.registry.RegistryOps;
 import net.minecraft.server.world.ServerWorld;
 
 @Mixin(ProjectileEntity.class)
@@ -43,53 +42,32 @@ public abstract class ProjectileEntityMixin
 	private @Nullable ItemStack sevenelements$projectileStack;
 
 	@Inject(
-		method = "writeCustomDataToNbt",
-		at = @At("TAIL")
-	)
-	public void writeStacksToNbt(NbtCompound nbt, CallbackInfo ci) {
-		final RegistryOps<NbtElement> registryOps = this.getWorld().getRegistryManager().getOps(NbtOps.INSTANCE);
-
-		if (this.sevenelements$originStack != null) {
-			final NbtElement componentNbt = ItemStack.CODEC
-				.encodeStart(registryOps, this.sevenelements$originStack)
-				.resultOrPartial(SevenElements.sublogger()::error)
-				.orElseThrow();
-
-			nbt.put("seven-elements:origin_stack", componentNbt);
-		}
-
-		if (this.sevenelements$projectileStack != null) {
-			final NbtElement componentNbt = ItemStack.CODEC
-				.encodeStart(registryOps, this.sevenelements$projectileStack)
-				.resultOrPartial(SevenElements.sublogger()::error)
-				.orElseThrow();
-
-			nbt.put("seven-elements:projectile_stack", componentNbt);
-		}
-	}
-
-	@Inject(
 		method = "readCustomDataFromNbt",
 		at = @At("TAIL")
 	)
 	public void readStacksFromNbt(NbtCompound nbt, CallbackInfo ci) {
-		final RegistryOps<NbtElement> registryOps = this.getWorld().getRegistryManager().getOps(NbtOps.INSTANCE);
+		final DataReadView readView = new DataSerializer<>(nbt, SerializationContext.NBT)
+			.addOpsContext(OpsContext.REGISTRY, this.getWorld().getRegistryManager())
+			.reader();
 
-		if (nbt.contains("seven-elements:origin_stack")) {
-			this.sevenelements$originStack = ItemStack.CODEC
-				.parse(registryOps, nbt.get("seven-elements:origin_stack"))
-				.resultOrPartial(SevenElements.sublogger()::error)
-				.orElseThrow();
-		}
-
-		if (nbt.contains("seven-elements:projectile_stack")) {
-			this.sevenelements$projectileStack = ItemStack.CODEC
-				.parse(registryOps, nbt.get("seven-elements:projectile_stack"))
-				.resultOrPartial(SevenElements.sublogger()::error)
-				.orElseThrow();
-		}
+		this.sevenelements$originStack = readView.getOptional("seven-elements:origin_stack", ItemStack.CODEC).orElseGet(this::sevenelements$getOriginStack);
+		this.sevenelements$projectileStack = readView.getOptional("seven-elements:projectile_stack", ItemStack.CODEC).orElseGet(this::sevenelements$getProjectileStack);
 	}
 
+	@Inject(
+		method = "writeCustomDataToNbt",
+		at = @At("TAIL")
+	)
+	public void writeStacksToNbt(NbtCompound nbt, CallbackInfo ci) {
+		final DataWriteView writeView = new DataSerializer<>(nbt, SerializationContext.NBT)
+			.addOpsContext(OpsContext.REGISTRY, this.getWorld().getRegistryManager())
+			.writer();
+
+		writeView.putNullable("seven-elements:origin_stack", this.sevenelements$getOriginStack(), ItemStack.CODEC);
+		writeView.putNullable("seven-elements:projectile_stack", this.sevenelements$getProjectileStack(), ItemStack.CODEC);
+	}
+
+	@Unique
 	@Override
 	protected boolean sevenelements$modifyOnFire(boolean original) {
 		return original
@@ -113,36 +91,46 @@ public abstract class ProjectileEntityMixin
 
 	@Unique
 	@Override
-	public Optional<ElementalDamageSource> sevenelements$attemptInfusion(DamageSource source, Entity target) {
+	public @Nullable ItemStack sevenelements$getOriginStack() {
+		return this.sevenelements$originStack;
+	}
+
+	@Unique
+	@Override
+	public @Nullable ItemStack sevenelements$getProjectileStack() {
+		return this.sevenelements$projectileStack;
+	}
+
+	@Unique
+	@Override
+	public Optional<ElementalDamageSource> sevenelements$attemptInfusion(DamageSource source) {
 		return Optional.ofNullable(
 			JavaScriptUtil.nullishCoalesingFn(
-				Functions.supplier(this.sevenelements$getInfusion(this.sevenelements$originStack), source, target),
-				Functions.supplier(this.sevenelements$getInfusion(this.sevenelements$projectileStack), source, target)
+				Functions.supplier(this.sevenelements$getInfusion(this.sevenelements$getOriginStack()), source),
+				Functions.supplier(this.sevenelements$getInfusion(this.sevenelements$getProjectileStack()), source)
 			)
 		);
 	}
 
 	@Unique
-	private BiFunction<DamageSource, Entity, @Nullable ElementalDamageSource> sevenelements$getInfusion(ItemStack stack) {
-		return (source, target) -> Optional.ofNullable(stack)
-			.map(stack2 -> stack2.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT))
-			.flatMap(Functions.withArgument(ElementalInfusionComponent::apply, source, target))
+	private Function<DamageSource, @Nullable ElementalDamageSource> sevenelements$getInfusion(ItemStack stack) {
+		return source -> Optional.ofNullable(stack)
+			.flatMap(Functions.with(ElementalInfusionComponent::getPossibleInfusion, source))
 			.orElse(null);
 	}
 
 	@Unique
 	private @Nullable Element sevenelements$getElement() {
 		return JavaScriptUtil.nullishCoalesing(
-			this.sevenelements$getElement(this.sevenelements$originStack),
-			this.sevenelements$getElement(this.sevenelements$projectileStack)
+			this.sevenelements$getElement(this.sevenelements$getOriginStack()),
+			this.sevenelements$getElement(this.sevenelements$getProjectileStack())
 		);
 	}
 
 	@Unique
 	private @Nullable Element sevenelements$getElement(ItemStack stack) {
 		return Optional.ofNullable(stack)
-			.map(stack2 -> stack2.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT))
-			.map(ElementalInfusionComponent::getElement)
+			.flatMap(ElementalInfusionComponent::getPossibleElement)
 			.orElse(null);
 	}
 }

@@ -104,7 +104,7 @@ public final class ElementGlintRenderer {
 
 		return stack.sevenelements$hasAttunementGlint()
 			? attunementLayer.getLayer(attunement.element())
-			: infusionLayer.getLayer(infusion.getElement());
+			: infusionLayer.getLayer(infusion.getElement(stack));
 	}
 
 	public static class GlintRenderLayer {

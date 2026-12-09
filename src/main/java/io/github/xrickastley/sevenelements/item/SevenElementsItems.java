@@ -13,7 +13,8 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.block.SevenElementsBlocks;
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.element.ElementalAttributes;
+import io.github.xrickastley.sevenelements.util.Consumers;
 
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroupEntries;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.ModifyEntriesAll;
@@ -38,13 +39,16 @@ public class SevenElementsItems {
 
 	public static final Item ELEMENTAL_RUNE = register("elemental_rune");
 	public static final Item ELEMENTAL_ATTUNEMENT_SMITHING_TEMPLATE = register("elemental_attunement_smithing_template", ElementalAttunementSmithingTemplateItem::new, settings -> settings.rarity(Rarity.RARE));
-	public static final Item PYRO_ATTUNEMENT_SMITHING_TEMPLATE = register("pyro_attunement_smithing_template", settings -> SevenElementsSmithingTemplateItem.of(Element.PYRO, settings), settings -> settings.rarity(Rarity.RARE));
-	public static final Item HYDRO_ATTUNEMENT_SMITHING_TEMPLATE = register("hydro_attunement_smithing_template", settings -> SevenElementsSmithingTemplateItem.of(Element.HYDRO, settings), settings -> settings.rarity(Rarity.RARE));
-	public static final Item ANEMO_ATTUNEMENT_SMITHING_TEMPLATE = register("anemo_attunement_smithing_template", settings -> SevenElementsSmithingTemplateItem.of(Element.ANEMO, settings), settings -> settings.rarity(Rarity.RARE));
-	public static final Item ELECTRO_ATTUNEMENT_SMITHING_TEMPLATE = register("electro_attunement_smithing_template", settings -> SevenElementsSmithingTemplateItem.of(Element.ELECTRO, settings), settings -> settings.rarity(Rarity.RARE));
-	public static final Item DENDRO_ATTUNEMENT_SMITHING_TEMPLATE = register("dendro_attunement_smithing_template", settings -> SevenElementsSmithingTemplateItem.of(Element.DENDRO, settings), settings -> settings.rarity(Rarity.RARE));
-	public static final Item CRYO_ATTUNEMENT_SMITHING_TEMPLATE = register("cryo_attunement_smithing_template", settings -> SevenElementsSmithingTemplateItem.of(Element.CRYO, settings), settings -> settings.rarity(Rarity.RARE));
-	public static final Item GEO_ATTUNEMENT_SMITHING_TEMPLATE = register("geo_attunement_smithing_template", settings -> SevenElementsSmithingTemplateItem.of(Element.GEO, settings), settings -> settings.rarity(Rarity.RARE));
+	public static final Item PYRO_ATTUNEMENT_SMITHING_TEMPLATE = register("pyro_attunement_smithing_template", settings -> SevenElementsSmithingTemplateItem.ofAttunement(Element.PYRO, settings), settings -> settings.rarity(Rarity.RARE));
+	public static final Item HYDRO_ATTUNEMENT_SMITHING_TEMPLATE = register("hydro_attunement_smithing_template", settings -> SevenElementsSmithingTemplateItem.ofAttunement(Element.HYDRO, settings), settings -> settings.rarity(Rarity.RARE));
+	public static final Item ANEMO_ATTUNEMENT_SMITHING_TEMPLATE = register("anemo_attunement_smithing_template", settings -> SevenElementsSmithingTemplateItem.ofAttunement(Element.ANEMO, settings), settings -> settings.rarity(Rarity.RARE));
+	public static final Item ELECTRO_ATTUNEMENT_SMITHING_TEMPLATE = register("electro_attunement_smithing_template", settings -> SevenElementsSmithingTemplateItem.ofAttunement(Element.ELECTRO, settings), settings -> settings.rarity(Rarity.RARE));
+	public static final Item DENDRO_ATTUNEMENT_SMITHING_TEMPLATE = register("dendro_attunement_smithing_template", settings -> SevenElementsSmithingTemplateItem.ofAttunement(Element.DENDRO, settings), settings -> settings.rarity(Rarity.RARE));
+	public static final Item CRYO_ATTUNEMENT_SMITHING_TEMPLATE = register("cryo_attunement_smithing_template", settings -> SevenElementsSmithingTemplateItem.ofAttunement(Element.CRYO, settings), settings -> settings.rarity(Rarity.RARE));
+	public static final Item GEO_ATTUNEMENT_SMITHING_TEMPLATE = register("geo_attunement_smithing_template", settings -> SevenElementsSmithingTemplateItem.ofAttunement(Element.GEO, settings), settings -> settings.rarity(Rarity.RARE));
+
+	public static final Item TEARDROP_OF_THE_MOON = register("teardrop_of_the_moon", Item::new, settings -> settings.rarity(Rarity.RARE));
+	public static final Item MOONSIGN_ENHANCEMENT_SMITHING_TEMPLATE = register("moonsign_enhancement_smithing_template", settings -> SevenElementsSmithingTemplateItem.ofAttribute(ElementalAttributes.MOONSIGN, SevenElementsSmithingTemplateItem.EMPTY_SLOT_TEARDROP_TEXTURE, settings), settings -> settings.rarity(Rarity.RARE));
 
 	public static void register() {
 		registerLootTableModifications();
@@ -59,7 +63,9 @@ public class SevenElementsItems {
 			SevenElementsItems.DENDRO_ATTUNEMENT_SMITHING_TEMPLATE,
 			SevenElementsItems.CRYO_ATTUNEMENT_SMITHING_TEMPLATE,
 			SevenElementsItems.GEO_ATTUNEMENT_SMITHING_TEMPLATE,
-			SevenElementsItems.ELEMENTAL_RUNE
+			SevenElementsItems.MOONSIGN_ENHANCEMENT_SMITHING_TEMPLATE,
+			SevenElementsItems.ELEMENTAL_RUNE,
+			SevenElementsItems.TEARDROP_OF_THE_MOON
 		);
 	}
 
@@ -137,7 +143,7 @@ public class SevenElementsItems {
 		public void modifyEntries(ItemGroup group, FabricItemGroupEntries entries) {
 			ModifyEntryHandler.ENTRIES
 				.get(Registries.ITEM_GROUP.getKey(group).orElseThrow())
-				.forEach(Functions.withArgument(Entry::add, entries));
+				.forEach(Consumers.with(Entry::add, entries));
 		}
 	}
 
