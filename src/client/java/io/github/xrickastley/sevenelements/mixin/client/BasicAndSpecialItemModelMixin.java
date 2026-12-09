@@ -34,7 +34,7 @@ public class BasicAndSpecialItemModelMixin {
 			original.sevenelements$setElement(
 				itemStack.sevenelements$hasAttunementGlint()
 					? itemStack.get(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT).element()
-					: itemStack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT).getElement()
+					: itemStack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT).getElement(itemStack)
 			);
 		}
 

@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import io.github.xrickastley.sevenelements.component.ElementComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.util.Array;
@@ -72,7 +72,7 @@ public class BossBarHudMixin {
 		final Array<Identifier> appliedElements = ElementComponent.KEY
 			.get(bossBar.sevenelements$getEntity())
 			.getAppliedElements()
-			.map(Functions.compose(ElementalApplication::getElement, Element::getTexture))
+			.map(Functions.map(ElementalApplication::getElement, Element::getTexture))
 			.filter(existing::add);
 
 		for (int i = 0; i < appliedElements.length(); i++) {

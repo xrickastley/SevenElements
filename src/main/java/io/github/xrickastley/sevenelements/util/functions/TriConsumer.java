@@ -11,6 +11,7 @@ package io.github.xrickastley.sevenelements.util.functions;
  *
  * @param <T> the type of the first argument to the operation
  * @param <U> the type of the second argument to the operation
+ * @param <V> the type of the third argument to the operation
  *
  * @see java.util.function.Consumer
  */
@@ -21,6 +22,7 @@ public interface TriConsumer<T, U, V> {
 	 *
 	 * @param t the first input argument
 	 * @param u the second input argument
+	 * @param v the third input argument
 	 */
 	void accept(T t, U u, V v);
 }

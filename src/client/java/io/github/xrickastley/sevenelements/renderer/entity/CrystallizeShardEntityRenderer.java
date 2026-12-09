@@ -10,19 +10,16 @@ import io.github.xrickastley.sevenelements.renderer.entity.state.CrystallizeShar
 
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
-public class CrystallizeShardEntityRenderer extends LivingEntityRenderer<CrystallizeShardEntity, CrystallizeShardEntityState, CrystallizeShardEntityModel> {
+public final class CrystallizeShardEntityRenderer extends SevenElementsEntityRenderer<CrystallizeShardEntity, CrystallizeShardEntityState, CrystallizeShardEntityModel> {
 	private static final Set<Element> VALID_ELEMENTS = Set.of(Element.PYRO, Element.HYDRO, Element.ELECTRO, Element.CRYO, Element.GEO);
 
 	public CrystallizeShardEntityRenderer(EntityRendererFactory.Context context) {
 		super(
 			context,
-			CrystallizeShardEntityRenderer.createModel(context),
-			0.5f
+			CrystallizeShardEntityRenderer.createModel(context)
 		);
 	}
 
@@ -51,15 +48,19 @@ public class CrystallizeShardEntityRenderer extends LivingEntityRenderer<Crystal
 	}
 
 	@Override
-	public void render(CrystallizeShardEntityState state, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+	public void render(CrystallizeShardEntityState state, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int light) {
 		if (state.element == null) return;
 
 		this.shadowOpacity = 0f;
 		this.shadowRadius = 0f;
 
-		super.render(state, matrixStack, vertexConsumerProvider, i);
+		super.render(state, matrixStack, vertexConsumerProvider, light);
 	}
 
 	@Override
-	protected void renderLabelIfPresent(CrystallizeShardEntityState state, Text text, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {}
+	protected void scale(CrystallizeShardEntityState state, MatrixStack matrices) {
+		final float scale = 1f;
+		matrices.translate(0, 0, 0);
+		matrices.scale(scale, scale, scale);
+	}
 }

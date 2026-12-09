@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 import io.github.xrickastley.sevenelements.SevenElements;
-import io.github.xrickastley.sevenelements.component.ElementComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.networking.PayloadHandler;
 import io.github.xrickastley.sevenelements.networking.ShowElectroChargeS2CPayload;
@@ -24,6 +24,7 @@ import io.github.xrickastley.sevenelements.util.BoxUtil;
 import io.github.xrickastley.sevenelements.util.ClientConfig;
 import io.github.xrickastley.sevenelements.util.Color;
 import io.github.xrickastley.sevenelements.util.Colors;
+import io.github.xrickastley.sevenelements.util.Consumers;
 import io.github.xrickastley.sevenelements.util.Ease;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
@@ -101,12 +102,15 @@ public final class SpecialEffectsRenderer implements PayloadHandler<ShowElectroC
 	}
 
 	public void render(WorldRenderContext context) {
-		entries.forEach(Functions.withArgument(Entry::render, context, this));
+		entries.forEach(Consumers.with(Entry::render, context, this));
 
 		this.renderEffects(context);
 	}
 
 	public void tick(ClientWorld world) {
+		if (!world.getTickManager().shouldTick())
+			return;
+
 		this.entries.removeIf(Entry::shouldRemove);
 		this.entries.forEach(Entry::tick);
 
@@ -123,7 +127,7 @@ public final class SpecialEffectsRenderer implements PayloadHandler<ShowElectroC
 		if (!mapValue.isEmpty()) return mapValue;
 
 		final List<ChargeLinePositions> computedValue = new ArrayList<>();
-		final Box box = BoxUtil.multiplyBox(entity.getBoundingBox(), 0.75);
+		final Box box = BoxUtil.multiply(entity.getBoundingBox(), 0.75);
 
 		for (int i = 0; i < SpecialEffectsRenderer.CHARGE_ITERATIONS + 2; i++) {
 			final Vec3d initialPos = BoxUtil.randomPos(box);
@@ -144,7 +148,7 @@ public final class SpecialEffectsRenderer implements PayloadHandler<ShowElectroC
 			.forEach(clp -> {
 				final Color color = clp.computeColorIfAbsent(() -> Math.random() < 0.5 ? Colors.ELECTRO : Colors.DENDRO);
 
-				this.renderChargeLine(context, clp, entity, color, Colors.PHYSICAL);
+				this.renderChargeLine(context, clp, entity, color, Colors.WHITE);
 			});
 	}
 
@@ -152,7 +156,7 @@ public final class SpecialEffectsRenderer implements PayloadHandler<ShowElectroC
 		if (!ClientConfig.getEffectRenderType().allowsNormalEffects()) return;
 
 		this.getChargePositions(entity)
-			.forEach(clp -> this.renderChargeLine(context, clp, entity, Colors.ELECTRO, Colors.PHYSICAL));
+			.forEach(clp -> this.renderChargeLine(context, clp, entity, Colors.ELECTRO, Colors.WHITE));
 	}
 
 	private void renderEffects(WorldRenderContext context) {
@@ -310,7 +314,7 @@ public final class SpecialEffectsRenderer implements PayloadHandler<ShowElectroC
 		void render(final WorldRenderContext context, final SpecialEffectsRenderer renderer) {
 			final double gradientStep = MathHelper.clamp(MathHelper.getLerpProgress(MinecraftClient.getInstance().world.getTime() - this.time + context.tickCounter().getTickDelta(false), 0, 10), 0, 1);
 			final Color outerColor = Color.gradientStep(Colors.ELECTRO, Colors.HYDRO, gradientStep, Ease.IN_QUART);
-			final Color innerColor = Colors.PHYSICAL;
+			final Color innerColor = Colors.WHITE;
 
 			for (final Entity other : this.otherEntities) {
 				if (other == this.mainEntity) continue;
@@ -424,7 +428,7 @@ public final class SpecialEffectsRenderer implements PayloadHandler<ShowElectroC
 
 			return positions
 				.stream()
-				.map(Functions.<Vec3d, Vec3d, Vec3d>withArgument(Vec3d::add, entityPos))
+				.map(Functions.with(Vec3d::add, entityPos))
 				.toList();
 		}
 

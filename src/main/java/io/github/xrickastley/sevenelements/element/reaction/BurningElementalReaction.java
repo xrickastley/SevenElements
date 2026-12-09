@@ -8,12 +8,12 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 public final class BurningElementalReaction extends AbstractBurningElementalReaction {
 	BurningElementalReaction() {
 		super(
-			new Settings("Burning", SevenElements.identifier("burning"), TextHelper.reaction("reaction.seven-elements.burning", Colors.PYRO))
-				.setReactionCoefficient(0) // Coefficient: 0 since Burning is "special", removes itself when Dendro is gone/by natural causes.
-				.setAuraElement(Element.DENDRO, 3)
-				.setTriggeringElement(Element.PYRO, 6)
-				.applyResultAsAura(true)
-				.reversable(true)
+			new Settings(SevenElements.identifier("burning"), TextHelper.reaction("reaction.seven-elements.burning", Colors.PYRO))
+				.reactionConsumption(0) // Coefficient: 0 since Burning is "special", removes itself when Dendro is gone/by natural causes.
+				.auraElement(Element.DENDRO, 3)
+				.triggeringElement(Element.PYRO, 6)
+				.reversible()
+				.applyResultAsAura()
 		);
 	}
 }

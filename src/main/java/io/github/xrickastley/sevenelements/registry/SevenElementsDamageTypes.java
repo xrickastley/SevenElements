@@ -14,4 +14,5 @@ public final class SevenElementsDamageTypes {
 	public static final RegistryKey<DamageType> SHATTER = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, SevenElements.identifier("shatter"));
 	public static final RegistryKey<DamageType> SUPERCONDUCT = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, SevenElements.identifier("superconduct"));
 	public static final RegistryKey<DamageType> SWIRL = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, SevenElements.identifier("swirl"));
+	public static final RegistryKey<DamageType> MOONDRIFT_ROCK = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, SevenElements.identifier("moondrift_rock"));
 }

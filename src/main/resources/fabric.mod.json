@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "seven-elements",
 	"version": "${version}",
-	"name": "Seven Elements",
+	"name": "Seven Elements: Song of the Welkin Moon",
 	"description": "A Minecraft mod that brings a faithful implementation of Genshin Impact's Elemental Combat system in Minecraft",
 	"authors": [
 		"_xRickAstley"
@@ -22,6 +22,9 @@
 		"client": [
 			"io.github.xrickastley.sevenelements.SevenElementsClient"
 		],
+		"fabric-datagen": [
+			"io.github.xrickastley.sevenelements.SevenElementsDataGenerator"
+		],
 		"modmenu": [
 			"io.github.xrickastley.sevenelements.SevenElementsModMenu"
 		],
@@ -37,6 +40,7 @@
 			"environment": "client"
 		}
 	],
+	"accessWidener": "seven-elements.accesswidener",
 	"depends": {
 		"fabricloader": ">=0.16.9",
 		"minecraft": "1.21.4",
@@ -67,6 +71,9 @@
 			"net/minecraft/class_1799": [
 				"io/github/xrickastley/sevenelements/interfaces/IItemStack"
 			],
+			"net/minecraft/class_2583": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsStyle"
+			],
 			"net/minecraft/class_10017": [
 				"io/github/xrickastley/sevenelements/interfaces/EntityAwareRenderState"
 			],
@@ -80,7 +87,8 @@
 		"cardinal-components": [
 			"seven-elements:elements",
 			"seven-elements:elemental_infusion",
-			"seven-elements:frozen_effect"
+			"seven-elements:frozen_effect",
+			"seven-elements:special_states"
 		]
 	}
 }

@@ -5,6 +5,7 @@
   "mixins": [
     "AbstractInventoryScreenMixin",
     "AnvilScreenMixin",
+    "BakedGlyphMixin",
     "BasicAndSpecialItemModelMixin",
     "BossBarHud$1Mixin",
     "BossBarHudAccessor",

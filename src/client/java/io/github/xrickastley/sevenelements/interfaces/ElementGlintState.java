@@ -8,7 +8,7 @@ import io.github.xrickastley.sevenelements.renderer.ElementGlintRenderer;
 import net.minecraft.client.render.item.ItemRenderState;
 
 /**
- * An extension of {@link ItemRenderState.Glint} and {@link ItemRenderState.LayerRenderState}, 
+ * An extension of {@link ItemRenderState.Glint} and {@link ItemRenderState.LayerRenderState},
  * allowing elemental glints to work.
  *
  * <p>Unfortunately, {@link ItemRenderState.Glint} is an <b>enum</b>, which means that instances
