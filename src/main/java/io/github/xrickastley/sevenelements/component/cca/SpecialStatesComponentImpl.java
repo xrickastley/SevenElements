@@ -61,7 +61,7 @@ public final class SpecialStatesComponentImpl implements SpecialStatesComponent 
 	}
 
 	private static void onMobConversion(LivingEntity oldEntity, LivingEntity newEntity, boolean keepEquipment) {
-		SpecialStatesComponentImpl.onEntityCopy(oldEntity, newEntity, true, true, newEntity.getWorld().getGameRules().getBoolean(GameRules.KEEP_INVENTORY), true);
+		SpecialStatesComponentImpl.onEntityCopy(oldEntity, newEntity, true, true, keepEquipment, true);
 	}
 
 	private static void onEntityCopy(LivingEntity oldEntity, LivingEntity newEntity, boolean wasAlive, boolean wasConverted, boolean keepInventory, boolean sameCharacter) {
