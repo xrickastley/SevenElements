@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 
 import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.entity.attribute.EntityAttribute;

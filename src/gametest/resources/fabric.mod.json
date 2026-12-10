@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "seven-elements-test",
+	"version": "1.0.0",
+	"name": "Seven Elements - Test",
+	"authors": [
+		"_xRickAstley"
+	],
+	"license": "ARR",
+	"icon": "assets/seven-elements/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"io.github.xrickastley.sevenelements.SevenElementsGameTestMain"
+		],
+		"client": [
+			"io.github.xrickastley.sevenelements.SevenElementsGameTestClient"
+		],
+		"fabric-gametest": [
+			"io.github.xrickastley.sevenelements.SevenElementsGameTest"
+		]
+	},
+	"mixins": [
+		"seven-elements-test.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.16.13",
+		"minecraft": ">=1.21.6 <=1.21.8",
+		"java": ">=21",
+		"fabric-api": "*",
+		"seven-elements": "*"
+	}
+}

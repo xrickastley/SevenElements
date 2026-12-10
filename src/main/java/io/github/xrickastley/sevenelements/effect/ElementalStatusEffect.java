@@ -15,7 +15,7 @@ import io.github.xrickastley.sevenelements.events.ElementEvents.ElementRefreshed
 import io.github.xrickastley.sevenelements.events.ElementEvents.ElementRemoved;
 import io.github.xrickastley.sevenelements.events.ElementEvents;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Consumers;
 
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
@@ -25,10 +25,10 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 /**
- * A special subclass of {@link StatusEffect} that is tied to an {@link Element}. <br> <br>
+ * A special subclass of {@link StatusEffect} that is tied to an {@link Element}.
  *
- * This subclass of {@link StatusEffect} will persist on the entity it is inflicted on so long as
- * its corresponding element is applied onto the entity.
+ * <p>This subclass of {@link StatusEffect} will persist on the entity it is inflicted on so long
+ * as its corresponding element is applied onto the entity.
  */
 public abstract sealed class ElementalStatusEffect
 	extends StatusEffect
@@ -53,11 +53,10 @@ public abstract sealed class ElementalStatusEffect
 	}
 
 	public static @Nullable RegistryEntry<StatusEffect> getEntryForElement(Element element) {
-		final ElementalStatusEffect effect = ElementalStatusEffect.ELEMENT_EFFECTS.get(element);
-
-		if (effect == null) return null;
-
-		return Registries.STATUS_EFFECT.getEntry(effect);
+		return ClassInstanceUtil.mapOrNull(
+			ElementalStatusEffect.ELEMENT_EFFECTS.get(element),
+			Registries.STATUS_EFFECT::getEntry
+		);
 	}
 
 	public static List<RegistryEntry<StatusEffect>> getElementEffects() {
@@ -73,11 +72,11 @@ public abstract sealed class ElementalStatusEffect
 	}
 
 	public static void applyPossibleStatusEffect(ElementalApplication application) {
-		final ElementalStatusEffect effect = ElementalStatusEffect.getEffectForElement(application.getElement());
-
-		if (effect == null) return;
-
-		effect.applyStatusEffect(application);
+		ClassInstanceUtil.ifPresentMapped(
+			application.getElement(),
+			ElementalStatusEffect::getEffectForElement,
+			Consumers.with(ElementalStatusEffect::applyStatusEffect, application)
+		);
 	}
 
 	public static boolean isElementalEffect(RegistryEntry<StatusEffect> effect) {
@@ -91,7 +90,7 @@ public abstract sealed class ElementalStatusEffect
 	public void applyStatusEffect(ElementalApplication application) {
 		if (application.getElement() != this.element) return;
 
-		application.getEntity().addStatusEffect(
+		application.getOwner().addStatusEffect(
 			new StatusEffectInstance(
 				Registries.STATUS_EFFECT.getEntry(this),
 				application.getRemainingTicks(),
@@ -114,31 +113,31 @@ public abstract sealed class ElementalStatusEffect
 		private static final Handler INSTANCE = new Handler();
 
 		@Override
-		public void onElementApplied(Element element, ElementalApplication application) {
-			if (application.getEntity() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
-
-			ClassInstanceUtil.ifPresentMapped(element, ElementalStatusEffect::getEffectForElement, Functions.withArgument(ElementalStatusEffect::applyStatusEffect, application));
+		public void onElementApplied(ElementalApplication application) {
+			this.applyPossibleEffect(application);
 		}
 
 		@Override
-		public void onElementReapplied(Element element, ElementalApplication result) {
-			if (result.getEntity() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
-
-			ClassInstanceUtil.ifPresentMapped(element, ElementalStatusEffect::getEffectForElement, Functions.withArgument(ElementalStatusEffect::applyStatusEffect, result));
+		public void onElementReapplied(ElementalApplication application) {
+			this.applyPossibleEffect(application);
 		}
 
 		@Override
-		public void onElementRefreshed(Element element, ElementalApplication current, ElementalApplication previous) {
-			if (current.getEntity() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
-
-			ClassInstanceUtil.ifPresentMapped(element, ElementalStatusEffect::getEffectForElement, Functions.withArgument(ElementalStatusEffect::applyStatusEffect, current));
+		public void onElementRefreshed(ElementalApplication current, ElementalApplication previous) {
+			this.applyPossibleEffect(current);
 		}
 
 		@Override
-		public void onElementRemoved(Element element, ElementalApplication application) {
-			if (application.getEntity() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
+		public void onElementRemoved(ElementalApplication application) {
+			if (application.getOwner() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
 
-			ClassInstanceUtil.ifPresentMapped(element, ElementalStatusEffect::getEffectForElement, Functions.composeConsumer(Registries.STATUS_EFFECT::getEntry, application.getEntity()::removeStatusEffect));
+			ClassInstanceUtil.ifPresentMapped(application.getElement(), ElementalStatusEffect::getEffectForElement, Consumers.map(Registries.STATUS_EFFECT::getEntry, application.getOwner()::removeStatusEffect));
+		}
+
+		private void applyPossibleEffect(ElementalApplication application) {
+			if (application.getOwner() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
+
+			ElementalStatusEffect.applyPossibleStatusEffect(application);
 		}
 	}
 }

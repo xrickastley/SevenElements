@@ -29,7 +29,7 @@ public class BossBarCommand {
 								.suggests(net.minecraft.server.command.BossBarCommand.SUGGESTION_PROVIDER)
 								.then(
 									CommandManager
-										.literal("entity")
+										.literal("seven-elements:entity")
 										.then(
 											CommandManager
 												.argument("entity", EntityArgumentType.entity())
@@ -47,7 +47,7 @@ public class BossBarCommand {
 								.suggests(net.minecraft.server.command.BossBarCommand.SUGGESTION_PROVIDER)
 								.then(
 									CommandManager
-										.literal("entity")
+										.literal("seven-elements:entity")
 										.executes(c -> BossBarCommand.getEntity(c, net.minecraft.server.command.BossBarCommand.getBossBar(c)))
 								)
 						)

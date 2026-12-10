@@ -3,48 +3,32 @@ package io.github.xrickastley.sevenelements.element.reaction.base;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction.Settings;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.world.World;
 
 public non-sealed abstract class AmplifyingElementalReaction
 	extends ElementalReaction
-	implements DamageModifyingReaction
+	implements DamageModifyingReaction, ModifiesReactionStrength
 {
 	protected AmplifyingElementalReaction(Settings settings) {
 		super(
 			settings
-				.setType(Type.AMPLIFYING)
+				.type(Type.AMPLIFYING)
 		);
 	}
 
-	/**
-	 * {@deprecated Use {@link Settings#setReactionMultiplier()} instead.}
-	 */
-	@Deprecated
-	protected AmplifyingElementalReaction(Settings settings, double amplifier) {
-		this(settings.setReactionMultiplier(amplifier));
-	}
-
-	/**
-	 * {@deprecated Use {@link ElementalReaction#getReactionMultiplier()} instead.}
-	 */
-	@Deprecated
-	public final double getAmplifier() {
-		return this.getReactionMultiplier();
+	@Override
+	public final float getCustomReactionStrength(World world, @Nullable Entity origin) {
+		return (float) (this.getReactionCoefficient(world, origin) * this.getBonusReactionMultiplier(origin));
 	}
 
 	@Override
-	public final float getReactionStrength(@Nullable Entity origin, ServerWorld world) {
-		return (float) (this.getReactionMultiplier() * this.getBonusReactionMultiplier(origin));
-	}
-
-	@Override
-	public final float modifyDamage(@Nullable Entity origin, ServerWorld world, float damage) {
-		return damage * this.getReactionStrength(origin, world);
+	public final float modifyDamage(float damage, ServerWorld world, @Nullable Entity origin) {
+		return damage * this.getReactionStrength(world, origin);
 	}
 
 	@Override
@@ -53,5 +37,10 @@ public non-sealed abstract class AmplifyingElementalReaction
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {}
+	public final int getOrder() {
+		return 1;
+	}
+
+	@Override
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {}
 }

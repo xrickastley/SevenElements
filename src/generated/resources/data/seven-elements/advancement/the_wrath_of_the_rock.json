@@ -1,0 +1,31 @@
+{
+  "parent": "seven-elements:elements_reborn",
+  "criteria": {
+    "perform_geo_attunement": {
+      "conditions": {
+        "element": "GEO"
+      },
+      "trigger": "seven-elements:perform_attunement"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.seven-elements.the_wrath_of_the_rock.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "seven-elements:geo_attunement_smithing_template"
+    },
+    "title": {
+      "translate": "advancements.seven-elements.the_wrath_of_the_rock.title"
+    }
+  },
+  "requirements": [
+    [
+      "perform_geo_attunement"
+    ]
+  ]
+}

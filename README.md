@@ -44,3 +44,4 @@ If you wanna contribute to the wiki, the branch for it is [wiki](https://github.
 ### Special thanks to:
 - YaBoiYin (yin_n_yang @ Discord) - Entity Models
 - [LW-Arqiu1shz](https://github.com/LW-Arqiu1shz) - ZH-CN localization
+- [rainfall1717](https://github.com/rainfall1717) - Item Textures

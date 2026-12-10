@@ -1,11 +1,10 @@
 package io.github.xrickastley.sevenelements.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.sugar.Local;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-
-import io.github.xrickastley.sevenelements.annotation.mixin.Local;
 
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
