@@ -50,7 +50,7 @@ public class VerdantDewHudElement implements HudRenderCallback, StartWorldTick {
 			.getVerdantDew()
 			.getAmountProgress(tickCounter.getTickDelta(false));
 
-		if (!this.shouldRender(verdantDew, client))
+		if (consumedVerdantDew <= 0 && !this.shouldRender(verdantDew, client))
 			return;
 
 		final MatrixStack matrices = drawContext.getMatrices();
