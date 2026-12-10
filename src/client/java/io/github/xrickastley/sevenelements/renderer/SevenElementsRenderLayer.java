@@ -2,7 +2,8 @@ package io.github.xrickastley.sevenelements.renderer;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 
-import java.util.function.Function;
+import io.github.xrickastley.sevenelements.util.Util;
+import io.github.xrickastley.sevenelements.util.functions.MemoizedFunction;
 
 import org.joml.Matrix4f;
 
@@ -13,7 +14,6 @@ import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TriState;
-import net.minecraft.util.Util;
 
 public class SevenElementsRenderLayer {
 	public static final RenderPhase.Texturing STATIC_GLINT_TEXTURING = new RenderPhase.Texturing(
@@ -24,7 +24,7 @@ public class SevenElementsRenderLayer {
 		"seven-elements:static_glint_texturing", () -> setupStaticGlintTexturing(0.16F), () -> RenderSystem.resetTextureMatrix()
 	);
 
-	private static final Function<Identifier, RenderLayer> ARMOR_ENTITY_ELEMENT_GLINT = Util.memoize(
+	private static final MemoizedFunction<Identifier, RenderLayer> ARMOR_ENTITY_ELEMENT_GLINT = Util.memoize(
 		texture -> RenderLayer.of(
 			"seven-elements:armor_entity_element_glint",
 			VertexFormats.POSITION_TEXTURE,
@@ -43,7 +43,7 @@ public class SevenElementsRenderLayer {
 		)
 	);
 
-	public static final Function<Identifier, RenderLayer> ELEMENT_GLINT = Util.memoize(
+	public static final MemoizedFunction<Identifier, RenderLayer> ELEMENT_GLINT = Util.memoize(
 		texture -> RenderLayer.of(
 			"seven-elements:element_glint",
 			VertexFormats.POSITION_TEXTURE,
@@ -61,7 +61,7 @@ public class SevenElementsRenderLayer {
 		)
 	);
 
-	public static final Function<Identifier, RenderLayer> STATIC_ELEMENT_GLINT = Util.memoize(
+	public static final MemoizedFunction<Identifier, RenderLayer> STATIC_ELEMENT_GLINT = Util.memoize(
 		texture -> RenderLayer.of(
 			"seven-elements:static_element_glint",
 			VertexFormats.POSITION_TEXTURE,
@@ -79,7 +79,7 @@ public class SevenElementsRenderLayer {
 		)
 	);
 
-	private static final Function<Identifier, RenderLayer> ENTITY_ELEMENT_GLINT = Util.memoize(
+	private static final MemoizedFunction<Identifier, RenderLayer> ENTITY_ELEMENT_GLINT = Util.memoize(
 		texture -> RenderLayer.of(
 			"seven-elements:entity_element_glint_direct",
 			VertexFormats.POSITION_TEXTURE,
@@ -98,7 +98,7 @@ public class SevenElementsRenderLayer {
 		)
 	);
 
-	private static final Function<Identifier, RenderLayer> STATIC_ENTITY_ELEMENT_GLINT = Util.memoize(
+	private static final MemoizedFunction<Identifier, RenderLayer> STATIC_ENTITY_ELEMENT_GLINT = Util.memoize(
 		texture -> RenderLayer.of(
 			"seven-elements:entity_element_glint_direct",
 			VertexFormats.POSITION_TEXTURE,
@@ -117,7 +117,7 @@ public class SevenElementsRenderLayer {
 		)
 	);
 
-	public static Function<Identifier, RenderLayer> getArmorEntityElementGlint() {
+	public static MemoizedFunction<Identifier, RenderLayer> getArmorEntityElementGlint() {
 		return SevenElementsRenderLayer.ARMOR_ENTITY_ELEMENT_GLINT;
 	}
 
@@ -125,7 +125,7 @@ public class SevenElementsRenderLayer {
 		return SevenElementsRenderLayer.ARMOR_ENTITY_ELEMENT_GLINT.apply(texture);
 	}
 
-	public static Function<Identifier, RenderLayer> getElementGlint() {
+	public static MemoizedFunction<Identifier, RenderLayer> getElementGlint() {
 		return SevenElementsRenderLayer.ELEMENT_GLINT;
 	}
 
@@ -133,7 +133,7 @@ public class SevenElementsRenderLayer {
 		return SevenElementsRenderLayer.ELEMENT_GLINT.apply(texture);
 	}
 
-	public static Function<Identifier, RenderLayer> getStaticElementGlint() {
+	public static MemoizedFunction<Identifier, RenderLayer> getStaticElementGlint() {
 		return SevenElementsRenderLayer.STATIC_ELEMENT_GLINT;
 	}
 
@@ -141,7 +141,7 @@ public class SevenElementsRenderLayer {
 		return SevenElementsRenderLayer.STATIC_ELEMENT_GLINT.apply(texture);
 	}
 
-	public static Function<Identifier, RenderLayer> getEntityElementGlint() {
+	public static MemoizedFunction<Identifier, RenderLayer> getEntityElementGlint() {
 		return SevenElementsRenderLayer.ENTITY_ELEMENT_GLINT;
 	}
 
@@ -149,7 +149,7 @@ public class SevenElementsRenderLayer {
 		return SevenElementsRenderLayer.ENTITY_ELEMENT_GLINT.apply(texture);
 	}
 
-	public static Function<Identifier, RenderLayer> getStaticEntityElementGlint() {
+	public static MemoizedFunction<Identifier, RenderLayer> getStaticEntityElementGlint() {
 		return SevenElementsRenderLayer.STATIC_ENTITY_ELEMENT_GLINT;
 	}
 
