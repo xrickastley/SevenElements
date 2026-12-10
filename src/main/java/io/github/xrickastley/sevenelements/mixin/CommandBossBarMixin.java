@@ -3,6 +3,7 @@ package io.github.xrickastley.sevenelements.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -35,7 +36,7 @@ public class CommandBossBarMixin extends ServerBossBar {
 		at = @At("RETURN")
 	)
 	private static CommandBossBar readEntityUuid(CommandBossBar bossBar, @Local(argsOnly = true) CommandBossBar.Serialized serialized) {
-		((CommandBossBarMixin)(Object) bossBar).sevenelements$entityUuid = serialized.sevenelements$entity();
+		((CommandBossBarMixin)(Object) bossBar).sevenelements$entityUuid = serialized.sevenelements$entity().orElse(null);
 
 		return bossBar;
 	}
@@ -45,7 +46,7 @@ public class CommandBossBarMixin extends ServerBossBar {
 		at = @At("RETURN")
 	)
 	private CommandBossBar.Serialized writeEntityUuid(CommandBossBar.Serialized original) {
-		original.sevenelements$entity(this.sevenelements$entityUuid);
+		original.sevenelements$entity(Optional.ofNullable(this.sevenelements$entityUuid));
 
 		return original;
 	}

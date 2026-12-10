@@ -1,17 +1,17 @@
 package io.github.xrickastley.sevenelements.interfaces;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import org.jetbrains.annotations.ApiStatus;
-import org.jetbrains.annotations.Nullable;
 
 public interface SevenElementsCommandBossBarSerialized {
-	default @Nullable UUID sevenelements$entity() {
+	default Optional<UUID> sevenelements$entity() {
 		throw new AssertionError("Implemented by mixin");
 	}
 
 	@ApiStatus.Internal
-	default void sevenelements$entity(UUID uuid) {
+	default void sevenelements$entity(Optional<UUID> uuid) {
 		throw new AssertionError("Implemented by mixin");
 	}
 }

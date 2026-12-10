@@ -7,6 +7,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 
@@ -40,10 +41,10 @@ public class CommandBossBar$SerializedMixin implements SevenElementsCommandBossB
 				RecordCodecBuilder.mapCodec(builder),
 				() -> List.of(
 					new FieldDispatchCodec.Field<>(
-						Uuids.INT_STREAM_CODEC.optionalFieldOf("seven-elements:entity", null),
+						Uuids.INT_STREAM_CODEC.optionalFieldOf("seven-elements:entity"),
 						CommandBossBar.Serialized::sevenelements$entity,
 						(i, e) -> {
-							((CommandBossBar$SerializedMixin)(Object) i).sevenelements$entity = e;
+							i.sevenelements$entity(e);
 
 							return i;
 						}
@@ -55,13 +56,13 @@ public class CommandBossBar$SerializedMixin implements SevenElementsCommandBossB
 
 	@Unique
 	@Override
-	public @Nullable UUID sevenelements$entity() {
-		return this.sevenelements$entity;
+	public Optional<UUID> sevenelements$entity() {
+		return Optional.ofNullable(this.sevenelements$entity);
 	}
 
 	@Unique
 	@Override
-	public void sevenelements$entity(UUID uuid) {
-		this.sevenelements$entity = uuid;
+	public void sevenelements$entity(Optional<UUID> uuid) {
+		this.sevenelements$entity = uuid.orElse(null);
 	}
 }
