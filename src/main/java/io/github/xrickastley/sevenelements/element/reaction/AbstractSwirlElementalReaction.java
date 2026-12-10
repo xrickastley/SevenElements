@@ -2,9 +2,10 @@ package io.github.xrickastley.sevenelements.element.reaction;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
@@ -17,17 +18,17 @@ public abstract sealed class AbstractSwirlElementalReaction
 	permits PyroSwirlElementalReaction, HydroSwirlElementalReaction, ElectroSwirlElementalReaction, CryoSwirlElementalReaction, FrozenSwirlElementalReaction
 {
 	private final Element swirlElement;
-	private final boolean elementalAbsorptionOnly;
+	private final boolean spreadElementOnly;
 
 	/**
-	 * Creates a Swirl reaction with the specified settings. <br> <br>
+	 * Creates a Swirl reaction with the specified settings.
 	 *
-	 * The specified <b>aura element</b> will serve as the "swirlable" element. <br> <br>
+	 * <p>The specified <b>aura element</b> will serve as the "swirlable" element.
 	 *
-	 * For example, if the Aura Element is {@link Element#PYRO}, then the Pyro element is swirled
-	 * and spread to nearby targets (r=3m). <br> <br>
+	 * <p>For example, if the Aura Element is {@link Element#PYRO}, then the Pyro element is
+	 * swirled and spread to nearby targets (r=3m).
 	 *
-	 * For the Gauge Units applied by the Swirl reaction, as well as its duration, you may refer
+	 * <p>For the Gauge Units applied by the Swirl reaction, as well as its duration, you may refer
 	 * here: <a href=https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory/Advanced_Mechanics#Swirl_Elemental_Application">
 	 * Swirl Elemental Application</a>
 	 *
@@ -38,34 +39,34 @@ public abstract sealed class AbstractSwirlElementalReaction
 	}
 
 	/**
-	 * Creates a Swirl reaction with the specified settings. <br> <br>
+	 * Creates a Swirl reaction with the specified settings.
 	 *
-	 * The "swirlable" element is the spread element upon triggering the swirl reaction. <br> <br>
+	 * <p>The "swirlable" element is the spread element upon triggering the swirl reaction.
 	 *
-	 * For example, if the swirlable Element is {@link Element#PYRO}, then the Pyro element is
-	 * swirled and spread to nearby targets (r=3m). <br> <br>
+	 * <p>For example, if the swirlable Element is {@link Element#PYRO}, then the Pyro element is
+	 * swirled and spread to nearby targets (r=3m).
 	 *
-	 * For the Gauge Units applied by the Swirl reaction, as well as its duration, you may refer
+	 * <p>For the Gauge Units applied by the Swirl reaction, as well as its duration, you may refer
 	 * here: <a href=https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory/Advanced_Mechanics#Swirl_Elemental_Application">
 	 * Swirl Elemental Application</a>
 	 *
 	 * @param settings The {@code Settings} for this {@code ElementalReaction}.
-	 * @param elementalAbsorptionOnly Whether Swirl will <i>only</i> deal its Elemental Absorption
-	 * damage to the Swirl target instead, i.e. the entity the Swirl reaction was triggered on.
+	 * @param spreadElementOnly Whether Swirl will <i>only</i> deal its damage to the Swirled
+	 * target instead, i.e. the entity the Swirl reaction was triggered on.
 	 */
-	AbstractSwirlElementalReaction(Settings settings, boolean elementalAbsorptionOnly) {
-		this(settings, settings.getAuraElement(), elementalAbsorptionOnly);
+	AbstractSwirlElementalReaction(Settings settings, boolean spreadElementOnly) {
+		this(settings, settings.getAuraElement(), spreadElementOnly);
 	}
 
 	/**
-	 * Creates a Swirl reaction with the specified settings. <br> <br>
+	 * Creates a Swirl reaction with the specified settings.
 	 *
-	 * The "swirlable" element is the spread element upon triggering the swirl reaction. <br> <br>
+	 * <p>The "swirlable" element is the spread element upon triggering the swirl reaction.
 	 *
-	 * For example, if the swirlable Element is {@link Element#PYRO}, then the Pyro element is
-	 * swirled and spread to nearby targets (r=3m). <br> <br>
+	 * <p>For example, if the swirlable Element is {@link Element#PYRO}, then the Pyro element is
+	 * swirled and spread to nearby targets (r=3m).
 	 *
-	 * For the Gauge Units applied by the Swirl reaction, as well as its duration, you may refer
+	 * <p>For the Gauge Units applied by the Swirl reaction, as well as its duration, you may refer
 	 * here: <a href=https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory/Advanced_Mechanics#Swirl_Elemental_Application">
 	 * Swirl Elemental Application</a>
 	 *
@@ -79,16 +80,17 @@ public abstract sealed class AbstractSwirlElementalReaction
 	private AbstractSwirlElementalReaction(Settings settings, Element swirlElement, boolean elementalAbsorptionOnly) {
 		super(
 			settings
-				.setReactionMultiplier(0.6)
+				.reactionCoefficient(0.6)
+				.reactionBonusAttributes(SevenElementsAttributes.SWIRL_DMG_BONUS)
 		);
 
 		this.swirlElement = swirlElement;
-		this.elementalAbsorptionOnly = elementalAbsorptionOnly;
+		this.spreadElementOnly = elementalAbsorptionOnly;
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		if (!(entity.getEntityWorld() instanceof final ServerWorld world)) return;
+	protected void onReaction(LivingEntity mainTarget, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		if (!(mainTarget.getEntityWorld() instanceof final ServerWorld world)) return;
 
 		final double gaugeOriginAura = auraElement.getCurrentGauge() + reducedGauge;
 		final double gaugeAnemo = triggeringElement.getCurrentGauge() + reducedGauge;
@@ -99,24 +101,26 @@ public abstract sealed class AbstractSwirlElementalReaction
 
 		final double gaugeSwirlAttack = ((gaugeReaction - 0.04) * 1.25) + 1;
 
-		for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(entity, 6, t -> t != origin)) {
-			final float damage = !elementalAbsorptionOnly || target == entity
-				? this.getReactionStrength(origin, world)
+		for (
+			final LivingEntity target : ElementalReaction
+				.createAoEContext(LivingEntity.class)
+				.of(mainTarget, 6)
+				.ignored(origin)
+		) {
+			final float damage = !spreadElementOnly || target == mainTarget
+				? this.getReactionStrength(mainTarget.getEntityWorld(), origin)
 				: 0f;
 
-			/*
-			 * There isn't much documentation on the DMG of Elemental Absorption, but from tests,
-			 * there *are* instances in which Swirl DMG = Elemental Absorption DMG. As such, it is
-			 * used instead.
-			 */
-
 			final ElementalDamageSource source = new ElementalDamageSource(
-				entity
+				mainTarget
 					.getDamageSources()
 					.create(SevenElementsDamageTypes.SWIRL, origin),
-				ElementalApplications.gaugeUnits(target, swirlElement, target == entity ? 0f : gaugeSwirlAttack, true),
+				ElementalApplication.builder()
+					.element(swirlElement)
+					.gaugeUnits(target == mainTarget ? 0f : gaugeSwirlAttack)
+					.isFromAttack(true),
 				InternalCooldownContext.ofNone(origin)
-			).shouldApplyDMGBonus(false);
+			).disableModifierTypes(ModifierType.DMG_BONUS);
 
 			target.damage(world, source, damage);
 		}

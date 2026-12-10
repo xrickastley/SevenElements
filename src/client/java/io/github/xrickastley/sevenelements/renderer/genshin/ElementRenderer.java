@@ -3,10 +3,8 @@ package io.github.xrickastley.sevenelements.renderer.genshin;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
-import io.github.xrickastley.sevenelements.element.DurationElementalApplication;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.interfaces.SevenElementsLivingEntityRenderState;
@@ -35,23 +33,15 @@ public final class ElementRenderer {
 		return new ElementRenderer.ElementState(
 			application.getElement(),
 			(application.getRemainingTicks() - tickDelta) / 20.0,
-			application.getEntity().getEntityWorld().getTime() - application.getAppliedAt(),
-			tickDelta
+			(application.getOwner().getEntityWorld().getTime() - application.getAppliedAt()) + tickDelta
 		);
 	}
 
 	public static ElementRenderer.ElementGaugeState gaugeState(ElementalApplication application, float tickDelta) {
 		return new ElementRenderer.ElementGaugeState(
 			application.getElement(),
-			application.getType(),
 			application.getGaugeUnits(),
-			application.getCurrentGauge(),
-			application instanceof final DurationElementalApplication durationApp
-				? (double) (durationApp.getRemainingTicks() - tickDelta)
-				: null,
-			application instanceof final DurationElementalApplication durationApp
-				? durationApp.getDuration()
-				: null
+			application.getCurrentGauge() - (application.getDecayRate() * tickDelta)
 		);
 	}
 
@@ -74,7 +64,7 @@ public final class ElementRenderer {
 		submitElement(elementState.element, queue, matrixStack, offset, alpha);
 
 		if (elementState.appliedForTicks <= 5) {
-			final double animationProgress = Ease.LINEAR.applyLerpProgress(elementState.appliedForTicks + elementState.tickDelta, 1, 6);
+			final double animationProgress = Ease.LINEAR.getLerpProgress(elementState.appliedForTicks, 1, 6);
 			final float scale2 = (float) (animationProgress * 2);
 			final float alpha2 = (float) (1 - (animationProgress * 0.5));
 
@@ -117,14 +107,12 @@ public final class ElementRenderer {
 		matrixStack.scale(GAUGE_SCALE, GAUGE_SCALE * 0.5f, GAUGE_SCALE);
 
 		final float xOffset = (float) (entityState.sevenelements$getBoundingBoxLength().getX() * 1.5f) / GAUGE_SCALE;
-		final float gaugeWidth = gaugeState.isGaugeUnits()
-			? (float) Math.min(SCALE_PER_GU * gaugeState.gaugeUnits, SCALE_PER_GU * 4)
-			: 2 * SCALE_PER_GU;
+		final float gaugeWidth = (float) Math.min(SCALE_PER_GU * gaugeState.gaugeUnits, SCALE_PER_GU * 4);
 
 		submitElementalGauge(entityState, gaugeState, queue, matrixStack, gaugeWidth, xOffset, yOffset);
 
 		final float scaledGauge = (float) (0.1 * gaugeWidth / gaugeState.gaugeUnits);
-		final int splits = (int) Math.floor(gaugeWidth / scaledGauge);
+		final int splits = (int) Math.floor(gaugeWidth / (0.1 * gaugeWidth / gaugeState.gaugeUnits));
 
 		final List<LineState> thinLineStates = new ArrayList<>();
 		final List<LineState> thickLineStates = new ArrayList<>();
@@ -164,18 +152,10 @@ public final class ElementRenderer {
 				drawQuad(consumer, positionMatrix, xOffset, yOffset, 1, gaugeWidth, 1, 0xffffffff);
 
 				final float progress = (float) (gaugeState.currentGauge / gaugeState.gaugeUnits);
-				final Color elementColor = gaugeState.element.getDamageColor();
-				final int color = gaugeState.isGaugeUnits()
-					? elementColor.asARGB()
-					: elementColor.multiply(1, 1, 1, 0.5).asARGB();
+				final Color elementColor = gaugeState.element.getColor();
+				final int color = elementColor.asARGB();
 
 				drawQuad(consumer, positionMatrix, xOffset, yOffset, 2, gaugeWidth * progress, 1, color);
-
-				if (gaugeState.isDuration()) {
-					final float durationProgress = (float) (gaugeState.durationLeft / gaugeState.totalDuration);
-
-					drawQuad(consumer, positionMatrix, xOffset, yOffset, 2, gaugeWidth * durationProgress, 1, color);
-				}
 			}
 		);
 	}
@@ -212,20 +192,11 @@ public final class ElementRenderer {
 
 
 
-	public record ElementState(Element element, double secondsLeft, long appliedForTicks, float tickDelta) {}
+	public record ElementState(Element element, double secondsLeft, float appliedForTicks) {}
 
-	public record ElementGaugeState(Element element, ElementalApplication.Type type, double gaugeUnits, double currentGauge, @Nullable Double durationLeft, @Nullable Double totalDuration) {
+	public record ElementGaugeState(Element element, double gaugeUnits, double currentGauge) {
 		public boolean isEmpty() {
-			return this.currentGauge <= 0
-				|| (this.durationLeft != null && this.durationLeft <= 0);
-		}
-
-		public boolean isGaugeUnits() {
-			return this.type == ElementalApplication.Type.GAUGE_UNIT;
-		}
-
-		public boolean isDuration() {
-			return this.type == ElementalApplication.Type.DURATION;
+			return this.currentGauge <= 0;
 		}
 	}
 

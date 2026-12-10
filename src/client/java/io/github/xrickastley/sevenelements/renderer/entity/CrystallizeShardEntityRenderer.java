@@ -10,19 +10,17 @@ import io.github.xrickastley.sevenelements.renderer.entity.state.CrystallizeShar
 
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 
-public class CrystallizeShardEntityRenderer extends LivingEntityRenderer<CrystallizeShardEntity, CrystallizeShardEntityState, CrystallizeShardEntityModel> {
+public final class CrystallizeShardEntityRenderer extends SevenElementsEntityRenderer<CrystallizeShardEntity, CrystallizeShardEntityState, CrystallizeShardEntityModel> {
 	private static final Set<Element> VALID_ELEMENTS = Set.of(Element.PYRO, Element.HYDRO, Element.ELECTRO, Element.CRYO, Element.GEO);
 
 	public CrystallizeShardEntityRenderer(EntityRendererFactory.Context context) {
 		super(
 			context,
-			CrystallizeShardEntityRenderer.createModel(context),
-			0.5f
+			CrystallizeShardEntityRenderer.createModel(context)
 		);
 	}
 
