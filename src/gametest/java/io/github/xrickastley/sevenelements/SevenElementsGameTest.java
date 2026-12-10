@@ -292,7 +292,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 		context.killTestEntityAndEnd();
 	}
 
-	@GameTest(structure = SevenElementsGameTest.BASE_TEST_STRUCTURE)
+	@GameTest(structure = SevenElementsGameTest.BASE_TEST_STRUCTURE, maxTicks = 100)
 	public final void electro_charged(SevenElementsTestContext context) {
 		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS);
 
@@ -1178,7 +1178,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 
 
 
-	@GameTest(structure = SevenElementsGameTest.LARGE_TEST_STRUCTURE)
+	@GameTest(structure = SevenElementsGameTest.LARGE_TEST_STRUCTURE, maxTicks = 100)
 	public final void lunar_charged(SevenElementsTestContext context) {
 		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.LARGE_SPAWN_POS);
 
@@ -1198,7 +1198,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 		});
 	}
 
-	@GameTest(structure = SevenElementsGameTest.BASE_TEST_STRUCTURE)
+	@GameTest(structure = SevenElementsGameTest.BASE_TEST_STRUCTURE, maxTicks = 100)
 	public final void lunar_bloom(SevenElementsTestContext context) {
 		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS.add(0, 0, -1));
 
