@@ -171,7 +171,10 @@ public abstract class PlayerEntityMixin
 	@Override
 	public float sevenelements$getCritDMGFor(DamageSource source) {
 		return this.sevenelements$critDamageSources != null
-			? this.sevenelements$critDamageSources.getOrDefault(source, 0f)
+			? DamageSourceWrapper.getDamageSources(source)
+				.map(this.sevenelements$critDamageSources::get)
+				.findFirst()
+				.orElse(0f)
 			: 0f;
 	}
 }
