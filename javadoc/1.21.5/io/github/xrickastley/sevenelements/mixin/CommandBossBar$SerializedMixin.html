@@ -143,11 +143,11 @@ implements <a href="../interfaces/SevenElementsCommandBossBarSerialized.html" ti
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#injectSevenElementsBossBarEntity(java.util.function.Function,com.llamalad7.mixinextras.injector.wrapoperation.Operation)" class="member-name-link">injectSevenElementsBossBarEntity</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;com.mojang.serialization.codecs.RecordCodecBuilder.Instance&lt;<a href="https://maven.fabricmc.net/docs/yarn-1.21.5+build.1/net/minecraft/entity/boss/CommandBossBar.Serialized.html" title="class or interface in net.minecraft.entity.boss" class="external-link">CommandBossBar.Serialized</a>&gt;,<wbr>? extends com.mojang.datafixers.kinds.App&lt;com.mojang.serialization.codecs.RecordCodecBuilder.Mu&lt;<a href="https://maven.fabricmc.net/docs/yarn-1.21.5+build.1/net/minecraft/entity/boss/CommandBossBar.Serialized.html" title="class or interface in net.minecraft.entity.boss" class="external-link">CommandBossBar.Serialized</a>&gt;,<wbr><a href="https://maven.fabricmc.net/docs/yarn-1.21.5+build.1/net/minecraft/entity/boss/CommandBossBar.Serialized.html" title="class or interface in net.minecraft.entity.boss" class="external-link">CommandBossBar.Serialized</a>&gt;&gt;&nbsp;builder,
  com.llamalad7.mixinextras.injector.wrapoperation.Operation&lt;com.mojang.serialization.Codec&lt;<a href="https://maven.fabricmc.net/docs/yarn-1.21.5+build.1/net/minecraft/entity/boss/CommandBossBar.Serialized.html" title="class or interface in net.minecraft.entity.boss" class="external-link">CommandBossBar.Serialized</a>&gt;&gt;&nbsp;original)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a></code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#sevenelements$entity()" class="member-name-link">sevenelements$entity</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#sevenelements$entity(java.util.UUID)" class="member-name-link">sevenelements$entity</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;uuid)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#sevenelements$entity(java.util.Optional)" class="member-name-link">sevenelements$entity</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&gt;&nbsp;uuid)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
@@ -205,8 +205,7 @@ implements <a href="../interfaces/SevenElementsCommandBossBarSerialized.html" ti
 <li>
 <section class="detail" id="sevenelements$entity()">
 <h3>sevenelements$entity</h3>
-<div class="member-signature"><span class="annotations">@Nullable
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a></span>&nbsp;<span class="element-name">sevenelements$entity</span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&gt;</span>&nbsp;<span class="element-name">sevenelements$entity</span>()</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../interfaces/SevenElementsCommandBossBarSerialized.html#sevenelements$entity()">sevenelements$entity</a></code>&nbsp;in interface&nbsp;<code><a href="../interfaces/SevenElementsCommandBossBarSerialized.html" title="interface in io.github.xrickastley.sevenelements.interfaces">SevenElementsCommandBossBarSerialized</a></code></dd>
@@ -214,12 +213,12 @@ implements <a href="../interfaces/SevenElementsCommandBossBarSerialized.html" ti
 </section>
 </li>
 <li>
-<section class="detail" id="sevenelements$entity(java.util.UUID)">
+<section class="detail" id="sevenelements$entity(java.util.Optional)">
 <h3>sevenelements$entity</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">sevenelements$entity</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;uuid)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">sevenelements$entity</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&gt;&nbsp;uuid)</span></div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../interfaces/SevenElementsCommandBossBarSerialized.html#sevenelements$entity(java.util.UUID)">sevenelements$entity</a></code>&nbsp;in interface&nbsp;<code><a href="../interfaces/SevenElementsCommandBossBarSerialized.html" title="interface in io.github.xrickastley.sevenelements.interfaces">SevenElementsCommandBossBarSerialized</a></code></dd>
+<dd><code><a href="../interfaces/SevenElementsCommandBossBarSerialized.html#sevenelements$entity(java.util.Optional)">sevenelements$entity</a></code>&nbsp;in interface&nbsp;<code><a href="../interfaces/SevenElementsCommandBossBarSerialized.html" title="interface in io.github.xrickastley.sevenelements.interfaces">SevenElementsCommandBossBarSerialized</a></code></dd>
 </dl>
 </section>
 </li>
