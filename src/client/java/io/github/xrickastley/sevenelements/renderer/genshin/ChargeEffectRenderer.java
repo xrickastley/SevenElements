@@ -110,7 +110,6 @@ public class ChargeEffectRenderer
 		super.beforeRender(context);
 
 		StreamSupport.stream(context.world().getEntities().spliterator(), false)
-			.map(entity -> ClassInstanceUtil.castOrNull(entity, LivingEntity.class))
 			.filter(Objects::nonNull)
 			.forEachOrdered(Consumers.with(this::extract, context.tickCounter().getTickProgress(false)));
 
