@@ -15,7 +15,7 @@ import net.minecraft.text.TextColor;
 public class TextRendererMixin implements SevenElementsTextRenderer {
 	@Unique
 	@Override
-	public void sevenelements$draw(GlyphRenderer glyphRenderer, boolean bold, boolean italic, float weight, float x, float y, Matrix4f matrix, VertexConsumer vertexConsumer, float red, float green, float blue, float alpha, TextColor gradient, float brightnessMultiplier, int light) {
+	public void sevenelements$drawGlyph(GlyphRenderer glyphRenderer, boolean bold, boolean italic, float weight, float x, float y, Matrix4f matrix, VertexConsumer vertexConsumer, float red, float green, float blue, float alpha, TextColor gradient, float brightnessMultiplier, int light) {
 		glyphRenderer.sevenelements$draw(italic, x, y, matrix, vertexConsumer, red, green, blue, alpha, gradient, brightnessMultiplier, light);
 
 		if (bold)

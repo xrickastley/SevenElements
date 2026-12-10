@@ -48,7 +48,7 @@ public class TextRenderer$DrawerMixin {
 	)
 	private void redirectToSevenElementsDraw(TextRenderer instance, GlyphRenderer glyphRenderer, boolean bold, boolean italic, float weight, float x, float y, Matrix4f matrix, VertexConsumer vertexConsumer, float red, float green, float blue, float alpha, int light, Operation<Void> original) {
 		if (style != null && style.getProperty(StyleProperties.GRADIENT_COLOR) != null)
-			instance.sevenelements$draw(glyphRenderer, bold, italic, weight, x, y, matrix, vertexConsumer, red, green, blue, alpha, style.getProperty(StyleProperties.GRADIENT_COLOR), this.brightnessMultiplier, light);
+			instance.sevenelements$drawGlyph(glyphRenderer, bold, italic, weight, x, y, matrix, vertexConsumer, red, green, blue, alpha, style.getProperty(StyleProperties.GRADIENT_COLOR), this.brightnessMultiplier, light);
 		else
 			original.call(instance, glyphRenderer, bold, italic, weight, x, y, matrix, vertexConsumer, red, green, blue, alpha, light);
 
