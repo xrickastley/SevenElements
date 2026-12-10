@@ -8,6 +8,7 @@ import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 import io.github.xrickastley.sevenelements.element.ElementalAttributes;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
 import io.github.xrickastley.sevenelements.entity.SevenElementsEntityType;
+import io.github.xrickastley.sevenelements.entity.data.SevenElementsTrackedDataHandlerRegistry;
 import io.github.xrickastley.sevenelements.item.SevenElementsItems;
 import io.github.xrickastley.sevenelements.recipe.SevenElementsRecipeSerializer;
 import io.github.xrickastley.sevenelements.recipe.display.SevenElementsSlotDisplay;
@@ -33,6 +34,7 @@ public class SevenElementsFactories {
 		SevenElementsSlotDisplay.register();
 		SevenElementsSoundEvents.register();
 		SevenElementsStatusEffects.register();
+		SevenElementsTrackedDataHandlerRegistry.register();
 
 		ElementalReactions.register();
 		ElementalAttributes.register();
