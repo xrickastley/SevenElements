@@ -1,6 +1,6 @@
 package io.github.xrickastley.sevenelements.component.interfaces;
 
-import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
@@ -16,19 +16,19 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.registry.entry.RegistryEntry;
 
 /**
- * An interface for data components that modify attributes on their own. <br> <br>
+ * An interface for data components that modify attributes on their own.
  *
- * This allows other data components than the {@link AttributeModifiersComponent} to easily apply
- * attribute modifiers to entities holding an item stack with their data component. <br> <br>
+ * <p>This allows other data components than the {@link AttributeModifiersComponent} to easily apply
+ * attribute modifiers to entities holding an item stack with their data component.
  *
- * Note that modifiers may <b>not</b>, under any circumstances, be <i>too</i> dynamic or
+ * <p>Note that modifiers may <b>not</b>, under any circumstances, be <i>too</i> dynamic or
  * conditional, i.e. give the entity an attribute modifier <b>if</b> they're flying; attribute
  * modifiers are calculated <b>only</b> when the stack in the attribute modifier slot changes. To
  * avoid unintentional errors when making conditional modifiers, the returned modifier <b>must
  * always</b> be the same for the stack until it changes.
  */
 public interface AttributeModifyingComponent {
-	public HashMultimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> getModifiers(ItemStack stack, AttributeModifierSlot slot);
+	public Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> getModifiers(ItemStack stack, AttributeModifierSlot slot);
 
 	public static void applyModifiers(LivingEntity entity, AttributeModifierSlot slot, ItemStack stack) {
 		AttributeModifyingComponent
@@ -48,7 +48,7 @@ public interface AttributeModifyingComponent {
 			.forEach(attributes -> entity.getAttributes().removeModifiers(attributes));
 	}
 
-	private static Stream<HashMultimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier>> getModifiers(AttributeModifierSlot slot, ItemStack stack) {
+	private static Stream<Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier>> getModifiers(AttributeModifierSlot slot, ItemStack stack) {
 		return stack
 			.getComponents()
 			.stream()

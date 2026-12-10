@@ -1,11 +1,15 @@
 package io.github.xrickastley.sevenelements.renderer;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+
 import java.util.OptionalDouble;
 import java.util.SequencedMap;
 import java.util.function.Function;
 
-import net.minecraft.client.render.RenderLayer.OutlineMode;
+import org.joml.Matrix4f;
+
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.render.RenderLayer.OutlineMode;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderPhase.LineWidth;
 import net.minecraft.client.render.RenderPhase;
@@ -14,10 +18,6 @@ import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TriState;
 import net.minecraft.util.Util;
-
-import com.mojang.blaze3d.systems.RenderSystem;
-
-import org.joml.Matrix4f;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 
@@ -106,6 +106,24 @@ public class SevenElementsRenderLayer {
 		RenderLayer.SOLID_BUFFER_SIZE,
 		SevenElementsRenderPipelines.SPHERE,
 		RenderLayer.MultiPhaseParameters.builder().build(OutlineMode.NONE)
+	);
+
+	private static final RenderLayer VERDANT_DEW_HOLDER = RenderLayer.of(
+		"seven-elements:sphere",
+		RenderLayer.SOLID_BUFFER_SIZE,
+		SevenElementsRenderPipelines.VERDANT_DEW_HOLDER,
+		RenderLayer.MultiPhaseParameters.builder().build(OutlineMode.NONE)
+	);
+
+	private static final Function<Identifier, RenderLayer> VERDANT_DEW = Util.memoize(
+		texture -> RenderLayer.of(
+			"seven-elements:sphere",
+			RenderLayer.SOLID_BUFFER_SIZE,
+			SevenElementsRenderPipelines.VERDANT_DEW,
+			RenderLayer.MultiPhaseParameters.builder()
+				.texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
+				.build(OutlineMode.NONE)
+		)
 	);
 
 	private static final Function<Identifier, RenderLayer> ARMOR_ENTITY_ELEMENT_GLINT = Util.memoize(
@@ -219,6 +237,18 @@ public class SevenElementsRenderLayer {
 
 	public static RenderLayer getCrystallizeShield() {
 		return SevenElementsRenderLayer.CRYSTALLIZE_SHIELD;
+	}
+
+	public static RenderLayer getVerdantDewHolder() {
+		return SevenElementsRenderLayer.VERDANT_DEW_HOLDER;
+	}
+
+	public static Function<Identifier, RenderLayer> getVerdantDew() {
+		return SevenElementsRenderLayer.VERDANT_DEW;
+	}
+
+	public static RenderLayer getVerdantDew(Identifier texture) {
+		return SevenElementsRenderLayer.VERDANT_DEW.apply(texture);
 	}
 
 	public static VertexConsumerProvider.Immediate getWorldTextImmediate() {

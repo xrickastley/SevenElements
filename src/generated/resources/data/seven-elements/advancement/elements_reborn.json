@@ -1,0 +1,25 @@
+{
+  "parent": "seven-elements:power_of_the_elements",
+  "criteria": {
+    "infuse_item": {
+      "trigger": "seven-elements:elemental_infusion"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.seven-elements.elements_reborn.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "seven-elements:infusion_table"
+    },
+    "title": {
+      "translate": "advancements.seven-elements.elements_reborn.title"
+    }
+  },
+  "requirements": [
+    [
+      "infuse_item"
+    ]
+  ]
+}

@@ -15,7 +15,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
-public class DendroCoreEntityRenderer extends LivingEntityRenderer<DendroCoreEntity, DendroCoreEntityState, DendroCoreEntityModel> {
+public final class DendroCoreEntityRenderer extends LivingEntityRenderer<DendroCoreEntity, DendroCoreEntityState, DendroCoreEntityModel> {
 	public DendroCoreEntityRenderer(EntityRendererFactory.Context context) {
 		super(
 			context,
@@ -30,7 +30,9 @@ public class DendroCoreEntityRenderer extends LivingEntityRenderer<DendroCoreEnt
 
 	@Override
 	public Identifier getTexture(DendroCoreEntityState state) {
-		return SevenElements.identifier("textures/entity/dendro_core/dendro_core.png");
+		return state.isMoonfruit
+			? SevenElements.identifier("textures/entity/dendro_core/moonfruit_core.png")
+			: SevenElements.identifier("textures/entity/dendro_core/dendro_core.png");
 	}
 
 	@Override
@@ -44,12 +46,13 @@ public class DendroCoreEntityRenderer extends LivingEntityRenderer<DendroCoreEnt
 
 		state.apply(dendroCore);
 	}
+
 	@Override
 	public void render(DendroCoreEntityState livingEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
 		this.shadowOpacity = 0f;
 		this.shadowRadius = 0f;
 
-		super.render(livingEntityRenderState, matrixStack, vertexConsumerProvider, i);
+		super.render(livingEntityRenderState, matrixStack, vertexConsumerProvider, 0xffffff);
 	}
 
 	@Override
@@ -57,9 +60,9 @@ public class DendroCoreEntityRenderer extends LivingEntityRenderer<DendroCoreEnt
 		super.scale(state, matrices);
 
 		final float delta = MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(false);
-		final double explodeProgress = Ease.IN_QUAD.applyLerp(MathHelper2.endOffset(state.age + delta, 2, 0, 120), 0, 1.5);
+		final double explodeProgress = Ease.IN_QUAD.clampedLerp(MathHelper2.endOffset(state.age + delta, 2, 0, 120), 0, 1.5);
 		final float scale = !state.isHyperbloom()
-			? 0.5f + (float) (explodeProgress * 5)
+			? (float) ((0.5 + (explodeProgress * 5)) * Ease.IN_QUART.clampedLerpProgress(state.age, 0, 5))
 			: 0.35f;
 
 		matrices.translate(0, 0, 0);

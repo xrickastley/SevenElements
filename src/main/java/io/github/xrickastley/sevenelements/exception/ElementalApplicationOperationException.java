@@ -6,13 +6,12 @@ import io.github.xrickastley.sevenelements.element.ElementalApplication;
 
 public class ElementalApplicationOperationException extends RuntimeException {
 	public ElementalApplicationOperationException(Operation operation, ElementalApplication target, ElementalApplication cause) {
-		super();
+		super(operation.getMessage(target, cause));
 	}
 
 	public static enum Operation {
 		INVALID_NBT_DATA					((_target, _reapplied) -> "Cannot create Elemental Application from the provided NBT!"),
-		REAPPLICATION_INVALID_ELEMENT		((target, reapplied) -> String.format("Attempted to use Elemental Application with Element: %s as re-application or update target for Elemental Application with Element: %s", target.getType().toString(), reapplied.getType().toString())),
-		REAPPLICATION_INVALID_TYPES			((target, reapplied) -> String.format("Attempted to use Elemental Application with type: %s as re-application or update target for Elemental Application with type: %s", target.getType().toString(), reapplied.getType().toString())),
+		REAPPLICATION_INVALID_ELEMENT		((target, reapplied) -> String.format("Attempted to use Elemental Application with Element: %s as re-application or update target for Elemental Application with Element: %s", target.getElement().toString(), reapplied.getElement().toString())),
 		INVALID_UUID_VALUES					((target, reapplied) -> String.format("Attempted to use Elemental Application with UUID: %s to update Elemental Application with UUID: %s", target.getUuid().toString(), reapplied.getUuid().toString()));
 
 		private final BiFunction<ElementalApplication, ElementalApplication, String> messageSupplier;

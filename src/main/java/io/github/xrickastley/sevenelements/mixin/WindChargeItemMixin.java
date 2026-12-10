@@ -37,7 +37,6 @@ public class WindChargeItemMixin {
 		)
 	)
 	private void setElementalInfusion$2(World world, Position pos, ItemStack stack, Direction direction, CallbackInfoReturnable<ProjectileEntity> cir, @Local WindChargeEntity windCharge) {
-		windCharge.sevenelements$setOriginStack(stack);
 		windCharge.sevenelements$setProjectileStack(stack);
 	}
 }

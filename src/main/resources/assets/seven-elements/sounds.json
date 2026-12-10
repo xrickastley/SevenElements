@@ -17,6 +17,15 @@
 		],
 		"subtitle": "subtitles.seven-elements.entity.dendro_core.explode"
 	},
+	"moonfruit_core_transform": {
+		"category": "player",
+		"sounds": [
+			{
+				"name": "seven-elements:moonfruit_core_transform"
+			}
+		],
+		"subtitle": "subtitles.seven-elements.entity.dendro_core.transform"
+	},
 	"sprawling_shot_hit": {
 		"category": "player",
 		"sounds": [

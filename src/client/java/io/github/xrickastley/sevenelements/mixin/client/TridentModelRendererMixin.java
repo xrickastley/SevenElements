@@ -3,16 +3,16 @@ package io.github.xrickastley.sevenelements.mixin.client;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
 import io.github.xrickastley.sevenelements.renderer.ElementGlintRenderer;
+
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.ItemRenderState;
-import org.spongepowered.asm.mixin.Mixin;
-
 import net.minecraft.client.render.item.model.special.TridentModelRenderer;
-
-import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(TridentModelRenderer.class)
 public class TridentModelRendererMixin {

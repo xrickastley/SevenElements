@@ -1,0 +1,6 @@
+{
+  "type": "seven-elements:smithing_modification",
+  "addition": "seven-elements:teardrop_of_the_moon",
+  "base": "#seven-elements:smithable/all",
+  "template": "seven-elements:moonsign_enhancement_smithing_template"
+}

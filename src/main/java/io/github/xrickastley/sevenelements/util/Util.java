@@ -3,6 +3,7 @@ package io.github.xrickastley.sevenelements.util;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -49,16 +50,22 @@ public final class Util {
 		return new MemoizedFunction<>(function);
 	}
 
+	@SafeVarargs
+	public static <T> void pass(final T o, Consumer<T>... consumers) {
+		for (final Consumer<T> consumer : consumers)
+			consumer.accept(o);
+	}
+
 	/**
 	 * To normally be used with {@link Stream#filter()}.
 	 *
 	 * <p>Imitates {@link Stream#distinct()}, except with a mapping argument. The predicate
 	 * returns {@code true} if the mapped element is distinct with the {@code Predicate} instance
 	 * created by this method, {@code false} otherwise.
-	 * 
+	 *
 	 * <p>Unlike {@link Stream#distinct()}, the predicate will additonally filter out elements that
 	 * map to {@code null}.
-	 * 
+	 *
 	 * <p>This is a <b>stateful</b> predicate. As such, correctness and ordering are not guaranteed
 	 * in parallel stream pipelines.
 	 *

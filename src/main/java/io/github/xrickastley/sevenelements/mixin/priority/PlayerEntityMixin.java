@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import io.github.xrickastley.sevenelements.component.ElementComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 
 import net.minecraft.entity.Entity;
@@ -47,8 +47,6 @@ public abstract class PlayerEntityMixin extends LivingEntity {
 		)
 	)
 	public DamageSource applyPlayerElementalInfusions(DamageSource source, @Local(argsOnly = true) Entity target) {
-		return target instanceof final LivingEntity livingTarget
-			? ElementComponent.applyElementalInfusions(source, livingTarget).shouldInfuse(false)
-			: source;
+		return ElementComponent.applyElementalInfusions(source).shouldInfuse(false);
 	}
 }

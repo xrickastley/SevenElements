@@ -6,7 +6,6 @@ import com.llamalad7.mixinextras.sugar.Local;
 
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,16 +15,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.component.ElementalAttunementComponent;
 import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
 import io.github.xrickastley.sevenelements.component.interfaces.AttributeModifyingComponent;
 import io.github.xrickastley.sevenelements.component.interfaces.ElementModifyingComponent;
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.interfaces.IItemStack;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 import io.github.xrickastley.sevenelements.util.Util;
@@ -71,18 +69,14 @@ public abstract class ItemStackMixin implements ComponentHolder, IItemStack {
 
 		final Element element = component.getElement();
 
-		final String symbols = this.getComponents()
-			.stream()
-			.<ElementModifyingComponent>mapMulti((component2, mapper) ->
-				ClassInstanceUtil.ifInstanceOf(component2.value(), ElementModifyingComponent.class, mapper)
-			)
-			.filter(Functions.withArgument(ElementModifyingComponent::shouldModify, component))
-			.map(emc -> " " + emc.getSymbol().getString())
-			.collect(Collectors.joining());
+		final Text symbols = ElementModifyingComponent.getComponents(this)
+			.map(ElementModifyingComponent::getSymbol)
+			.collect(TextHelper.joiningCollector(Text.literal(" "), Text.literal(" "), Text.empty()));
 
-		return Text.empty()
-			.append(original)
-			.append(TextHelper.noModifiers(TextHelper.color(" [" + element.getString() + symbols + "]", element.getDamageColor())));
+		return TextHelper.join(
+			original,
+			TextHelper.noModifiers(TextHelper.color(TextHelper.join(" [", element.getText(), symbols, "]"), element.getColor()))
+		);
 	}
 
 	@Inject(
@@ -95,6 +89,7 @@ public abstract class ItemStackMixin implements ComponentHolder, IItemStack {
 		)
 	)
 	private void addAttunementData(Item.TooltipContext context, TooltipDisplayComponent displayComponent, @Nullable PlayerEntity player, TooltipType type, Consumer<Text> textConsumer, CallbackInfo ci) {
+		this.appendComponentTooltip(SevenElementsComponents.ELEMENTAL_ATTRIBUTE_COMPONENT, context, displayComponent, textConsumer, type);
 		this.appendComponentTooltip(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT, context, displayComponent, textConsumer, type);
 	}
 

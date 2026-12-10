@@ -87,4 +87,20 @@ public class SevenElementsRenderPipelines {
 			.withDepthWrite(false)
 			.build()
 	);
+
+	public static final RenderPipeline VERDANT_DEW_HOLDER = RenderPipelines.register(
+		RenderPipeline.builder(RenderPipelines.POSITION_COLOR_SNIPPET)
+			.withLocation(SevenElements.identifier("pipeline/verdant_dew/holder"))
+			.withVertexFormat(VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.TRIANGLE_FAN)
+			.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+			.build()
+	);
+
+	public static final RenderPipeline VERDANT_DEW = RenderPipelines.register(
+		RenderPipeline.builder(RenderPipelines.POSITION_TEX_COLOR_SNIPPET)
+			.withLocation(SevenElements.identifier("pipeline/verdant_dew"))
+			.withCull(false)
+			.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+			.build()
+	);
 }
