@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.util.functions.MemoizedFunction;
 
-public final class Util {
+public final class Util extends net.minecraft.util.Util {
 	public static boolean isCalledBy(Class<?> clazz) {
 		// offset accounting this method
 		return Util.isCalledBy(clazz, null, 1);

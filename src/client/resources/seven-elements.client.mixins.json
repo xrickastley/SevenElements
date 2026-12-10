@@ -21,7 +21,8 @@
     "LivingEntityMixin",
     "LivingEntityRendererMixin",
     "LivingEntityRenderStateMixin",
-    "TridentModelRendererMixin"
+    "TridentModelRendererMixin",
+    "WorldRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

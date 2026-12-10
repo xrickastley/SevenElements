@@ -2,9 +2,6 @@ package io.github.xrickastley.sevenelements.gui.hud;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
-
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.ElementalAttributeComponent;
 import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
@@ -136,7 +133,7 @@ public class VerdantDewHudElement implements LayeredDrawer.Layer, StartWorldTick
 			this.consumedVerdantDew = (int) Math.rint(this.prevVerdantDew - verdantDew);
 		}
 
-		this.enableTransformedScissor(drawContext, 0, 0, VerdantDewHudElement.SHIFT * 3, VerdantDewHudElement.SIZE);
+		drawContext.enableScissor(0, 0, VerdantDewHudElement.SHIFT * 3, VerdantDewHudElement.SIZE);
 
 		final float progress = VerdantDewHudElement.CONSUME_ANIMATION_DURATION - this.animationDuration + tickCounter.getTickProgress(false);
 
@@ -157,7 +154,7 @@ public class VerdantDewHudElement implements LayeredDrawer.Layer, StartWorldTick
 
 				RenderSystem.setShaderColor(1f, 1f, 1f, alpha);
 
-				drawContext.drawTexture(RenderLayer::getGuiTextured, VerdantDewHudElement.DEW_TEXTURE, VerdantDewHudElement.SIZE, VerdantDewHudElement.SIZE, x, 0, 0, 0, 32, 32, 32, 32);
+				drawContext.drawTexture(RenderLayer::getGuiTextured, VerdantDewHudElement.DEW_TEXTURE, x, 0, 0, 0, VerdantDewHudElement.SIZE, VerdantDewHudElement.SIZE, 32, 32, 32, 32);
 
 				RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
 			}
@@ -183,19 +180,5 @@ public class VerdantDewHudElement implements LayeredDrawer.Layer, StartWorldTick
 			: 0xffffffff;
 
 		drawContext.drawTexture(RenderLayer::getGuiTextured, VerdantDewHudElement.DEW_TEXTURE, x, VerdantDewHudElement.SIZE - dy2, 0, 32 * (1 - progress), VerdantDewHudElement.SIZE, dy2, 32, (int) (32 * progress), 32, 32, color);
-	}
-
-	private void enableTransformedScissor(DrawContext drawContext, float x, float y, float dx, float dy) {
-		final Matrix4f matrix = drawContext.getMatrices().peek().getPositionMatrix();
-
-		final Vector3f origin = matrix.transformPosition(x, y, 0, new Vector3f());
-		final Vector3f target = matrix.transformPosition(x + dx, y + dy, 0, new Vector3f());
-
-		drawContext.enableScissor(
-			(int) Math.floor(origin.x),
-			(int) Math.floor(origin.y),
-			(int) Math.ceil(target.x),
-			(int) Math.ceil(target.y)
-		);
 	}
 }
