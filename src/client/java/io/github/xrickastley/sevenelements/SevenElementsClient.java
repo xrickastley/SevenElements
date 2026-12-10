@@ -9,6 +9,7 @@ import io.github.xrickastley.sevenelements.gui.hud.VerdantDewHudElement;
 import io.github.xrickastley.sevenelements.gui.screen.ingame.ElementalInfusionScreen;
 import io.github.xrickastley.sevenelements.networking.SevenElementsPacketsS2C;
 import io.github.xrickastley.sevenelements.networking.SyncBossBarEntityPayloadHandler;
+import io.github.xrickastley.sevenelements.particle.SevenElementsClientParticleFactory;
 import io.github.xrickastley.sevenelements.renderer.SevenElementsRenderer;
 import io.github.xrickastley.sevenelements.renderer.SevenElementsRenderers;
 import io.github.xrickastley.sevenelements.renderer.WorldTextRenderer;
@@ -77,6 +78,7 @@ public class SevenElementsClient implements ClientModInitializer {
 		EntityModelLayerRegistry.registerModelLayer(SingleMoondriftFormationEntityModel.MODEL_LAYER, SingleMoondriftFormationEntityModel::getTexturedModelData);
 
 		SevenElementsPacketsS2C.register();
+		SevenElementsClientParticleFactory.register();
 		SevenElementsRenderers.register();
 
 		AutoConfig.register(ClientConfig.class, GsonConfigSerializer::new);
