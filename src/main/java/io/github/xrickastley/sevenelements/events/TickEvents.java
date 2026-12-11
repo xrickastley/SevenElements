@@ -2,7 +2,7 @@ package io.github.xrickastley.sevenelements.events;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
-import net.minecraft.world.World;
+import net.minecraft.world.level.Level;
 
 public class TickEvents {
 	/**
@@ -29,11 +29,11 @@ public class TickEvents {
 
 	@FunctionalInterface
 	public interface StartWorldTick {
-		void onStartTick(World world);
+		void onStartTick(Level world);
 	}
 
 	@FunctionalInterface
 	public interface EndWorldTick {
-		void onEndTick(World world);
+		void onEndTick(Level world);
 	}
 }

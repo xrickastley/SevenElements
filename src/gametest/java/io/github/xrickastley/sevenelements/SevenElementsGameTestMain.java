@@ -9,27 +9,27 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.SharedConstants;
-import net.minecraft.command.CommandRegistryAccess;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 
 public class SevenElementsGameTestMain implements ModInitializer {
 	@Override
 	public void onInitialize() {
-		if (SharedConstants.isDevelopment)
+		if (SharedConstants.IS_RUNNING_IN_IDE)
 			CommandRegistrationCallback.EVENT.register(SevenElementsGameTestMain::onCommandRegistration);
 
 		this.registerS2CPayloads();
 	}
 
 	private void registerS2CPayloads() {
-		final PayloadTypeRegistry<RegistryByteBuf> registry = PayloadTypeRegistry.playS2C();
+		final PayloadTypeRegistry<RegistryFriendlyByteBuf> registry = PayloadTypeRegistry.playS2C();
 
 		registry.register(PerformEntityBreakpointS2CPayload.ID, PerformEntityBreakpointS2CPayload.CODEC);
 	}
 
-	private static void onCommandRegistration(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess, CommandManager.RegistrationEnvironment environment) {
+	private static void onCommandRegistration(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registryAccess, Commands.CommandSelection environment) {
 		BreakpointCommand.register(dispatcher);
 	}
 }

@@ -3,9 +3,15 @@ package io.github.xrickastley.sevenelements.renderer;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.math.Axis;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -26,20 +32,14 @@ import io.github.xrickastley.sevenelements.mixin.client.BufferBuilderAccessor;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.polyfill.rendering.WorldRenderContext;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BuiltBuffer;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.util.BufferAllocator;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.RotationAxis;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 
 public abstract class SevenElementsRenderer<S> {
-	private static final List<BufferAllocator> ALLOCATORS = new ArrayList<>();
+	private static final List<ByteBufferBuilder> ALLOCATORS = new ArrayList<>();
 	private static final Map<Class<? extends SevenElementsRenderer<?>>, SevenElementsRenderer<?>> SINGLETON_MAP = new HashMap<>();
 
 	/**
@@ -58,7 +58,7 @@ public abstract class SevenElementsRenderer<S> {
 	protected static final int LEGACY_TRANSFORMS = 1 << 1;
 
 	private final int bitflags;
-	private final Map<RenderPipeline, Map<Integer, BufferAllocator>> pipelineAllocators = new HashMap<>();
+	private final Map<RenderPipeline, Map<Integer, ByteBufferBuilder>> pipelineAllocators = new HashMap<>();
 	protected final List<S> states = new ArrayList<>();
 
 	protected SevenElementsRenderer() {
@@ -115,12 +115,12 @@ public abstract class SevenElementsRenderer<S> {
 
 	protected final void render(WorldRenderContext context) {
 		if (this.hasFlag(SevenElementsRenderer.LEGACY_TRANSFORMS)) {
-			final MatrixStack matrices = context.matrixStack();
+			final PoseStack matrices = context.matrixStack();
 			final Camera camera = context.camera();
 
-			matrices.push();
-			matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));
-			matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(camera.getYaw() + 180.0F));
+			matrices.pushPose();
+			matrices.mulPose(Axis.XP.rotationDegrees(camera.xRot()));
+			matrices.mulPose(Axis.YP.rotationDegrees(camera.yRot() + 180.0F));
 		}
 
 		this.beforeRender(context);
@@ -131,7 +131,7 @@ public abstract class SevenElementsRenderer<S> {
 			this.states.clear();
 
 		if (this.hasFlag(SevenElementsRenderer.LEGACY_TRANSFORMS))
-			context.matrixStack().pop();
+			context.matrixStack().popPose();
 
 		this.afterRender(context);
 	}
@@ -178,7 +178,7 @@ public abstract class SevenElementsRenderer<S> {
 		return new BufferBuilder(
 			this.pipelineAllocators
 				.computeIfAbsent(pipeline, p-> new HashMap<>())
-				.computeIfAbsent(id, i -> new BufferAllocator(bufferSize)),
+				.computeIfAbsent(id, i -> new ByteBufferBuilder(bufferSize)),
 			pipeline.getVertexFormatMode(),
 			pipeline.getVertexFormat()
 		);
@@ -214,25 +214,25 @@ public abstract class SevenElementsRenderer<S> {
 	 * @param texture The texture to bind to {@code Sampler0}, if existent.
 	 */
 	protected final void draw(BufferBuilder buffer, RenderPipeline pipeline, Optional<Identifier> texture) {
-		final BuiltBuffer builtBuffer = buffer.end();
-		final MinecraftClient client = MinecraftClient.getInstance();
+		final MeshData builtBuffer = buffer.buildOrThrow();
+		final Minecraft client = Minecraft.getInstance();
 
 		try {
-			final GpuBuffer gpuBuffer = pipeline.getVertexFormat().uploadImmediateVertexBuffer(builtBuffer.getBuffer());
+			final GpuBuffer gpuBuffer = pipeline.getVertexFormat().uploadImmediateVertexBuffer(builtBuffer.vertexBuffer());
 			GpuBuffer gpuBuffer2;
 			VertexFormat.IndexType indexType;
-			if (builtBuffer.getSortedBuffer() == null) {
-				RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(builtBuffer.getDrawParameters().mode());
-				gpuBuffer2 = shapeIndexBuffer.getIndexBuffer(builtBuffer.getDrawParameters().indexCount());
-				indexType = shapeIndexBuffer.getIndexType();
+			if (builtBuffer.indexBuffer() == null) {
+				RenderSystem.AutoStorageIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(builtBuffer.drawState().mode());
+				gpuBuffer2 = shapeIndexBuffer.getBuffer(builtBuffer.drawState().indexCount());
+				indexType = shapeIndexBuffer.type();
 			} else {
-				gpuBuffer2 = pipeline.getVertexFormat().uploadImmediateIndexBuffer(builtBuffer.getSortedBuffer());
-				indexType = builtBuffer.getDrawParameters().indexType();
+				gpuBuffer2 = pipeline.getVertexFormat().uploadImmediateIndexBuffer(builtBuffer.indexBuffer());
+				indexType = builtBuffer.drawState().indexType();
 			}
 
-			final Framebuffer framebuffer = client.getFramebuffer();
+			final RenderTarget framebuffer = client.getMainRenderTarget();
 			final GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms()
-				.write(
+				.writeTransform(
 					RenderSystem.getModelViewMatrix(),
 					new Vector4f(1f, 1f, 1f, 1f),
 					new Vector3f(),
@@ -243,7 +243,7 @@ public abstract class SevenElementsRenderer<S> {
 				RenderPass renderPass = RenderSystem.getDevice()
 					.createCommandEncoder()
 					.createRenderPass(
-						Functions.supplier("Draw for SevenElementsRenderer instance: " + this.getClass().getSimpleName() + " with RenderPipeline: " + pipeline.getLocation()), framebuffer.getColorAttachmentView(), OptionalInt.empty(), framebuffer.getDepthAttachmentView(), OptionalDouble.empty()
+						Functions.supplier("Draw for SevenElementsRenderer instance: " + this.getClass().getSimpleName() + " with RenderPipeline: " + pipeline.getLocation()), framebuffer.getColorTextureView(), OptionalInt.empty(), framebuffer.getDepthTextureView(), OptionalDouble.empty()
 					)
 			) {
 				renderPass.setPipeline(pipeline);
@@ -253,10 +253,10 @@ public abstract class SevenElementsRenderer<S> {
 				renderPass.setVertexBuffer(0, gpuBuffer);
 
 				if (texture.isPresent())
-					renderPass.bindTexture("Sampler0", client.getTextureManager().getTexture(texture.get()).getGlTextureView(), null);
+					renderPass.bindTexture("Sampler0", client.getTextureManager().getTexture(texture.get()).getTextureView(), null);
 
 				renderPass.setIndexBuffer(gpuBuffer2, indexType);
-				renderPass.drawIndexed(0, 0, builtBuffer.getDrawParameters().indexCount(), 1);
+				renderPass.drawIndexed(0, 0, builtBuffer.drawState().indexCount(), 1);
 			}
 		} catch (Throwable renderError) {
 			if (builtBuffer != null) {
@@ -289,32 +289,32 @@ public abstract class SevenElementsRenderer<S> {
 	 *
 	 * @param world The current client world.
 	 */
-	protected void tick(ClientWorld world) {}
+	protected void tick(ClientLevel world) {}
 
 	private boolean hasFlag(int bitflag) {
 		return (this.bitflags & bitflag) != 0;
 	}
 
-	public static BufferBuilder createBuffer(final BufferAllocator allocator, final RenderPipeline pipeline) {
+	public static BufferBuilder createBuffer(final ByteBufferBuilder allocator, final RenderPipeline pipeline) {
 		return SevenElementsRenderer.createBuffer((BufferBuilder) null, allocator, pipeline);
 	}
 
-	public static BufferBuilder createBuffer(final @Nullable BufferBuilder buffer, final BufferAllocator allocator, final RenderPipeline pipeline) {
+	public static BufferBuilder createBuffer(final @Nullable BufferBuilder buffer, final ByteBufferBuilder allocator, final RenderPipeline pipeline) {
 		return buffer == null || !((BufferBuilderAccessor) buffer).isBuilding()
 			? new BufferBuilder(allocator, pipeline.getVertexFormatMode(), pipeline.getVertexFormat())
 			: buffer;
 	}
 
-	public static BufferAllocator createAllocator(final Supplier<RenderLayer> layer) {
+	public static ByteBufferBuilder createAllocator(final Supplier<RenderType> layer) {
 		return SevenElementsRenderer.createAllocator(layer.get());
 	}
 
-	public static BufferAllocator createAllocator(final RenderLayer layer) {
-		return SevenElementsRenderer.createAllocator(layer.getExpectedBufferSize());
+	public static ByteBufferBuilder createAllocator(final RenderType layer) {
+		return SevenElementsRenderer.createAllocator(layer.bufferSize());
 	}
 
-	public static BufferAllocator createAllocator(final int size) {
-		final BufferAllocator allocator = new BufferAllocator(size);
+	public static ByteBufferBuilder createAllocator(final int size) {
+		final ByteBufferBuilder allocator = new ByteBufferBuilder(size);
 
 		SevenElementsRenderer.ALLOCATORS.add(allocator);
 
@@ -322,7 +322,7 @@ public abstract class SevenElementsRenderer<S> {
 	}
 
 	public static void close() {
-		SevenElementsRenderer.ALLOCATORS.forEach(BufferAllocator::close);
+		SevenElementsRenderer.ALLOCATORS.forEach(ByteBufferBuilder::close);
 		SevenElementsRenderer.SINGLETON_MAP
 			.values()
 			.forEach(renderer ->
@@ -331,7 +331,7 @@ public abstract class SevenElementsRenderer<S> {
 					.forEach(allocators ->
 						allocators
 							.values()
-							.forEach(BufferAllocator::close)
+							.forEach(ByteBufferBuilder::close)
 					)
 			);
 	}
@@ -342,8 +342,8 @@ public abstract class SevenElementsRenderer<S> {
 			.forEach(renderer -> renderer.render(context));
 	}
 
-	public static void tickAll(final ClientWorld world) {
-		if (!world.getTickManager().shouldTick())
+	public static void tickAll(final ClientLevel world) {
+		if (!world.tickRateManager().runsNormally())
 			return;
 
 		SevenElementsRenderer.SINGLETON_MAP

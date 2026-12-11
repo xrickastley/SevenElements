@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import net.minecraft.text.TextColor;
+import net.minecraft.network.chat.TextColor;
 
 public final class Color {
 	private final int red;

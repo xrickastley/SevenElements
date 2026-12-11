@@ -15,8 +15,8 @@ import io.github.xrickastley.sevenelements.interfaces.ISevenElementsStyle;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.codecs.FieldDispatchCodec;
 
-import net.minecraft.text.Style;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 
 public class StyleProperty<T> {
 	private static final Map<Identifier, StyleProperty<?>> KEYS = new ConcurrentHashMap<>();

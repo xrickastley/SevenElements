@@ -11,9 +11,9 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Predicates;
 
-import net.minecraft.component.ComponentsAccess;
-import net.minecraft.registry.Registries;
-import net.minecraft.text.Text;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 
 /**
  * An interface for data components that modify the elemental application inflicted by the item
@@ -25,12 +25,12 @@ public interface ElementModifyingComponent extends Comparable<ElementModifyingCo
 	 *
 	 * @param components The component holder to get valid element modifying components for.
 	 */
-	public static Stream<ElementModifyingComponent> getComponents(ComponentsAccess components) {
+	public static Stream<ElementModifyingComponent> getComponents(DataComponentGetter components) {
 		final @Nullable ElementalInfusionComponent component = components.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT);
 
 		return component == null
 			? Stream.empty()
-			: Registries.DATA_COMPONENT_TYPE
+			: BuiltInRegistries.DATA_COMPONENT_TYPE
 				.stream()
 				.filter(Predicates.map(components::get, Objects::nonNull))
 				.<ElementModifyingComponent>mapMulti((type, mapper) ->
@@ -44,7 +44,7 @@ public interface ElementModifyingComponent extends Comparable<ElementModifyingCo
 	 * {@return the symbol appended to the elemental infusion text, or {@code null} if there is
 	 * none}
 	 */
-	public @Nullable Text getSymbol();
+	public @Nullable Component getSymbol();
 
 	/**
 	 * {@return the order of this element modifying component}

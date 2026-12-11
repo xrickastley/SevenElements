@@ -10,26 +10,26 @@ import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistryKeys;
 import io.github.xrickastley.sevenelements.util.Predicates;
 
-import net.minecraft.advancement.criterion.AbstractCriterion;
-import net.minecraft.predicate.entity.EntityPredicate;
-import net.minecraft.predicate.entity.LootContextPredicate;
-import net.minecraft.registry.RegistryCodecs;
-import net.minecraft.registry.entry.RegistryEntryList;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryCodecs;
+import net.minecraft.server.level.ServerPlayer;
 
-public class ReactionTriggeredCriterion extends AbstractCriterion<ReactionTriggeredCriterion.Conditions> {
-	public Codec<Conditions> getConditionsCodec() {
+public class ReactionTriggeredCriterion extends SimpleCriterionTrigger<ReactionTriggeredCriterion.Conditions> {
+	public Codec<Conditions> codec() {
 		return Conditions.CODEC;
 	}
 
-	public void trigger(ServerPlayerEntity player, ElementalReaction reaction, Element triggeringElement) {
+	public void trigger(ServerPlayer player, ElementalReaction reaction, Element triggeringElement) {
 		this.trigger(player, Predicates.with(Conditions::requirementsMet, reaction, triggeringElement));
 	}
 
-	public record Conditions(Optional<LootContextPredicate> player, Optional<RegistryEntryList<ElementalReaction>> elementalReactions, Optional<Element> triggeringElement) implements AbstractCriterion.Conditions {
+	public record Conditions(Optional<ContextAwarePredicate> player, Optional<HolderSet<ElementalReaction>> elementalReactions, Optional<Element> triggeringElement) implements SimpleCriterionTrigger.SimpleInstance {
 		public static final Codec<ReactionTriggeredCriterion.Conditions> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			EntityPredicate.LOOT_CONTEXT_PREDICATE_CODEC.optionalFieldOf("player").forGetter(Conditions::player),
-			RegistryCodecs.entryList(SevenElementsRegistryKeys.ELEMENTAL_REACTION).optionalFieldOf("elemental_reactions").forGetter(Conditions::elementalReactions),
+			EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Conditions::player),
+			RegistryCodecs.homogeneousList(SevenElementsRegistryKeys.ELEMENTAL_REACTION).optionalFieldOf("elemental_reactions").forGetter(Conditions::elementalReactions),
 			Element.CODEC.optionalFieldOf("triggering_element").forGetter(Conditions::triggeringElement)
 		).apply(instance, Conditions::new));
 

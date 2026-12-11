@@ -14,9 +14,9 @@ import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.Predicates;
 import io.github.xrickastley.sevenelements.util.functions.TriFunction;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.core.Holder;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 
 public final class ElementalDamageModifier {
 	public static final ElementalDamageModifier EMPTY = ElementalDamageModifier.builder().build();
@@ -31,7 +31,7 @@ public final class ElementalDamageModifier {
 		return new ElementalDamageModifier.Builder();
 	}
 
-	public static final ElementalDamageModifier.Builder baseBuilder(RegistryEntry<EntityAttribute> damageBonusAttribute, RegistryEntry<EntityAttribute> resistanceAttribute) {
+	public static final ElementalDamageModifier.Builder baseBuilder(Holder<Attribute> damageBonusAttribute, Holder<Attribute> resistanceAttribute) {
 		return new ElementalDamageModifier.Builder()
 			.addAttribute(ModifierType.DMG_BONUS, damageBonusAttribute)
 			.addAttribute(ModifierType.ELEVATION, SevenElementsAttributes.ELEVATION)
@@ -39,7 +39,7 @@ public final class ElementalDamageModifier {
 	}
 
 	public float modifyDamage(LivingEntity target, ElementalDamageSource source, float amount) {
-		if (!(source.getAttacker() instanceof final LivingEntity attacker))
+		if (!(source.getEntity() instanceof final LivingEntity attacker))
 			return amount;
 
 		double damage = amount;
@@ -131,15 +131,15 @@ public final class ElementalDamageModifier {
 	public static final class Builder {
 		private final ImmutableMultimap.Builder<ModifierType, Entry> attributeMultimap = ImmutableMultimap.builder();
 
-		public Builder addAttribute(ModifierType type, RegistryEntry<EntityAttribute> attribute) {
+		public Builder addAttribute(ModifierType type, Holder<Attribute> attribute) {
 			return this.addAttribute(type, attribute, EntityContext.ATTACKER);
 		}
 
-		public Builder addAttribute(ModifierType type, RegistryEntry<EntityAttribute> attribute, EntityContext context) {
+		public Builder addAttribute(ModifierType type, Holder<Attribute> attribute, EntityContext context) {
 			return this.addEntry(type, new AttributeEntry(attribute, context));
 		}
 
-		public Builder addAttribute(ModifierType type, ModifierCondition condition, RegistryEntry<EntityAttribute> attribute, EntityContext context) {
+		public Builder addAttribute(ModifierType type, ModifierCondition condition, Holder<Attribute> attribute, EntityContext context) {
 			return this.addEntry(type, new AttributeEntry(attribute, context, condition));
 		}
 
@@ -197,17 +197,17 @@ public final class ElementalDamageModifier {
 	}
 
 	public static final class AttributeEntry extends Entry {
-		private final RegistryEntry<EntityAttribute> attribute;
+		private final Holder<Attribute> attribute;
 
-		public AttributeEntry(final RegistryEntry<EntityAttribute> attribute) {
+		public AttributeEntry(final Holder<Attribute> attribute) {
 			this(attribute, EntityContext.ATTACKER);
 		}
 
-		public AttributeEntry(final RegistryEntry<EntityAttribute> attribute, EntityContext context) {
+		public AttributeEntry(final Holder<Attribute> attribute, EntityContext context) {
 			this(attribute, context, ModifierCondition.TRUE);
 		}
 
-		public AttributeEntry(final RegistryEntry<EntityAttribute> attribute, EntityContext context, ModifierCondition condition) {
+		public AttributeEntry(final Holder<Attribute> attribute, EntityContext context, ModifierCondition condition) {
 			super(context, condition);
 
 			this.attribute = attribute;

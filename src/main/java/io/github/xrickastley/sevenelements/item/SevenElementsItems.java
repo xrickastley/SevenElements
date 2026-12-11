@@ -19,23 +19,23 @@ import io.github.xrickastley.sevenelements.util.Consumers;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroupEntries;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.ModifyEntriesAll;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.minecraft.block.Block;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.ItemGroups;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.item.TallBlockItem;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.Rarity;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.DoubleHighBlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.Block;
 
 public class SevenElementsItems {
-	public static final Item INFUSION_TABLE = register(SevenElementsBlocks.INFUSION_TABLE, TallBlockItem::new);
+	public static final Item INFUSION_TABLE = register(SevenElementsBlocks.INFUSION_TABLE, DoubleHighBlockItem::new);
 
 	public static final Item ELEMENTAL_RUNE = register("elemental_rune");
 	public static final Item ELEMENTAL_ATTUNEMENT_SMITHING_TEMPLATE = register("elemental_attunement_smithing_template", ElementalAttunementSmithingTemplateItem::new, settings -> settings.rarity(Rarity.RARE));
@@ -53,8 +53,8 @@ public class SevenElementsItems {
 	public static void register() {
 		registerLootTableModifications();
 
-		ModifyEntryHandler.addAfter(ItemGroups.FUNCTIONAL, Items.CRAFTING_TABLE, SevenElementsItems.INFUSION_TABLE);
-		ModifyEntryHandler.addAllAfter(ItemGroups.INGREDIENTS, Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE,
+		ModifyEntryHandler.addAfter(CreativeModeTabs.FUNCTIONAL_BLOCKS, Items.CRAFTING_TABLE, SevenElementsItems.INFUSION_TABLE);
+		ModifyEntryHandler.addAllAfter(CreativeModeTabs.INGREDIENTS, Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE,
 			SevenElementsItems.ELEMENTAL_ATTUNEMENT_SMITHING_TEMPLATE,
 			SevenElementsItems.PYRO_ATTUNEMENT_SMITHING_TEMPLATE,
 			SevenElementsItems.HYDRO_ATTUNEMENT_SMITHING_TEMPLATE,
@@ -74,29 +74,29 @@ public class SevenElementsItems {
 	}
 
 	@SuppressWarnings("deprecation")
-	public static Item register(Block block, BiFunction<Block, Item.Settings, Item> factory) {
-		return register(block.getRegistryEntry().registryKey().getValue(), settings -> factory.apply(block, settings), UnaryOperator.identity());
+	public static Item register(Block block, BiFunction<Block, Item.Properties, Item> factory) {
+		return register(block.builtInRegistryHolder().key().identifier(), settings -> factory.apply(block, settings), UnaryOperator.identity());
 	}
 
 	public static Item register(String id) {
 		return register(SevenElements.identifier(id), Item::new, UnaryOperator.identity());
 	}
 
-	public static Item register(String id, Function<Item.Settings, Item> factory, UnaryOperator<Item.Settings> settingsOperator) {
+	public static Item register(String id, Function<Item.Properties, Item> factory, UnaryOperator<Item.Properties> settingsOperator) {
 		return register(SevenElements.identifier(id), factory, settingsOperator);
 	}
 
-	public static Item register(Identifier id, Function<Item.Settings, Item> factory, UnaryOperator<Item.Settings> settingsOperator) {
-		final RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, id);
+	public static Item register(Identifier id, Function<Item.Properties, Item> factory, UnaryOperator<Item.Properties> settingsOperator) {
+		final ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
 
 		return register(
 			key,
-			factory.apply(settingsOperator.apply(new Item.Settings().registryKey(key)))
+			factory.apply(settingsOperator.apply(new Item.Properties().setId(key)))
 		);
 	}
 
-	public static Item register(RegistryKey<Item> key, Item item) {
-		return Registry.register(Registries.ITEM, key, item);
+	public static Item register(ResourceKey<Item> key, Item item) {
+		return Registry.register(BuiltInRegistries.ITEM, key, item);
 	}
 
 	private static void registerLootTableModifications() {
@@ -105,44 +105,44 @@ public class SevenElementsItems {
 
 	public static class ModifyEntryHandler implements ModifyEntriesAll {
 		private static final ModifyEntryHandler INSTANCE = new ModifyEntryHandler();
-		private static final Multimap<RegistryKey<ItemGroup>, Entry> ENTRIES = HashMultimap.create();
+		private static final Multimap<ResourceKey<CreativeModeTab>, Entry> ENTRIES = HashMultimap.create();
 
-		public static void prepend(RegistryKey<ItemGroup> group, Item item) {
+		public static void prepend(ResourceKey<CreativeModeTab> group, Item item) {
 			ENTRIES.get(group).add(new Entry(item, EntryType.PREPEND, null));
 		}
 
-		public static void prependAll(RegistryKey<ItemGroup> group, Item... items) {
+		public static void prependAll(ResourceKey<CreativeModeTab> group, Item... items) {
 			ENTRIES.get(group).add(new Entry(List.of(items), EntryType.PREPEND, null));
 		}
 
-		public static void add(RegistryKey<ItemGroup> group, Item item) {
+		public static void add(ResourceKey<CreativeModeTab> group, Item item) {
 			ENTRIES.get(group).add(new Entry(item, EntryType.ADD, null));
 		}
 
-		public static void addAll(RegistryKey<ItemGroup> group, Item... items) {
+		public static void addAll(ResourceKey<CreativeModeTab> group, Item... items) {
 			ENTRIES.get(group).add(new Entry(List.of(items), EntryType.ADD, null));
 		}
 
-		public static void addBefore(RegistryKey<ItemGroup> group, Item before, Item item) {
+		public static void addBefore(ResourceKey<CreativeModeTab> group, Item before, Item item) {
 			ENTRIES.get(group).add(new Entry(item, EntryType.ADD_BEFORE, before));
 		}
 
-		public static void addAllBefore(RegistryKey<ItemGroup> group, Item before, Item... items) {
+		public static void addAllBefore(ResourceKey<CreativeModeTab> group, Item before, Item... items) {
 			ENTRIES.get(group).add(new Entry(List.of(items), EntryType.ADD_BEFORE, before));
 		}
 
-		public static void addAfter(RegistryKey<ItemGroup> group, Item after, Item item) {
+		public static void addAfter(ResourceKey<CreativeModeTab> group, Item after, Item item) {
 			ENTRIES.get(group).add(new Entry(item, EntryType.ADD_AFTER, after));
 		}
 
-		public static void addAllAfter(RegistryKey<ItemGroup> group, Item after, Item... items) {
+		public static void addAllAfter(ResourceKey<CreativeModeTab> group, Item after, Item... items) {
 			ENTRIES.get(group).add(new Entry(List.of(items), EntryType.ADD_AFTER, after));
 		}
 
 		@Override
-		public void modifyEntries(ItemGroup group, FabricItemGroupEntries entries) {
+		public void modifyEntries(CreativeModeTab group, FabricItemGroupEntries entries) {
 			ModifyEntryHandler.ENTRIES
-				.get(Registries.ITEM_GROUP.getKey(group).orElseThrow())
+				.get(BuiltInRegistries.CREATIVE_MODE_TAB.getResourceKey(group).orElseThrow())
 				.forEach(Consumers.with(Entry::add, entries));
 		}
 	}
@@ -177,7 +177,7 @@ public class SevenElementsItems {
 		ADD {
 			@Override
 			void add(Entry entry, FabricItemGroupEntries entries) {
-				entries.addAll(entry.items);
+				entries.acceptAll(entry.items);
 			}
 		},
 		ADD_AFTER {

@@ -15,22 +15,22 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.serialization.parser.DynamicParser;
 
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.storage.ReadView;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.level.storage.ValueInput;
 
 /**
  * An abstraction over reading from a map-like serialization format, mainly done by {@link Codec}.
  */
 public interface DataReadView {
 	/**
-	 * Wraps a Minecraft {@link ReadView} around the Seven Elements {@link DataReadView} interface,
+	 * Wraps a Minecraft {@link ValueInput} around the Seven Elements {@link DataReadView} interface,
 	 * for simpler multi-version porting.
 	 *
 	 * @param readView The {@code ReadView} to wrap.
 	 * @return A {@code DataReadView} instance for {@code ReadView}.
 	 */
-	public static DataReadView wrap(ReadView readView) {
+	public static DataReadView wrap(ValueInput readView) {
 		return new ViewImpls.WrappedReadView(readView);
 	}
 
@@ -183,7 +183,7 @@ public interface DataReadView {
 	 * @param dataTracker The data tracker holding the tracked data.
 	 * @param trackedData The tracked data to overwrite the value for.
 	 */
-	default <A> void overwrite(String key, Codec<A> codec, DataTracker dataTracker, TrackedData<A> trackedData) {
+	default <A> void overwrite(String key, Codec<A> codec, SynchedEntityData dataTracker, EntityDataAccessor<A> trackedData) {
 		if (!this.contains(key))
 			return;
 

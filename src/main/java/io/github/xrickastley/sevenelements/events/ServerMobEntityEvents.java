@@ -6,11 +6,11 @@ import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
-import net.minecraft.entity.EntityData;
-import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.LocalDifficulty;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.SpawnGroupData;
 
 public final class ServerMobEntityEvents {
 	public static final Event<ServerMobEntityEvents.Spawn> SPAWN = EventFactory.createArrayBacked(Spawn.class,
@@ -21,14 +21,14 @@ public final class ServerMobEntityEvents {
 
 	@FunctionalInterface
 	public interface Spawn {
-		void onSpawn(MobEntity mob, ServerWorld world, Spawn.Context context);
+		void onSpawn(Mob mob, ServerLevel world, Spawn.Context context);
 
-		record Context(LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
-			public final <D extends EntityData> @Nullable D entityData(Class<D> asEntityDataClass) {
+		record Context(DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData entityData) {
+			public final <D extends SpawnGroupData> @Nullable D entityData(Class<D> asEntityDataClass) {
 				return ClassInstanceUtil.castOrNull(this.entityData, asEntityDataClass);
 			}
 
-			public final boolean isSpawnReason(SpawnReason reason) {
+			public final boolean isSpawnReason(EntitySpawnReason reason) {
 				return this.spawnReason == reason;
 			}
 		}

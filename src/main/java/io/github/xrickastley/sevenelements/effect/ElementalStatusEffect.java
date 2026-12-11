@@ -17,27 +17,27 @@ import io.github.xrickastley.sevenelements.events.ElementEvents;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Consumers;
 
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectCategory;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
 
 /**
- * A special subclass of {@link StatusEffect} that is tied to an {@link Element}.
+ * A special subclass of {@link MobEffect} that is tied to an {@link Element}.
  *
- * <p>This subclass of {@link StatusEffect} will persist on the entity it is inflicted on so long
+ * <p>This subclass of {@link MobEffect} will persist on the entity it is inflicted on so long
  * as its corresponding element is applied onto the entity.
  */
 public abstract sealed class ElementalStatusEffect
-	extends StatusEffect
+	extends MobEffect
 	permits CryoStatusEffect, FrozenStatusEffect
 {
 	private static final Map<Element, ElementalStatusEffect> ELEMENT_EFFECTS = new HashMap<>();
 	private final Element element;
 
-	ElementalStatusEffect(StatusEffectCategory category, int color, Element element) {
+	ElementalStatusEffect(MobEffectCategory category, int color, Element element) {
 		super(category, color);
 
 		if (ELEMENT_EFFECTS.containsKey(element))
@@ -52,22 +52,22 @@ public abstract sealed class ElementalStatusEffect
 		return ElementalStatusEffect.ELEMENT_EFFECTS.get(element);
 	}
 
-	public static @Nullable RegistryEntry<StatusEffect> getEntryForElement(Element element) {
+	public static @Nullable Holder<MobEffect> getEntryForElement(Element element) {
 		return ClassInstanceUtil.mapOrNull(
 			ElementalStatusEffect.ELEMENT_EFFECTS.get(element),
-			Registries.STATUS_EFFECT::getEntry
+			BuiltInRegistries.MOB_EFFECT::wrapAsHolder
 		);
 	}
 
-	public static List<RegistryEntry<StatusEffect>> getElementEffects() {
+	public static List<Holder<MobEffect>> getElementEffects() {
 		return ElementalStatusEffect.ELEMENT_EFFECTS
 			.values()
 			.stream()
-			.map(Registries.STATUS_EFFECT::getEntry)
+			.map(BuiltInRegistries.MOB_EFFECT::wrapAsHolder)
 			.toList();
 	}
 
-	public static Optional<ElementalStatusEffect> asElementEffect(RegistryEntry<StatusEffect> effect) {
+	public static Optional<ElementalStatusEffect> asElementEffect(Holder<MobEffect> effect) {
 		return Optional.ofNullable(ClassInstanceUtil.castOrNull(effect.value(), ElementalStatusEffect.class));
 	}
 
@@ -79,7 +79,7 @@ public abstract sealed class ElementalStatusEffect
 		);
 	}
 
-	public static boolean isElementalEffect(RegistryEntry<StatusEffect> effect) {
+	public static boolean isElementalEffect(Holder<MobEffect> effect) {
 		return effect.value() instanceof ElementalStatusEffect;
 	}
 
@@ -90,9 +90,9 @@ public abstract sealed class ElementalStatusEffect
 	public void applyStatusEffect(ElementalApplication application) {
 		if (application.getElement() != this.element) return;
 
-		application.getOwner().addStatusEffect(
-			new StatusEffectInstance(
-				Registries.STATUS_EFFECT.getEntry(this),
+		application.getOwner().addEffect(
+			new MobEffectInstance(
+				BuiltInRegistries.MOB_EFFECT.wrapAsHolder(this),
 				application.getRemainingTicks(),
 				0,
 				true,
@@ -129,13 +129,13 @@ public abstract sealed class ElementalStatusEffect
 
 		@Override
 		public void onElementRemoved(ElementalApplication application) {
-			if (application.getOwner() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
+			if (application.getOwner() instanceof final ServerPlayer player && player.connection == null) return;
 
-			ClassInstanceUtil.ifPresentMapped(application.getElement(), ElementalStatusEffect::getEffectForElement, Consumers.map(Registries.STATUS_EFFECT::getEntry, application.getOwner()::removeStatusEffect));
+			ClassInstanceUtil.ifPresentMapped(application.getElement(), ElementalStatusEffect::getEffectForElement, Consumers.map(BuiltInRegistries.MOB_EFFECT::wrapAsHolder, application.getOwner()::removeEffect));
 		}
 
 		private void applyPossibleEffect(ElementalApplication application) {
-			if (application.getOwner() instanceof final ServerPlayerEntity player && player.networkHandler == null) return;
+			if (application.getOwner() instanceof final ServerPlayer player && player.connection == null) return;
 
 			ElementalStatusEffect.applyPossibleStatusEffect(application);
 		}

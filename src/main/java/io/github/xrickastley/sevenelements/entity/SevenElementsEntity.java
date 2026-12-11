@@ -7,16 +7,16 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.MovementType;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Base class for all <i>special</i> entities for Seven Elements that don't need to be living
@@ -27,7 +27,7 @@ public abstract sealed class SevenElementsEntity
 	implements ISevenElementsEntity
 	permits CrystallizeShardEntity, LunarThundercloudEntity, MoondriftFormationEntity
 {
-	protected SevenElementsEntity(EntityType<? extends Entity> entityType, World world) {
+	protected SevenElementsEntity(EntityType<? extends Entity> entityType, Level world) {
 		super(entityType, world);
 	}
 
@@ -45,39 +45,39 @@ public abstract sealed class SevenElementsEntity
 
 		this.applyGravity();
 
-		final BlockPos blockPos = this.getVelocityAffectingPos();
-		final float slipperiness = this.getEntityWorld().getBlockState(blockPos).getBlock().getSlipperiness();
-		final float friction = this.isOnGround() ? slipperiness * 0.91F : 0.91F;
+		final BlockPos blockPos = this.getBlockPosBelowThatAffectsMyMovement();
+		final float slipperiness = this.level().getBlockState(blockPos).getBlock().getFriction();
+		final float friction = this.onGround() ? slipperiness * 0.91F : 0.91F;
 
-		this.move(MovementType.SELF, this.getVelocity());
+		this.move(MoverType.SELF, this.getDeltaMovement());
 
 		if (!this.ignoreFriction)
-			this.setVelocity(this.getVelocity().multiply(friction, 0.98, friction));
+			this.setDeltaMovement(this.getDeltaMovement().multiply(friction, 0.98, friction));
 	}
 
 	@Override
 	public int getAge() {
-		return this.age;
+		return this.tickCount;
 	}
 
 	@Override
-	protected double getGravity() {
-		return EntityAttributes.GRAVITY.value().getDefaultValue();
+	protected double getDefaultGravity() {
+		return Attributes.GRAVITY.value().getDefaultValue();
 	}
 
 	@Override
 	protected void applyGravity() {
-		double gravity = this.getFinalGravity();
+		double gravity = this.getGravity();
 
 		if (gravity != 0.0)
-			this.setVelocity(this.getVelocity().add(0.0, -gravity, 0.0));
+			this.setDeltaMovement(this.getDeltaMovement().add(0.0, -gravity, 0.0));
 	}
 
 	protected void killOldEntities(int maxRadius, int maxForRadius) {
-		if (!(this.getEntityWorld() instanceof final ServerWorld world)) return;
+		if (!(this.level() instanceof final ServerLevel world)) return;
 
-		final Box box = Box.of(this.getLerpedPos(1f), maxRadius, maxRadius, maxRadius);
-		final List<LunarThundercloudEntity> entities = this.getEntityWorld().getEntitiesByClass(LunarThundercloudEntity.class, box, Predicates.alwaysTrue());
+		final AABB box = AABB.ofSize(this.getPosition(1f), maxRadius, maxRadius, maxRadius);
+		final List<LunarThundercloudEntity> entities = this.level().getEntitiesOfClass(LunarThundercloudEntity.class, box, Predicates.alwaysTrue());
 
 		if (entities.size() <= 1) return;
 
@@ -90,18 +90,18 @@ public abstract sealed class SevenElementsEntity
 	}
 
 	@Override
-	public boolean damage(ServerWorld world, DamageSource source, float amount) {
+	public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
 		return false;
 	}
 
 	@Override
-	public void setVelocity(Vec3d velocity) {
+	public void setDeltaMovement(Vec3 velocity) {
 		if (this.affectedByExternalVelocity)
-			super.setVelocity(velocity);
+			super.setDeltaMovement(velocity);
 	}
 
 	/**
-	 * A protected version of {@link Entity#setVelocity(double, double, double)}, to be mainly used
+	 * A protected version of {@link Entity#setDeltaMovement(double, double, double)}, to be mainly used
 	 * by instances of the class.
 	 *
 	 * <p>This bypasses {@code setVelocity}, preventing external modifications to the velocity done
@@ -112,24 +112,24 @@ public abstract sealed class SevenElementsEntity
 	 * @param z The z-component of the velocity.
 	 */
 	protected void setVelocityInternal(double x, double y, double z) {
-		this.setVelocityInternal(new Vec3d(x, y, z));
+		this.setVelocityInternal(new Vec3(x, y, z));
 	}
 
 	/**
-	 * A protected version of {@link Entity#setVelocity(Vec3d)}, to be mainly used by instances of
+	 * A protected version of {@link Entity#setDeltaMovement(Vec3)}, to be mainly used by instances of
 	 * the class.
 	 *
 	 * <p>This bypasses {@code setVelocity}, preventing external modifications to the velocity done
 	 * by events such as explosions and knockback while permitting internal velocity modification.
 	 *
-	 * @param velocity The velocity as a {@link Vec3d} instance.
+	 * @param velocity The velocity as a {@link Vec3} instance.
 	 */
-	protected void setVelocityInternal(Vec3d velocity) {
-		super.setVelocity(velocity);
+	protected void setVelocityInternal(Vec3 velocity) {
+		super.setDeltaMovement(velocity);
 	}
 
 	@Override
-	public boolean isCollidable(Entity entity) {
+	public boolean canBeCollidedWith(Entity entity) {
 		return false;
 	}
 
@@ -139,5 +139,5 @@ public abstract sealed class SevenElementsEntity
 	}
 
 	@Override
-	public void pushAwayFrom(Entity entity) {}
+	public void push(Entity entity) {}
 }

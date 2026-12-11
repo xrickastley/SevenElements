@@ -11,25 +11,25 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.item.SevenElementsSmithingTemplateItem;
 import io.github.xrickastley.sevenelements.recipe.display.SevenElementsSlotDisplay;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.recipe.IngredientPlacement;
-import net.minecraft.recipe.RecipeSerializer;
-import net.minecraft.recipe.SmithingRecipe;
-import net.minecraft.recipe.display.RecipeDisplay;
-import net.minecraft.recipe.display.SlotDisplay;
-import net.minecraft.recipe.display.SmithingRecipeDisplay;
-import net.minecraft.recipe.input.SmithingRecipeInput;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.item.crafting.display.SmithingRecipeDisplay;
 
 public class SmithingModificationRecipe implements SmithingRecipe {
 	final Optional<Ingredient> template;
 	final Ingredient base;
 	final Optional<Ingredient> addition;
-	private @Nullable IngredientPlacement ingredientPlacement;
+	private @Nullable PlacementInfo ingredientPlacement;
 
 	public SmithingModificationRecipe(Optional<Ingredient> template, Ingredient base, Optional<Ingredient> addition) {
 		this.template = template;
@@ -37,36 +37,36 @@ public class SmithingModificationRecipe implements SmithingRecipe {
 		this.addition = addition;
 	}
 
-	public ItemStack craft(SmithingRecipeInput smithingRecipeInput, RegistryWrapper.WrapperLookup wrapperLookup) {
+	public ItemStack assemble(SmithingRecipeInput smithingRecipeInput, HolderLookup.Provider wrapperLookup) {
 		return SmithingModificationRecipe.craft(wrapperLookup, smithingRecipeInput.base(), smithingRecipeInput.template());
 	}
 
-	public static ItemStack craft(RegistryWrapper.WrapperLookup registries, ItemStack base, ItemStack template) {
+	public static ItemStack craft(HolderLookup.Provider registries, ItemStack base, ItemStack template) {
 		if (!(template.getItem() instanceof final SevenElementsSmithingTemplateItem template2))
 			return ItemStack.EMPTY;
 
 		final ItemStack result = base.copy();
 
-		result.applyChanges(template2.getComponentChanges());
+		result.applyComponentsAndValidate(template2.getComponentChanges());
 
-		if (ItemStack.areEqual(result, base))
+		if (ItemStack.matches(result, base))
 			return ItemStack.EMPTY;
 
 		return result;
 	}
 
 	@Override
-	public Optional<Ingredient> template() {
+	public Optional<Ingredient> templateIngredient() {
 		return this.template;
 	}
 
 	@Override
-	public Ingredient base() {
+	public Ingredient baseIngredient() {
 		return this.base;
 	}
 
 	@Override
-	public Optional<Ingredient> addition() {
+	public Optional<Ingredient> additionIngredient() {
 		return this.addition;
 	}
 
@@ -76,19 +76,19 @@ public class SmithingModificationRecipe implements SmithingRecipe {
 	}
 
 	@Override
-	public IngredientPlacement getIngredientPlacement() {
+	public PlacementInfo placementInfo() {
 		if (this.ingredientPlacement == null) {
-			this.ingredientPlacement = IngredientPlacement.forMultipleSlots(List.of(this.template, Optional.of(this.base), this.addition));
+			this.ingredientPlacement = PlacementInfo.createFromOptionals(List.of(this.template, Optional.of(this.base), this.addition));
 		}
 
 		return this.ingredientPlacement;
 	}
 
 	@Override
-	public List<RecipeDisplay> getDisplays() {
-		SlotDisplay slotDisplay = Ingredient.toDisplay(Optional.of(this.base));
-		SlotDisplay slotDisplay2 = Ingredient.toDisplay(this.addition);
-		SlotDisplay slotDisplay3 = Ingredient.toDisplay(this.template);
+	public List<RecipeDisplay> display() {
+		SlotDisplay slotDisplay = Ingredient.optionalIngredientToDisplay(Optional.of(this.base));
+		SlotDisplay slotDisplay2 = Ingredient.optionalIngredientToDisplay(this.addition);
+		SlotDisplay slotDisplay3 = Ingredient.optionalIngredientToDisplay(this.template);
 		return List.of(
 			new SmithingRecipeDisplay(
 				slotDisplay3,
@@ -110,10 +110,10 @@ public class SmithingModificationRecipe implements SmithingRecipe {
 				.apply(instance, SmithingModificationRecipe::new)
 		);
 
-		public static final PacketCodec<RegistryByteBuf, SmithingModificationRecipe> PACKET_CODEC = PacketCodec.tuple(
-			Ingredient.OPTIONAL_PACKET_CODEC, recipe -> recipe.template,
-			Ingredient.PACKET_CODEC, recipe -> recipe.base,
-			Ingredient.OPTIONAL_PACKET_CODEC, recipe -> recipe.addition,
+		public static final StreamCodec<RegistryFriendlyByteBuf, SmithingModificationRecipe> PACKET_CODEC = StreamCodec.composite(
+			Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC, recipe -> recipe.template,
+			Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.base,
+			Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC, recipe -> recipe.addition,
 			SmithingModificationRecipe::new
 		);
 
@@ -123,7 +123,7 @@ public class SmithingModificationRecipe implements SmithingRecipe {
 		}
 
 		@Override
-		public PacketCodec<RegistryByteBuf, SmithingModificationRecipe> packetCodec() {
+		public StreamCodec<RegistryFriendlyByteBuf, SmithingModificationRecipe> streamCodec() {
 			return Serializer.PACKET_CODEC;
 		}
 	}

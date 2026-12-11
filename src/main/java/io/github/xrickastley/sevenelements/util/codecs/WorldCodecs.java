@@ -13,9 +13,9 @@ import java.util.stream.Collectors;
 import io.github.xrickastley.sevenelements.util.codecs.FlatXMapOpsCodec.MappingFunction;
 import io.github.xrickastley.sevenelements.util.codecs.dynamic.WorldOps;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.Uuids;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
@@ -23,7 +23,7 @@ import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 public class WorldCodecs {
 	public static final Codec<Entity> ENTITY
 		= new FlatXMapOpsCodec<>(
-			Uuids.INT_STREAM_CODEC,
+			UUIDUtil.CODEC,
 			new MappingFunction<>() {
 				public <U extends Object> DataResult<Entity> to(DynamicOps<U> ops, UUID input) {
 					return ops instanceof final WorldOps<?> worldOps
@@ -34,7 +34,7 @@ public class WorldCodecs {
 				}
 
 				public <U extends Object> DataResult<UUID> from(DynamicOps<U> ops, Entity input) {
-					return DataResult.success(input.getUuid());
+					return DataResult.success(input.getUUID());
 				}
 			}
 		);

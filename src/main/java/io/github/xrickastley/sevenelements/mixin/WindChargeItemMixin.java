@@ -8,13 +8,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.entity.projectile.WindChargeEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.WindChargeItem;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Position;
-import net.minecraft.world.World;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.WindChargeItem;
+import net.minecraft.world.level.Level;
 
 @Mixin(WindChargeItem.class)
 public class WindChargeItemMixin {
@@ -22,7 +22,7 @@ public class WindChargeItemMixin {
 		method = "method_61665",
 		at = @At("RETURN")
 	)
-	private static WindChargeEntity setElementalInfusion$1(WindChargeEntity original, @Local(argsOnly = true) ItemStack stack) {
+	private static WindCharge setElementalInfusion$1(WindCharge original, @Local(argsOnly = true) ItemStack stack) {
 		original.sevenelements$setOriginStack(stack);
 		original.sevenelements$setProjectileStack(stack);
 
@@ -30,13 +30,13 @@ public class WindChargeItemMixin {
 	}
 
 	@Inject(
-		method = "createEntity",
+		method = "asProjectile",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/entity/projectile/WindChargeEntity;setVelocity(Lnet/minecraft/util/math/Vec3d;)V"
+			target = "Lnet/minecraft/world/entity/projectile/hurtingprojectile/windcharge/WindCharge;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V"
 		)
 	)
-	private void setElementalInfusion$2(World world, Position pos, ItemStack stack, Direction direction, CallbackInfoReturnable<ProjectileEntity> cir, @Local WindChargeEntity windCharge) {
+	private void setElementalInfusion$2(Level world, Position pos, ItemStack stack, Direction direction, CallbackInfoReturnable<Projectile> cir, @Local WindCharge windCharge) {
 		windCharge.sevenelements$setProjectileStack(stack);
 	}
 }

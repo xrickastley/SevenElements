@@ -15,23 +15,23 @@ import io.github.xrickastley.sevenelements.element.ElementalAttribute;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
-import net.minecraft.component.ComponentsAccess;
-import net.minecraft.component.type.AttributeModifierSlot;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.item.Item.TooltipContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipAppender;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.Item.TooltipContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipProvider;
 
-public record ElementalAttributeComponent(ElementalAttribute attribute) implements AttributeModifyingComponent, ElementModifyingComponent, TooltipAppender {
+public record ElementalAttributeComponent(ElementalAttribute attribute) implements AttributeModifyingComponent, ElementModifyingComponent, TooltipProvider {
 	public static final Codec<ElementalAttributeComponent> CODEC = ElementalAttribute.NON_ENTRY_REGISTRY_CODEC.xmap(ElementalAttributeComponent::new, ElementalAttributeComponent::attribute);
 
 	public static boolean hasAttribute(ItemStack stack) {
-		return stack.contains(SevenElementsComponents.ELEMENTAL_ATTRIBUTE_COMPONENT);
+		return stack.has(SevenElementsComponents.ELEMENTAL_ATTRIBUTE_COMPONENT);
 	}
 
 	public static boolean hasAttribute(ItemStack stack, ElementalAttribute attribute) {
@@ -40,14 +40,14 @@ public record ElementalAttributeComponent(ElementalAttribute attribute) implemen
 	}
 
 	@Override
-	public Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> getModifiers(ItemStack stack, AttributeModifierSlot slot) {
-		return slot == AttributeModifierSlot.MAINHAND && stack.contains(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT)
+	public Multimap<Holder<Attribute>, AttributeModifier> getModifiers(ItemStack stack, EquipmentSlotGroup slot) {
+		return slot == EquipmentSlotGroup.MAINHAND && stack.has(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT)
 			? attribute.getElementAttributeModifiers(stack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT).getElement(stack))
 			: HashMultimap.create();
 	}
 
 	@Override
-	public @Nullable Text getSymbol() {
+	public @Nullable Component getSymbol() {
 		return this.attribute.getSymbol();
 	}
 
@@ -62,15 +62,15 @@ public record ElementalAttributeComponent(ElementalAttribute attribute) implemen
 	}
 
 	@Override
-	public void appendTooltip(TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
+	public void addToTooltip(TooltipContext context, Consumer<Component> textConsumer, TooltipFlag type, DataComponentGetter components) {
 		textConsumer.accept(
 			TextHelper.join(
-				Text.translatable("item.seven-elements.components.elemental_attribute.attribute")
-					.formatted(Formatting.GRAY),
+				Component.translatable("item.seven-elements.components.elemental_attribute.attribute")
+					.withStyle(ChatFormatting.GRAY),
 				this.attribute.getStyledName(),
 				type.isAdvanced()
-					? TextHelper.join(" (", this.attribute.getId().toString(), ")").formatted(Formatting.DARK_GRAY)
-					: Text.empty()
+					? TextHelper.join(" (", this.attribute.getId().toString(), ")").withStyle(ChatFormatting.DARK_GRAY)
+					: Component.empty()
 			)
 		);
 	}

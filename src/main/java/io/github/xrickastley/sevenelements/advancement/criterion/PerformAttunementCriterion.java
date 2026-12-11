@@ -8,29 +8,29 @@ import java.util.Optional;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.util.Predicates;
 
-import net.minecraft.advancement.AdvancementCriterion;
-import net.minecraft.advancement.criterion.AbstractCriterion;
-import net.minecraft.predicate.entity.EntityPredicate;
-import net.minecraft.predicate.entity.LootContextPredicate;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.server.level.ServerPlayer;
 
-public class PerformAttunementCriterion extends AbstractCriterion<PerformAttunementCriterion.Conditions> {
-	public Codec<Conditions> getConditionsCodec() {
+public class PerformAttunementCriterion extends SimpleCriterionTrigger<PerformAttunementCriterion.Conditions> {
+	public Codec<Conditions> codec() {
 		return Conditions.CODEC;
 	}
 
-	public void trigger(ServerPlayerEntity player, Element attunement) {
+	public void trigger(ServerPlayer player, Element attunement) {
 		this.trigger(player, Predicates.with(Conditions::requirementsMet, attunement));
 	}
 
-	public record Conditions(Optional<LootContextPredicate> player, Optional<Element> element) implements AbstractCriterion.Conditions {
+	public record Conditions(Optional<ContextAwarePredicate> player, Optional<Element> element) implements SimpleCriterionTrigger.SimpleInstance {
 		public static final Codec<PerformAttunementCriterion.Conditions> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			EntityPredicate.LOOT_CONTEXT_PREDICATE_CODEC.optionalFieldOf("player").forGetter(Conditions::player),
+			EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Conditions::player),
 			Element.CODEC.optionalFieldOf("element").forGetter(Conditions::element)
 		).apply(instance, Conditions::new));
 
-		public static AdvancementCriterion<Conditions> attunement() {
-			return SevenElementsCriteria.PERFORM_ATTUNEMENT.create(
+		public static Criterion<Conditions> attunement() {
+			return SevenElementsCriteria.PERFORM_ATTUNEMENT.createCriterion(
 				new PerformAttunementCriterion.Conditions(
 					Optional.empty(),
 					Optional.empty()
@@ -38,8 +38,8 @@ public class PerformAttunementCriterion extends AbstractCriterion<PerformAttunem
 			);
 		}
 
-		public static AdvancementCriterion<Conditions> attunement(Element element) {
-			return SevenElementsCriteria.PERFORM_ATTUNEMENT.create(
+		public static Criterion<Conditions> attunement(Element element) {
+			return SevenElementsCriteria.PERFORM_ATTUNEMENT.createCriterion(
 				new PerformAttunementCriterion.Conditions(
 					Optional.empty(),
 					Optional.of(element)

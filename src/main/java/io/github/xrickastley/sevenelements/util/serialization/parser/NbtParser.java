@@ -6,18 +6,18 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.util.serialization.DataException;
 
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 
-public final class NbtParser implements DynamicParser<NbtElement> {
+public final class NbtParser implements DynamicParser<Tag> {
 	public static final NbtParser INSTANCE = new NbtParser();
 
 	private NbtParser() {}
 
 	@Override
-	public boolean contains(NbtElement input, NbtElement key) {
-		if (!(input instanceof final NbtCompound compound))
+	public boolean contains(Tag input, Tag key) {
+		if (!(input instanceof final CompoundTag compound))
 			throw new DataException("Not a map " + input);
 
 		return key.asString()
@@ -26,8 +26,8 @@ public final class NbtParser implements DynamicParser<NbtElement> {
 	}
 
 	@Override
-	public DataResult<NbtElement> get(NbtElement input, NbtElement key) {
-		if (!(input instanceof final NbtCompound compound))
+	public DataResult<Tag> get(Tag input, Tag key) {
+		if (!(input instanceof final CompoundTag compound))
 			return DataResult.error(() -> "Not a map " + input);
 
 		final @Nullable String nbtKey = key.asString().orElse(null);
@@ -40,32 +40,32 @@ public final class NbtParser implements DynamicParser<NbtElement> {
 	}
 
 	@Override
-	public void set(NbtElement input, NbtElement key, NbtElement value) {
-		if (!(input instanceof final NbtCompound compound))
+	public void set(Tag input, Tag key, Tag value) {
+		if (!(input instanceof final CompoundTag compound))
 			throw new DataException("Not a map " + input);
 
 		compound.put(key.asString().get(), value);
 	}
 
 	@Override
-	public void remove(NbtElement input, NbtElement key) {
-		if (!(input instanceof final NbtCompound compound))
+	public void remove(Tag input, Tag key) {
+		if (!(input instanceof final CompoundTag compound))
 			throw new DataException("Not a map " + input);
 
 		compound.remove(key.asString().get());
 	}
 
 	@Override
-	public boolean isEmpty(NbtElement input) {
-		if (!(input instanceof final NbtList list))
+	public boolean isEmpty(Tag input) {
+		if (!(input instanceof final ListTag list))
 			throw new DataException("Not a list " + input);
 
 		return list.isEmpty();
 	}
 
 	@Override
-	public void addElement(NbtElement input, NbtElement value) {
-		if (!(input instanceof final NbtList list))
+	public void addElement(Tag input, Tag value) {
+		if (!(input instanceof final ListTag list))
 			throw new DataException("Not a list " + input);
 
 		list.add(value);

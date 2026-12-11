@@ -9,16 +9,16 @@ import io.github.xrickastley.sevenelements.component.states.StateTypes;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 import io.github.xrickastley.sevenelements.util.codecs.SevenElementsCodecs;
 
-import net.minecraft.entity.EntityPose;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.util.dynamic.Codecs;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
 
 public record FrozenState(
 	boolean hadNoAi,
 	boolean wasSilent,
-	EntityPose forcePose,
+	Pose forcePose,
 	float forceHeadYaw,
 	float forceBodyYaw,
 	float forcePitch,
@@ -35,7 +35,7 @@ public record FrozenState(
 		Codec.FLOAT.fieldOf("ForcePitch").forGetter(FrozenState::forcePitch),
 		Codec.FLOAT.fieldOf("ForceLimbAngle").forGetter(FrozenState::forceLimbAngle),
 		Codec.FLOAT.fieldOf("ForceLimbDistance").forGetter(FrozenState::forceLimbDistance),
-		Codecs.NON_NEGATIVE_INT.fieldOf("TicksFrozen").forGetter(FrozenState::ticksFrozen)
+		ExtraCodecs.NON_NEGATIVE_INT.fieldOf("TicksFrozen").forGetter(FrozenState::ticksFrozen)
 	).apply(instance, FrozenState::new));
 
 	public static void freeze(LivingEntity owner) {
@@ -47,22 +47,22 @@ public record FrozenState(
 		states.set(
 			StateTypes.FROZEN,
 			new FrozenState(
-				owner instanceof final MobEntity mob && mob.isAiDisabled(),
+				owner instanceof final Mob mob && mob.isNoAi(),
 				owner.isSilent(),
 				owner.getPose(),
-				owner.getHeadYaw(),
-				owner.getBodyYaw(),
-				owner.getPitch(),
-				MathHelper.nextFloat(owner.getRandom(), 0, 0.5f),
-				MathHelper.nextFloat(owner.getRandom(), -0.5f, 0.5f),
-				owner.getFrozenTicks()
+				owner.getYHeadRot(),
+				owner.getVisualRotationYInDegrees(),
+				owner.getXRot(),
+				Mth.nextFloat(owner.getRandom(), 0, 0.5f),
+				Mth.nextFloat(owner.getRandom(), -0.5f, 0.5f),
+				owner.getTicksFrozen()
 			)
 		);
 
 		owner.setSilent(true);
 
-		if (owner instanceof final MobEntity mob)
-			mob.setAiDisabled(true);
+		if (owner instanceof final Mob mob)
+			mob.setNoAi(true);
 	}
 
 	public static void unfreeze(LivingEntity owner) {
@@ -75,21 +75,21 @@ public record FrozenState(
 
 		owner.setSilent(state.wasSilent);
 
-		if (owner instanceof final MobEntity mob) mob.setAiDisabled(state.hadNoAi);
+		if (owner instanceof final Mob mob) mob.setNoAi(state.hadNoAi);
 
-		owner.setFrozenTicks(state.ticksFrozen);
+		owner.setTicksFrozen(state.ticksFrozen);
 
 		states.set(StateTypes.FROZEN, null);
 	}
 
 	public void tick(LivingEntity owner) {
-		if (!owner.hasStatusEffect(SevenElementsStatusEffects.FROZEN))
+		if (!owner.hasEffect(SevenElementsStatusEffects.FROZEN))
 			FrozenState.unfreeze(owner);
 
 		owner.setPose(this.forcePose);
-		owner.setHeadYaw(this.forceBodyYaw);
-		owner.setBodyYaw(this.forceBodyYaw);
-		owner.setPitch(this.forcePitch);
+		owner.setYHeadRot(this.forceBodyYaw);
+		owner.setYBodyRot(this.forceBodyYaw);
+		owner.setXRot(this.forcePitch);
 	}
 
 	@Override

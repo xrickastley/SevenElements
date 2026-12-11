@@ -5,15 +5,15 @@ import java.util.List;
 
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 
-import net.minecraft.text.CharacterVisitor;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.OrderedText;
-import net.minecraft.text.Style;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.FormattedCharSink;
 
 public class SevenElementsClientUtil {
-	static class TextRebuilder implements CharacterVisitor {
-		private final List<MutableText> texts = new ArrayList<>();
+	static class TextRebuilder implements FormattedCharSink {
+		private final List<MutableComponent> texts = new ArrayList<>();
 		private Style currentStyle = null;
 		private StringBuffer currentText = new StringBuffer();
 
@@ -22,7 +22,7 @@ public class SevenElementsClientUtil {
 				currentStyle = style;
 
 			if (!currentStyle.equals(style)) {
-				texts.add(Text.literal(currentText.toString()).setStyle(currentStyle));
+				texts.add(Component.literal(currentText.toString()).setStyle(currentStyle));
 
 				currentText = new StringBuffer();
 				currentStyle = style;
@@ -33,12 +33,12 @@ public class SevenElementsClientUtil {
 			return true;
 		}
 
-		public MutableText getText() {
-			final MutableText result = Text.empty();
+		public MutableComponent getText() {
+			final MutableComponent result = Component.empty();
 
 			if (!currentText.isEmpty())
 				texts.add(
-					Text.literal(currentText.toString())
+					Component.literal(currentText.toString())
 						.setStyle(JavaScriptUtil.nullishCoalesing(currentStyle, Style.EMPTY))
 				);
 
@@ -51,7 +51,7 @@ public class SevenElementsClientUtil {
 			return result;
 		}
 
-		public static MutableText rebuild(OrderedText text) {
+		public static MutableComponent rebuild(FormattedCharSequence text) {
 			final TextRebuilder rebuilder = new TextRebuilder();
 			text.accept(rebuilder);
 			return rebuilder.getText();

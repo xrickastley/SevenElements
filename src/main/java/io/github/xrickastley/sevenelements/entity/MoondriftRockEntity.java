@@ -19,22 +19,22 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
 import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.data.DataTracker.Builder;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.Uuids;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.syncher.SynchedEntityData.Builder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 
-public final class MoondriftRockEntity extends ProjectileEntity {
+public final class MoondriftRockEntity extends Projectile {
 	private static final double VELOCITY_MAGNITUDE = 0.75;
 	private static final double REFERENCE_DISTANCE = 5;
 	private static final double STEER_RESPONSIVENESS = 0.5;
@@ -42,89 +42,89 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 	private final Set<UUID> owners;
 	private @Nullable UUID target;
 
-	MoondriftRockEntity(EntityType<? extends ProjectileEntity> entityType, World world) {
+	MoondriftRockEntity(EntityType<? extends Projectile> entityType, Level world) {
 		this(entityType, world, null, Set.of());
 	}
 
-	MoondriftRockEntity(EntityType<? extends ProjectileEntity> entityType, World world, LivingEntity target, Set<LivingEntity> owners) {
+	MoondriftRockEntity(EntityType<? extends Projectile> entityType, Level world, LivingEntity target, Set<LivingEntity> owners) {
 		super(entityType, world);
 
-		this.noClip = true;
+		this.noPhysics = true;
 		this.target = EntityUtils.getUuidFromEntity(target);
 		this.owners = EntityUtils.toUuidSet(owners);
 	}
 
 	@Override
-	protected void initDataTracker(Builder builder) {}
+	protected void defineSynchedData(Builder builder) {}
 
 	@Override
-	protected void readCustomData(ReadView view) {
-		super.readCustomData(view);
+	protected void readAdditionalSaveData(ValueInput view) {
+		super.readAdditionalSaveData(view);
 
 		final DataReadView readView = DataReadView.wrap(view);
 
-		this.target = readView.getNullable("Target", Uuids.INT_STREAM_CODEC);
-		readView.overwrite("Owners", Uuids.LINKED_SET_CODEC, this.owners);
+		this.target = readView.getNullable("Target", UUIDUtil.CODEC);
+		readView.overwrite("Owners", UUIDUtil.CODEC_LINKED_SET, this.owners);
 	}
 
 	@Override
-	protected void writeCustomData(WriteView view) {
-		super.writeCustomData(view);
+	protected void addAdditionalSaveData(ValueOutput view) {
+		super.addAdditionalSaveData(view);
 
 		final DataWriteView writeView = DataWriteView.wrap(view);
 
-		writeView.putNullable("Target", this.target, Uuids.INT_STREAM_CODEC);
-		writeView.putNullable("Owners", this.owners, Uuids.LINKED_SET_CODEC);
+		writeView.putNullable("Target", this.target, UUIDUtil.CODEC);
+		writeView.putNullable("Owners", this.owners, UUIDUtil.CODEC_LINKED_SET);
 	}
 
 	@Override
 	public void tick() {
 		super.tick();
 
-		if (this.getTarget() == null && !this.getEntityWorld().isClient())
+		if (this.getTarget() == null && !this.level().isClientSide())
 			this.target = ElementalReaction.createAoEContext()
 				.of(this, 12)
 				.onlyValid()
-				.ignored(this.getOwner(), EntityUtils.toEntitySet(this.getEntityWorld(), this.owners))
+				.ignored(this.getOwner(), EntityUtils.toEntitySet(this.level(), this.owners))
 				.stream()
 				.findFirst()
-				.map(Entity::getUuid)
+				.map(Entity::getUUID)
 				.orElse(null);
 
-		final Vec3d v = this.calculateVelocity();
+		final Vec3 v = this.calculateVelocity();
 
 		if (v.length() <= 0)
 			return;
 
-		final Vec3d newPos = this.getEntityPos().add(v);
+		final Vec3 newPos = this.position().add(v);
 
-		this.setPos(newPos.x, newPos.y, newPos.z);
+		this.setPosRaw(newPos.x, newPos.y, newPos.z);
 		this.lookAtTarget();
 
 		if (this.getTarget() == null)
 			return;
 
-		if (!this.getTarget().getBoundingBox().expand(0.3).contains(this.getEntityPos()))
+		if (!this.getTarget().getBoundingBox().inflate(0.3).contains(this.position()))
 			return;
 
-		this.hitOrDeflect(new EntityHitResult(this.getTarget(), this.getEntityPos()));
+		this.hitTargetOrDeflectSelf(new EntityHitResult(this.getTarget(), this.position()));
 	}
 
 	@Override
-	protected void onBlockHit(BlockHitResult blockHitResult) {}
+	protected void onHitBlock(BlockHitResult blockHitResult) {}
 
 	@Override
-	protected void onEntityHit(EntityHitResult entityHitResult) {
+	protected void onHitEntity(EntityHitResult entityHitResult) {
 		final Entity target = entityHitResult.getEntity();
 
-		if (target != this.getTarget() || !(this.getEntityWorld() instanceof final ServerWorld world)) return;
+		if (target != this.getTarget() || !(this.level() instanceof final ServerLevel world)) return;
 
 		final SpecialReactionStrengthContext strengthContext = ElementalReactions.LUNAR_CRYSTALLIZE.getIndirectSpecialReactionStrength(this.getContributors(world), world);
 
 		final ElementalDamageSource source = new ElementalDamageSource(
-			this.getEntityWorld()
-				.getDamageSources()
-				.create(SevenElementsDamageTypes.MOONDRIFT_ROCK, this),
+			this.level()
+				.damageSources()
+				.source(SevenElementsDamageTypes.MOONDRIFT_ROCK, this),
 			ElementalApplication.builder()
 				.element(Element.GEO)
 				.gaugeUnits(0.0)
@@ -133,72 +133,72 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 		).disableModifierTypes(ModifierType.DMG_BONUS, ModifierType.BASE_REACTION_COEFFICIENT, ModifierType.REACTION_DMG_BONUS);
 		source.sevenelements$isCrit(strengthContext.isCrit());
 
-		target.damage(world, source, strengthContext.strength());
+		target.hurtServer(world, source, strengthContext.strength());
 
 		this.kill(world);
 	}
 
 	@Override
-	protected boolean canHit(Entity entity) {
-		return super.canHit(entity) && entity == this.getTarget();
+	protected boolean canHitEntity(Entity entity) {
+		return super.canHitEntity(entity) && entity == this.getTarget();
 	}
 
-	private Vec3d calculateVelocity() {
+	private Vec3 calculateVelocity() {
 		final LivingEntity target = this.getTarget();
 
 		if (target == null) {
-			if (this.getVelocity().equals(Vec3d.ZERO)) {
-				final double pitch = this.getPitch() * (Math.PI / 180.0);
-				final double yaw = this.getYaw() * (Math.PI / 180.0);
-				final Vec3d direction = new Vec3d(
+			if (this.getDeltaMovement().equals(Vec3.ZERO)) {
+				final double pitch = this.getXRot() * (Math.PI / 180.0);
+				final double yaw = this.getYRot() * (Math.PI / 180.0);
+				final Vec3 direction = new Vec3(
 					-Math.sin(yaw) * Math.cos(pitch),
 					-Math.sin(pitch),
 					Math.cos(yaw) * Math.cos(pitch)
 				);
 
-				this.setVelocity(direction.multiply(MoondriftRockEntity.VELOCITY_MAGNITUDE));
+				this.setDeltaMovement(direction.scale(MoondriftRockEntity.VELOCITY_MAGNITUDE));
 			}
 
-			return this.getVelocity();
+			return this.getDeltaMovement();
 		}
 
-		final Vec3d d = target.getEntityPos()
-			.add(0, target.getHeight() * 0.5, 0)
-			.subtract(this.getEntityPos());
+		final Vec3 d = target.position()
+			.add(0, target.getBbHeight() * 0.5, 0)
+			.subtract(this.position());
 
-		final Vec3d v = d.normalize();
+		final Vec3 v = d.normalize();
 
-		Vec3d newVelocity;
+		Vec3 newVelocity;
 
-		if (this.getVelocity().length() == 0) {
-			newVelocity = v.multiply(MoondriftRockEntity.VELOCITY_MAGNITUDE);
+		if (this.getDeltaMovement().length() == 0) {
+			newVelocity = v.scale(MoondriftRockEntity.VELOCITY_MAGNITUDE);
 		} else {
-			final Vec3d u = this.getVelocity().normalize();
-			final double theta = Math.acos(MathHelper.clamp(u.dotProduct(v), -1.0, 1.0));
+			final Vec3 u = this.getDeltaMovement().normalize();
+			final double theta = Math.acos(Mth.clamp(u.dot(v), -1.0, 1.0));
 			final double alpha = MoondriftRockEntity.STEER_RESPONSIVENESS * (MoondriftRockEntity.REFERENCE_DISTANCE / (d.length() + MoondriftRockEntity.REFERENCE_DISTANCE)) * theta;
 
-			final Vec3d n = u.crossProduct(v).normalize();
-			final Vec3d uNew = u.multiply(Math.cos(alpha)).add(n.crossProduct(u).multiply(Math.sin(alpha)));
+			final Vec3 n = u.cross(v).normalize();
+			final Vec3 uNew = u.scale(Math.cos(alpha)).add(n.cross(u).scale(Math.sin(alpha)));
 
-			newVelocity = uNew.multiply(MoondriftRockEntity.VELOCITY_MAGNITUDE);
+			newVelocity = uNew.scale(MoondriftRockEntity.VELOCITY_MAGNITUDE);
 		}
 
-		this.setVelocity(newVelocity);
-		this.velocityDirty = true;
+		this.setDeltaMovement(newVelocity);
+		this.needsSync = true;
 
 		return newVelocity;
 	}
 
 	private @Nullable LivingEntity getTarget() {
-		return EntityUtils.getEntityFromUuid(this.getEntityWorld(), this.target, LivingEntity.class);
+		return EntityUtils.getEntityFromUuid(this.level(), this.target, LivingEntity.class);
 	}
 
 	@Override
-	protected double getGravity() {
+	protected double getDefaultGravity() {
 		return 0;
 	}
 
-	public Set<LivingEntity> getContributors(ServerWorld world) {
+	public Set<LivingEntity> getContributors(ServerLevel world) {
 		return EntityUtils.toEntitySet(world, owners, LivingEntity.class);
 	}
 
@@ -206,15 +206,15 @@ public final class MoondriftRockEntity extends ProjectileEntity {
 		if (this.getTarget() == null)
 			return;
 
-		final Vec3d velocity = this.getVelocity();
+		final Vec3 velocity = this.getDeltaMovement();
 
-		this.setYaw((float) MathHelper.wrapDegrees(MathHelper.atan2(velocity.x, velocity.z) * 180.0f / Math.PI));
-		this.setPitch((float) MathHelper.wrapDegrees(MathHelper.atan2(velocity.y, velocity.length()) * 180.0f / Math.PI));
+		this.setYRot((float) Mth.wrapDegrees(Mth.atan2(velocity.x, velocity.z) * 180.0f / Math.PI));
+		this.setXRot((float) Mth.wrapDegrees(Mth.atan2(velocity.y, velocity.length()) * 180.0f / Math.PI));
 
-		if (this.lastYaw == 0)
-			this.lastYaw = this.getYaw();
+		if (this.yRotO == 0)
+			this.yRotO = this.getYRot();
 
-		if (this.lastPitch == 0)
-			this.lastPitch = this.getPitch();
+		if (this.xRotO == 0)
+			this.xRotO = this.getXRot();
 	}
 }

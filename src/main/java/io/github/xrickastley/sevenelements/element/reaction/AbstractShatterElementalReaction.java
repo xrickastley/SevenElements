@@ -13,8 +13,8 @@ import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 
 /*
  * DEV NOTE: No concept of "Poise" exists within Seven Elements, therefore the implementation of
@@ -55,13 +55,13 @@ public abstract sealed class AbstractShatterElementalReaction
 
 	@Override
 	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		if (!(target.getEntityWorld() instanceof final ServerWorld world)) return;
+		if (!(target.level() instanceof final ServerLevel world)) return;
 
 		final float damage = this.getReactionStrength(world, origin);
 		final ElementalDamageSource source = new ElementalDamageSource(
 			target
-				.getDamageSources()
-				.create(SevenElementsDamageTypes.SHATTER, origin),
+				.damageSources()
+				.source(SevenElementsDamageTypes.SHATTER, origin),
 			ElementalApplication.builder()
 				.element(Element.PHYSICAL)
 				.gaugeUnits(0)
@@ -69,7 +69,7 @@ public abstract sealed class AbstractShatterElementalReaction
 			InternalCooldownContext.ofNone(target)
 		).disableModifierTypes(ModifierType.DMG_BONUS).shouldInfuse(false);
 
-		target.damage(world, source, damage);
-		target.removeStatusEffect(SevenElementsStatusEffects.FROZEN);
+		target.hurtServer(world, source, damage);
+		target.removeEffect(SevenElementsStatusEffects.FROZEN);
 	}
 }

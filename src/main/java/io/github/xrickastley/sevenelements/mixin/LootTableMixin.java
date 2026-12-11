@@ -13,45 +13,44 @@ import org.spongepowered.asm.mixin.Unique;
 
 import io.github.xrickastley.sevenelements.events.ModifyLootTableDrops;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.loot.LootTable;
-import net.minecraft.loot.context.LootContext;
-import net.minecraft.registry.RegistryEntryLookup;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 @Mixin(LootTable.class)
 public class LootTableMixin {
 	@Unique
-	private @Nullable RegistryEntry<LootTable> sevenelements$registryEntry;
+	private @Nullable Holder<LootTable> sevenelements$registryEntry;
 
 	@WrapMethod(
-		method = "generateUnprocessedLoot(Lnet/minecraft/loot/context/LootContext;Ljava/util/function/Consumer;)V"
+		method = "getRandomItemsRaw(Lnet/minecraft/world/level/storage/loot/LootContext;Ljava/util/function/Consumer;)V"
 	)
 	private void modifyDrops(LootContext context, Consumer<ItemStack> lootConsumer, Operation<Void> original) {
 		if (this.sevenelements$registryEntry == null) {
-			final ServerWorld world = context.getWorld();
+			final ServerLevel world = context.getLevel();
 
-			final RegistryEntryLookup.RegistryLookup lookup = world
+			final HolderGetter.Provider lookup = world
 				.getServer()
-				.getReloadableRegistries()
-				.createRegistryLookup();
+				.reloadableRegistries()
+				.lookup();
 
-			if (!(lookup instanceof final RegistryWrapper.WrapperLookup registryManager))
+			if (!(lookup instanceof final net.minecraft.core.HolderLookup.Provider registryManager))
 				return;
 
 			this.sevenelements$registryEntry = registryManager
-				.getOptional(RegistryKeys.LOOT_TABLE)
+				.lookup(Registries.LOOT_TABLE)
 				.orElseThrow(() -> new IllegalStateException("Failed to fetch wrapper for LootTable registry from RegistryLookup"))
-				.streamEntries()
+				.listElements()
 				.filter(e -> e.value().equals((LootTable)(Object) this))
 				.findFirst()
-				.map(Function.<RegistryEntry<LootTable>>identity())
-				.orElseGet(() -> RegistryEntry.of((LootTable)(Object) this));
+				.map(Function.<Holder<LootTable>>identity())
+				.orElseGet(() -> Holder.direct((LootTable)(Object) this));
 		}
 
 		List<ItemStack> list = new ObjectArrayList<>();

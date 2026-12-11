@@ -11,20 +11,20 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.serialization.parser.DynamicParser;
 
-import net.minecraft.storage.WriteView;
+import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * An abstraction over writing towards a map-like serialization format, mainly done by {@link Codec}.
  */
 public interface DataWriteView {
 	/**
-	 * Wraps a Minecraft {@link WriteView} around the Seven Elements {@link DataWriteView}
+	 * Wraps a Minecraft {@link ValueOutput} around the Seven Elements {@link DataWriteView}
 	 * interface, for simpler multi-version porting.
 	 *
 	 * @param writeView The {@code WriteView} to wrap.
 	 * @return A {@code DataWriteView} instance for {@code ReadView}.
 	 */
-	public static DataWriteView wrap(WriteView writeView) {
+	public static DataWriteView wrap(ValueOutput writeView) {
 		return new ViewImpls.WrappedWriteView(writeView);
 	}
 

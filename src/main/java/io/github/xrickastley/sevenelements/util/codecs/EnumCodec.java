@@ -11,7 +11,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-import net.minecraft.util.dynamic.Codecs;
+import net.minecraft.util.ExtraCodecs;
 
 public class EnumCodec<E extends Enum<E>, R> implements Codec<E> {
 	private final Class<E> enumClass;
@@ -57,7 +57,7 @@ public class EnumCodec<E extends Enum<E>, R> implements Codec<E> {
 	public static <E extends Enum<E>> Codec<E> byIndex(final Class<E> enumClass) {
 		return new EnumCodec<>(
 			enumClass,
-			Codecs.NON_NEGATIVE_INT,
+			ExtraCodecs.NON_NEGATIVE_INT,
 			i -> enumClass.getEnumConstants()[i],
 			Enum::ordinal
 		);

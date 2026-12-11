@@ -17,85 +17,82 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricAdvancementProvider;
-import net.minecraft.advancement.Advancement;
-import net.minecraft.advancement.AdvancementEntry;
-import net.minecraft.advancement.AdvancementFrame;
-import net.minecraft.advancement.criterion.InventoryChangedCriterion;
-import net.minecraft.advancement.criterion.ItemCriterion;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
-import net.minecraft.predicate.component.ComponentMapPredicate;
-import net.minecraft.predicate.component.ComponentsPredicate;
-import net.minecraft.predicate.item.ItemPredicate;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentExactPredicate;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 
 public class SevenElementsAdvancementProvider extends FabricAdvancementProvider {
-	public SevenElementsAdvancementProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
+	public SevenElementsAdvancementProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
 		super(output, registryLookup);
 	}
 
-	public void generateAdvancement(RegistryWrapper.WrapperLookup registryLookup, Consumer<AdvancementEntry> consumer) {
-		final AdvancementEntry root = Advancement.Builder.createUntelemetered()
+	public void generateAdvancement(HolderLookup.Provider registryLookup, Consumer<AdvancementHolder> consumer) {
+		final AdvancementHolder root = Advancement.Builder.recipeAdvancement()
 			.display(
 				Items.NETHER_STAR,
-				Text.translatable("advancements.seven-elements.root.title"),
-				Text.translatable("advancements.seven-elements.root.description"),
-				Identifier.ofVanilla("gui/advancements/backgrounds/stone"),
-				AdvancementFrame.TASK,
+				Component.translatable("advancements.seven-elements.root.title"),
+				Component.translatable("advancements.seven-elements.root.description"),
+				Identifier.withDefaultNamespace("gui/advancements/backgrounds/stone"),
+				AdvancementType.TASK,
 				true,
 				true,
 				false
 			)
-			.criterion("infusion_table", InventoryChangedCriterion.Conditions.items(SevenElementsItems.INFUSION_TABLE))
-			.build(consumer, SevenElements.identifier("root").toString());
+			.addCriterion("infusion_table", InventoryChangeTrigger.TriggerInstance.hasItems(SevenElementsItems.INFUSION_TABLE))
+			.save(consumer, SevenElements.identifier("root").toString());
 
-		final AdvancementEntry elemental_awakening = Advancement.Builder.createUntelemetered()
+		final AdvancementHolder elemental_awakening = Advancement.Builder.recipeAdvancement()
 			.parent(root)
 			.display(
 				SevenElementsItems.INFUSION_TABLE,
-				Text.translatable("advancements.seven-elements.elemental_awakening.title"),
-				Text.translatable("advancements.seven-elements.elemental_awakening.description"),
+				Component.translatable("advancements.seven-elements.elemental_awakening.title"),
+				Component.translatable("advancements.seven-elements.elemental_awakening.description"),
 				null,
-				AdvancementFrame.TASK,
+				AdvancementType.TASK,
 				true,
 				true,
 				false
 			)
-			.criterion("place_infusion_table", ItemCriterion.Conditions.createPlacedBlock(SevenElementsBlocks.INFUSION_TABLE))
-			.build(consumer, SevenElements.identifier("elemental_awakening").toString());
+			.addCriterion("place_infusion_table", net.minecraft.advancements.criterion.ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(SevenElementsBlocks.INFUSION_TABLE))
+			.save(consumer, SevenElements.identifier("elemental_awakening").toString());
 
-		final AdvancementEntry power_of_the_elements = Advancement.Builder.createUntelemetered()
+		final AdvancementHolder power_of_the_elements = Advancement.Builder.recipeAdvancement()
 			.parent(elemental_awakening)
 			.display(
 				SevenElementsItems.INFUSION_TABLE,
-				Text.translatable("advancements.seven-elements.power_of_the_elements.title"),
-				Text.translatable("advancements.seven-elements.power_of_the_elements.description"),
+				Component.translatable("advancements.seven-elements.power_of_the_elements.title"),
+				Component.translatable("advancements.seven-elements.power_of_the_elements.description"),
 				null,
-				AdvancementFrame.TASK,
+				AdvancementType.TASK,
 				true,
 				true,
 				false
 			)
-			.criterion("infuse_item", ElementalInfusionCriterion.Conditions.infusion())
-			.build(consumer, SevenElements.identifier("power_of_the_elements").toString());
+			.addCriterion("infuse_item", ElementalInfusionCriterion.Conditions.infusion())
+			.save(consumer, SevenElements.identifier("power_of_the_elements").toString());
 
-		final AdvancementEntry elements_reborn = Advancement.Builder.createUntelemetered()
+		final AdvancementHolder elements_reborn = Advancement.Builder.recipeAdvancement()
 			.parent(power_of_the_elements)
 			.display(
 				SevenElementsItems.INFUSION_TABLE,
-				Text.translatable("advancements.seven-elements.elements_reborn.title"),
-				Text.translatable("advancements.seven-elements.elements_reborn.description"),
+				Component.translatable("advancements.seven-elements.elements_reborn.title"),
+				Component.translatable("advancements.seven-elements.elements_reborn.description"),
 				null,
-				AdvancementFrame.TASK,
+				AdvancementType.TASK,
 				true,
 				true,
 				false
 			)
-			.criterion("infuse_item", ElementalInfusionCriterion.Conditions.infusion())
-			.build(consumer, SevenElements.identifier("elements_reborn").toString());
+			.addCriterion("infuse_item", ElementalInfusionCriterion.Conditions.infusion())
+			.save(consumer, SevenElements.identifier("elements_reborn").toString());
 
 		this.generateInfusionAdvancement(elements_reborn, SevenElementsItems.PYRO_ATTUNEMENT_SMITHING_TEMPLATE, "this_is_fine", "perform_pyro_attunement", Element.PYRO, consumer);
 		this.generateInfusionAdvancement(elements_reborn, SevenElementsItems.HYDRO_ATTUNEMENT_SMITHING_TEMPLATE, "shipwreck_sailor_experience", "perform_hydro_attunement", Element.HYDRO, consumer);
@@ -105,59 +102,59 @@ public class SevenElementsAdvancementProvider extends FabricAdvancementProvider 
 		this.generateInfusionAdvancement(elements_reborn, SevenElementsItems.CRYO_ATTUNEMENT_SMITHING_TEMPLATE, "freeze", "perform_cryo_attunement", Element.CRYO, consumer);
 		this.generateInfusionAdvancement(elements_reborn, SevenElementsItems.GEO_ATTUNEMENT_SMITHING_TEMPLATE, "the_wrath_of_the_rock", "perform_geo_attunement", Element.GEO, consumer);
 
-		Advancement.Builder.createUntelemetered()
+		Advancement.Builder.recipeAdvancement()
 			.parent(power_of_the_elements)
 			.display(
 				SevenElementsItems.TEARDROP_OF_THE_MOON,
-				Text.translatable("advancements.seven-elements.the_eternal_trilune.title"),
+				Component.translatable("advancements.seven-elements.the_eternal_trilune.title"),
 				TextHelper.join(
-					Text.translatable("advancements.seven-elements.the_eternal_trilune.description.0"),
-					Text.translatable("symbols.seven-elements.elemental_attribute.seven-elements.moonsign")
+					Component.translatable("advancements.seven-elements.the_eternal_trilune.description.0"),
+					Component.translatable("symbols.seven-elements.elemental_attribute.seven-elements.moonsign")
 						.withColor(Colors.MOONSIGN.asRGB())
 						.append(" ")
 						.append(ElementalAttributes.MOONSIGN.getName()),
-					Text.translatable("advancements.seven-elements.the_eternal_trilune.description.1")
+					Component.translatable("advancements.seven-elements.the_eternal_trilune.description.1")
 				),
 				null,
-				AdvancementFrame.GOAL,
+				AdvancementType.GOAL,
 				true,
 				true,
 				true
 			)
-			.criterion(
+			.addCriterion(
 				"has_moonsign_aligned_weapon",
-				InventoryChangedCriterion.Conditions.items(
-					ItemPredicate.Builder.create()
-						.components(
-							ComponentsPredicate.Builder.create()
+				InventoryChangeTrigger.TriggerInstance.hasItems(
+					net.minecraft.advancements.criterion.ItemPredicate.Builder.item()
+						.withComponents(
+							net.minecraft.advancements.criterion.DataComponentMatchers.Builder.components()
 								.exact(
-									ComponentMapPredicate.of(SevenElementsComponents.ELEMENTAL_ATTRIBUTE_COMPONENT, new ElementalAttributeComponent(ElementalAttributes.MOONSIGN))
+									DataComponentExactPredicate.expect(SevenElementsComponents.ELEMENTAL_ATTRIBUTE_COMPONENT, new ElementalAttributeComponent(ElementalAttributes.MOONSIGN))
 								)
 								.build()
 						)
 				)
 			)
-			.build(consumer, SevenElements.identifier("the_eternal_trilune").toString());
+			.save(consumer, SevenElements.identifier("the_eternal_trilune").toString());
 	}
 
 
 
-	private AdvancementEntry generateInfusionAdvancement(AdvancementEntry parent, Item display, String id, String criteriaId, Element attunementElement, Consumer<AdvancementEntry> consumer) {
+	private AdvancementHolder generateInfusionAdvancement(AdvancementHolder parent, Item display, String id, String criteriaId, Element attunementElement, Consumer<AdvancementHolder> consumer) {
 		final Identifier advId = SevenElements.identifier(id);
 
-		return Advancement.Builder.createUntelemetered()
+		return Advancement.Builder.recipeAdvancement()
 			.parent(parent)
 			.display(
 				display,
-				Text.translatable(Util.createTranslationKey("advancements", advId.withSuffixedPath("/title"))),
-				Text.translatable(Util.createTranslationKey("advancements", advId.withSuffixedPath("/description"))),
+				Component.translatable(Util.makeDescriptionId("advancements", advId.withSuffix("/title"))),
+				Component.translatable(Util.makeDescriptionId("advancements", advId.withSuffix("/description"))),
 				null,
-				AdvancementFrame.GOAL,
+				AdvancementType.GOAL,
 				true,
 				false,
 				true
 			)
-			.criterion(criteriaId, PerformAttunementCriterion.Conditions.attunement(attunementElement))
-			.build(consumer, advId.toString());
+			.addCriterion(criteriaId, PerformAttunementCriterion.Conditions.attunement(attunementElement))
+			.save(consumer, advId.toString());
 	}
 }

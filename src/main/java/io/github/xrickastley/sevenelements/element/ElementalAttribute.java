@@ -25,31 +25,31 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 import io.github.xrickastley.sevenelements.util.codecs.SevenElementsCodecs;
 
 import net.fabricmc.fabric.api.event.registry.RegistryEntryAddedCallback;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.Style;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 
 public final class ElementalAttribute {
-	public static final Codec<RegistryEntry<ElementalAttribute>> REGISTRY_CODEC
-		 = SevenElementsRegistries.ELEMENTAL_ATTRIBUTE.getEntryCodec();
+	public static final Codec<Holder<ElementalAttribute>> REGISTRY_CODEC
+		 = SevenElementsRegistries.ELEMENTAL_ATTRIBUTE.holderByNameCodec();
 
 	public static final Codec<ElementalAttribute> NON_ENTRY_REGISTRY_CODEC
-		 = ElementalAttribute.REGISTRY_CODEC.xmap(RegistryEntry::value, attribute -> attribute.registryEntry);
+		 = ElementalAttribute.REGISTRY_CODEC.xmap(Holder::value, attribute -> attribute.registryEntry);
 
 	public static final Codec<Set<ElementalAttribute>> SET_CODEC
 		 = SevenElementsCodecs.set(ElementalAttribute.NON_ENTRY_REGISTRY_CODEC);
 
-	private final RegistryEntry.Reference<ElementalAttribute> registryEntry = SevenElementsRegistries.ELEMENTAL_ATTRIBUTE.createEntry(this);
+	private final Holder.Reference<ElementalAttribute> registryEntry = SevenElementsRegistries.ELEMENTAL_ATTRIBUTE.createIntrusiveHolder(this);
 
-	private final Text name;
+	private final Component name;
 	private final Identifier id;
-	private final @Nullable Text symbol;
+	private final @Nullable Component symbol;
 	private final Color color;
 	private final Set<Element> validElements;
 	private final UnaryOperator<Style> styleModifier;
@@ -85,7 +85,7 @@ public final class ElementalAttribute {
 			SevenElements.sublogger().warn("The provided elements: {} {} but are invalid for this elemental attribute!", invalidElements.stream().map(Element::getString).collect(Collectors.joining(", ")), method);
 	}
 
-	public static final ElementalAttribute.Builder builder(Text name, Identifier id) {
+	public static final ElementalAttribute.Builder builder(Component name, Identifier id) {
 		return new ElementalAttribute.Builder(name, id);
 	}
 
@@ -94,14 +94,14 @@ public final class ElementalAttribute {
 			throw new IllegalArgumentException("The elemental attribute '" + attribute.getName() + "' must have its registry id and set id equal! Registry ID: '" + id + "', Set ID: '" + attribute.getId() + "'");
 	}
 
-	public Text getName() {
+	public Component getName() {
 		return this.name;
 	}
 
-	public Text getStyledName() {
+	public Component getStyledName() {
 		return TextHelper.color(
 			TextHelper.join(
-				JavaScriptUtil.nullishCoalesing(this.symbol.copy().append(" "), Text.empty()),
+				JavaScriptUtil.nullishCoalesing(this.symbol.copy().append(" "), Component.empty()),
 				this.name
 			),
 			this.color
@@ -112,7 +112,7 @@ public final class ElementalAttribute {
 		return this.id;
 	}
 
-	public @Nullable Text getSymbol() {
+	public @Nullable Component getSymbol() {
 		return this.symbol;
 	}
 
@@ -126,7 +126,7 @@ public final class ElementalAttribute {
 			.apply(this.styleModifier.apply(style));
 	}
 
-	public Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> getElementAttributeModifiers(Element element) {
+	public Multimap<Holder<Attribute>, AttributeModifier> getElementAttributeModifiers(Element element) {
 		return this.elementAttributeModifiers.getAttributeModifiersFor(element);
 	}
 
@@ -162,9 +162,9 @@ public final class ElementalAttribute {
 	}
 
 	public static final class Builder {
-		private final Text name;
+		private final Component name;
 		private final Identifier id;
-		private Text symbol;
+		private Component symbol;
 		private Color color = Colors.WHITE;
 		private Set<Element> validElements = Set.of();
 		private UnaryOperator<Style> styleModifier = UnaryOperator.identity();
@@ -174,12 +174,12 @@ public final class ElementalAttribute {
 		private Map<Element, UnaryOperator<ElementalApplication.Builder>> elementalApplicationModifiers = new Object2ObjectOpenHashMap<>();
 		private Set<ElementalAttribute> conflicts = Set.of();
 
-		Builder(Text name, Identifier id) {
+		Builder(Component name, Identifier id) {
 			this.name = name;
 			this.id = id;
 		}
 
-		public final Builder symbol(Text symbol) {
+		public final Builder symbol(Component symbol) {
 			this.symbol = symbol;
 
 			return this;
@@ -218,13 +218,13 @@ public final class ElementalAttribute {
 			return this;
 		}
 
-		public final Builder attributeModifier(RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier) {
+		public final Builder attributeModifier(Holder<Attribute> attribute, AttributeModifier modifier) {
 			this.attributeModifiers.addForAll(attribute, modifier);
 
 			return this;
 		}
 
-		public final Builder attributeModifier(Set<Element> elements, RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier) {
+		public final Builder attributeModifier(Set<Element> elements, Holder<Attribute> attribute, AttributeModifier modifier) {
 			this.attributeModifiers.add(elements, attribute, modifier);
 
 			return this;
@@ -273,7 +273,7 @@ public final class ElementalAttribute {
 			this.elementAttributeModifiers = map.build();
 		}
 
-		private Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> getAttributeModifiersFor(Element element) {
+		private Multimap<Holder<Attribute>, AttributeModifier> getAttributeModifiersFor(Element element) {
 			return this.elementAttributeModifiers
 				.getOrDefault(element, ElementAttributeModifiers.EMPTY)
 				.getAttributeModifiers();
@@ -283,7 +283,7 @@ public final class ElementalAttribute {
 			private final Map<Element, ElementAttributeModifiers.Builder> elementAttributeModifiers = new HashMap<>();
 			private final ElementAttributeModifiers.Builder allAttributeModifiers = new ElementAttributeModifiers.Builder();
 
-			private final void add(Set<Element> elements, RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier) {
+			private final void add(Set<Element> elements, Holder<Attribute> attribute, AttributeModifier modifier) {
 				for (final Element element : elements) {
 					this.elementAttributeModifiers
 						.computeIfAbsent(element, e -> new ElementAttributeModifiers.Builder())
@@ -291,7 +291,7 @@ public final class ElementalAttribute {
 				}
 			}
 
-			private final void addForAll(RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier) {
+			private final void addForAll(Holder<Attribute> attribute, AttributeModifier modifier) {
 				this.allAttributeModifiers.add(attribute, modifier);
 			}
 
@@ -308,20 +308,20 @@ public final class ElementalAttribute {
 	private static final class ElementAttributeModifiers {
 		private static final ElementAttributeModifiers EMPTY = new ElementAttributeModifiers.Builder().build();
 
-		private final Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> attributeModifiers;
+		private final Multimap<Holder<Attribute>, AttributeModifier> attributeModifiers;
 
 		private ElementAttributeModifiers(ElementAttributeModifiers.Builder builder) {
 			this.attributeModifiers = builder.attributeModifiers.build();
 		}
 
-		private Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> getAttributeModifiers() {
+		private Multimap<Holder<Attribute>, AttributeModifier> getAttributeModifiers() {
 			return this.attributeModifiers;
 		}
 
 		private static final class Builder {
-			private final ImmutableMultimap.Builder<RegistryEntry<EntityAttribute>, EntityAttributeModifier> attributeModifiers = ImmutableSetMultimap.builder();
+			private final ImmutableMultimap.Builder<Holder<Attribute>, AttributeModifier> attributeModifiers = ImmutableSetMultimap.builder();
 
-			private final Builder add(RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier) {
+			private final Builder add(Holder<Attribute> attribute, AttributeModifier modifier) {
 				this.attributeModifiers.put(attribute, modifier);
 
 				return this;

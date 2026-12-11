@@ -6,14 +6,14 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
 
 /**
- * A Seven Elements-extension of {@link ProjectileEntity}, mainly for use cases where a projectile
- * (that isn't already an {@link PersistentProjectileEntity}) needs to <b>now</b> account for the
+ * A Seven Elements-extension of {@link Projectile}, mainly for use cases where a projectile
+ * (that isn't already an {@link AbstractArrow}) needs to <b>now</b> account for the
  * projectile stack, and if applicable, the origin stack due to elements.
  *
  * <p>This injected interface should allow for a smoother integration between Seven Elements and

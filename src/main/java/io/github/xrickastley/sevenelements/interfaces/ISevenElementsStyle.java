@@ -5,7 +5,7 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.util.text.StyleProperty;
 
-import net.minecraft.text.Style;
+import net.minecraft.network.chat.Style;
 
 /**
  * An interface giving access to {@code Style#sevenelements$setProperty()}.

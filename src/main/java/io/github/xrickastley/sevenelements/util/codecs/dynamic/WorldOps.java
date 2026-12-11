@@ -7,21 +7,21 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-import io.github.xrickastley.sevenelements.mixin.WorldAccessor;
+import io.github.xrickastley.sevenelements.mixin.LevelAccessor;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.util.dynamic.ForwardingDynamicOps;
-import net.minecraft.world.World;
+import net.minecraft.resources.DelegatingOps;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 
-public class WorldOps<T> extends ForwardingDynamicOps<T> {
-	private final World world;
+public class WorldOps<T> extends DelegatingOps<T> {
+	private final Level world;
 
-	private WorldOps(DynamicOps<T> delegate, World world) {
+	private WorldOps(DynamicOps<T> delegate, Level world) {
 		super(delegate);
 		this.world = world;
 	}
 
-	public static <T> WorldOps<T> of(DynamicOps<T> delegate, World world) {
+	public static <T> WorldOps<T> of(DynamicOps<T> delegate, Level world) {
 		return new WorldOps<>(delegate, world);
 	}
 
@@ -34,7 +34,7 @@ public class WorldOps<T> extends ForwardingDynamicOps<T> {
 
 	public Optional<DataResult<Entity>> getEntityByUuid(UUID entityUuid) {
 		return Optional
-			.ofNullable(((WorldAccessor) this.world).invokeGetEntityLookup().get(entityUuid))
+			.ofNullable(((LevelAccessor) this.world).invokeGetEntities().get(entityUuid))
 			.map(DataResult::success)
 			.or(() -> Optional.of(DataResult.error(() -> "Unknown entity UUID: " + entityUuid)));
 	}

@@ -6,23 +6,22 @@ import java.util.Optional;
 
 import io.github.xrickastley.sevenelements.recipe.SmithingModificationRecipe;
 
-import net.minecraft.advancement.Advancement;
-import net.minecraft.advancement.AdvancementCriterion;
-import net.minecraft.advancement.AdvancementRequirements;
-import net.minecraft.advancement.AdvancementRewards;
-import net.minecraft.advancement.criterion.RecipeUnlockedCriterion;
-import net.minecraft.data.recipe.RecipeExporter;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.recipe.Recipe;
-import net.minecraft.recipe.book.RecipeCategory;
-import net.minecraft.registry.RegistryKey;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementRequirements;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 
 public class SmithingModificationRecipeJsonBuilder {
 	private final RecipeCategory category;
 	private final Ingredient template;
 	private final Ingredient base;
 	private final Ingredient addition;
-	private final Map<String, AdvancementCriterion<?>> criteria = new LinkedHashMap<>();
+	private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
 
 	public SmithingModificationRecipeJsonBuilder(RecipeCategory category, Ingredient template, Ingredient base, Ingredient addition) {
 		this.category = category;
@@ -35,29 +34,29 @@ public class SmithingModificationRecipeJsonBuilder {
 		return new SmithingModificationRecipeJsonBuilder(category, template, base, addition);
 	}
 
-	public SmithingModificationRecipeJsonBuilder criterion(String name, AdvancementCriterion<?> criterion) {
+	public SmithingModificationRecipeJsonBuilder criterion(String name, Criterion<?> criterion) {
 		this.criteria.put(name, criterion);
 		return this;
 	}
 
-	public void offerTo(RecipeExporter exporter, RegistryKey<Recipe<?>> recipeId) {
+	public void offerTo(RecipeOutput exporter, ResourceKey<Recipe<?>> recipeId) {
 		this.validate(recipeId);
 
-		final Advancement.Builder builder = exporter.getAdvancementBuilder()
-			.criterion("has_the_recipe", RecipeUnlockedCriterion.create(recipeId))
-			.rewards(AdvancementRewards.Builder.recipe(recipeId))
-			.criteriaMerger(AdvancementRequirements.CriterionMerger.OR);
+		final Advancement.Builder builder = exporter.advancement()
+			.addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
+			.rewards(net.minecraft.advancements.AdvancementRewards.Builder.recipe(recipeId))
+			.requirements(AdvancementRequirements.Strategy.OR);
 
-		this.criteria.forEach(builder::criterion);
+		this.criteria.forEach(builder::addCriterion);
 
 		final SmithingModificationRecipe smithingTransformRecipe = new SmithingModificationRecipe(Optional.of(this.template), this.base, Optional.of(this.addition));
 
-		exporter.accept(recipeId, smithingTransformRecipe, builder.build(recipeId.getValue().withPrefixedPath("recipes/" + this.category.getName() + "/")));
+		exporter.accept(recipeId, smithingTransformRecipe, builder.build(recipeId.identifier().withPrefix("recipes/" + this.category.getFolderName() + "/")));
 	}
 
-	private void validate(RegistryKey<Recipe<?>> recipeKey) {
+	private void validate(ResourceKey<Recipe<?>> recipeKey) {
 		if (this.criteria.isEmpty()) {
-			throw new IllegalStateException("No way of obtaining recipe " + recipeKey.getValue());
+			throw new IllegalStateException("No way of obtaining recipe " + recipeKey.identifier());
 		}
 	}
 

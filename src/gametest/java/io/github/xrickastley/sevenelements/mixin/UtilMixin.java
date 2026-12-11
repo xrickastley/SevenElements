@@ -10,10 +10,10 @@ import net.minecraft.util.Util;
 @Mixin(Util.class)
 public class UtilMixin {
 	@ModifyExpressionValue(
-		method = "getChoiceTypeInternal",
+		method = "doFetchChoiceType",
 		at = @At(
 			value = "FIELD",
-			target = "Lnet/minecraft/SharedConstants;isDevelopment:Z"
+			target = "Lnet/minecraft/SharedConstants;IS_RUNNING_IN_IDE:Z"
 		)
 	)
 	private static boolean denyThrowingDataFixError(boolean original) {

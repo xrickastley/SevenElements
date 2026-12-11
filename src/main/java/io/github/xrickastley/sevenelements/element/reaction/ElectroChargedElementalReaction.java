@@ -23,10 +23,10 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 
 public final class ElectroChargedElementalReaction extends TickingElementalReaction {
 	static final Identifier DATA_KEY = SevenElements.identifier("electro-charged");
@@ -67,7 +67,7 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 
 	@Override
 	public void tickFor(LivingEntity entity) {
-		if (entity.getEntityWorld().isClient() || entity.isDead())
+		if (entity.level().isClientSide() || entity.isDeadOrDying())
 			return;
 
 		if (this.triggerWithDataOrigin(entity))
@@ -89,7 +89,7 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 
 	@Override
 	protected void onReaction(LivingEntity mainTarget, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		if (!(mainTarget.getEntityWorld() instanceof final ServerWorld world)) return;
+		if (!(mainTarget.level() instanceof final ServerLevel world)) return;
 
 		final TickedReactionData.View data = this.getReactionData(mainTarget);
 
@@ -106,18 +106,18 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 				.createAoEContext(LivingEntity.class)
 				.of(mainTarget, 2.5, predicate)
 		) {
-			final float damage = this.getReactionStrength(mainTarget.getEntityWorld(), origin);
+			final float damage = this.getReactionStrength(mainTarget.level(), origin);
 			final ElementalDamageSource source = new ElementalDamageSource(
 				mainTarget
-					.getDamageSources()
-					.create(SevenElementsDamageTypes.ELECTRO_CHARGED, mainTarget, origin),
+					.damageSources()
+					.source(SevenElementsDamageTypes.ELECTRO_CHARGED, mainTarget, origin),
 				ElementalApplication.builder()
 					.element(Element.ELECTRO)
 					.gaugeUnits(0),
 				InternalCooldownContext.ofNone(origin)
 			).disableModifierTypes(ModifierType.DMG_BONUS);
 
-			target.damage(world, source, damage);
+			target.hurtServer(world, source, damage);
 
 			this.triggerCooldownFor(target);
 
@@ -132,9 +132,9 @@ public final class ElectroChargedElementalReaction extends TickingElementalReact
 
 		final ShowElectroChargeS2CPayload packet = new ShowElectroChargeS2CPayload(mainTarget, otherTargets);
 
-		if (mainTarget instanceof final ServerPlayerEntity serverPlayer) ServerPlayNetworking.send(serverPlayer, packet);
+		if (mainTarget instanceof final ServerPlayer serverPlayer) ServerPlayNetworking.send(serverPlayer, packet);
 
-		for (final ServerPlayerEntity otherPlayer : PlayerLookup.tracking(mainTarget)) {
+		for (final ServerPlayer otherPlayer : PlayerLookup.tracking(mainTarget)) {
 			if (otherPlayer.getId() == mainTarget.getId()) continue;
 
 			ServerPlayNetworking.send(otherPlayer, packet);

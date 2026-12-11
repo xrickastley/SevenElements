@@ -8,48 +8,48 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
-import io.github.xrickastley.sevenelements.mixin.client.BossBarHudAccessor;
+import io.github.xrickastley.sevenelements.mixin.client.BossHealthOverlayAccessor;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.Context;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.hud.ClientBossBar;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.network.packet.CustomPayload.Id;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.LerpingBossEvent;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 
 public class SyncBossBarEntityPayloadHandler implements PayloadHandler<SyncBossBarEntityS2CPayload> {
-	private final Map<Integer, ClientBossBar> unknownEntities = new Int2ObjectOpenHashMap<>();
+	private final Map<Integer, LerpingBossEvent> unknownEntities = new Int2ObjectOpenHashMap<>();
 	private final Map<UUID, LivingEntity> deferredEntities = new HashMap<>();
 
 	@ApiStatus.Internal
-	public void onClientWorldEntityLoad(Entity entity, ClientWorld clientWorld) {
+	public void onClientWorldEntityLoad(Entity entity, ClientLevel clientWorld) {
 		if (!this.unknownEntities.containsKey(entity.getId()))
 			return;
 
-		final ClientBossBar bossBar = this.unknownEntities.remove(entity.getId());
+		final LerpingBossEvent bossBar = this.unknownEntities.remove(entity.getId());
 
 		if (entity instanceof final LivingEntity livingEntity)
 			bossBar.sevenelements$setEntity(livingEntity);
 	}
 
 	@Override
-	public Id<SyncBossBarEntityS2CPayload> getPayloadId() {
+	public Type<SyncBossBarEntityS2CPayload> getPayloadId() {
 		return SyncBossBarEntityS2CPayload.ID;
 	}
 
 	@Override
 	public void receive(SyncBossBarEntityS2CPayload packet, Context context) {
-		final MinecraftClient client = MinecraftClient.getInstance();
-		final Map<UUID, ClientBossBar> bossBarMap = ((BossBarHudAccessor) client.inGameHud.getBossBarHud())
-			.getBossBars();
+		final Minecraft client = Minecraft.getInstance();
+		final Map<UUID, LerpingBossEvent> bossBarMap = ((BossHealthOverlayAccessor) client.gui.getBossOverlay())
+			.getEvents();
 
-		final @Nullable ClientBossBar bossBar = bossBarMap.get(packet.uuid());
+		final @Nullable LerpingBossEvent bossBar = bossBarMap.get(packet.uuid());
 		final @Nullable LivingEntity entity = packet.hasEntity()
-			? ClassInstanceUtil.castOrNull(client.world.getEntityById(packet.entityId()), LivingEntity.class)
+			? ClassInstanceUtil.castOrNull(client.level.getEntity(packet.entityId()), LivingEntity.class)
 			: null;
 
 		// set to map and call on add action (basically defer)
@@ -75,8 +75,8 @@ public class SyncBossBarEntityPayloadHandler implements PayloadHandler<SyncBossB
 		}
 	}
 
-	public ClientBossBar setPossibleEntity(ClientBossBar bossBar) {
-		ClassInstanceUtil.ifPresentMapped(bossBar.getUuid(), this.deferredEntities::remove, bossBar::sevenelements$setEntity);
+	public LerpingBossEvent setPossibleEntity(LerpingBossEvent bossBar) {
+		ClassInstanceUtil.ifPresentMapped(bossBar.getId(), this.deferredEntities::remove, bossBar::sevenelements$setEntity);
 
 		return bossBar;
 	}

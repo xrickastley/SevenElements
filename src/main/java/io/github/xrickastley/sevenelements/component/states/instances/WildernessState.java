@@ -14,50 +14,50 @@ import io.github.xrickastley.sevenelements.events.ServerMobEntityEvents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
 import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.attribute.EntityAttributeInstance;
-import net.minecraft.entity.attribute.EntityAttributeModifier.Operation;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.loot.LootTable;
-import net.minecraft.loot.context.LootContext;
-import net.minecraft.loot.context.LootContextParameters;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.MoonPhase;
-import net.minecraft.world.World;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.MoonPhase;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public record WildernessState() implements BaseState<LivingEntity> {
 	public static final Codec<WildernessState> CODEC = MapCodec.unitCodec(WildernessState::new);
-	public static final EntityAttributeModifier MAX_HEALTH_MODIFIER = new EntityAttributeModifier(SevenElements.identifier("wilderness/max_hp_increase"), 1.00, Operation.ADD_MULTIPLIED_BASE);
-	public static final EntityAttributeModifier ATTACK_DAMAGE_MODIFIER = new EntityAttributeModifier(SevenElements.identifier("wilderness/attack_increase"), 0.25, Operation.ADD_MULTIPLIED_TOTAL);
-	public static final EntityAttributeModifier MOVEMENT_SPEED_MODIFIER = new EntityAttributeModifier(SevenElements.identifier("wilderness/speed_decrease"), -0.25, Operation.ADD_MULTIPLIED_TOTAL);
+	public static final AttributeModifier MAX_HEALTH_MODIFIER = new AttributeModifier(SevenElements.identifier("wilderness/max_hp_increase"), 1.00, Operation.ADD_MULTIPLIED_BASE);
+	public static final AttributeModifier ATTACK_DAMAGE_MODIFIER = new AttributeModifier(SevenElements.identifier("wilderness/attack_increase"), 0.25, Operation.ADD_MULTIPLIED_TOTAL);
+	public static final AttributeModifier MOVEMENT_SPEED_MODIFIER = new AttributeModifier(SevenElements.identifier("wilderness/speed_decrease"), -0.25, Operation.ADD_MULTIPLIED_TOTAL);
 	public static final Identifier LOOT_TABLE_ID = SevenElements.identifier("entities/special/wilderness");
 	private static final double STATE_CHANCE = 0.025;
 	private static final int PARTICLE_COUNT = 2;
-	private static final Vec3d PARTICLE_POSITION = new Vec3d(0, 0.825, 0);
-	private static final Vec3d PARTICLE_DELTA = new Vec3d(0.01, 0.50, 0.01);
+	private static final Vec3 PARTICLE_POSITION = new Vec3(0, 0.825, 0);
+	private static final Vec3 PARTICLE_DELTA = new Vec3(0.01, 0.50, 0.01);
 	private static final double PARTICLE_SPEED = 0.00625;
-	private static final Random random = Random.create();
+	private static final RandomSource random = RandomSource.create();
 
-	private static void onMobSpawn(MobEntity mob, ServerWorld world, Spawn.Context context) {
+	private static void onMobSpawn(Mob mob, ServerLevel world, Spawn.Context context) {
 		if (
-			!context.isSpawnReason(SpawnReason.NATURAL)
-			|| !world.isSkyVisible(mob.getBlockPos())
-			|| world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.MOON_PHASE_VISUAL) != MoonPhase.NEW_MOON
-			|| !world.isNight()
-			|| !mob.getType().isIn(SevenElementsEntityTypeTags.CAN_BE_WILDERNESS)
+			!context.isSpawnReason(EntitySpawnReason.NATURAL)
+			|| !world.canSeeSky(mob.blockPosition())
+			|| world.environmentAttributes().getDimensionValue(EnvironmentAttributes.MOON_PHASE) != MoonPhase.NEW_MOON
+			|| !world.isDarkOutside()
+			|| !mob.getType().is(SevenElementsEntityTypeTags.CAN_BE_WILDERNESS)
 		) return;
 
 		final double random = world.getRandom().nextDouble();
@@ -66,59 +66,59 @@ public record WildernessState() implements BaseState<LivingEntity> {
 			mob.sevenelements$getSpecialStates().set(StateTypes.WILDERNESS, new WildernessState());
 	}
 
-	private static void modifyLootTableDrops(RegistryEntry<LootTable> entry, LootContext context, List<ItemStack> drops) {
-		final Entity mob = context.get(LootContextParameters.THIS_ENTITY);
+	private static void modifyLootTableDrops(Holder<LootTable> entry, LootContext context, List<ItemStack> drops) {
+		final Entity mob = context.getOptionalParameter(LootContextParams.THIS_ENTITY);
 
-		if (mob == null || !mob.sevenelements$getSpecialStates().contains(StateTypes.WILDERNESS) || entry.matchesId(WildernessState.LOOT_TABLE_ID))
+		if (mob == null || !mob.sevenelements$getSpecialStates().contains(StateTypes.WILDERNESS) || entry.is(WildernessState.LOOT_TABLE_ID))
 			return;
 
 		context
-			.getWorld()
+			.getLevel()
 			.getServer()
-			.getReloadableRegistries()
-			.getLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, WildernessState.LOOT_TABLE_ID))
-			.generateUnprocessedLoot(context, drops::add);
+			.reloadableRegistries()
+			.getLootTable(ResourceKey.create(Registries.LOOT_TABLE, WildernessState.LOOT_TABLE_ID))
+			.getRandomItemsRaw(context, drops::add);
 	}
 
 	public boolean isTrulyDead(Entity entity) {
 		return entity instanceof final LivingEntity livingEntity
-			&& livingEntity.getAttributeValue(EntityAttributes.MAX_HEALTH) <= 1;
+			&& livingEntity.getAttributeValue(Attributes.MAX_HEALTH) <= 1;
 	}
 
 	@Override
 	public void onSet(LivingEntity owner) {
-		final EntityAttributeInstance instance = owner.getAttributeInstance(EntityAttributes.MAX_HEALTH);
+		final AttributeInstance instance = owner.getAttribute(Attributes.MAX_HEALTH);
 
 		if (instance.hasModifier(WildernessState.MAX_HEALTH_MODIFIER.id()))
 			return;
 
 		final float healthRatio = owner.getHealth() / owner.getMaxHealth();
 
-		instance.addPersistentModifier(WildernessState.MAX_HEALTH_MODIFIER);
+		instance.addPermanentModifier(WildernessState.MAX_HEALTH_MODIFIER);
 
 		owner.setHealth(healthRatio * owner.getMaxHealth());
 
 		owner
-			.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE)
-			.addPersistentModifier(WildernessState.ATTACK_DAMAGE_MODIFIER);
+			.getAttribute(Attributes.ATTACK_DAMAGE)
+			.addPermanentModifier(WildernessState.ATTACK_DAMAGE_MODIFIER);
 
 		owner
-			.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED)
-			.addPersistentModifier(WildernessState.MOVEMENT_SPEED_MODIFIER);
+			.getAttribute(Attributes.MOVEMENT_SPEED)
+			.addPermanentModifier(WildernessState.MOVEMENT_SPEED_MODIFIER);
 	}
 
 	@Override
 	public void onRemove(LivingEntity owner) {
 		owner
-			.getAttributeInstance(EntityAttributes.MAX_HEALTH)
+			.getAttribute(Attributes.MAX_HEALTH)
 			.removeModifier(WildernessState.MAX_HEALTH_MODIFIER);
 
 		owner
-			.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE)
+			.getAttribute(Attributes.ATTACK_DAMAGE)
 			.removeModifier(WildernessState.ATTACK_DAMAGE_MODIFIER);
 
 		owner
-			.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED)
+			.getAttribute(Attributes.MOVEMENT_SPEED)
 			.removeModifier(WildernessState.MOVEMENT_SPEED_MODIFIER);
 
 		owner
@@ -126,15 +126,15 @@ public record WildernessState() implements BaseState<LivingEntity> {
 			.set(StateTypes.MOONLIGHT_PURIFICATION, null);
 
 		owner
-			.getAttributeInstance(EntityAttributes.MAX_HEALTH)
+			.getAttribute(Attributes.MAX_HEALTH)
 			.removeModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID);
 	}
 
 	@Override
 	public void clientTick(LivingEntity owner) {
-		final Box box = owner.getBoundingBox();
-		final Vec3d pos = owner.getEntityPos().add(WildernessState.PARTICLE_POSITION.multiply(box.getLengthX(), box.getLengthY(), box.getLengthZ()));
-		final World world = owner.getEntityWorld();
+		final AABB box = owner.getBoundingBox();
+		final Vec3 pos = owner.position().add(WildernessState.PARTICLE_POSITION.multiply(box.getXsize(), box.getYsize(), box.getZsize()));
+		final Level world = owner.level();
 
 		for (int i = 0; i < WildernessState.PARTICLE_COUNT; ++i) {
 			double randX = random.nextGaussian() * WildernessState.PARTICLE_DELTA.x;
@@ -144,7 +144,7 @@ public record WildernessState() implements BaseState<LivingEntity> {
 			double velY = Math.abs(random.nextGaussian() * WildernessState.PARTICLE_SPEED * 4);
 			double velZ = random.nextGaussian() * WildernessState.PARTICLE_SPEED;
 
-			world.addParticleClient(SevenElementsParticleTypes.WILDERNESS_FLAME.getType(), false, true, pos.x + randX, pos.y + randY, pos.z + randZ, velX, velY, velZ);
+			world.addParticle(SevenElementsParticleTypes.WILDERNESS_FLAME.getType(), false, true, pos.x + randX, pos.y + randY, pos.z + randZ, velX, velY, velZ);
 		}
 	}
 

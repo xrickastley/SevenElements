@@ -2,8 +2,8 @@ package io.github.xrickastley.sevenelements.renderer.genshin;
 
 import io.github.xrickastley.sevenelements.interfaces.SevenElementsLivingEntityRenderState;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.entity.Entity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
 
 public final class SpecialEffectsRenderer {
 	/**
@@ -11,10 +11,10 @@ public final class SpecialEffectsRenderer {
 	 * @param entity The entity planned to render effects for.
 	 */
 	public static boolean shouldRender(Entity entity) {
-		final MinecraftClient client = MinecraftClient.getInstance();
+		final Minecraft client = Minecraft.getInstance();
 
 		return entity.isAlive()
-			&& (entity != client.player || client.gameRenderer.getCamera().isThirdPerson());
+			&& (entity != client.player || client.gameRenderer.getMainCamera().isDetached());
 	}
 
 	/**
@@ -23,9 +23,9 @@ public final class SpecialEffectsRenderer {
 	 * @param state The entity state to be rendered effects for.
 	 */
 	public static boolean shouldRender(SevenElementsLivingEntityRenderState state) {
-		final MinecraftClient client = MinecraftClient.getInstance();
+		final Minecraft client = Minecraft.getInstance();
 
 		return !state.sevenelements$isDead()
-			&& (!state.sevenelements$isClientPlayer() || client.gameRenderer.getCamera().isThirdPerson());
+			&& (!state.sevenelements$isClientPlayer() || client.gameRenderer.getMainCamera().isDetached());
 	}
 }

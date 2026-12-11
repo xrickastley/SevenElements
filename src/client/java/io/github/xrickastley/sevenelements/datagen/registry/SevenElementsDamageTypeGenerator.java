@@ -2,13 +2,13 @@ package io.github.xrickastley.sevenelements.datagen.registry;
 
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 
-import net.minecraft.entity.damage.DamageEffects;
-import net.minecraft.entity.damage.DamageScaling;
-import net.minecraft.entity.damage.DamageType;
-import net.minecraft.registry.Registerable;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.damagesource.DamageEffects;
+import net.minecraft.world.damagesource.DamageScaling;
+import net.minecraft.world.damagesource.DamageType;
 
 public class SevenElementsDamageTypeGenerator {
-	public static void bootstrap(Registerable<DamageType> registry) {
+	public static void bootstrap(BootstrapContext<DamageType> registry) {
 		registry.register(
 			SevenElementsDamageTypes.BURNING,
 			new DamageType(

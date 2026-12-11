@@ -9,9 +9,9 @@ import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.renderer.genshin.ElementRenderer;
 import io.github.xrickastley.sevenelements.renderer.genshin.EntityVerdantDewRenderer;
 
-import net.minecraft.client.render.entity.state.LivingEntityRenderState;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * An injected interface that allows access to Seven Elements-specific rendering states from the
@@ -43,8 +43,8 @@ public interface SevenElementsLivingEntityRenderState {
 		return false;
 	}
 
-	default Vec3d sevenelements$getBoundingBoxLength() {
-		return Vec3d.ZERO;
+	default Vec3 sevenelements$getBoundingBoxLength() {
+		return Vec3.ZERO;
 	}
 
 	default List<ElementRenderer.ElementState> sevenelements$getElementStates() {

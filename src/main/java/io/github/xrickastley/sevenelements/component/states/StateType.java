@@ -6,30 +6,30 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.rule.GameRules;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public class StateType<T extends BaseState<? extends Entity>> {
-	public static final Codec<RegistryEntry<StateType<? extends BaseState<?>>>> REGISTRY_CODEC
-		 = SevenElementsRegistries.STATE_TYPE.getEntryCodec();
+	public static final Codec<Holder<StateType<? extends BaseState<?>>>> REGISTRY_CODEC
+		 = SevenElementsRegistries.STATE_TYPE.holderByNameCodec();
 
 	public static final Codec<StateType<? extends BaseState<?>>> NON_ENTRY_REGISTRY_CODEC
-		 = StateType.REGISTRY_CODEC.xmap(RegistryEntry::value, StateType::getEntry);
+		 = StateType.REGISTRY_CODEC.xmap(Holder::value, StateType::getEntry);
 
 	private final Codec<T> entryCodec;
 	private final Class<? extends Entity> target;
 	private final CopyPersistence<T> copyPersistence;
-	private final RegistryEntry<StateType<? extends BaseState<?>>> entry;
+	private final Holder<StateType<? extends BaseState<?>>> entry;
 
 	@SuppressWarnings("unchecked")
 	private StateType(StateType.Builder<? extends Entity, T> builder) {
 		this.entryCodec = builder.entryCodec;
 		this.target = builder.target;
 		this.copyPersistence = (CopyPersistence<T>) builder.copyPersistence;
-		this.entry = SevenElementsRegistries.STATE_TYPE.createEntry(this);
+		this.entry = SevenElementsRegistries.STATE_TYPE.createIntrusiveHolder(this);
 	}
 
 	public static <E extends Entity, T extends BaseState<E>> StateType.Builder<E, T> builder(Codec<T> entryCodec) {
@@ -37,7 +37,7 @@ public class StateType<T extends BaseState<? extends Entity>> {
 	}
 
 	public Identifier getId() {
-		return SevenElementsRegistries.STATE_TYPE.getId(this);
+		return SevenElementsRegistries.STATE_TYPE.getKey(this);
 	}
 
 	public Codec<T> getCodec() {
@@ -48,7 +48,7 @@ public class StateType<T extends BaseState<? extends Entity>> {
 		return this.copyPersistence;
 	}
 
-	public RegistryEntry<StateType<? extends BaseState<?>>> getEntry() {
+	public Holder<StateType<? extends BaseState<?>>> getEntry() {
 		return entry;
 	}
 
@@ -141,7 +141,7 @@ public class StateType<T extends BaseState<? extends Entity>> {
 		 * @param shouldKeepInventory Whether {@link GameRules#KEEP_INVENTORY} is {@code true} or the converted mob should keep its equipment.
 		 * @param isSameCharacter Whether the player was <i>the same character</i>. Will never be {@code true} unless other mods (that modify the player) are installed.
 		 */
-		public record Context(RegistryWrapper.WrapperLookup wrapperLookup, boolean wasAlive, boolean wasConverted, boolean shouldKeepInventory, boolean isSameCharacter) {}
+		public record Context(HolderLookup.Provider wrapperLookup, boolean wasAlive, boolean wasConverted, boolean shouldKeepInventory, boolean isSameCharacter) {}
 
 		public class CopyResult<T extends BaseState<?>> {
 			private final @Nullable T state;

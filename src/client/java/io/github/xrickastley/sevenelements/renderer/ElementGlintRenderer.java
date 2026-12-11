@@ -1,5 +1,10 @@
 package io.github.xrickastley.sevenelements.renderer;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexMultiConsumer;
+
 import java.util.function.Function;
 
 import org.jetbrains.annotations.ApiStatus;
@@ -9,16 +14,12 @@ import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.interfaces.ElementGlintState;
 
-import net.minecraft.client.render.OverlayVertexConsumer;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.RenderLayers;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.VertexConsumers;
-import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 
 public final class ElementGlintRenderer {
 	public static final GlintRenderLayer ARMOR_ENTITY_GLINT = new GlintRenderLayer(SevenElementsRenderLayers.armorEntityElementGlint(), GlintRenderType.ENTITY);
@@ -27,33 +28,33 @@ public final class ElementGlintRenderer {
 	public static final GlintRenderLayer ENTITY_GLINT = new GlintRenderLayer(SevenElementsRenderLayers.entityElementGlint(), GlintRenderType.ENTITY);
 	public static final GlintRenderLayer STATIC_ENTITY_GLINT = new GlintRenderLayer(SevenElementsRenderLayers.staticEntityElementGlint(), GlintRenderType.ENTITY);
 
-	public static RenderLayer getArmorEntityGlintLayer(ItemStack stack) {
-		return ElementGlintRenderer.getArmorEntityGlintLayer(RenderLayers.armorEntityGlint(), stack);
+	public static RenderType getArmorEntityGlintLayer(ItemStack stack) {
+		return ElementGlintRenderer.getArmorEntityGlintLayer(RenderTypes.armorEntityGlint(), stack);
 	}
 
-	public static RenderLayer getArmorEntityGlintLayer(RenderLayer original, ItemStack stack) {
+	public static RenderType getArmorEntityGlintLayer(RenderType original, ItemStack stack) {
 		return stack.sevenelements$hasAttunementGlint()
 			? ElementGlintRenderer.ARMOR_ENTITY_GLINT.getLayer(stack.get(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT).element())
 			: original;
 	}
 
-	public static VertexConsumer getSpecialDisplayGlintConsumer(VertexConsumer original, VertexConsumerProvider provider, RenderLayer layer, MatrixStack.Entry entry, ElementGlintState glintState) {
+	public static VertexConsumer getSpecialDisplayGlintConsumer(VertexConsumer original, MultiBufferSource provider, RenderType layer, PoseStack.Pose entry, ElementGlintState glintState) {
 		return glintState.sevenelements$hasElementalGlint()
 			? ElementGlintRenderer.getCombinedGlintConsumer(
 				glintState,
 				provider,
 				layer,
 				original,
-				new OverlayVertexConsumer(provider.getBuffer(ElementGlintRenderer.getGlintLayer(glintState, ElementGlintRenderer.STATIC_GLINT, ElementGlintRenderer.GLINT)), entry, 0.0078125F)
+				new SheetedDecalTextureGenerator(provider.getBuffer(ElementGlintRenderer.getGlintLayer(glintState, ElementGlintRenderer.STATIC_GLINT, ElementGlintRenderer.GLINT)), entry, 0.0078125F)
 			)
 			: original;
 	}
 
-	public static VertexConsumer getItemGlintConsumer(VertexConsumerProvider vertexConsumers, RenderLayer layer, boolean solid, boolean glint, ElementGlintState glintState) {
-		return ElementGlintRenderer.getItemGlintConsumer(ItemRenderer.getItemGlintConsumer(vertexConsumers, layer, solid, glint), vertexConsumers, layer, solid, glint, glintState);
+	public static VertexConsumer getItemGlintConsumer(MultiBufferSource vertexConsumers, RenderType layer, boolean solid, boolean glint, ElementGlintState glintState) {
+		return ElementGlintRenderer.getItemGlintConsumer(ItemRenderer.getFoilBuffer(vertexConsumers, layer, solid, glint), vertexConsumers, layer, solid, glint, glintState);
 	}
 
-	public static VertexConsumer getItemGlintConsumer(VertexConsumer original, VertexConsumerProvider vertexConsumers, RenderLayer layer, boolean solid, boolean glint, ElementGlintState glintState) {
+	public static VertexConsumer getItemGlintConsumer(VertexConsumer original, MultiBufferSource vertexConsumers, RenderType layer, boolean solid, boolean glint, ElementGlintState glintState) {
 		return glintState.sevenelements$hasElementalGlint()
 			? ElementGlintRenderer.getCombinedGlintConsumer(
 				glintState,
@@ -69,7 +70,7 @@ public final class ElementGlintRenderer {
 
 
 	@ApiStatus.Internal
-	public static VertexConsumer getCombinedGlintConsumer(ElementGlintState glintState, VertexConsumerProvider provider, RenderLayer layer, VertexConsumer glintConsumer, final GlintRenderLayer infusionLayer, final GlintRenderLayer attunementLayer) {
+	public static VertexConsumer getCombinedGlintConsumer(ElementGlintState glintState, MultiBufferSource provider, RenderType layer, VertexConsumer glintConsumer, final GlintRenderLayer infusionLayer, final GlintRenderLayer attunementLayer) {
 		return ElementGlintRenderer.getCombinedGlintConsumer(
 			glintState,
 			provider,
@@ -80,8 +81,8 @@ public final class ElementGlintRenderer {
 	}
 
 	@ApiStatus.Internal
-	public static VertexConsumer getCombinedGlintConsumer(ElementGlintState glintState, VertexConsumerProvider provider, RenderLayer layer, VertexConsumer glintConsumer, VertexConsumer elementGlintConsumer) {
-		return VertexConsumers.union(
+	public static VertexConsumer getCombinedGlintConsumer(ElementGlintState glintState, MultiBufferSource provider, RenderType layer, VertexConsumer glintConsumer, VertexConsumer elementGlintConsumer) {
+		return VertexMultiConsumer.create(
 			elementGlintConsumer,
 			!glintState.sevenelements$hasAttunementGlint()
 				? glintConsumer
@@ -90,7 +91,7 @@ public final class ElementGlintRenderer {
 	}
 
 	@ApiStatus.Internal
-	public static RenderLayer getGlintLayer(ElementGlintState glintState, final GlintRenderLayer infusionLayer, final GlintRenderLayer attunementLayer) {
+	public static RenderType getGlintLayer(ElementGlintState glintState, final GlintRenderLayer infusionLayer, final GlintRenderLayer attunementLayer) {
 		if (!glintState.sevenelements$hasElementalGlint())
 			throw new IllegalArgumentException("The provided item must have an elemental glint!");
 
@@ -100,15 +101,15 @@ public final class ElementGlintRenderer {
 	}
 
 	public static class GlintRenderLayer {
-		private final Function<Identifier, RenderLayer> renderLayerFunction;
+		private final Function<Identifier, RenderType> renderLayerFunction;
 		private final GlintRenderType glintType;
 
-		private GlintRenderLayer(Function<Identifier, RenderLayer> renderLayerFunction, GlintRenderType glintType) {
+		private GlintRenderLayer(Function<Identifier, RenderType> renderLayerFunction, GlintRenderType glintType) {
 			this.renderLayerFunction = renderLayerFunction;
 			this.glintType = glintType;
 		}
 
-		public RenderLayer getLayer(Element element) {
+		public RenderType getLayer(Element element) {
 			return renderLayerFunction.apply(glintType.getElementGlintPath(element));
 		}
 	}

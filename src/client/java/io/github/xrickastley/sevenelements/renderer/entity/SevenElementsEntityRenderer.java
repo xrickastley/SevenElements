@@ -1,5 +1,7 @@
 package io.github.xrickastley.sevenelements.renderer.entity;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -7,36 +9,35 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.entity.SevenElementsEntity;
 
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.RenderLayers;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.feature.FeatureRenderer;
-import net.minecraft.client.render.entity.feature.FeatureRendererContext;
-import net.minecraft.client.render.entity.model.EntityModel;
-import net.minecraft.client.render.entity.state.EntityRenderState;
-import net.minecraft.client.render.state.CameraRenderState;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Colors;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.ColorHelper;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.CommonColors;
 
 public abstract class SevenElementsEntityRenderer<T extends SevenElementsEntity, S extends EntityRenderState, M extends EntityModel<S>>
 	extends EntityRenderer<T, S>
-	implements FeatureRendererContext<S, M>
+	implements RenderLayerParent<S, M>
 {
 	protected M model;
-	protected final List<FeatureRenderer<S, M>> features = new ArrayList<>();
+	protected final List<RenderLayer<S, M>> features = new ArrayList<>();
 
-	public SevenElementsEntityRenderer(EntityRendererFactory.Context ctx, M model) {
+	public SevenElementsEntityRenderer(EntityRendererProvider.Context ctx, M model) {
 		super(ctx);
 
 		this.model = model;
 	}
 
-	protected final boolean addFeature(FeatureRenderer<S, M> feature) {
+	protected final boolean addFeature(RenderLayer<S, M> feature) {
 		return this.features.add(feature);
 	}
 
@@ -46,33 +47,33 @@ public abstract class SevenElementsEntityRenderer<T extends SevenElementsEntity,
 	}
 
 	@Override
-	public void render(S renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraState) {
-		matrices.push();
+	public void submit(S renderState, PoseStack matrices, SubmitNodeCollector queue, CameraRenderState cameraState) {
+		matrices.pushPose();
 
 		matrices.scale(-1.0F, -1.0F, 1.0F);
 		this.scale(renderState, matrices);
 		matrices.translate(0.0F, -1.501F, 0.0F);
-		this.model.setAngles(renderState);
+		this.model.setupAnim(renderState);
 		boolean visible = this.isVisible(renderState);
-		RenderLayer renderLayer = this.getRenderLayer(renderState, visible, !visible, false);
+		RenderType renderLayer = this.getRenderLayer(renderState, visible, !visible, false);
 
 		if (renderLayer != null) {
 			int i = getOverlay(renderState, this.getAnimationCounter(renderState));
-			int j = !visible ? 654311423 : Colors.WHITE;
-			int k = ColorHelper.mix(j, this.getMixColor(renderState));
+			int j = !visible ? 654311423 : CommonColors.WHITE;
+			int k = ARGB.multiply(j, this.getMixColor(renderState));
 
-			queue.submitModel(this.model, renderState, matrices, renderLayer, renderState.light, i, k, null, renderState.outlineColor, null);
+			queue.submitModel(this.model, renderState, matrices, renderLayer, renderState.lightCoords, i, k, null, renderState.outlineColor, null);
 		}
 
 		if (this.shouldRenderFeatures(renderState)) {
-			this.model.setAngles(renderState);
-			for (FeatureRenderer<S, M> featureRenderer : this.features) {
-				featureRenderer.render(matrices, queue, renderState.light, renderState, 0, 0);
+			this.model.setupAnim(renderState);
+			for (RenderLayer<S, M> featureRenderer : this.features) {
+				featureRenderer.submit(matrices, queue, renderState.lightCoords, renderState, 0, 0);
 			}
 		}
 
-		matrices.pop();
-		super.render(renderState, matrices, queue, cameraState);
+		matrices.popPose();
+		super.submit(renderState, matrices, queue, cameraState);
 	}
 
 	protected boolean shouldRenderFeatures(S state) {
@@ -88,14 +89,14 @@ public abstract class SevenElementsEntityRenderer<T extends SevenElementsEntity,
 	/**
 	 * Gets the render layer appropriate for rendering the passed entity. Returns null if the entity should not be rendered.
 	 */
-	protected @Nullable RenderLayer getRenderLayer(S state, boolean showBody, boolean translucent, boolean showOutline) {
+	protected @Nullable RenderType getRenderLayer(S state, boolean showBody, boolean translucent, boolean showOutline) {
 		Identifier identifier = this.getTexture(state);
 		if (translucent) {
-			return RenderLayers.itemEntityTranslucentCull(identifier);
+			return RenderTypes.itemEntityTranslucentCull(identifier);
 		} else if (showBody) {
-			return this.model.getLayer(identifier);
+			return this.model.renderType(identifier);
 		} else {
-			return showOutline ? RenderLayers.outlineNoCull(identifier) : null;
+			return showOutline ? RenderTypes.outline(identifier) : null;
 		}
 	}
 
@@ -103,19 +104,19 @@ public abstract class SevenElementsEntityRenderer<T extends SevenElementsEntity,
 	 * {@return the packed overlay color for an entity} It is determined by the entity's death progress and whether the entity is flashing.
 	 */
 	public static int getOverlay(EntityRenderState state, float whiteOverlayProgress) {
-		return OverlayTexture.packUv(OverlayTexture.getU(whiteOverlayProgress), 10);
+		return OverlayTexture.pack(OverlayTexture.u(whiteOverlayProgress), 10);
 	}
 
 	protected boolean isVisible(S state) {
-		return !state.invisible;
+		return !state.isInvisible;
 	}
 
 	protected float getAnimationCounter(S state) {
 		return 0.0F;
 	}
 
-	protected void scale(S state, MatrixStack matrices) {}
+	protected void scale(S state, PoseStack matrices) {}
 
 	@Override
-	protected void renderLabelIfPresent(S state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraRenderState) {}
+	protected void submitNameTag(S state, PoseStack matrices, SubmitNodeCollector queue, CameraRenderState cameraRenderState) {}
 }

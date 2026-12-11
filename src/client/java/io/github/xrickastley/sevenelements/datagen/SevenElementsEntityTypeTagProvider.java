@@ -7,16 +7,16 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
-import net.minecraft.entity.EntityType;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.entity.EntityType;
 
 public class SevenElementsEntityTypeTagProvider extends FabricTagProvider.EntityTypeTagProvider {
-	public SevenElementsEntityTypeTagProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
+	public SevenElementsEntityTypeTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
 		super(output, registryLookup);
 	}
 
 	@Override
-	protected void configure(RegistryWrapper.WrapperLookup wrapperLookup) {
+	protected void addTags(HolderLookup.Provider wrapperLookup) {
 		valueLookupBuilder(SevenElementsEntityTypeTags.CAN_BE_WILDERNESS)
 			.add(EntityType.ZOMBIE)
 			.add(EntityType.HUSK)

@@ -24,27 +24,27 @@ import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.events.ReactionTriggered;
-import io.github.xrickastley.sevenelements.mixin.TestContextAccess;
+import io.github.xrickastley.sevenelements.mixin.GameTestHelperAccess;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributeModifier.Operation;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.test.GameTestState;
-import net.minecraft.test.TestContext;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestInfo;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.phys.Vec3;
 
 import static io.github.xrickastley.sevenelements.util.SequenceStringifier.stringify;
 
-public class SevenElementsTestContext extends TestContext {
-	private MobEntity testEntity;
+public class SevenElementsTestContext extends GameTestHelper {
+	private Mob testEntity;
 	private final Set<ElementalReaction> reactions = new LinkedHashSet<>();
 	private final Map<ElementalReaction, Integer> countedReactions = new HashMap<>();
 
-	private SevenElementsTestContext(GameTestState test) {
+	private SevenElementsTestContext(GameTestInfo test) {
 		super(test);
 
 		ReactionTriggered.EVENT.register(context -> {
@@ -58,8 +58,8 @@ public class SevenElementsTestContext extends TestContext {
 		});
 	}
 
-	public static SevenElementsTestContext of(TestContext context) {
-		return new SevenElementsTestContext(((TestContextAccess) context).sevenelements$getGameTestState());
+	public static SevenElementsTestContext of(GameTestHelper context) {
+		return new SevenElementsTestContext(((GameTestHelperAccess) context).sevenelements$getGameTestState());
 	}
 
 	private boolean isEqualWithOrder(Set<? extends Object> setA, Set<? extends Object> setB) {
@@ -78,51 +78,51 @@ public class SevenElementsTestContext extends TestContext {
 		throw new IllegalStateException("Expected no target test entity before executing this method!");
 	}
 
-	public final <E extends MobEntity> E spawnTestEntity(EntityType<E> type, double x, double y, double z) {
-		return this.spawnTestEntity(type, new Vec3d(x, y, z));
+	public final <E extends Mob> E spawnTestEntity(EntityType<E> type, double x, double y, double z) {
+		return this.spawnTestEntity(type, new Vec3(x, y, z));
 	}
 
-	public final <E extends MobEntity> E spawnTestEntity(EntityType<E> type, Vec3d pos) {
+	public final <E extends Mob> E spawnTestEntity(EntityType<E> type, Vec3 pos) {
 		this.requireNoTestEntity();
 
-		final E entity = super.spawnEntity(type, pos);
+		final E entity = super.spawn(type, pos);
 
 		testEntity = entity;
-		testEntity.setAiDisabled(true);
+		testEntity.setNoAi(true);
 		testEntity
-			.getAttributeInstance(EntityAttributes.MAX_HEALTH)
-			.addTemporaryModifier(
-				new EntityAttributeModifier(SevenElements.identifier("maximum_health"), 1024.0, Operation.ADD_VALUE)
+			.getAttribute(Attributes.MAX_HEALTH)
+			.addTransientModifier(
+				new AttributeModifier(SevenElements.identifier("maximum_health"), 1024.0, Operation.ADD_VALUE)
 			);
 		testEntity.heal(1024);
 
 		return entity;
 	}
 
-	public final void setTestEntity(MobEntity testEntity) {
+	public final void setTestEntity(Mob testEntity) {
 		this.testEntity = testEntity;
 	}
 
-	public final MobEntity getTestEntity() {
+	public final Mob getTestEntity() {
 		this.requireTestEntity();
 
 		return this.testEntity;
 	}
 
 	public final void killTestEntity() {
-		this.testEntity.kill(this.getWorld());
+		this.testEntity.kill(this.getLevel());
 	}
 
 	public final void killTestEntityAtEnd() {
-		this.addFinalTask(this::killTestEntity);
+		this.succeedIf(this::killTestEntity);
 	}
 
 	public final void killTestEntityAndEnd() {
-		this.addInstantFinalTask(this::killTestEntity);
+		this.succeedWhen(this::killTestEntity);
 	}
 
 	public final void end() {
-		this.addInstantFinalTask(() -> {});
+		this.succeedWhen(() -> {});
 	}
 
 	public final ElementComponent getElementComponent() {
@@ -166,14 +166,14 @@ public class SevenElementsTestContext extends TestContext {
 	public final void dealElementalDamage(ElementalDamageSource source, float amount) {
 		this.requireTestEntity();
 
-		this.testEntity.damage(this.getWorld(), source, amount);
+		this.testEntity.hurtServer(this.getLevel(), source, amount);
 	}
 
 	@SafeVarargs
 	public final void expectReactions(ElementalReaction... reactions) {
 		if (Stream.of(reactions).allMatch(this.reactions::contains)) return;
 
-		throw this.createError(Text.translatable("test.error.seven-elements.expected_reactions", stringify(reactions), stringify(this.reactions)));
+		throw this.assertionException(Component.translatable("test.error.seven-elements.expected_reactions", stringify(reactions), stringify(this.reactions)));
 	}
 
 	@SafeVarargs
@@ -182,7 +182,7 @@ public class SevenElementsTestContext extends TestContext {
 
 		if (this.isEqualWithOrder(reactionSet, this.reactions)) return;
 
-		throw this.createError(Text.translatable("test.error.seven-elements.expected_reaction_trigger_order", stringify(reactionSet), stringify(this.reactions)));
+		throw this.assertionException(Component.translatable("test.error.seven-elements.expected_reaction_trigger_order", stringify(reactionSet), stringify(this.reactions)));
 	}
 
 	@SafeVarargs
@@ -199,7 +199,7 @@ public class SevenElementsTestContext extends TestContext {
 			.map(entry -> new ElementalReactionCount(entry.getKey(), entry.getValue()))
 			.toList();
 
-		throw this.createError(Text.translatable("test.error.seven-elements.expected_reaction_count", stringify(expectedCounts), stringify(currentCounts)));
+		throw this.assertionException(Component.translatable("test.error.seven-elements.expected_reaction_count", stringify(expectedCounts), stringify(currentCounts)));
 	}
 
 	@SafeVarargs
@@ -213,7 +213,7 @@ public class SevenElementsTestContext extends TestContext {
 
 		if (currentElements.containsAll(expectedElements)) return;
 
-		throw this.createError(Text.translatable("test.error.seven-elements.expected_applied_elements", stringify(expectedElements), stringify(currentElements)));
+		throw this.assertionException(Component.translatable("test.error.seven-elements.expected_applied_elements", stringify(expectedElements), stringify(currentElements)));
 	}
 
 	public void expectOnlyAppliedElements(Element... elements) {
@@ -229,21 +229,21 @@ public class SevenElementsTestContext extends TestContext {
 		final Set<Element> expectedUnapplied = Sets.difference(currentElements, expectedElements);
 		final Set<Element> unexpectedApplied = Sets.difference(expectedElements, currentElements);
 
-		throw this.createError(Text.translatable("test.error.seven-elements.expected_applied_elements", stringify(elements), stringify(expectedUnapplied), stringify(unexpectedApplied)));
+		throw this.assertionException(Component.translatable("test.error.seven-elements.expected_applied_elements", stringify(elements), stringify(expectedUnapplied), stringify(unexpectedApplied)));
 	}
 
-	public void expectTestEntity(Predicate<MobEntity> predicate) {
+	public void expectTestEntity(Predicate<Mob> predicate) {
 		this.expectTrue(() -> predicate.test(this.testEntity));
 	}
 
-	public void expectTestEntity(Consumer<MobEntity> consumer) {
-		this.addInstantFinalTask(() -> consumer.accept(this.testEntity));
+	public void expectTestEntity(Consumer<Mob> consumer) {
+		this.succeedWhen(() -> consumer.accept(this.testEntity));
 	}
 
 	public void expectTrue(Supplier<Boolean> result) {
 		if (result.get()) return;
 
-		throw this.createError(Text.translatable("test.error.seven-elements.expected_true"));
+		throw this.assertionException(Component.translatable("test.error.seven-elements.expected_true"));
 	}
 
 

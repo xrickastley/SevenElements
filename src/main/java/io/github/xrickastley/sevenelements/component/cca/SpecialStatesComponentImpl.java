@@ -28,14 +28,14 @@ import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.conversion.EntityConversionContext;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.rule.GameRules;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ConversionParams;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import it.unimi.dsi.fastutil.objects.Reference2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
@@ -53,11 +53,11 @@ public final class SpecialStatesComponentImpl implements SpecialStatesComponent 
 		this.owner = owner;
 	}
 
-	private static void onPlayerCopy(ServerPlayerEntity oldEntity, ServerPlayerEntity newEntity, boolean wasAlive) {
-		SpecialStatesComponentImpl.onEntityCopy(oldEntity, newEntity, wasAlive, false, newEntity.getEntityWorld().getGameRules().getValue(GameRules.KEEP_INVENTORY), !((SwitchablePlayerEntity) oldEntity).cca$isSwitchingCharacter());
+	private static void onPlayerCopy(ServerPlayer oldEntity, ServerPlayer newEntity, boolean wasAlive) {
+		SpecialStatesComponentImpl.onEntityCopy(oldEntity, newEntity, wasAlive, false, newEntity.level().getGameRules().get(GameRules.KEEP_INVENTORY), !((SwitchablePlayerEntity) oldEntity).cca$isSwitchingCharacter());
 	}
 
-	private static void onMobConversion(LivingEntity oldEntity, LivingEntity newEntity, EntityConversionContext conversionContext) {
+	private static void onMobConversion(LivingEntity oldEntity, LivingEntity newEntity, ConversionParams conversionContext) {
 		SpecialStatesComponentImpl.onEntityCopy(oldEntity, newEntity, true, true, conversionContext.keepEquipment(), true);
 	}
 
@@ -68,7 +68,7 @@ public final class SpecialStatesComponentImpl implements SpecialStatesComponent 
 		for (final StateType<? extends BaseState<?>> type : oldStates.getTypes()) {
 			final CopyResult<? extends BaseState<?>> result = type.getCopyPersistence().attemptCopy(
 				ClassInstanceUtil.cast(oldStates.get(type)),
-				new CopyPersistence.Context(oldEntity.getRegistryManager(), wasAlive, wasConverted, keepInventory, sameCharacter)
+				new CopyPersistence.Context(oldEntity.registryAccess(), wasAlive, wasConverted, keepInventory, sameCharacter)
 			);
 
 			if (result.shouldUpdate())
@@ -141,7 +141,7 @@ public final class SpecialStatesComponentImpl implements SpecialStatesComponent 
 	}
 
 	@Override
-	public void readData(ReadView readView) {
+	public void readData(ValueInput readView) {
 		final Optional<Map<StateType<? extends BaseState<?>>, BaseState<?>>> optional = readView.readAs(SpecialStatesComponentImpl.CODEC);
 
 		if (optional.isEmpty())
@@ -152,7 +152,7 @@ public final class SpecialStatesComponentImpl implements SpecialStatesComponent 
 	}
 
 	@Override
-	public void writeData(WriteView writeView) {
+	public void writeData(ValueOutput writeView) {
 		writeView.writeAs(SpecialStatesComponentImpl.CODEC, this.states);
 	}
 

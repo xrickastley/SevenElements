@@ -1,5 +1,7 @@
 package io.github.xrickastley.sevenelements.renderer;
 
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+
 import java.util.SequencedMap;
 
 import org.joml.Matrix4f;
@@ -7,15 +9,14 @@ import org.joml.Matrix4f;
 import io.github.xrickastley.sevenelements.util.Util;
 import io.github.xrickastley.sevenelements.util.functions.MemoizedFunction;
 
-import net.minecraft.client.gl.RenderPipelines;
-import net.minecraft.client.render.LayeringTransform;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.RenderSetup.OutlineMode;
-import net.minecraft.client.render.RenderSetup;
-import net.minecraft.client.render.TextureTransform;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.BufferAllocator;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.LayeringTransform;
+import net.minecraft.client.renderer.rendertype.RenderSetup.OutlineProperty;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.TextureTransform;
+import net.minecraft.resources.Identifier;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 
@@ -28,240 +29,240 @@ public class SevenElementsRenderLayers {
 		"seven-elements:static_glint_texturing", () -> getStaticGlintTransformation(0.16F)
 	);
 
-	private static final RenderLayer TRIANGLES = RenderLayer.of(
+	private static final RenderType TRIANGLES = RenderType.create(
 		"seven-elements:triangles",
 		RenderSetup
 			.builder(SevenElementsRenderPipelines.TRIANGLES)
-			.outlineMode(OutlineMode.NONE)
-			.build()
+			.setOutline(OutlineProperty.NONE)
+			.createRenderSetup()
 	);
 
-	private static final RenderLayer GAUGE_DISPLAY = RenderLayer.of(
+	private static final RenderType GAUGE_DISPLAY = RenderType.create(
 		"seven-elements:gauge_display",
 		RenderSetup
 			.builder(SevenElementsRenderPipelines.QUADS)
-			.outlineMode(OutlineMode.NONE)
-			.build()
+			.setOutline(OutlineProperty.NONE)
+			.createRenderSetup()
 	);
 
-	private static final RenderLayer RULER_LINES = RenderLayer.of(
+	private static final RenderType RULER_LINES = RenderType.create(
 		"seven-elements:ruler_lines",
 		RenderSetup
 			.builder(SevenElementsRenderPipelines.LINES)
-			.outlineMode(OutlineMode.NONE)
-			.build()
+			.setOutline(OutlineProperty.NONE)
+			.createRenderSetup()
 	);
 
-	private static final MemoizedFunction<Identifier, RenderLayer> ELEMENTS = Util.memoize(
+	private static final MemoizedFunction<Identifier, RenderType> ELEMENTS = Util.memoize(
 		texture -> {
-			return RenderLayer.of(
+			return RenderType.create(
 				"seven-elements:elements",
 				RenderSetup
 					.builder(SevenElementsRenderPipelines.ELEMENTS)
-					.outlineMode(OutlineMode.NONE)
-					.texture("Sampler0", texture)
-					.build()
+					.setOutline(OutlineProperty.NONE)
+					.withTexture("Sampler0", texture)
+					.createRenderSetup()
 			);
 		}
 	);
 
-	private static final RenderLayer WORLD_TEXT = RenderLayer.of(
+	private static final RenderType WORLD_TEXT = RenderType.create(
 		"seven-elements:world/text",
 		RenderSetup
 			.builder(SevenElementsRenderPipelines.WORLD_TEXT)
-			.outlineMode(OutlineMode.NONE)
-			.build()
+			.setOutline(OutlineProperty.NONE)
+			.createRenderSetup()
 	);
 
-	private static final RenderLayer SPHERE = RenderLayer.of(
+	private static final RenderType SPHERE = RenderType.create(
 		"seven-elements:sphere",
 		RenderSetup
 			.builder(SevenElementsRenderPipelines.SPHERE)
-			.outlineMode(OutlineMode.NONE)
-			.build()
+			.setOutline(OutlineProperty.NONE)
+			.createRenderSetup()
 	);
 
-	private static final RenderLayer CRYSTALLIZE_SHIELD = RenderLayer.of(
+	private static final RenderType CRYSTALLIZE_SHIELD = RenderType.create(
 		"seven-elements:crystallize_shield",
 		RenderSetup
 			.builder(SevenElementsRenderPipelines.SPHERE)
-			.outlineMode(OutlineMode.NONE)
-			.build()
+			.setOutline(OutlineProperty.NONE)
+			.createRenderSetup()
 	);
 
-	private static final RenderLayer VERDANT_DEW_HOLDER = RenderLayer.of(
+	private static final RenderType VERDANT_DEW_HOLDER = RenderType.create(
 		"seven-elements:verdant_dew/holder",
 		RenderSetup
 			.builder(SevenElementsRenderPipelines.VERDANT_DEW_HOLDER)
-			.outlineMode(OutlineMode.NONE)
-			.build()
+			.setOutline(OutlineProperty.NONE)
+			.createRenderSetup()
 	);
 
-	private static final MemoizedFunction<Identifier, RenderLayer> VERDANT_DEW = Util.memoize(
-		texture -> RenderLayer.of(
+	private static final MemoizedFunction<Identifier, RenderType> VERDANT_DEW = Util.memoize(
+		texture -> RenderType.create(
 			"seven-elements:verdant_dew",
 			RenderSetup
 				.builder(SevenElementsRenderPipelines.VERDANT_DEW)
-				.outlineMode(OutlineMode.NONE)
-				.texture("Sampler0", texture)
-				.build()
+				.setOutline(OutlineProperty.NONE)
+				.withTexture("Sampler0", texture)
+				.createRenderSetup()
 		)
 	);
 
-	private static final MemoizedFunction<Identifier, RenderLayer> ARMOR_ENTITY_ELEMENT_GLINT = Util.memoize(
-		texture -> RenderLayer.of(
+	private static final MemoizedFunction<Identifier, RenderType> ARMOR_ENTITY_ELEMENT_GLINT = Util.memoize(
+		texture -> RenderType.create(
 			"seven-elements:armor_entity_element_glint",
 			RenderSetup
 				.builder(RenderPipelines.GLINT)
-				.outlineMode(OutlineMode.NONE)
-				.texture("Sampler0", texture)
-				.textureTransform(TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING)
-				.layeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
-				.build()
+				.setOutline(OutlineProperty.NONE)
+				.withTexture("Sampler0", texture)
+				.setTextureTransform(TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING)
+				.setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+				.createRenderSetup()
 		)
 	);
 
-	public static final MemoizedFunction<Identifier, RenderLayer> ELEMENT_GLINT = Util.memoize(
-		texture -> RenderLayer.of(
+	public static final MemoizedFunction<Identifier, RenderType> ELEMENT_GLINT = Util.memoize(
+		texture -> RenderType.create(
 			"seven-elements:element_glint",
 			RenderSetup
 				.builder(RenderPipelines.GLINT)
-				.outlineMode(OutlineMode.NONE)
-				.texture("Sampler0", texture)
-				.textureTransform(TextureTransform.GLINT_TEXTURING)
-				.build()
+				.setOutline(OutlineProperty.NONE)
+				.withTexture("Sampler0", texture)
+				.setTextureTransform(TextureTransform.GLINT_TEXTURING)
+				.createRenderSetup()
 		)
 	);
 
-	public static final MemoizedFunction<Identifier, RenderLayer> STATIC_ELEMENT_GLINT = Util.memoize(
-		texture -> RenderLayer.of(
+	public static final MemoizedFunction<Identifier, RenderType> STATIC_ELEMENT_GLINT = Util.memoize(
+		texture -> RenderType.create(
 			"seven-elements:static_element_glint",
 			RenderSetup
 				.builder(RenderPipelines.GLINT)
-				.outlineMode(OutlineMode.NONE)
-				.texture("Sampler0", texture)
-				.textureTransform(SevenElementsRenderLayers.STATIC_GLINT_TEXTURING)
-				.build()
+				.setOutline(OutlineProperty.NONE)
+				.withTexture("Sampler0", texture)
+				.setTextureTransform(SevenElementsRenderLayers.STATIC_GLINT_TEXTURING)
+				.createRenderSetup()
 		)
 	);
 
-	private static final MemoizedFunction<Identifier, RenderLayer> ENTITY_ELEMENT_GLINT = Util.memoize(
-		texture -> RenderLayer.of(
+	private static final MemoizedFunction<Identifier, RenderType> ENTITY_ELEMENT_GLINT = Util.memoize(
+		texture -> RenderType.create(
 			"seven-elements:entity_element_glint_direct",
 			RenderSetup
 				.builder(RenderPipelines.GLINT)
-				.outlineMode(OutlineMode.NONE)
-				.texture("Sampler0", texture)
-				.textureTransform(TextureTransform.ENTITY_GLINT_TEXTURING)
-				.build()
+				.setOutline(OutlineProperty.NONE)
+				.withTexture("Sampler0", texture)
+				.setTextureTransform(TextureTransform.ENTITY_GLINT_TEXTURING)
+				.createRenderSetup()
 		)
 	);
 
-	private static final MemoizedFunction<Identifier, RenderLayer> STATIC_ENTITY_ELEMENT_GLINT = Util.memoize(
-		texture -> RenderLayer.of(
+	private static final MemoizedFunction<Identifier, RenderType> STATIC_ENTITY_ELEMENT_GLINT = Util.memoize(
+		texture -> RenderType.create(
 			"seven-elements:entity_element_glint_direct",
 			RenderSetup
 				.builder(RenderPipelines.GLINT)
-				.outlineMode(OutlineMode.NONE)
-				.texture("Sampler0", texture)
-				.textureTransform(SevenElementsRenderLayers.STATIC_ENTITY_GLINT_TEXTURING)
-				.build()
+				.setOutline(OutlineProperty.NONE)
+				.withTexture("Sampler0", texture)
+				.setTextureTransform(SevenElementsRenderLayers.STATIC_ENTITY_GLINT_TEXTURING)
+				.createRenderSetup()
 		)
 	);
 
-	private static final SequencedMap<RenderLayer, BufferAllocator> WORLD_TEXT_SEQUENCED_MAP = Util.make(
+	private static final SequencedMap<RenderType, ByteBufferBuilder> WORLD_TEXT_SEQUENCED_MAP = Util.make(
 		new Object2ObjectLinkedOpenHashMap<>(), map -> {
 			map.put(SevenElementsRenderLayers.WORLD_TEXT, SevenElementsRenderer.createAllocator(786432));
 		}
 	);
 
-	private static final VertexConsumerProvider.Immediate WORLD_TEXT_IMMEDIATE = VertexConsumerProvider.immediate(WORLD_TEXT_SEQUENCED_MAP, SevenElementsRenderer.createAllocator(1536));
+	private static final MultiBufferSource.BufferSource WORLD_TEXT_IMMEDIATE = MultiBufferSource.immediateWithBuffers(WORLD_TEXT_SEQUENCED_MAP, SevenElementsRenderer.createAllocator(1536));
 
-	public static RenderLayer getTriangles() {
+	public static RenderType getTriangles() {
 		return SevenElementsRenderLayers.TRIANGLES;
 	}
 
-	public static RenderLayer getGaugeDisplay() {
+	public static RenderType getGaugeDisplay() {
 		return SevenElementsRenderLayers.GAUGE_DISPLAY;
 	}
 
-	public static RenderLayer getLines() {
+	public static RenderType getLines() {
 		return SevenElementsRenderLayers.RULER_LINES;
 	}
 
-	public static MemoizedFunction<Identifier, RenderLayer> getElements() {
+	public static MemoizedFunction<Identifier, RenderType> getElements() {
 		return SevenElementsRenderLayers.ELEMENTS;
 	}
 
-	public static RenderLayer getElements(Identifier texture) {
+	public static RenderType getElements(Identifier texture) {
 		return SevenElementsRenderLayers.ELEMENTS.apply(texture);
 	}
 
-	public static RenderLayer getWorldText() {
+	public static RenderType getWorldText() {
 		return SevenElementsRenderLayers.WORLD_TEXT;
 	}
 
-	public static RenderLayer getSphere() {
+	public static RenderType getSphere() {
 		return SevenElementsRenderLayers.SPHERE;
 	}
 
-	public static RenderLayer getCrystallizeShield() {
+	public static RenderType getCrystallizeShield() {
 		return SevenElementsRenderLayers.CRYSTALLIZE_SHIELD;
 	}
 
-	public static RenderLayer getVerdantDewHolder() {
+	public static RenderType getVerdantDewHolder() {
 		return SevenElementsRenderLayers.VERDANT_DEW_HOLDER;
 	}
 
-	public static MemoizedFunction<Identifier, RenderLayer> getVerdantDew() {
+	public static MemoizedFunction<Identifier, RenderType> getVerdantDew() {
 		return SevenElementsRenderLayers.VERDANT_DEW;
 	}
 
-	public static RenderLayer getVerdantDew(Identifier texture) {
+	public static RenderType getVerdantDew(Identifier texture) {
 		return SevenElementsRenderLayers.VERDANT_DEW.apply(texture);
 	}
 
-	public static VertexConsumerProvider.Immediate getWorldTextImmediate() {
+	public static MultiBufferSource.BufferSource getWorldTextImmediate() {
 		return WORLD_TEXT_IMMEDIATE;
 	}
 
-	public static MemoizedFunction<Identifier, RenderLayer> armorEntityElementGlint() {
+	public static MemoizedFunction<Identifier, RenderType> armorEntityElementGlint() {
 		return SevenElementsRenderLayers.ARMOR_ENTITY_ELEMENT_GLINT;
 	}
 
-	public static RenderLayer getArmorEntityElementGlint(Identifier texture) {
+	public static RenderType getArmorEntityElementGlint(Identifier texture) {
 		return SevenElementsRenderLayers.ARMOR_ENTITY_ELEMENT_GLINT.apply(texture);
 	}
 
-	public static MemoizedFunction<Identifier, RenderLayer> elementGlint() {
+	public static MemoizedFunction<Identifier, RenderType> elementGlint() {
 		return SevenElementsRenderLayers.ELEMENT_GLINT;
 	}
 
-	public static RenderLayer getElementGlint(Identifier texture) {
+	public static RenderType getElementGlint(Identifier texture) {
 		return SevenElementsRenderLayers.ELEMENT_GLINT.apply(texture);
 	}
 
-	public static MemoizedFunction<Identifier, RenderLayer> staticElementGlint() {
+	public static MemoizedFunction<Identifier, RenderType> staticElementGlint() {
 		return SevenElementsRenderLayers.STATIC_ELEMENT_GLINT;
 	}
 
-	public static RenderLayer getStaticElementGlint(Identifier texture) {
+	public static RenderType getStaticElementGlint(Identifier texture) {
 		return SevenElementsRenderLayers.STATIC_ELEMENT_GLINT.apply(texture);
 	}
 
-	public static MemoizedFunction<Identifier, RenderLayer> entityElementGlint() {
+	public static MemoizedFunction<Identifier, RenderType> entityElementGlint() {
 		return SevenElementsRenderLayers.ENTITY_ELEMENT_GLINT;
 	}
 
-	public static RenderLayer getEntityElementGlint(Identifier texture) {
+	public static RenderType getEntityElementGlint(Identifier texture) {
 		return SevenElementsRenderLayers.ENTITY_ELEMENT_GLINT.apply(texture);
 	}
 
-	public static MemoizedFunction<Identifier, RenderLayer> staticEntityElementGlint() {
+	public static MemoizedFunction<Identifier, RenderType> staticEntityElementGlint() {
 		return SevenElementsRenderLayers.STATIC_ENTITY_ELEMENT_GLINT;
 	}
 
-	public static RenderLayer getStaticEntityElementGlint(Identifier texture) {
+	public static RenderType getStaticEntityElementGlint(Identifier texture) {
 		return SevenElementsRenderLayers.STATIC_ENTITY_ELEMENT_GLINT.apply(texture);
 	}
 

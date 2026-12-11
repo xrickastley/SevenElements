@@ -19,8 +19,8 @@ import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.util.Consumers;
 import io.github.xrickastley.sevenelements.util.Predicates;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.LivingEntity;
 
 public abstract class TickingElementalReaction extends ElementalReaction {
 	private static final List<TickingElementalReaction> INSTANCES = new ArrayList<>();

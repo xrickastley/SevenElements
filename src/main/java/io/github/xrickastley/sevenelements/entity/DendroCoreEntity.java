@@ -37,27 +37,26 @@ import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
 import io.netty.buffer.ByteBuf;
 
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricTrackedDataRegistry;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker.Builder;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandler;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.Uuids;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData.Builder;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 
@@ -70,8 +69,8 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	private static final int SPRAWLING_SHOT_DELAY = 6;
 	private static final double DENDRO_CORES_IN_RADIUS = 64;
 
-	private static final TrackedData<Type> TYPE = DataTracker.registerData(DendroCoreEntity.class, Type.DATA_HANDLER);
-	private static final TrackedData<Boolean> IS_MOONFRUIT = DataTracker.registerData(DendroCoreEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+	private static final EntityDataAccessor<Type> TYPE = SynchedEntityData.defineId(DendroCoreEntity.class, Type.DATA_HANDLER);
+	private static final EntityDataAccessor<Boolean> IS_MOONFRUIT = SynchedEntityData.defineId(DendroCoreEntity.class, EntityDataSerializers.BOOLEAN);
 
 	private SortedSet<UUID> owners;
 	private @Nullable UUID target;
@@ -80,22 +79,22 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	private int curTicksInHitbox = 0;
 	private boolean direct = false;
 
-	public DendroCoreEntity(EntityType<? extends LivingEntity> entityType, World world) {
+	public DendroCoreEntity(EntityType<? extends LivingEntity> entityType, Level world) {
 		this(entityType, world, null);
 	}
 
-	public DendroCoreEntity(EntityType<? extends LivingEntity> entityType, World world, @Nullable LivingEntity owner) {
+	public DendroCoreEntity(EntityType<? extends LivingEntity> entityType, Level world, @Nullable LivingEntity owner) {
 		super(entityType, world);
 
 		this.owners = new ObjectLinkedOpenHashSet<>();
 
 		if (owner != null)
-			this.owners.add(owner.getUuid());
+			this.owners.add(owner.getUUID());
 	}
 
-	public static DefaultAttributeContainer.Builder createDendroCoreAttributes() {
+	public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder createDendroCoreAttributes() {
 		return LivingEntity.createLivingAttributes()
-			.add(EntityAttributes.MAX_HEALTH, 1);
+			.add(Attributes.MAX_HEALTH, 1);
 	}
 
 	private boolean isDendroCoreType(DendroCoreEntity.Type type) {
@@ -103,11 +102,11 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	}
 
 	private DendroCoreEntity.Type getDendroCoreType() {
-		return this.getDataTracker().get(DendroCoreEntity.TYPE);
+		return this.getEntityData().get(DendroCoreEntity.TYPE);
 	}
 
 	private void setDendroCoreType(DendroCoreEntity.Type type) {
-		this.getDataTracker().set(DendroCoreEntity.TYPE, type);
+		this.getEntityData().set(DendroCoreEntity.TYPE, type);
 	}
 
 	@Override
@@ -119,14 +118,14 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		this.owners = new ObjectLinkedOpenHashSet<>();
 
 		if (owner != null)
-			this.owners.add(owner.getUuid());
+			this.owners.add(owner.getUUID());
 
 		return this;
 	}
 
 	public DendroCoreEntity addOwner(@Nullable LivingEntity owner) {
 		if (owner != null)
-			this.owners.add(owner.getUuid());
+			this.owners.add(owner.getUUID());
 
 		return this;
 	}
@@ -135,26 +134,26 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		if (!this.isDendroCoreType(Type.NORMAL)) throw new IllegalStateException("This DendroCoreEntity has already been transformed! Type: " + this.getDendroCoreType());
 
 		this.setDendroCoreType(Type.HYPERBLOOM);
-		this.hyperbloomAge = this.age;
-		this.noClip = true;
+		this.hyperbloomAge = this.tickCount;
+		this.noPhysics = true;
 		this.setNoGravity(true);
 
 		final @Nullable LivingEntity target = ElementalReaction.createAoEContext(LivingEntity.class)
 			.of(this, DendroCoreEntity.SPRAWLING_SHOT_RADIUS)
 			.onlyValid()
 			.ignored(this.getRecentOwner(), this.getOwners())
-			.prioritize(Comparator.comparing(e -> e.squaredDistanceTo(this)))
+			.prioritize(Comparator.comparing(e -> e.distanceToSqr(this)))
 			.stream()
 			.findFirst()
 			.orElse(null);
 
 		if (target == null) return;
 
-		this.target = target.getUuid();
+		this.target = target.getUUID();
 	}
 
 	public void setAsBurgeon() {
-		if (this.getEntityWorld().isClient()) return;
+		if (this.level().isClientSide()) return;
 
 		if (!this.isDendroCoreType(Type.NORMAL)) throw new IllegalStateException("This DendroCoreEntity has already been transformed! Type: " + this.getDendroCoreType());
 
@@ -175,58 +174,58 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	}
 
 	public boolean isMoonfruit() {
-		return this.getDataTracker().get(DendroCoreEntity.IS_MOONFRUIT);
+		return this.getEntityData().get(DendroCoreEntity.IS_MOONFRUIT);
 	}
 
 	@Override
-	protected void initDataTracker(Builder builder) {
-		super.initDataTracker(builder);
+	protected void defineSynchedData(Builder builder) {
+		super.defineSynchedData(builder);
 
-		builder.add(DendroCoreEntity.TYPE, Type.NORMAL);
-		builder.add(DendroCoreEntity.IS_MOONFRUIT, false);
+		builder.define(DendroCoreEntity.TYPE, Type.NORMAL);
+		builder.define(DendroCoreEntity.IS_MOONFRUIT, false);
 	}
 
 	@Override
-	public void writeCustomData(WriteView view) {
-		super.writeCustomData(view);
+	public void addAdditionalSaveData(ValueOutput view) {
+		super.addAdditionalSaveData(view);
 
 		final DataWriteView writeView = DataWriteView.wrap(view);
 
 		writeView.put("Type", this.getDendroCoreType(), Type.CODEC);
 		writeView.putBoolean("Direct", this.direct);
-		writeView.putNullable("Target", this.target, Uuids.INT_STREAM_CODEC);
-		writeView.put("Owners", this.owners, Uuids.LINKED_SET_CODEC);
+		writeView.putNullable("Target", this.target, UUIDUtil.CODEC);
+		writeView.put("Owners", this.owners, UUIDUtil.CODEC_LINKED_SET);
 		writeView.putBoolean("IsMoonfruit", this.isMoonfruit());
 	}
 
 	@Override
-	public void readCustomData(ReadView view) {
-		super.readCustomData(view);
+	public void readAdditionalSaveData(ValueInput view) {
+		super.readAdditionalSaveData(view);
 
 		final DataReadView readView = DataReadView.wrap(view);
 
-		readView.overwrite("Type", Type.CODEC, this.getDataTracker(), DendroCoreEntity.TYPE);
-		readView.overwrite("IsMoonfruit", Codec.BOOL, this.getDataTracker(), DendroCoreEntity.IS_MOONFRUIT);
+		readView.overwrite("Type", Type.CODEC, this.getEntityData(), DendroCoreEntity.TYPE);
+		readView.overwrite("IsMoonfruit", Codec.BOOL, this.getEntityData(), DendroCoreEntity.IS_MOONFRUIT);
 		this.direct = readView.getBoolean("Direct");
-		this.target = readView.getNullable("Target", Uuids.INT_STREAM_CODEC);
-		this.owners = readView.getOptional("Owners", Uuids.LINKED_SET_CODEC).<SortedSet<UUID>>map(ObjectLinkedOpenHashSet::new).orElse(this.owners);
+		this.target = readView.getNullable("Target", UUIDUtil.CODEC);
+		this.owners = readView.getOptional("Owners", UUIDUtil.CODEC_LINKED_SET).<SortedSet<UUID>>map(ObjectLinkedOpenHashSet::new).orElse(this.owners);
 	}
 
 	private void doHyperbloom() {
-		if (!(this.getEntityWorld() instanceof final ServerWorld world))
+		if (!(this.level() instanceof final ServerLevel world))
 			return;
 
-		final int hyperbloomTick = this.age - this.hyperbloomAge;
+		final int hyperbloomTick = this.tickCount - this.hyperbloomAge;
 
-		if (EntityUtils.getEntityFromUuid(this.getEntityWorld(), this.target) instanceof final LivingEntity target) {
-			final Vec3d targetPos = target.getEyePos().subtract(this.getEntityPos());
+		if (EntityUtils.getEntityFromUuid(this.level(), this.target) instanceof final LivingEntity target) {
+			final Vec3 targetPos = target.getEyePosition().subtract(this.position());
 			final double distance = Math.sqrt(targetPos.x * targetPos.x + targetPos.z * targetPos.z);
 			final int ticks = Math.max(1, (int) (distance / DendroCoreEntity.SPRAWLING_SHOT_SPEED));
 
 			if (ticks <= 5) this.direct = true;
 
 			// y value is derived from y(t) = y_0 + v_yt + \frac{1}{2}ay \times t^2
-			final Vec3d velocity = new Vec3d(
+			final Vec3 velocity = new Vec3(
 				targetPos.x / ticks,
 				direct
 					? targetPos.y / ticks
@@ -234,11 +233,11 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 				targetPos.z / ticks
 			);
 
-			super.setVelocity(velocity);
+			super.setDeltaMovement(velocity);
 
-			final Box boundingBox = target.getBoundingBox();
+			final AABB boundingBox = target.getBoundingBox();
 
-			if (!boundingBox.contains(this.getEntityPos())) return;
+			if (!boundingBox.contains(this.position())) return;
 
 			this.curTicksInHitbox++;
 
@@ -252,32 +251,32 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 
 			this.remove(RemovalReason.KILLED);
 
-			this.getEntityWorld()
-				.playSound(null, this.getBlockPos(), SevenElementsSoundEvents.SPRAWLING_SHOT_HIT, SoundCategory.PLAYERS, 0.5f, 1.0f);
+			this.level()
+				.playSound(null, this.blockPosition(), SevenElementsSoundEvents.SPRAWLING_SHOT_HIT, SoundSource.PLAYERS, 0.5f, 1.0f);
 		} else {
-			super.setVelocity(new Vec3d(0, 0.5, 0));
+			super.setDeltaMovement(new Vec3(0, 0.5, 0));
 
 			if (hyperbloomTick >= 40) this.remove(RemovalReason.KILLED);
 		}
 	}
 
 	@Override
-	public void kill(ServerWorld world) {
+	public void kill(ServerLevel world) {
 		this.explode(ElementalReactions.DENDRO_BLOOM);
 	}
 
 	@Override
-	public boolean damage(ServerWorld world, DamageSource source, float amount) {
-		if (source.getAttacker() instanceof final LivingEntity attacker && source.isDirect() && ElementalAttributeComponent.hasAttribute(attacker.getWeaponStack(), ElementalAttributes.MOONSIGN) && !this.isMoonfruit()) {
+	public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
+		if (source.getEntity() instanceof final LivingEntity attacker && source.isDirect() && ElementalAttributeComponent.hasAttribute(attacker.getWeaponItem(), ElementalAttributes.MOONSIGN) && !this.isMoonfruit()) {
 			final boolean consumeVerdantDew = ElementComponent.KEY.get(attacker).getVerdantDew().consume();
 
-			this.getDataTracker().set(DendroCoreEntity.IS_MOONFRUIT, consumeVerdantDew);
+			this.getEntityData().set(DendroCoreEntity.IS_MOONFRUIT, consumeVerdantDew);
 
 			if (consumeVerdantDew) {
-				world.playSound(null, this.getBlockPos(), SevenElementsSoundEvents.MOONFRUIT_CORE_TRANSFORM, SoundCategory.PLAYERS, 1.0f, 1.0f);
+				world.playSound(null, this.blockPosition(), SevenElementsSoundEvents.MOONFRUIT_CORE_TRANSFORM, SoundSource.PLAYERS, 1.0f, 1.0f);
 
 				for (int i = 0; i < 25; i++)
-					world.spawnParticles(SevenElementsParticleTypes.MOONFRUIT_INFUSION, this.getX(), this.getBodyY(0.5), this.getZ(), 0, this.getId(), 0f, 0f, 1f);
+					world.sendParticles(SevenElementsParticleTypes.MOONFRUIT_INFUSION, this.getX(), this.getY(0.5), this.getZ(), 0, this.getId(), 0f, 0f, 1f);
 			}
 
 			this.addOwner(attacker);
@@ -295,7 +294,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 			? ElementalReactions.BURGEON
 			: ElementalReactions.HYPERBLOOM;
 
-		reaction.trigger(this, ClassInstanceUtil.castOrNull(source.getAttacker(), LivingEntity.class));
+		reaction.trigger(this, ClassInstanceUtil.castOrNull(source.getEntity(), LivingEntity.class));
 
 		return true;
 	}
@@ -304,28 +303,28 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	public void tick() {
 		super.tick();
 
-		if (this.getEntityWorld().isClient())
+		if (this.level().isClientSide())
 			return;
 
-		if (this.age == 1) this.removeOldDendroCores();
+		if (this.tickCount == 1) this.removeOldDendroCores();
 
 		if (this.isDendroCoreType(Type.HYPERBLOOM))
 			this.doHyperbloom();
 
-		if (this.age == 1)
+		if (this.tickCount == 1)
 			this.removeOldDendroCores();
 
-		if (this.age >= 120 && !this.isDendroCoreType(Type.HYPERBLOOM)) {
+		if (this.tickCount >= 120 && !this.isDendroCoreType(Type.HYPERBLOOM)) {
 			this.explode(ElementalReactions.DENDRO_BLOOM);
 			this.remove(RemovalReason.KILLED);
 		}
 	}
 
 	private void removeOldDendroCores() {
-		if (!(this.getEntityWorld() instanceof final ServerWorld world)) return;
+		if (!(this.level() instanceof final ServerLevel world)) return;
 
-		final Box box = Box.of(this.getLerpedPos(1f), DendroCoreEntity.DENDRO_CORES_IN_RADIUS, DendroCoreEntity.DENDRO_CORES_IN_RADIUS, DendroCoreEntity.DENDRO_CORES_IN_RADIUS);
-		final List<DendroCoreEntity> dendroCores = this.getEntityWorld().getEntitiesByClass(DendroCoreEntity.class, box, dc -> true);
+		final AABB box = AABB.ofSize(this.getPosition(1f), DendroCoreEntity.DENDRO_CORES_IN_RADIUS, DendroCoreEntity.DENDRO_CORES_IN_RADIUS, DendroCoreEntity.DENDRO_CORES_IN_RADIUS);
+		final List<DendroCoreEntity> dendroCores = this.level().getEntitiesOfClass(DendroCoreEntity.class, box, dc -> true);
 
 		if (dendroCores.size() <= 5) return;
 
@@ -337,13 +336,13 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	}
 
 	private boolean explode(final ElementalReaction asReaction) {
-		if (!(this.getEntityWorld() instanceof final ServerWorld world)) return false;
+		if (!(this.level() instanceof final ServerLevel world)) return false;
 
 		if (this.exploded)
 			return false;
 
 		this.exploded = true;
-		this.age = 117;
+		this.tickCount = 117;
 
 		for (
 			final LivingEntity target : ElementalReaction
@@ -352,31 +351,31 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 				.onlyValid()
 		) this.damageTarget(world, target, asReaction);
 
-		this.getEntityWorld()
-			.playSound(null, this.getBlockPos(), SevenElementsSoundEvents.DENDRO_CORE_EXPLOSION, SoundCategory.PLAYERS, 0.5f, 1.0f);
+		this.level()
+			.playSound(null, this.blockPosition(), SevenElementsSoundEvents.DENDRO_CORE_EXPLOSION, SoundSource.PLAYERS, 0.5f, 1.0f);
 
 		return true;
 	}
 
-	private void damageTarget(ServerWorld world, LivingEntity target, ElementalReaction mainReaction) {
+	private void damageTarget(ServerLevel world, LivingEntity target, ElementalReaction mainReaction) {
 		final @Nullable LivingEntity recentOwner = this.getRecentOwner();
 
 		final ElementalDamageSource source = this.createDamageSource(target, recentOwner);
 		final SpecialReactionStrengthContext damageContext = this.isMoonfruit()
-			? ElementalReaction.getIndirectSpecialMultiReactionStrength(this.getOwners(), this.getEntityWorld(), mainReaction, ElementalReactions.LUNAR_DENDRO_BLOOM)
-			: new SpecialReactionStrengthContext(mainReaction.getReactionStrength(this.getEntityWorld(), recentOwner), false);
+			? ElementalReaction.getIndirectSpecialMultiReactionStrength(this.getOwners(), this.level(), mainReaction, ElementalReactions.LUNAR_DENDRO_BLOOM)
+			: new SpecialReactionStrengthContext(mainReaction.getReactionStrength(this.level(), recentOwner), false);
 
-		final float damageMultiplier = this.owners.contains(target.getUuid()) || ClassInstanceUtil.compute(this.getRecentOwner(), Functions.with(Entity::isTeammate, target), false)
+		final float damageMultiplier = this.owners.contains(target.getUUID()) || ClassInstanceUtil.compute(this.getRecentOwner(), Functions.with(Entity::isAlliedTo, target), false)
 			? 0.02f
 			: 1f;
 
 		source.sevenelements$isCrit(damageContext.isCrit());
 
-		target.damage(world, source, damageContext.strength() * damageMultiplier);
+		target.hurtServer(world, source, damageContext.strength() * damageMultiplier);
 	}
 
 	private @Nullable LivingEntity getRecentOwner() {
-		return !owners.isEmpty() && this.getEntityWorld() instanceof final ServerWorld world
+		return !owners.isEmpty() && this.level() instanceof final ServerLevel world
 			? owners
 				.stream()
 				.<LivingEntity>mapMulti((e, consumer) -> ClassInstanceUtil.ifInstanceOf(world.getEntity(e), LivingEntity.class, consumer))
@@ -386,7 +385,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 	}
 
 	private Set<LivingEntity> getOwners() {
-		return !owners.isEmpty() && this.getEntityWorld() instanceof final ServerWorld world
+		return !owners.isEmpty() && this.level() instanceof final ServerLevel world
 			? this.owners
 				.stream()
 				.<LivingEntity>mapMulti((e, consumer) -> ClassInstanceUtil.ifInstanceOf(world.getEntity(e), LivingEntity.class, consumer))
@@ -403,9 +402,9 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 			app.attributes(ElementalAttributes.MOONSIGN);
 
 		return new ElementalDamageSource(
-			this.getEntityWorld()
-				.getDamageSources()
-				.create(SevenElementsDamageTypes.DENDRO_CORE, this, recentOwner),
+			this.level()
+				.damageSources()
+				.source(SevenElementsDamageTypes.DENDRO_CORE, this, recentOwner),
 			app,
 			InternalCooldownContext.ofNone(recentOwner)
 		).disableModifierTypes(ModifierType.DMG_BONUS, ModifierType.REACTION_DMG_BONUS);
@@ -419,7 +418,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		NORMAL, HYPERBLOOM, BURGEON;
 
 		private static final Codec<Type> CODEC = EnumCodec.byConstant(Type.class);
-		private static final PacketCodec<ByteBuf, Type> PACKET_CODEC = PacketCodecs.codec(Type.CODEC);
-		private static final TrackedDataHandler<Type> DATA_HANDLER = TrackedDataHandler.create(Type.PACKET_CODEC);
+		private static final StreamCodec<ByteBuf, Type> PACKET_CODEC = ByteBufCodecs.fromCodec(Type.CODEC);
+		private static final EntityDataSerializer<Type> DATA_HANDLER = EntityDataSerializer.forValueType(Type.PACKET_CODEC);
 	}
 }

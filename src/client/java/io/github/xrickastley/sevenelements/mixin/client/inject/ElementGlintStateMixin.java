@@ -9,10 +9,10 @@ import io.github.xrickastley.sevenelements.interfaces.ElementGlintState;
 import io.github.xrickastley.sevenelements.renderer.ElementGlintRenderer.GlintType;
 import io.github.xrickastley.sevenelements.renderer.ElementGlintRenderer;
 
-import net.minecraft.client.render.command.OrderedRenderCommandQueueImpl;
-import net.minecraft.client.render.item.ItemRenderState;
+import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 
-@Mixin({ ItemRenderState.Glint.class, ItemRenderState.LayerRenderState.class, OrderedRenderCommandQueueImpl.ItemCommand.class })
+@Mixin({ ItemStackRenderState.FoilType.class, ItemStackRenderState.LayerRenderState.class, SubmitNodeStorage.ItemSubmit.class })
 public class ElementGlintStateMixin implements ElementGlintState {
 	@Unique
 	private Element sevenelements$element;

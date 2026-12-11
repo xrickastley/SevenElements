@@ -20,24 +20,24 @@ import io.github.xrickastley.sevenelements.events.ReactionTriggered;
 import io.github.xrickastley.sevenelements.factory.SevenElementsParticleTypes;
 import io.github.xrickastley.sevenelements.registry.ElementalReactionTags;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributeInstance;
-import net.minecraft.entity.attribute.EntityAttributeModifier.Operation;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.registry.tag.DamageTypeTags;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.dynamic.Codecs;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public record MoonlightPurificationState(long startTime, boolean isForced, int properSuccessions) implements BaseState<LivingEntity> {
 	public static final Codec<MoonlightPurificationState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 		Codec.LONG.fieldOf("StartTime").forGetter(MoonlightPurificationState::startTime),
 		Codec.BOOL.fieldOf("IsForced").forGetter(MoonlightPurificationState::isForced),
-		Codecs.NON_NEGATIVE_INT.fieldOf("ProperSuccessions").forGetter(MoonlightPurificationState::properSuccessions)
+		ExtraCodecs.NON_NEGATIVE_INT.fieldOf("ProperSuccessions").forGetter(MoonlightPurificationState::properSuccessions)
 	).apply(instance, MoonlightPurificationState::new));
 	public static final int MAX_DURATION = 200;
 	public static final double BASE_MAX_HP_REDUCTION = 0.10;
@@ -46,10 +46,10 @@ public record MoonlightPurificationState(long startTime, boolean isForced, int p
 	public static final double STANDARD_DAMAGE_EFFICIENCY = 0.65;
 	public static final Identifier MAX_HEALTH_MODIFIER_ID = SevenElements.identifier("moonlight_purification/max_hp_reduction");
 	private static final int PARTICLE_COUNT = 6;
-	private static final Vec3d PARTICLE_POSITION = new Vec3d(0, 0.5, 0);
-	private static final Vec3d PARTICLE_DELTA = new Vec3d(0.125, 0.125, 0.125);
+	private static final Vec3 PARTICLE_POSITION = new Vec3(0, 0.5, 0);
+	private static final Vec3 PARTICLE_DELTA = new Vec3(0.125, 0.125, 0.125);
 	private static final double PARTICLE_SPEED = 1;
-	private static final Random random = Random.create();
+	private static final RandomSource random = RandomSource.create();
 	private static final Set<Element> VALID_MOONSIGN_ELEMENTS = Set.of(Element.ELECTRO, Element.DENDRO, Element.GEO);
 
 	public static void apply(LivingEntity entity, boolean isForced) {
@@ -58,7 +58,7 @@ public record MoonlightPurificationState(long startTime, boolean isForced, int p
 		if (!states.contains(StateTypes.WILDERNESS))
 			return;
 
-		final MoonlightPurificationState moonlightPurification = states.getOrDefault(StateTypes.MOONLIGHT_PURIFICATION, new MoonlightPurificationState(entity.getEntityWorld().getTime(), false, 0));
+		final MoonlightPurificationState moonlightPurification = states.getOrDefault(StateTypes.MOONLIGHT_PURIFICATION, new MoonlightPurificationState(entity.level().getGameTime(), false, 0));
 
 		if (states.contains(StateTypes.MOONLIGHT_PURIFICATION) && (moonlightPurification.isForced || !isForced))
 			return;
@@ -67,16 +67,16 @@ public record MoonlightPurificationState(long startTime, boolean isForced, int p
 			? moonlightPurification.properSuccessions
 			: moonlightPurification.properSuccessions + 1;
 
-		states.set(StateTypes.MOONLIGHT_PURIFICATION, new MoonlightPurificationState(entity.getEntityWorld().getTime(), isForced, newSuccessions));
+		states.set(StateTypes.MOONLIGHT_PURIFICATION, new MoonlightPurificationState(entity.level().getGameTime(), isForced, newSuccessions));
 	}
 
 	@ApiStatus.Internal
 	public static void applyDamage(LivingEntity entity, ElementalDamageSource source, float amount) {
-		if (source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-			final EntityAttributeInstance instance = entity.getAttributeInstance(EntityAttributes.MAX_HEALTH);
+		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			final AttributeInstance instance = entity.getAttribute(Attributes.MAX_HEALTH);
 
 			instance.removeModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID);
-			instance.addPersistentModifier(new EntityAttributeModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID, -1.0, Operation.ADD_MULTIPLIED_TOTAL));
+			instance.addPermanentModifier(new AttributeModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID, -1.0, Operation.ADD_MULTIPLIED_TOTAL));
 
 			return;
 		}
@@ -98,12 +98,12 @@ public record MoonlightPurificationState(long startTime, boolean isForced, int p
 		if (!states.contains(StateTypes.MOONLIGHT_PURIFICATION))
 			return;
 
-		final EntityAttributeInstance instance = entity.getAttributeInstance(EntityAttributes.MAX_HEALTH);
+		final AttributeInstance instance = entity.getAttribute(Attributes.MAX_HEALTH);
 
 		if (!instance.hasModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID))
 			return;
 
-		final EntityAttributeModifier modifier = instance.getModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID);
+		final AttributeModifier modifier = instance.getModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID);
 		instance.removeModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID);
 
 		final double maxHealth = instance.getValue();
@@ -111,12 +111,12 @@ public record MoonlightPurificationState(long startTime, boolean isForced, int p
 			? amount * MoonlightPurificationState.LUNAR_DAMAGE_EFFICIENCY
 			: amount * MoonlightPurificationState.STANDARD_DAMAGE_EFFICIENCY;
 		final double dmgPercentOf = accountedAmount / maxHealth;
-		final double finalReduction = source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)
+		final double finalReduction = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
 			? -1
-			: -modifier.value() + dmgPercentOf;
+			: -modifier.amount() + dmgPercentOf;
 
-		instance.addPersistentModifier(
-			new EntityAttributeModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID, -finalReduction, Operation.ADD_MULTIPLIED_TOTAL)
+		instance.addPermanentModifier(
+			new AttributeModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID, -finalReduction, Operation.ADD_MULTIPLIED_TOTAL)
 		);
 	}
 
@@ -126,26 +126,26 @@ public record MoonlightPurificationState(long startTime, boolean isForced, int p
 	}
 
 	public double getOriginalMaxHealth(LivingEntity owner) {
-		final EntityAttributeInstance instance = owner.getAttributeInstance(EntityAttributes.MAX_HEALTH);
+		final AttributeInstance instance = owner.getAttribute(Attributes.MAX_HEALTH);
 
 		return !instance.hasModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID)
 			? owner.getMaxHealth()
-			: owner.getMaxHealth() * (1 / -instance.getModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID).value());
+			: owner.getMaxHealth() * (1 / -instance.getModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID).amount());
 	}
 
 	@Override
 	public void onSet(LivingEntity owner) {
 		owner.setHealth(0);
 
-		final EntityAttributeInstance instance = owner.getAttributeInstance(EntityAttributes.MAX_HEALTH);
+		final AttributeInstance instance = owner.getAttribute(Attributes.MAX_HEALTH);
 		final double initialReduction = instance.hasModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID)
-			? -instance.getModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID).value()
+			? -instance.getModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID).amount()
 			: 0.0;
 		final double finalReduction = initialReduction + MoonlightPurificationState.BASE_MAX_HP_REDUCTION + (MoonlightPurificationState.PER_ADDITIONAL_SUCCESSION_INCREASE * (this.properSuccessions - 1));
 
 		instance.removeModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID);
-		instance.addPersistentModifier(
-			new EntityAttributeModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID, -finalReduction, Operation.ADD_MULTIPLIED_TOTAL)
+		instance.addPermanentModifier(
+			new AttributeModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID, -finalReduction, Operation.ADD_MULTIPLIED_TOTAL)
 		);
 	}
 
@@ -155,15 +155,15 @@ public record MoonlightPurificationState(long startTime, boolean isForced, int p
 			return;
 
 		owner
-			.getAttributeInstance(EntityAttributes.MAX_HEALTH)
+			.getAttribute(Attributes.MAX_HEALTH)
 			.removeModifier(MoonlightPurificationState.MAX_HEALTH_MODIFIER_ID);
 	}
 
 	@Override
 	public void clientTick(LivingEntity owner) {
-		final Box box = owner.getBoundingBox();
-		final Vec3d pos = owner.getEntityPos().add(MoonlightPurificationState.PARTICLE_POSITION.multiply(box.getLengthX(), box.getLengthY(), box.getLengthZ()));
-		final World world = owner.getEntityWorld();
+		final AABB box = owner.getBoundingBox();
+		final Vec3 pos = owner.position().add(MoonlightPurificationState.PARTICLE_POSITION.multiply(box.getXsize(), box.getYsize(), box.getZsize()));
+		final Level world = owner.level();
 
 		for (int i = 0; i < MoonlightPurificationState.PARTICLE_COUNT; ++i) {
 			double randX = random.nextGaussian() * MoonlightPurificationState.PARTICLE_DELTA.x;
@@ -173,13 +173,13 @@ public record MoonlightPurificationState(long startTime, boolean isForced, int p
 			double velY = random.nextGaussian() * MoonlightPurificationState.PARTICLE_SPEED;
 			double velZ = random.nextGaussian() * MoonlightPurificationState.PARTICLE_SPEED;
 
-			world.addParticleClient(SevenElementsParticleTypes.CRESCENT_MOON, false, true, pos.x + randX, pos.y + randY, pos.z + randZ, velX, velY, velZ);
+			world.addParticle(SevenElementsParticleTypes.CRESCENT_MOON, false, true, pos.x + randX, pos.y + randY, pos.z + randZ, velX, velY, velZ);
 		}
 	}
 
 	@Override
 	public void serverTick(LivingEntity owner) {
-		if (this.startTime + MoonlightPurificationState.MAX_DURATION >= owner.getEntityWorld().getTime())
+		if (this.startTime + MoonlightPurificationState.MAX_DURATION >= owner.level().getGameTime())
 			return;
 
 		SpecialStatesComponent.KEY.get(owner).set(StateTypes.MOONLIGHT_PURIFICATION, null);

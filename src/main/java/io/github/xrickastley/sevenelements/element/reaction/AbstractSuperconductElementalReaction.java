@@ -11,9 +11,9 @@ import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
 
 public abstract sealed class AbstractSuperconductElementalReaction
 	extends ElementalReaction
@@ -29,7 +29,7 @@ public abstract sealed class AbstractSuperconductElementalReaction
 
 	@Override
 	protected void onReaction(LivingEntity mainTarget, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		if (!(mainTarget.getEntityWorld() instanceof final ServerWorld world)) return;
+		if (!(mainTarget.level() instanceof final ServerLevel world)) return;
 
 		for (
 			final LivingEntity target : ElementalReaction
@@ -41,16 +41,16 @@ public abstract sealed class AbstractSuperconductElementalReaction
 
 			final ElementalDamageSource source = new ElementalDamageSource(
 				mainTarget
-					.getDamageSources()
-					.create(SevenElementsDamageTypes.SUPERCONDUCT, origin),
+					.damageSources()
+					.source(SevenElementsDamageTypes.SUPERCONDUCT, origin),
 				ElementalApplication.builder()
 					.element(Element.CRYO)
 					.gaugeUnits(0),
 				InternalCooldownContext.ofNone(origin)
 			).disableModifierTypes(ModifierType.DMG_BONUS);
 
-			target.damage(world, source, damage);
-			target.addStatusEffect(new StatusEffectInstance(SevenElementsStatusEffects.SUPERCONDUCT, 240, 0, false, true), origin);
+			target.hurtServer(world, source, damage);
+			target.addEffect(new MobEffectInstance(SevenElementsStatusEffects.SUPERCONDUCT, 240, 0, false, true), origin);
 		}
 	}
 }

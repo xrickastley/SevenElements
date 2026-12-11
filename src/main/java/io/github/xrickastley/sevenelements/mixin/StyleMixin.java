@@ -25,11 +25,11 @@ import io.github.xrickastley.sevenelements.interfaces.SevenElementsStyle;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.text.StyleProperty;
 
-import net.minecraft.text.ClickEvent;
-import net.minecraft.text.HoverEvent;
-import net.minecraft.text.Style;
-import net.minecraft.text.StyleSpriteSource;
-import net.minecraft.text.TextColor;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 
@@ -59,7 +59,7 @@ public class StyleMixin implements SevenElementsStyle, ISevenElementsStyle {
 	@Shadow
 	@Final @Nullable String insertion;
 	@Shadow
-	@Final @Nullable StyleSpriteSource font;
+	@Final @Nullable FontDescription font;
 
 	@Unique
 	private Map<StyleProperty<?>, Object> sevenelements$properties;
@@ -75,13 +75,13 @@ public class StyleMixin implements SevenElementsStyle, ISevenElementsStyle {
 		@Nullable ClickEvent clickEvent,
 		@Nullable HoverEvent hoverEvent,
 		@Nullable String insertion,
-		@Nullable StyleSpriteSource font
+		@Nullable FontDescription font
 	) {
 		throw new AssertionError();
 	}
 
 	@Shadow
-	private static <T> Style with(Style newStyle, @Nullable T oldAttribute, @Nullable T newAttribute) {
+	private static <T> Style checkEmptyAfterChange(Style newStyle, @Nullable T oldAttribute, @Nullable T newAttribute) {
 		throw new UnsupportedOperationException("Implemented via mixin");
 	}
 
@@ -140,24 +140,24 @@ public class StyleMixin implements SevenElementsStyle, ISevenElementsStyle {
 
 	@ModifyExpressionValue(
 		method = {
-			"withColor(Lnet/minecraft/text/TextColor;)Lnet/minecraft/text/Style;",
+			"withColor(Lnet/minecraft/network/chat/TextColor;)Lnet/minecraft/network/chat/Style;",
 			"withBold",
 			"withItalic",
-			"withUnderline",
+			"withUnderlined",
 			"withStrikethrough",
 			"withObfuscated",
 			"withClickEvent",
 			"withHoverEvent",
 			"withInsertion",
 			"withFont",
-			"withFormatting(Lnet/minecraft/util/Formatting;)Lnet/minecraft/text/Style;",
-			"withExclusiveFormatting",
-			"withFormatting([Lnet/minecraft/util/Formatting;)Lnet/minecraft/text/Style;",
-			"withParent"
+			"applyFormat(Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/Style;",
+			"applyLegacyFormat",
+			"applyFormats([Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/Style;",
+			"applyTo"
 		},
 		at = @At(
 			value = "NEW",
-			target = "(Lnet/minecraft/text/TextColor;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Lnet/minecraft/text/ClickEvent;Lnet/minecraft/text/HoverEvent;Ljava/lang/String;Lnet/minecraft/text/StyleSpriteSource;)Lnet/minecraft/text/Style;"
+			target = "(Lnet/minecraft/network/chat/TextColor;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Lnet/minecraft/network/chat/ClickEvent;Lnet/minecraft/network/chat/HoverEvent;Ljava/lang/String;Lnet/minecraft/network/chat/FontDescription;)Lnet/minecraft/network/chat/Style;"
 		)
 	)
 	private Style applyProperties(Style style) {
@@ -188,7 +188,7 @@ public class StyleMixin implements SevenElementsStyle, ISevenElementsStyle {
 	public final <T> Style withProperty(StyleProperty<T> property, @Nullable T value) {
 		return Objects.equals(this.getProperty(property), value)
 			? (Style)(Object) this
-			: with(
+			: checkEmptyAfterChange(
 				new StyleMixin(this.color, this.shadowColor, this.bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion, this.font)
 					.sevenelements$fillProperties(this.sevenelements$properties)
 					.sevenelements$setProperty(property, value),

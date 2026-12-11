@@ -18,17 +18,13 @@
 package io.github.xrickastley.sevenelements.util.polyfill.rendering;
 
 import com.google.common.base.Preconditions;
+import com.mojang.blaze3d.vertex.PoseStack;
 
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.RenderTickCounter;
-import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.client.world.ClientWorld;
+import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LevelRenderer;
 
-/**
- * Except as noted below, the properties exposed here match the parameters passed to
- * {@link WorldRenderer#render}.
- */
 public interface WorldRenderContext {
 	/**
 	 * Returns the {@code WorldRenderContext} for the given {@code WorldRenderer} instance, for use in cases where you
@@ -39,7 +35,7 @@ public interface WorldRenderContext {
 	 * @return The world render context for the world renderer
 	 * @throws IllegalStateException If not currently rendering the world
 	 */
-	static WorldRenderContext getInstance(WorldRenderer worldRenderer) {
+	static WorldRenderContext getInstance(LevelRenderer worldRenderer) {
 		Preconditions.checkNotNull(worldRenderer, "worldRenderer");
 		return ((WorldRendererHooks) worldRenderer).sevenelements$getWorldRenderContext();
 	}
@@ -49,18 +45,18 @@ public interface WorldRenderContext {
 	 *
 	 * @return WorldRenderer instance invoking the event
 	 */
-	WorldRenderer worldRenderer();
+	LevelRenderer worldRenderer();
 
-	RenderTickCounter tickCounter();
+	DeltaTracker tickCounter();
 
 	Camera camera();
 
 	/**
-	 * Convenient access to {@link WorldRenderer#world}.
+	 * Convenient access to {@link LevelRenderer#level}.
 	 *
 	 * @return world renderer's client world instance
 	 */
-	ClientWorld world();
+	ClientLevel world();
 
 	/**
 	 * An empty matrix stack that always exists, as the {@code WorldRenderer} doesn't use one
@@ -68,5 +64,5 @@ public interface WorldRenderContext {
 	 *
 	 * @return unique {@code MatrixStack} instance.
 	 */
-	MatrixStack matrixStack();
+	PoseStack matrixStack();
 }

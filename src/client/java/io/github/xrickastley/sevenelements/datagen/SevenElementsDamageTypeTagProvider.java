@@ -7,19 +7,19 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
-import net.minecraft.entity.damage.DamageType;
-import net.minecraft.entity.damage.DamageTypes;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.tag.DamageTypeTags;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
 
 public class SevenElementsDamageTypeTagProvider extends FabricTagProvider<DamageType> {
-	public SevenElementsDamageTypeTagProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
-		super(output, RegistryKeys.DAMAGE_TYPE, registryLookup);
+	public SevenElementsDamageTypeTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
+		super(output, Registries.DAMAGE_TYPE, registryLookup);
 	}
 
 	@Override
-	protected void configure(RegistryWrapper.WrapperLookup wrapperLookup) {
+	protected void addTags(HolderLookup.Provider wrapperLookup) {
 		builder(DamageTypeTags.BYPASSES_SHIELD)
 			.addTag(SevenElementsDamageTypeTags.ELEMENTAL_REACTION);
 

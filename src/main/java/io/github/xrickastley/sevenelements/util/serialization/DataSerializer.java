@@ -17,12 +17,12 @@ import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.DataHelper;
 import io.github.xrickastley.sevenelements.util.serialization.parser.DynamicParser;
 
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryOps.RegistryInfo;
-import net.minecraft.registry.RegistryOps.RegistryInfoGetter;
-import net.minecraft.registry.RegistryOps;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.RegistryOps.RegistryInfo;
+import net.minecraft.resources.RegistryOps.RegistryInfoLookup;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceKey;
 
 /**
  * An abstraction over reading and writing values to and from various serialization formats.
@@ -37,7 +37,7 @@ public final class DataSerializer<T> {
 	 * <p>Use this along with {@link OpsContext#REGISTRY_INFO} to apply a dynamic ops instance that can
 	 * serialize and deserialize entries of static registries.
 	 */
-	public static final RegistryInfoGetter STATIC_REGISTRY_LOOKUP = new StaticRegistryInfoGetter();
+	public static final RegistryInfoLookup STATIC_REGISTRY_LOOKUP = new StaticRegistryInfoGetter();
 
 	private static final Logger LOGGER = SevenElements.sublogger();
 
@@ -232,17 +232,17 @@ public final class DataSerializer<T> {
 		}
 	}
 
-	private static final class StaticRegistryInfoGetter implements RegistryOps.RegistryInfoGetter {
-		private final Map<RegistryKey<? extends Registry<?>>, Optional<? extends RegistryOps.RegistryInfo<?>>> cache = new HashMap<>();
+	private static final class StaticRegistryInfoGetter implements RegistryOps.RegistryInfoLookup {
+		private final Map<ResourceKey<? extends Registry<?>>, Optional<? extends RegistryOps.RegistryInfo<?>>> cache = new HashMap<>();
 
 		@Override
 		@SuppressWarnings("unchecked")
-		public <T> Optional<RegistryInfo<T>> getRegistryInfo(RegistryKey<? extends Registry<? extends T>> registryRef) {
+		public <T> Optional<RegistryInfo<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryRef) {
 			return (Optional<RegistryInfo<T>>) cache.computeIfAbsent(
 				registryRef,
 				ref -> Optional
-					.ofNullable((Registry<T>) Registries.REGISTRIES.get(ClassInstanceUtil.castOrNull(ref, RegistryKey.class)))
-					.map(registry -> new RegistryInfo<T>(registry, Registries.createEntryLookup(registry), registry.getLifecycle()))
+					.ofNullable((Registry<T>) BuiltInRegistries.REGISTRY.getValue(ClassInstanceUtil.castOrNull(ref, ResourceKey.class)))
+					.map(registry -> new RegistryInfo<T>(registry, BuiltInRegistries.acquireBootstrapRegistrationLookup(registry), registry.registryLifecycle()))
 			);
 		}
 	}

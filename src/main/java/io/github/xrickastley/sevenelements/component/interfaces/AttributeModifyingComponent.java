@@ -8,19 +8,19 @@ import org.apache.commons.lang3.function.TriConsumer;
 
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 
-import net.minecraft.component.type.AttributeModifierSlot;
-import net.minecraft.component.type.AttributeModifiersComponent.Display;
-import net.minecraft.component.type.AttributeModifiersComponent;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.core.Holder;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers.Display;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 /**
  * An interface for data components that modify attributes on their own.
  *
- * <p>This allows other data components than the {@link AttributeModifiersComponent} to easily apply
+ * <p>This allows other data components than the {@link ItemAttributeModifiers} to easily apply
  * attribute modifiers to entities holding an item stack with their data component.
  *
  * <p>Note that modifiers may <b>not</b>, under any circumstances, be <i>too</i> dynamic or
@@ -30,27 +30,27 @@ import net.minecraft.registry.entry.RegistryEntry;
  * always</b> be the same for the stack until it changes.
  */
 public interface AttributeModifyingComponent {
-	public Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> getModifiers(ItemStack stack, AttributeModifierSlot slot);
+	public Multimap<Holder<Attribute>, AttributeModifier> getModifiers(ItemStack stack, EquipmentSlotGroup slot);
 
-	public static void applyModifiers(LivingEntity entity, AttributeModifierSlot slot, ItemStack stack) {
+	public static void applyModifiers(LivingEntity entity, EquipmentSlotGroup slot, ItemStack stack) {
 		AttributeModifyingComponent
 			.getModifiers(slot, stack)
-			.forEach(attributes -> entity.getAttributes().addTemporaryModifiers(attributes));
+			.forEach(attributes -> entity.getAttributes().addTransientAttributeModifiers(attributes));
 	}
 
-	public static void applyModifiers(ItemStack stack, AttributeModifierSlot slot, TriConsumer<RegistryEntry<EntityAttribute>, EntityAttributeModifier, AttributeModifiersComponent.Display> attributeModifierConsumer) {
+	public static void applyModifiers(ItemStack stack, EquipmentSlotGroup slot, TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> attributeModifierConsumer) {
 		AttributeModifyingComponent
 			.getModifiers(slot, stack)
-			.forEach(attributes -> attributes.forEach((attribute, modifier) -> attributeModifierConsumer.accept(attribute, modifier, Display.getDefault())));
+			.forEach(attributes -> attributes.forEach((attribute, modifier) -> attributeModifierConsumer.accept(attribute, modifier, Display.attributeModifiers())));
 	}
 
-	public static void removeModifiers(LivingEntity entity, AttributeModifierSlot slot, ItemStack stack) {
+	public static void removeModifiers(LivingEntity entity, EquipmentSlotGroup slot, ItemStack stack) {
 		AttributeModifyingComponent
 			.getModifiers(slot, stack)
-			.forEach(attributes -> entity.getAttributes().removeModifiers(attributes));
+			.forEach(attributes -> entity.getAttributes().removeAttributeModifiers(attributes));
 	}
 
-	private static Stream<Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier>> getModifiers(AttributeModifierSlot slot, ItemStack stack) {
+	private static Stream<Multimap<Holder<Attribute>, AttributeModifier>> getModifiers(EquipmentSlotGroup slot, ItemStack stack) {
 		return stack
 			.getComponents()
 			.stream()

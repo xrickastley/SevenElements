@@ -7,15 +7,15 @@ import io.github.xrickastley.sevenelements.element.reaction.ElementalReactions;
 import io.github.xrickastley.sevenelements.registry.ElementalReactionTags;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.core.HolderLookup;
 
 public class SevenElementsElementalReactionTagProvider extends SevenElementsTagProvider.ElementalReactionTagProvider {
-	public SevenElementsElementalReactionTagProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
+	public SevenElementsElementalReactionTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
 		super(output, registryLookup);
 	}
 
 	@Override
-	protected void configure(RegistryWrapper.WrapperLookup wrapperLookup) {
+	protected void addTags(HolderLookup.Provider wrapperLookup) {
 		valueLookupBuilder(ElementalReactionTags.LUNAR_REACTION)
 			.add(ElementalReactions.LUNAR_CHARGED)
 			.addTag(ElementalReactionTags.LUNAR_BLOOM_REACTION)

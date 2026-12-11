@@ -40,29 +40,29 @@ import io.github.xrickastley.sevenelements.util.CritMultiplierContext;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.Predicates;
 
-import net.minecraft.block.Blocks;
-import net.minecraft.component.type.AttributeModifierSlot;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.world.World;
+import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin
 	extends Entity
 	implements ILivingEntity
 {
-	public LivingEntityMixin(final EntityType<? extends LivingEntity> entityType, final World world) {
+	public LivingEntityMixin(final EntityType<? extends LivingEntity> entityType, final Level world) {
 		super(entityType, world);
 		throw new AssertionError();
 	}
@@ -71,13 +71,13 @@ public abstract class LivingEntityMixin
 	protected boolean dead;
 
 	@Shadow
-	public abstract double getAttributeValue(RegistryEntry<EntityAttribute> attribute);
+	public abstract double getAttributeValue(Holder<Attribute> attribute);
 
 	@Shadow
-	public abstract boolean hasStatusEffect(RegistryEntry<StatusEffect> effect);
+	public abstract boolean hasEffect(Holder<MobEffect> effect);
 
 	@Shadow
-	public abstract boolean removeStatusEffect(RegistryEntry<StatusEffect> effect);
+	public abstract boolean removeEffect(Holder<MobEffect> effect);
 
 	@Unique
 	private boolean sevenelements$blockedByCrystallizeShield = true; // true ONLY if ALL received DMG is blocked.
@@ -86,21 +86,21 @@ public abstract class LivingEntityMixin
 		method = "createLivingAttributes",
 		at = @At("RETURN")
 	)
-	private static DefaultAttributeContainer.Builder addToLivingAttributes(DefaultAttributeContainer.Builder builder) {
+	private static AttributeSupplier.Builder addToLivingAttributes(AttributeSupplier.Builder builder) {
 		return SevenElementsAttributes.apply(builder);
 	}
 
 	@Inject(
-		method = "onDeath",
+		method = "die",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/entity/LivingEntity;setPose(Lnet/minecraft/entity/EntityPose;)V"
+			target = "Lnet/minecraft/world/entity/LivingEntity;setPose(Lnet/minecraft/world/entity/Pose;)V"
 		)
 	)
 	private void applyOnDeathEffects(DamageSource damageSource, CallbackInfo ci) {
 		ElementalStatusEffect
 			.getElementEffects()
-			.forEach(this::removeStatusEffect);
+			.forEach(this::removeEffect);
 
 		final ElementComponent component = ElementComponent.KEY.get(this);
 
@@ -121,24 +121,24 @@ public abstract class LivingEntityMixin
 		ElementalStatusEffect
 			.getElementEffects()
 			.stream()
-			.filter(this::hasStatusEffect)
+			.filter(this::hasEffect)
 			.filter(Predicate.not(
-				Predicates.map(RegistryEntry::value, ElementalStatusEffect.class::cast, ElementalStatusEffect::getElement, component::hasElementalApplication)
+				Predicates.map(Holder::value, ElementalStatusEffect.class::cast, ElementalStatusEffect::getElement, component::hasElementalApplication)
 			))
-			.forEach(this::removeStatusEffect);
+			.forEach(this::removeEffect);
 	}
 
 	@Inject(
-		method = "onStatusEffectsRemoved",
+		method = "onEffectsRemoved",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/entity/effect/StatusEffect;onRemoved(Lnet/minecraft/entity/attribute/AttributeContainer;)V",
+			target = "Lnet/minecraft/world/effect/MobEffect;removeAttributeModifiers(Lnet/minecraft/world/entity/ai/attributes/AttributeMap;)V",
 			shift = At.Shift.AFTER
 		)
 	)
-	private void triggerEntityOnRemoved(Collection<StatusEffectInstance> effects, CallbackInfo ci, @Local StatusEffectInstance effect) {
+	private void triggerEntityOnRemoved(Collection<MobEffectInstance> effects, CallbackInfo ci, @Local MobEffectInstance effect) {
 		effect
-			.getEffectType()
+			.getEffect()
 			.value()
 			.onRemoved((LivingEntity)(Entity) this, effect.getAmplifier());
 	}
@@ -148,9 +148,9 @@ public abstract class LivingEntityMixin
 		at = @At("HEAD")
 	)
 	private void applyNaturalElements(CallbackInfo ci) {
-		if (!(this.getEntityWorld() instanceof final ServerWorld world)) return;
+		if (!(this.level() instanceof final ServerLevel world)) return;
 
-		if (this.sevenelements$isWet() && world.getGameRules().getValue(SevenElementsGameRules.HYDRO_FROM_WATER)) {
+		if (this.sevenelements$isWet() && world.getGameRules().get(SevenElementsGameRules.HYDRO_FROM_WATER)) {
 			final ElementComponent component = ElementComponent.KEY.get(this);
 
 			component.addElementalApplication(
@@ -160,7 +160,7 @@ public abstract class LivingEntityMixin
 					.forced(),
 				1.0
 			);
-		} else if (this.getBlockStateAtPos().getBlock() == Blocks.FIRE && world.getGameRules().getValue(SevenElementsGameRules.PYRO_FROM_FIRE)) {
+		} else if (this.getInBlockState().getBlock() == Blocks.FIRE && world.getGameRules().get(SevenElementsGameRules.PYRO_FROM_FIRE)) {
 			final ElementComponent component = ElementComponent.KEY.get(this);
 
 			component.addElementalApplication(
@@ -174,18 +174,18 @@ public abstract class LivingEntityMixin
 	}
 
 	@Inject(
-		method = "damage",
+		method = "hurtServer",
 		at = @At("HEAD")
 	)
-	private void resetCrystallizeShieldBlockedState(ServerWorld world, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+	private void resetCrystallizeShieldBlockedState(ServerLevel world, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
 		this.sevenelements$blockedByCrystallizeShield = false;
 	}
 
 	@ModifyVariable(
-		method = "applyDamage",
+		method = "actuallyHurt",
 		at = @At(
 			value = "INVOKE_ASSIGN",
-			target = "Lnet/minecraft/entity/LivingEntity;modifyAppliedDamage(Lnet/minecraft/entity/damage/DamageSource;F)F"
+			target = "Lnet/minecraft/world/entity/LivingEntity;getDamageAfterMagicAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F"
 		),
 		ordinal = 0,
 		argsOnly = true
@@ -195,23 +195,23 @@ public abstract class LivingEntityMixin
 	}
 
 	@Inject(
-		method = "damage",
+		method = "hurtServer",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/entity/LivingEntity;applyDamage(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/entity/damage/DamageSource;F)V",
+			target = "Lnet/minecraft/world/entity/LivingEntity;actuallyHurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)V",
 			shift = At.Shift.AFTER
 		),
 		cancellable = true
 	)
-	private void cancelIfFullyBlocked(ServerWorld world, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+	private void cancelIfFullyBlocked(ServerLevel world, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
 		if (this.sevenelements$blockedByCrystallizeShield) cir.setReturnValue(false);
 	}
 
 	@ModifyExpressionValue(
-		method = "damage",
+		method = "hurtServer",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/entity/damage/DamageSource;isIn(Lnet/minecraft/registry/tag/TagKey;)Z",
+			target = "Lnet/minecraft/world/damagesource/DamageSource;is(Lnet/minecraft/tags/TagKey;)Z",
 			ordinal = 5
 		)
 	)
@@ -220,41 +220,41 @@ public abstract class LivingEntityMixin
 	}
 
 	@ModifyConstant(
-		method = "damage",
+		method = "hurtServer",
 		constant = @Constant(intValue = 20, ordinal = 0)
 	)
 	private int changeTimeUntilRegen(int original, @Local(argsOnly = true) DamageSource source) {
-		return source.isIn(SevenElementsDamageTypeTags.PREVENTS_COOLDOWN_TRIGGER)
+		return source.is(SevenElementsDamageTypeTags.PREVENTS_COOLDOWN_TRIGGER)
 			? 10
 			: original;
 	}
 
 	@Inject(
-		method = "getEquipmentChanges",
+		method = "collectEquipmentChanges",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/entity/LivingEntity;onEquipmentRemoved(Lnet/minecraft/item/ItemStack;Lnet/minecraft/entity/EquipmentSlot;Lnet/minecraft/entity/attribute/AttributeContainer;)V"
+			target = "Lnet/minecraft/world/entity/LivingEntity;stopLocationBasedEffects(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/entity/ai/attributes/AttributeMap;)V"
 		)
 	)
 	private void applyAttributeModifyingComponents$1(CallbackInfoReturnable<Map<EquipmentSlot, ItemStack>> cir, @Local(ordinal = 0) ItemStack itemStack, @Local(ordinal = 0) EquipmentSlot slot) {
-		AttributeModifyingComponent.removeModifiers((LivingEntity)(Entity) this, AttributeModifierSlot.forEquipmentSlot(slot), itemStack);
+		AttributeModifyingComponent.removeModifiers((LivingEntity)(Entity) this, EquipmentSlotGroup.bySlot(slot), itemStack);
 		ServerEntityEquipmentEvents.REMOVED.invoker().onEquipmentRemoved((LivingEntity)(Entity) this, slot, itemStack);
 	}
 
 	@Inject(
-		method = "getEquipmentChanges",
+		method = "collectEquipmentChanges",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/item/ItemStack;applyAttributeModifiers(Lnet/minecraft/entity/EquipmentSlot;Ljava/util/function/BiConsumer;)V"
+			target = "Lnet/minecraft/world/item/ItemStack;forEachModifier(Lnet/minecraft/world/entity/EquipmentSlot;Ljava/util/function/BiConsumer;)V"
 		)
 	)
 	private void applyAttributeModifyingComponents$2(CallbackInfoReturnable<Map<EquipmentSlot, ItemStack>> cir, @Local(ordinal = 0) ItemStack itemStack, @Local(ordinal = 0) EquipmentSlot slot) {
-		AttributeModifyingComponent.applyModifiers((LivingEntity)(Entity) this, AttributeModifierSlot.forEquipmentSlot(slot), itemStack);
+		AttributeModifyingComponent.applyModifiers((LivingEntity)(Entity) this, EquipmentSlotGroup.bySlot(slot), itemStack);
 		ServerEntityEquipmentEvents.APPLIED.invoker().onEquipmentApplied((LivingEntity)(Entity) this, slot, itemStack);
 	}
 
 	@ModifyReturnValue(
-		method = "isDead",
+		method = "isDeadOrDying",
 		at = @At("RETURN")
 	)
 	private boolean considerWildernessIsDead(boolean original) {
@@ -262,8 +262,7 @@ public abstract class LivingEntityMixin
 			|| this.dead;
 	}
 
-
-	@Definition(id = "getHealth", method = "Lnet/minecraft/entity/LivingEntity;getHealth()F")
+	@Definition(id = "getHealth", method = "Lnet/minecraft/world/entity/LivingEntity;getHealth()F")
 	@Expression("this.getHealth() > ?")
 	@ModifyExpressionValue(
 		method = "isAlive",
@@ -283,7 +282,7 @@ public abstract class LivingEntityMixin
 	@Unique
 	@Override
 	public boolean sevenelements$isWet() {
-		return this.isTouchingWaterOrRain() || this.getBlockStateAtPos().isOf(Blocks.BUBBLE_COLUMN);
+		return this.isInWaterOrRain() || this.getInBlockState().is(Blocks.BUBBLE_COLUMN);
 	}
 
 	@Unique
@@ -292,7 +291,7 @@ public abstract class LivingEntityMixin
 		final float finalAmount = amount - component.reduceCrystallizeShield(source, amount);
 
 		if (finalAmount < amount)
-			this.getEntityWorld().playSound(null, this.getBlockPos(), SevenElementsSoundEvents.CRYSTALLIZE_SHIELD_HIT, SoundCategory.PLAYERS, 1.0f, 1.0f);
+			this.level().playSound(null, this.blockPosition(), SevenElementsSoundEvents.CRYSTALLIZE_SHIELD_HIT, SoundSource.PLAYERS, 1.0f, 1.0f);
 
 		if (finalAmount <= 0 && finalAmount != amount) this.sevenelements$setBlockedByCrystallizeShield(true);
 

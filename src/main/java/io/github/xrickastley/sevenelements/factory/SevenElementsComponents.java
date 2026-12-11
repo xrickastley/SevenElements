@@ -5,24 +5,24 @@ import io.github.xrickastley.sevenelements.component.ElementalAttributeComponent
 import io.github.xrickastley.sevenelements.component.ElementalAttunementComponent;
 import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
 
-import net.minecraft.component.ComponentType;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class SevenElementsComponents {
-	public static final ComponentType<ElementalAttributeComponent> ELEMENTAL_ATTRIBUTE_COMPONENT
-		 = ComponentType.<ElementalAttributeComponent>builder()
-		 	.codec(ElementalAttributeComponent.CODEC)
+	public static final DataComponentType<ElementalAttributeComponent> ELEMENTAL_ATTRIBUTE_COMPONENT
+		 = DataComponentType.<ElementalAttributeComponent>builder()
+		 	.persistent(ElementalAttributeComponent.CODEC)
 			.build();
 
-	public static final ComponentType<ElementalAttunementComponent> ELEMENTAL_ATTUNEMENT_COMPONENT
-		 = ComponentType.<ElementalAttunementComponent>builder()
-		 	.codec(ElementalAttunementComponent.CODEC)
+	public static final DataComponentType<ElementalAttunementComponent> ELEMENTAL_ATTUNEMENT_COMPONENT
+		 = DataComponentType.<ElementalAttunementComponent>builder()
+		 	.persistent(ElementalAttunementComponent.CODEC)
 			.build();
 
-	public static final ComponentType<ElementalInfusionComponent> ELEMENTAL_INFUSION_COMPONENT
-		 = ComponentType.<ElementalInfusionComponent>builder()
-		 	.codec(ElementalInfusionComponent.CODEC)
+	public static final DataComponentType<ElementalInfusionComponent> ELEMENTAL_INFUSION_COMPONENT
+		 = DataComponentType.<ElementalInfusionComponent>builder()
+		 	.persistent(ElementalInfusionComponent.CODEC)
 			.build();
 
 	public static void register() {
@@ -31,7 +31,7 @@ public class SevenElementsComponents {
 		register("elemental_infusion", SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT);
 	}
 
-	public static void register(String id, ComponentType<?> componentType) {
-		Registry.register(Registries.DATA_COMPONENT_TYPE, SevenElements.identifier(id), componentType);
+	public static void register(String id, DataComponentType<?> componentType) {
+		Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, SevenElements.identifier(id), componentType);
 	}
 }

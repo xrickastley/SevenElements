@@ -24,26 +24,26 @@ import io.github.xrickastley.sevenelements.util.SevenElementsTestContext;
 
 import net.fabricmc.fabric.api.gametest.v1.CustomTestMethodInvoker;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.VindicatorEntity;
-import net.minecraft.entity.passive.VillagerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.test.TestContext;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.illager.Vindicator;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 
 public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 	private static final InternalCooldownContext INTERNAL_COOLDOWN = InternalCooldownContext.ofDefault(null, "seven-elements:gametest");
 	private static final BlockPos BASE_SPAWN_BLOCK_POS = new BlockPos(2, 2, 2);
-	private static final Vec3d BASE_SPAWN_POS = SevenElementsGameTest.BASE_SPAWN_BLOCK_POS.toBottomCenterPos();
+	private static final Vec3 BASE_SPAWN_POS = SevenElementsGameTest.BASE_SPAWN_BLOCK_POS.getBottomCenter();
 	private static final String BASE_TEST_STRUCTURE = "seven-elements:base";
 
 	private static final BlockPos LARGE_SPAWN_BLOCK_POS = new BlockPos(4, 2, 4);
-	private static final Vec3d LARGE_SPAWN_POS = SevenElementsGameTest.LARGE_SPAWN_BLOCK_POS.toBottomCenterPos();
+	private static final Vec3 LARGE_SPAWN_POS = SevenElementsGameTest.LARGE_SPAWN_BLOCK_POS.getBottomCenter();
 	private static final String LARGE_TEST_STRUCTURE = "seven-elements:large";
 
 	/* "Standard" Reactions */
@@ -92,7 +92,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 		context.addElementalApplication(Element.HYDRO, 1.0);
 
 		context.expectReactions(ElementalReactions.HYDRO_BLOOM);
-		context.expectEntityAround(SevenElementsEntityType.DENDRO_CORE, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1);
+		context.assertEntityPresent(SevenElementsEntityType.DENDRO_CORE, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1);
 
 		context.killTestEntityAndEnd();
 	}
@@ -105,7 +105,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 		context.addElementalApplication(Element.DENDRO, 1.0);
 
 		context.expectReactions(ElementalReactions.DENDRO_BLOOM);
-		context.expectEntityAround(SevenElementsEntityType.DENDRO_CORE, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1);
+		context.assertEntityPresent(SevenElementsEntityType.DENDRO_CORE, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1);
 
 		context.killTestEntityAndEnd();
 	}
@@ -119,7 +119,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 		context.addElementalApplication(Element.HYDRO, 1.0);
 
 		context.expectReactions(ElementalReactions.QUICKEN, ElementalReactions.QUICKEN_BLOOM);
-		context.expectEntityAround(SevenElementsEntityType.DENDRO_CORE, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1);
+		context.assertEntityPresent(SevenElementsEntityType.DENDRO_CORE, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1);
 
 		context.killTestEntityAndEnd();
 	}
@@ -133,7 +133,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 		context.addElementalApplication(Element.PYRO, 1.0);
 		context.dealElementalDamage(
 			new ElementalDamageSource(
-				context.getWorld().getDamageSources().generic(),
+				context.getLevel().damageSources().generic(),
 				ElementalApplication.builder()
 					.element(Element.HYDRO)
 					.gaugeUnits(1.0),
@@ -155,7 +155,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 		context.addElementalApplication(Element.HYDRO, 1.0);
 		context.dealElementalDamage(
 			new ElementalDamageSource(
-				context.getWorld().getDamageSources().generic(),
+				context.getLevel().damageSources().generic(),
 				ElementalApplication.builder()
 					.element(Element.PYRO)
 					.gaugeUnits(1.0),
@@ -177,7 +177,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 		context.addElementalApplication(Element.CRYO, 1.0);
 		context.dealElementalDamage(
 			new ElementalDamageSource(
-				context.getWorld().getDamageSources().generic(),
+				context.getLevel().damageSources().generic(),
 				ElementalApplication.builder()
 					.element(Element.PYRO)
 					.gaugeUnits(1.0),
@@ -200,7 +200,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 		context.addElementalApplication(Element.HYDRO, 1.0);
 		context.dealElementalDamage(
 			new ElementalDamageSource(
-				context.getWorld().getDamageSources().generic(),
+				context.getLevel().damageSources().generic(),
 				ElementalApplication.builder()
 					.element(Element.PYRO)
 					.gaugeUnits(1.0),
@@ -222,7 +222,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 		context.addElementalApplication(Element.PYRO, 1.0);
 		context.dealElementalDamage(
 			new ElementalDamageSource(
-				context.getWorld().getDamageSources().generic(),
+				context.getLevel().damageSources().generic(),
 				ElementalApplication.builder()
 					.element(Element.CRYO)
 					.gaugeUnits(1.0),
@@ -300,7 +300,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 		context.addElementalApplication(Element.ELECTRO, 2.0);
 
 		// 20 - cooldown; 4 - expected counts; 1 - off by one to account for tick 0, +1 ensures no "race condition" possibility
-		context.runAtTick((20 * (4 - 1)) + 1, () -> {
+		context.runAtTickTime((20 * (4 - 1)) + 1, () -> {
 			context.expectReactionCount(
 				new ElementalReactionCount(ElementalReactions.ELECTRO_CHARGED, 4)
 			);
@@ -362,16 +362,16 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 		context.expectOnlyAppliedElements(Element.FREEZE);
 		context.expectReactions(ElementalReactions.FROZEN);
 
-		final MobEntity attacker = context.spawnEntity(EntityType.VINDICATOR, SevenElementsGameTest.BASE_SPAWN_POS.add(0, 0, 1));
+		final Mob attacker = context.spawn(EntityType.VINDICATOR, SevenElementsGameTest.BASE_SPAWN_POS.add(0, 0, 1));
 
-		attacker.setAiDisabled(true);
-		attacker.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
-		attacker.tryAttack(context.getWorld(), context.getTestEntity());
+		attacker.setNoAi(true);
+		attacker.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+		attacker.doHurtTarget(context.getLevel(), context.getTestEntity());
 
 		context.expectOnlyAppliedElements();
 		context.expectReactions(ElementalReactions.FROZEN, ElementalReactions.SHATTER);
 
-		context.killAllEntities(VindicatorEntity.class);
+		context.killAllEntitiesOfClass(Vindicator.class);
 		context.killTestEntityAndEnd();
 	}
 
@@ -382,7 +382,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 	private final void baseSwirl(SevenElementsTestContext context, Element swirl, Element expectedSwirledElement, ElementalReaction expectedReaction, boolean spreadOnly) {
 		context.spawnTestEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS.add(0, 0, -1));
 
-		final VillagerEntity other = context.spawnEntity(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS.add(0, 0, 1));
+		final Villager other = context.spawn(EntityType.VILLAGER, SevenElementsGameTest.BASE_SPAWN_POS.add(0, 0, 1));
 
 		context.addElementalApplication(swirl, 2.0);
 		context.addElementalApplication(Element.ANEMO, 1.0);
@@ -394,7 +394,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 		context.expectAppliedElements(expectedSwirledElement);
 
 		if (spreadOnly)
-			context.assertEquals(context.getTestEntity().getHealth(), context.getTestEntity().getMaxHealth(), Text.literal("health"));
+			context.assertValueEqual(context.getTestEntity().getHealth(), context.getTestEntity().getMaxHealth(), Component.literal("health"));
 
 		context.killAllEntities();
 		context.end();
@@ -436,13 +436,13 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 		context.addElementalApplication(Element.GEO, 1.0);
 
 		context.expectReactions(expected);
-		context.expectEntityAround(SevenElementsEntityType.CRYSTALLIZE_SHARD, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1);
+		context.assertEntityPresent(SevenElementsEntityType.CRYSTALLIZE_SHARD, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1);
 
 		final CrystallizeShardEntity crystallizeShard = context
-			.getEntitiesAround(SevenElementsEntityType.CRYSTALLIZE_SHARD, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1)
+			.getEntities(SevenElementsEntityType.CRYSTALLIZE_SHARD, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1)
 			.get(0);
 
-		context.assertEquals(crystallizeShard.getElement(), shieldElement, Text.literal("Crystallize Shield element"));
+		context.assertValueEqual(crystallizeShard.getElement(), shieldElement, Component.literal("Crystallize Shield element"));
 		context.killTestEntityAndEnd();
 	}
 
@@ -1186,10 +1186,10 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 		context.addElementalApplication(Element.ELECTRO, 2.0);
 
 		context.expectReactions(ElementalReactions.LUNAR_CHARGED);
-		context.expectEntityAround(SevenElementsEntityType.LUNAR_THUNDERCLOUD, SevenElementsGameTest.LARGE_SPAWN_BLOCK_POS, 5);
+		context.assertEntityPresent(SevenElementsEntityType.LUNAR_THUNDERCLOUD, SevenElementsGameTest.LARGE_SPAWN_BLOCK_POS, 5);
 
 		// 40 - cooldown; 3 - expected counts; 1 - off by one to account for tick 0, +1 ensures no "race condition" possibility
-		context.runAtTick((40 * (3 - 1)) + 1, () -> {
+		context.runAtTickTime((40 * (3 - 1)) + 1, () -> {
 			context.expectReactionCount(
 				new ElementalReactionCount(ElementalReactions.LUNAR_CHARGED, 3)
 			);
@@ -1204,7 +1204,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 
 		context.addElementalApplication(Element.HYDRO, 1.0, Set.of(ElementalAttributes.MOONSIGN));
 
-		final MobEntity attacker = context.spawnEntity(EntityType.VINDICATOR, SevenElementsGameTest.BASE_SPAWN_POS.add(0, 0, 1));
+		final Mob attacker = context.spawn(EntityType.VINDICATOR, SevenElementsGameTest.BASE_SPAWN_POS.add(0, 0, 1));
 		final ItemStack stack = new ItemStack(Items.IRON_AXE);
 
 		stack.set(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT, new ElementalInfusionComponent(
@@ -1216,17 +1216,17 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 				.type(InternalCooldownType.DEFAULT)
 		));
 
-		attacker.setAiDisabled(true);
-		attacker.equipStack(EquipmentSlot.MAINHAND, stack);
-		attacker.tryAttack(context.getWorld(), context.getTestEntity());
+		attacker.setNoAi(true);
+		attacker.setItemSlot(EquipmentSlot.MAINHAND, stack);
+		attacker.doHurtTarget(context.getLevel(), context.getTestEntity());
 
 		context.expectReactions(ElementalReactions.LUNAR_DENDRO_BLOOM);
 
 		// 2.5s * 20 ticks/s
-		context.runAtTick(50 + 1, () -> {
-			context.assertEquals(ElementComponent.KEY.get(attacker).getVerdantDew().getAmount(), 1, Text.literal("attacker's Verdant Dew"));
+		context.runAtTickTime(50 + 1, () -> {
+			context.assertValueEqual(ElementComponent.KEY.get(attacker).getVerdantDew().getAmount(), 1, Component.literal("attacker's Verdant Dew"));
 
-			context.killAllEntities(VindicatorEntity.class);
+			context.killAllEntitiesOfClass(Vindicator.class);
 			context.killTestEntityAndEnd();
 		});
 	}
@@ -1239,7 +1239,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 		context.addElementalApplication(Element.GEO, 1.0);
 
 		context.expectReactions(ElementalReactions.LUNAR_CRYSTALLIZE);
-		context.expectEntityAround(SevenElementsEntityType.MOONDRIFT_FORMATION, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1);
+		context.assertEntityPresent(SevenElementsEntityType.MOONDRIFT_FORMATION, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1);
 
 		context.addElementalApplication(Element.GEO, 1.0);
 		context.addElementalApplication(Element.GEO, 1.0);
@@ -1248,11 +1248,11 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 			new ElementalReactionCount(ElementalReactions.LUNAR_CRYSTALLIZE, 3)
 		);
 
-		context.runAtTick(4, () -> {
-			context.expectEntityAround(SevenElementsEntityType.MOONDRIFT_ROCK, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 8);
+		context.runAtTickTime(4, () -> {
+			context.assertEntityPresent(SevenElementsEntityType.MOONDRIFT_ROCK, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 8);
 
-			context.killAllEntities(MoondriftFormationEntity.class);
-			context.killAllEntities(MoondriftRockEntity.class);
+			context.killAllEntitiesOfClass(MoondriftFormationEntity.class);
+			context.killAllEntitiesOfClass(MoondriftRockEntity.class);
 			context.killTestEntityAndEnd();
 		});
 	}
@@ -1260,7 +1260,7 @@ public final class SevenElementsGameTest implements CustomTestMethodInvoker {
 
 
 	@Override
-	public final void invokeTestMethod(TestContext context, Method method) throws ReflectiveOperationException {
+	public final void invokeTestMethod(GameTestHelper context, Method method) throws ReflectiveOperationException {
 		method.invoke(this, SevenElementsTestContext.of(context));
 	}
 }

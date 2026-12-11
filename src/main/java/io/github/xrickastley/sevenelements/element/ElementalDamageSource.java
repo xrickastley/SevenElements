@@ -8,11 +8,11 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
 import io.github.xrickastley.sevenelements.interfaces.DamageSourceWrapper;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageType;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.core.Holder;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 
 public final class ElementalDamageSource
 	extends DamageSource
@@ -31,7 +31,7 @@ public final class ElementalDamageSource
 	 * @param internalCooldown The Internal Cooldown of this {@code ElementalDamageSource}.
 	 */
 	public ElementalDamageSource(final DamageSource source, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
-		super(source.getTypeRegistryEntry(), source.getSource(), source.getAttacker(), source.getPosition());
+		super(source.typeHolder(), source.getDirectEntity(), source.getEntity(), source.getSourcePosition());
 
 		this.original = source;
 		this.application = application.fillImmutable(null, null, true, null);
@@ -48,7 +48,7 @@ public final class ElementalDamageSource
 	 * @param application The Elemental Application that will be applied to the target entity, if possible.
 	 * @param internalCooldown The Internal Cooldown of this {@code ElementalDamageSource}.
 	 */
-	public ElementalDamageSource(final RegistryEntry<DamageType> type, @Nullable final Entity source, @Nullable final Entity attacker, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
+	public ElementalDamageSource(final Holder<DamageType> type, @Nullable final Entity source, @Nullable final Entity attacker, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
 		this(type, source, attacker, null, application, internalCooldown);
 	}
 
@@ -59,7 +59,7 @@ public final class ElementalDamageSource
 	 * @param application The Elemental Application that will be applied to the target entity, if possible.
 	 * @param internalCooldown The Internal Cooldown of this {@code ElementalDamageSource}.
 	 */
-	public ElementalDamageSource(final RegistryEntry<DamageType> type, final Vec3d position, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
+	public ElementalDamageSource(final Holder<DamageType> type, final Vec3 position, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
 		this(type, null, null, position, application, internalCooldown);
 	}
 
@@ -71,7 +71,7 @@ public final class ElementalDamageSource
 	 * @param application The Elemental Application that will be applied to the target entity, if possible.
 	 * @param internalCooldown The Internal Cooldown of this {@code ElementalDamageSource}.
 	 */
-	public ElementalDamageSource(final RegistryEntry<DamageType> type, @Nullable final Entity attacker, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
+	public ElementalDamageSource(final Holder<DamageType> type, @Nullable final Entity attacker, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
 		this(type, attacker, attacker, application, internalCooldown);
 	}
 
@@ -81,11 +81,11 @@ public final class ElementalDamageSource
 	 * @param application The Elemental Application that will be applied to the target entity, if possible.
 	 * @param internalCooldown The Internal Cooldown of this {@code ElementalDamageSource}.
 	 */
-	public ElementalDamageSource(final RegistryEntry<DamageType> type, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
+	public ElementalDamageSource(final Holder<DamageType> type, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
 		this(type, null, null, null, application, internalCooldown);
 	}
 
-	private ElementalDamageSource(final RegistryEntry<DamageType> type, @Nullable final Entity source, @Nullable final Entity attacker, @Nullable final Vec3d position, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
+	private ElementalDamageSource(final Holder<DamageType> type, @Nullable final Entity source, @Nullable final Entity attacker, @Nullable final Vec3 position, final ElementalApplication.Builder application, final InternalCooldownContext internalCooldown) {
 		super(type, source, attacker, position);
 
 		this.original = null;
@@ -108,9 +108,9 @@ public final class ElementalDamageSource
 			ElementalApplication.builder()
 				.element(Element.PHYSICAL)
 				.gaugeUnits(0.0),
-			source.getAttacker() != null
+			source.getEntity() != null
 				// Physical element anyways, ICD is not needed.
-				? InternalCooldownContext.ofNone(source.getAttacker())
+				? InternalCooldownContext.ofNone(source.getEntity())
 				: InternalCooldownContext.ofNone()
 		);
 	}

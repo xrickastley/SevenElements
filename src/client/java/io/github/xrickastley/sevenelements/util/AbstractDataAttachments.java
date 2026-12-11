@@ -7,7 +7,7 @@ import java.util.Optional;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
 
 public final class AbstractDataAttachments {
 	private static final Map<Object, AbstractDataAttachments> DATA_ATTACHMENTS = new HashMap<>();

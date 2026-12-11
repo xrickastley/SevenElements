@@ -1,5 +1,8 @@
 package io.github.xrickastley.sevenelements.renderer.genshin;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,14 +16,12 @@ import io.github.xrickastley.sevenelements.util.ClientConfig;
 import io.github.xrickastley.sevenelements.util.Color;
 import io.github.xrickastley.sevenelements.util.Ease;
 
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 public final class ElementRenderer {
 	private static final float BLINK_SECONDS = 1.5f;
@@ -33,7 +34,7 @@ public final class ElementRenderer {
 		return new ElementRenderer.ElementState(
 			application.getElement(),
 			(application.getRemainingTicks() - tickDelta) / 20.0,
-			(application.getOwner().getEntityWorld().getTime() - application.getAppliedAt()) + tickDelta
+			(application.getOwner().level().getGameTime() - application.getAppliedAt()) + tickDelta
 		);
 	}
 
@@ -45,20 +46,20 @@ public final class ElementRenderer {
 		);
 	}
 
-	public static void renderElement(final SevenElementsLivingEntityRenderState entityState, final ElementState elementState, final OrderedRenderCommandQueue queue, final MatrixStack matrixStack, final Camera camera, final float offset) {
+	public static void renderElement(final SevenElementsLivingEntityRenderState entityState, final ElementState elementState, final SubmitNodeCollector queue, final PoseStack matrixStack, final Camera camera, final float offset) {
 		final float blinkInterval = ElementRenderer.BLINK_SECONDS / ElementRenderer.BLINK_COUNT;
 		final float intervalSplit = blinkInterval / 2f;
 
-		matrixStack.push();
-		matrixStack.translate(0, entityState.sevenelements$getBoundingBoxLength().getY() * 1.1, 0);
-		matrixStack.multiplyPositionMatrix(new Matrix4f().rotation(camera.getRotation()));
+		matrixStack.pushPose();
+		matrixStack.translate(0, entityState.sevenelements$getBoundingBoxLength().y() * 1.1, 0);
+		matrixStack.mulPose(new Matrix4f().rotation(camera.rotation()));
 		matrixStack.scale(0.50F, 0.50F, 0.50F);
 
 		final double blinkProgress = elementState.secondsLeft % blinkInterval;
 		final float alpha = (float) (elementState.secondsLeft <= (BLINK_SECONDS + intervalSplit)
 			? blinkProgress <= intervalSplit
-				? MathHelper.lerp(blinkProgress / intervalSplit, 0, 1)
-				: MathHelper.lerp(((blinkProgress) - 0.25) / intervalSplit, 1, 0)
+				? Mth.lerp(blinkProgress / intervalSplit, 0, 1)
+				: Mth.lerp(((blinkProgress) - 0.25) / intervalSplit, 1, 0)
 			: 1);
 
 		submitElement(elementState.element, queue, matrixStack, offset, alpha);
@@ -73,40 +74,40 @@ public final class ElementRenderer {
 			submitElement(elementState.element, queue, matrixStack, offset, alpha2);
 		}
 
-		matrixStack.pop();
+		matrixStack.popPose();
 	}
 
-	private static void submitElement(final Element element, final OrderedRenderCommandQueue queue, final MatrixStack matrixStack, final float offset, final float alpha) {
+	private static void submitElement(final Element element, final SubmitNodeCollector queue, final PoseStack matrixStack, final float offset, final float alpha) {
 		final Identifier texture = element.getTexture();
 
 		if (texture == null) return;
 
-		queue.submitCustom(
+		queue.submitCustomGeometry(
 			matrixStack,
 			SevenElementsRenderLayers.getElements(texture),
 			(entry, consumer) -> {
-				final Matrix4f positionMatrix = entry.getPositionMatrix();
+				final Matrix4f positionMatrix = entry.pose();
 				final float finalXOffset = -0.5f + offset;
 
-				consumer.vertex(positionMatrix, 0 + finalXOffset, 0, 0).texture(0f, 1f).color(1f, 1f, 1f, alpha);
-				consumer.vertex(positionMatrix, 1 + finalXOffset, 0, 0).texture(1f, 1f).color(1f, 1f, 1f, alpha);
-				consumer.vertex(positionMatrix, 1 + finalXOffset, 1, 0).texture(1f, 0f).color(1f, 1f, 1f, alpha);
-				consumer.vertex(positionMatrix, 0 + finalXOffset, 1, 0).texture(0f, 0f).color(1f, 1f, 1f, alpha);
+				consumer.addVertex(positionMatrix, 0 + finalXOffset, 0, 0).setUv(0f, 1f).setColor(1f, 1f, 1f, alpha);
+				consumer.addVertex(positionMatrix, 1 + finalXOffset, 0, 0).setUv(1f, 1f).setColor(1f, 1f, 1f, alpha);
+				consumer.addVertex(positionMatrix, 1 + finalXOffset, 1, 0).setUv(1f, 0f).setColor(1f, 1f, 1f, alpha);
+				consumer.addVertex(positionMatrix, 0 + finalXOffset, 1, 0).setUv(0f, 0f).setColor(1f, 1f, 1f, alpha);
 			}
 		);
 	}
 
-	public static void renderElementalGauge(final SevenElementsLivingEntityRenderState entityState, final ElementGaugeState gaugeState, final OrderedRenderCommandQueue queue, final MatrixStack matrixStack, final Camera camera, final float yOffset) {
+	public static void renderElementalGauge(final SevenElementsLivingEntityRenderState entityState, final ElementGaugeState gaugeState, final SubmitNodeCollector queue, final PoseStack matrixStack, final Camera camera, final float yOffset) {
 		if (gaugeState.isEmpty()) return;
 
 		final ClientConfig config = ClientConfig.get();
 
-		matrixStack.push();
-		matrixStack.translate(0f, entityState.sevenelements$getBoundingBoxLength().getY() * 1.15, 0f);
-		matrixStack.multiplyPositionMatrix(new Matrix4f().rotation(camera.getRotation()));
+		matrixStack.pushPose();
+		matrixStack.translate(0f, entityState.sevenelements$getBoundingBoxLength().y() * 1.15, 0f);
+		matrixStack.mulPose(new Matrix4f().rotation(camera.rotation()));
 		matrixStack.scale(GAUGE_SCALE, GAUGE_SCALE * 0.5f, GAUGE_SCALE);
 
-		final float xOffset = (float) (entityState.sevenelements$getBoundingBoxLength().getX() * 1.5f) / GAUGE_SCALE;
+		final float xOffset = (float) (entityState.sevenelements$getBoundingBoxLength().x() * 1.5f) / GAUGE_SCALE;
 		final float gaugeWidth = (float) Math.min(SCALE_PER_GU * gaugeState.gaugeUnits, SCALE_PER_GU * 4);
 
 		submitElementalGauge(entityState, gaugeState, queue, matrixStack, gaugeWidth, xOffset, yOffset);
@@ -129,23 +130,23 @@ public final class ElementRenderer {
 				? 10
 				: 5;
 
-			final Vec3d start = new Vec3d(xOffset + i, 0 - yOffset, 3 * 0.001f);
-			final Vec3d end = new Vec3d(xOffset + i, addedY - yOffset, 3 * 0.001f);
+			final Vec3 start = new Vec3(xOffset + i, 0 - yOffset, 3 * 0.001f);
+			final Vec3 end = new Vec3(xOffset + i, addedY - yOffset, 3 * 0.001f);
 
 			lineStates.add(new LineState(start, end, 0xff000000, lineWidth));
 		}
 
 		submitLineStates(lineStates, queue, SevenElementsRenderLayers.getLines(), matrixStack);
 
-		matrixStack.pop();
+		matrixStack.popPose();
 	}
 
-	private static void submitElementalGauge(final SevenElementsLivingEntityRenderState entityState, final ElementGaugeState gaugeState, final OrderedRenderCommandQueue queue, final MatrixStack matrixStack, final float gaugeWidth, final float xOffset, final float yOffset) {
-		queue.submitCustom(
+	private static void submitElementalGauge(final SevenElementsLivingEntityRenderState entityState, final ElementGaugeState gaugeState, final SubmitNodeCollector queue, final PoseStack matrixStack, final float gaugeWidth, final float xOffset, final float yOffset) {
+		queue.submitCustomGeometry(
 			matrixStack,
 			SevenElementsRenderLayers.getGaugeDisplay(),
 			(entry, consumer) -> {
-				final Matrix4f positionMatrix = entry.getPositionMatrix();
+				final Matrix4f positionMatrix = entry.pose();
 
 				drawQuad(consumer, positionMatrix, xOffset, yOffset, 1, gaugeWidth, 1, 0xffffffff);
 
@@ -158,36 +159,36 @@ public final class ElementRenderer {
 		);
 	}
 
-	private static void submitLineStates(final List<LineState> lineStates, final OrderedRenderCommandQueue queue, final RenderLayer layer, final MatrixStack matrixStack) {
+	private static void submitLineStates(final List<LineState> lineStates, final SubmitNodeCollector queue, final RenderType layer, final PoseStack matrixStack) {
 		if (lineStates.isEmpty()) return;
 
-		queue.submitCustom(
+		queue.submitCustomGeometry(
 			matrixStack,
 			layer,
 			(entry, consumer) -> lineStates.forEach(state -> {
-				final Vec3d start = state.start;
-				final Vec3d end = state.end;
-				final Vec3d normal = end.normalize();
+				final Vec3 start = state.start;
+				final Vec3 end = state.end;
+				final Vec3 normal = end.normalize();
 
 				consumer
-					.vertex(entry, start.toVector3f())
-					.color(0xff000000)
-					.normal(entry, normal.toVector3f())
-					.lineWidth(state.lineWidth);
+					.addVertex(entry, start.toVector3f())
+					.setColor(0xff000000)
+					.setNormal(entry, normal.toVector3f())
+					.setLineWidth(state.lineWidth);
 				consumer
-					.vertex(entry, end.toVector3f())
-					.color(0xff000000)
-					.normal(entry, start.toVector3f())
-					.lineWidth(state.lineWidth);
+					.addVertex(entry, end.toVector3f())
+					.setColor(0xff000000)
+					.setNormal(entry, start.toVector3f())
+					.setLineWidth(state.lineWidth);
 			})
 		);
 	}
 
 	private static void drawQuad(VertexConsumer consumer, Matrix4f positionMatrix, float x, float y, float z, float dx, float dy, int color) {
-		consumer.vertex(positionMatrix, x, -y, z * 0.001f).color(color);
-		consumer.vertex(positionMatrix, x + dx, -y, z * 0.001f).color(color);
-		consumer.vertex(positionMatrix, x + dx, dy - y, z * 0.001f).color(color);
-		consumer.vertex(positionMatrix, x, dy - y, z * 0.001f).color(color);
+		consumer.addVertex(positionMatrix, x, -y, z * 0.001f).setColor(color);
+		consumer.addVertex(positionMatrix, x + dx, -y, z * 0.001f).setColor(color);
+		consumer.addVertex(positionMatrix, x + dx, dy - y, z * 0.001f).setColor(color);
+		consumer.addVertex(positionMatrix, x, dy - y, z * 0.001f).setColor(color);
 	}
 
 
@@ -200,5 +201,5 @@ public final class ElementRenderer {
 		}
 	}
 
-	private record LineState(Vec3d start, Vec3d end, int color, float lineWidth) {}
+	private record LineState(Vec3 start, Vec3 end, int color, float lineWidth) {}
 }

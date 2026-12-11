@@ -1,6 +1,6 @@
 package io.github.xrickastley.sevenelements.util;
 
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Mth;
 
 @FunctionalInterface
 public interface Ease {
@@ -29,7 +29,7 @@ public interface Ease {
 	}
 
 	default double lerp(double delta, double start, double end) {
-		return MathHelper.lerp(this.apply(delta), start, end);
+		return Mth.lerp(this.apply(delta), start, end);
 	}
 
 
@@ -44,7 +44,7 @@ public interface Ease {
 
 	default double getLerpProgress(double value, double start, double end) {
 		return this.apply(
-			MathHelper.clamp(MathHelper.getLerpProgress(value, start, end), 0, 1)
+			Mth.clamp(Mth.inverseLerp(value, start, end), 0, 1)
 		);
 	}
 
@@ -59,7 +59,7 @@ public interface Ease {
 	}
 
 	default double clampedLerp(double delta, double start, double end) {
-		return MathHelper.lerp(this.apply(MathHelper.clamp(delta, 0, 1)), start, end);
+		return Mth.lerp(this.apply(Mth.clamp(delta, 0, 1)), start, end);
 	}
 
 
@@ -74,7 +74,7 @@ public interface Ease {
 
 	default double clampedLerpProgress(double value, double start, double end) {
 		return this.apply(
-			MathHelper.clamp(MathHelper.getLerpProgress(value, start, end), 0, 1)
+			Mth.clamp(Mth.inverseLerp(value, start, end), 0, 1)
 		);
 	}
 }

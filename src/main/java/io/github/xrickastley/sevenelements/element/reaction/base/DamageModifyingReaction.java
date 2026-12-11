@@ -10,14 +10,14 @@ import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Predicates;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 
 public sealed interface DamageModifyingReaction
 	extends Comparable<DamageModifyingReaction>
 	permits AdditiveElementalReaction, AmplifyingElementalReaction
 {
-	public static float applyModifiers(float damage, ServerWorld world, @Nullable Entity origin, Phase phase, List<ElementalReaction> reactions) {
+	public static float applyModifiers(float damage, ServerLevel world, @Nullable Entity origin, Phase phase, List<ElementalReaction> reactions) {
 		return reactions
 			.stream()
 			.<DamageModifyingReaction>mapMulti((reaction, mapper) ->
@@ -27,16 +27,16 @@ public sealed interface DamageModifyingReaction
 	}
 
 	default float modifyDamage(float damage, @NotNull Entity origin) {
-		return origin.getEntityWorld() instanceof final ServerWorld world
+		return origin.level() instanceof final ServerLevel world
 			? this.modifyDamage(damage, world, origin)
 			: damage;
 	}
 
-	default float modifyDamage(float damage, ServerWorld world) {
+	default float modifyDamage(float damage, ServerLevel world) {
 		return this.modifyDamage(damage, world, null);
 	}
 
-	public float modifyDamage(float damage, ServerWorld world, @Nullable Entity origin);
+	public float modifyDamage(float damage, ServerLevel world, @Nullable Entity origin);
 
 	public Phase getPhase();
 

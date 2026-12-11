@@ -1,24 +1,25 @@
 package io.github.xrickastley.sevenelements.renderer.entity;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.entity.MoondriftRockEntity;
 import io.github.xrickastley.sevenelements.renderer.entity.state.MoondriftRockEntityState;
 
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayers;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.state.CameraRenderState;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Colors;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.RotationAxis;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.CommonColors;
+import net.minecraft.world.phys.Vec3;
 
 public final class MoondriftRockEntityRenderer extends EntityRenderer<MoondriftRockEntity, MoondriftRockEntityState> {
-	public MoondriftRockEntityRenderer(EntityRendererFactory.Context context) {
+	public MoondriftRockEntityRenderer(EntityRendererProvider.Context context) {
 		super(context);
 	}
 
@@ -32,35 +33,35 @@ public final class MoondriftRockEntityRenderer extends EntityRenderer<MoondriftR
 	}
 
 	@Override
-	public void updateRenderState(MoondriftRockEntity entity, MoondriftRockEntityState state, float tickDelta) {
-		super.updateRenderState(entity, state, tickDelta);
+	public void extractRenderState(MoondriftRockEntity entity, MoondriftRockEntityState state, float tickDelta) {
+		super.extractRenderState(entity, state, tickDelta);
 
-		state.yaw = entity.getYaw(tickDelta);
-		state.pitch = entity.getPitch(tickDelta);
+		state.yaw = entity.getViewYRot(tickDelta);
+		state.pitch = entity.getViewXRot(tickDelta);
 	}
 
 	@Override
-	public void render(MoondriftRockEntityState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraState) {
-		matrices.push();
+	public void submit(MoondriftRockEntityState renderState, PoseStack matrices, SubmitNodeCollector queue, CameraRenderState cameraState) {
+		matrices.pushPose();
 
-		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(renderState.yaw - 90.0f));
-		matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(renderState.pitch));
+		matrices.mulPose(Axis.YP.rotationDegrees(renderState.yaw - 90.0f));
+		matrices.mulPose(Axis.ZP.rotationDegrees(renderState.pitch));
 
 	    matrices.scale(0.05625F, 0.05625F, 0.05625F);
 	    matrices.translate(-4.0F, 0.0F, 0.0F);
 
 
-	    final Vec3d a = new Vec3d(-8, -8, 4);
-		final Vec3d b = new Vec3d(8, -8, 0);
-		final Vec3d c = new Vec3d(8, 8, 0);
-		final Vec3d d = new Vec3d(-8, 8, 4);
+	    final Vec3 a = new Vec3(-8, -8, 4);
+		final Vec3 b = new Vec3(8, -8, 0);
+		final Vec3 c = new Vec3(8, 8, 0);
+		final Vec3 d = new Vec3(-8, 8, 4);
 
-		queue.submitCustom(
+		queue.submitCustomGeometry(
 			matrices,
-			RenderLayers.entityCutout(this.getTexture()),
+			RenderTypes.entityCutout(this.getTexture()),
 			(entry, consumer) -> {
 				for (int u = 0; u < 4; u++) {
-					entry.rotate(RotationAxis.POSITIVE_X.rotationDegrees(180.0F));
+					entry.rotate(Axis.XP.rotationDegrees(180.0F));
 
 					this.renderQuad(entry, consumer, a, b, c, d, 0xffffff);
 					this.renderQuad(entry, consumer, d, c, b, a, 0xffffff);
@@ -68,14 +69,14 @@ public final class MoondriftRockEntityRenderer extends EntityRenderer<MoondriftR
 			}
 		);
 
-	    matrices.pop();
+	    matrices.popPose();
 
-		super.render(renderState, matrices, queue, cameraState);
+		super.submit(renderState, matrices, queue, cameraState);
 	}
 
-	private void renderQuad(MatrixStack.Entry entry, VertexConsumer vertexConsumer, Vec3d a, Vec3d b, Vec3d c, Vec3d d, int light) {
-		final Vec3d normal = b.subtract(a)
-			.crossProduct(d.subtract(a))
+	private void renderQuad(PoseStack.Pose entry, VertexConsumer vertexConsumer, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int light) {
+		final Vec3 normal = b.subtract(a)
+			.cross(d.subtract(a))
 			.normalize();
 
 		this.vertex(entry, vertexConsumer, a, 0f, 0f, normal, light);
@@ -85,19 +86,19 @@ public final class MoondriftRockEntityRenderer extends EntityRenderer<MoondriftR
 	}
 
 	private void vertex(
-		MatrixStack.Entry entry, VertexConsumer vertexConsumer, Vec3d position, float u, float v, Vec3d normal, int light
+		PoseStack.Pose entry, VertexConsumer vertexConsumer, Vec3 position, float u, float v, Vec3 normal, int light
 	) {
 		vertexConsumer
-			.vertex(entry, position.toVector3f())
-			.color(Colors.WHITE)
-			.texture(u, v)
-			.overlay(OverlayTexture.DEFAULT_UV)
-			.light(light)
-			.normal(entry, (float) normal.x, (float) normal.y, (float) normal.z);
+			.addVertex(entry, position.toVector3f())
+			.setColor(CommonColors.WHITE)
+			.setUv(u, v)
+			.setOverlay(OverlayTexture.NO_OVERLAY)
+			.setLight(light)
+			.setNormal(entry, (float) normal.x, (float) normal.y, (float) normal.z);
 	}
 
 	@Override
-	public Vec3d getPositionOffset(MoondriftRockEntityState state) {
-		return Vec3d.ZERO;
+	public Vec3 getRenderOffset(MoondriftRockEntityState state) {
+		return Vec3.ZERO;
 	}
 }

@@ -3,9 +3,9 @@ package io.github.xrickastley.sevenelements.registry;
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.element.Element;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 
 public final class SevenElementsEntityTypeTags {
 	public static final TagKey<EntityType<?>> CAN_BE_WILDERNESS = SevenElementsEntityTypeTags.of("can_be_wilderness");
@@ -20,6 +20,6 @@ public final class SevenElementsEntityTypeTags {
 	public static final TagKey<EntityType<?>> DEALS_GEO_DAMAGE = Element.GEO.getEntityTag();
 
 	private static TagKey<EntityType<?>> of(String path) {
-		return TagKey.of(RegistryKeys.ENTITY_TYPE, SevenElements.identifier(path));
+		return TagKey.create(Registries.ENTITY_TYPE, SevenElements.identifier(path));
 	}
 }

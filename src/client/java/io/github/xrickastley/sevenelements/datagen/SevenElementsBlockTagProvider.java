@@ -7,18 +7,18 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsBlockTags;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
-import net.minecraft.block.Blocks;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Blocks;
 
 public class SevenElementsBlockTagProvider extends FabricTagProvider.BlockTagProvider {
-	public SevenElementsBlockTagProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
+	public SevenElementsBlockTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
 		super(output, registryLookup);
 	}
 
 	@Override
-	protected void configure(RegistryWrapper.WrapperLookup wrapperLookup) {
-		valueLookupBuilder(BlockTags.PICKAXE_MINEABLE)
+	protected void addTags(HolderLookup.Provider wrapperLookup) {
+		valueLookupBuilder(BlockTags.MINEABLE_WITH_PICKAXE)
 			.add(SevenElementsBlocks.INFUSION_TABLE);
 
 		valueLookupBuilder(BlockTags.NEEDS_IRON_TOOL)

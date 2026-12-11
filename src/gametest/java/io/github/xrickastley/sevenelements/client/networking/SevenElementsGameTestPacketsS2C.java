@@ -5,21 +5,21 @@ import io.github.xrickastley.sevenelements.networking.PerformEntityBreakpointS2C
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.Context;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.world.World;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.world.level.Level;
 
 public class SevenElementsGameTestPacketsS2C {
 	public static void register() {
 		ClientPlayConnectionEvents.INIT.register(SevenElementsGameTestPacketsS2C::onPlayInit);
 	}
 
-	private static void onPlayInit(ClientPlayNetworkHandler handler, MinecraftClient client) {
+	private static void onPlayInit(ClientPacketListener handler, Minecraft client) {
 		ClientPlayNetworking.registerGlobalReceiver(PerformEntityBreakpointS2CPayload.ID, SevenElementsGameTestPacketsS2C::onEntityBreakpoint);
 	}
 
 	private static void onEntityBreakpoint(PerformEntityBreakpointS2CPayload payload, Context context) {
-		final World world = context.player().getEntityWorld();
+		final Level world = context.player().level();
 
 		payload.getEntity(world);
 	}

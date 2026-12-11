@@ -13,22 +13,22 @@ import io.github.xrickastley.sevenelements.util.Scheduler;
 import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
 import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.data.DataTracker.Builder;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.Uuids;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec2f;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData.Builder;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
 
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 
@@ -39,13 +39,13 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 	private static final int MAX_FOR_RADIUS = 1;
 	private static final int ROCK_SPAWN_DELAY = 5;
 
-	private static final TrackedData<Integer> DURATION = DataTracker.registerData(MoondriftFormationEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final EntityDataAccessor<Integer> DURATION = SynchedEntityData.defineId(MoondriftFormationEntity.class, EntityDataSerializers.INT);
 
 	private final Scheduler scheduler;
 	private int triggerCount;
 	private Set<UUID> contributors;
 
-	MoondriftFormationEntity(EntityType<? extends Entity> entityType, World world) {
+	MoondriftFormationEntity(EntityType<? extends Entity> entityType, Level world) {
 		super(entityType, world);
 
 		this.scheduler = Scheduler.createManual(world);
@@ -55,8 +55,8 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 	}
 
 	@ApiStatus.Internal
-	public static final MoondriftFormationEntity getOrCreate(ServerWorld world, LivingEntity target) {
-		final List<MoondriftFormationEntity> moondrifts = world.getNonSpectatingEntities(MoondriftFormationEntity.class, Box.of(target.getLerpedPos(1f), MAX_RADIUS * 2, MAX_RADIUS * 2, MAX_RADIUS * 2));
+	public static final MoondriftFormationEntity getOrCreate(ServerLevel world, LivingEntity target) {
+		final List<MoondriftFormationEntity> moondrifts = world.getEntitiesOfClass(MoondriftFormationEntity.class, AABB.ofSize(target.getPosition(1f), MAX_RADIUS * 2, MAX_RADIUS * 2, MAX_RADIUS * 2));
 		final boolean forceRespawn = moondrifts
 			.stream()
 			.allMatch(t -> t.distanceTo(target) > MAX_SUBRADIUS);
@@ -64,7 +64,7 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 		if (moondrifts.isEmpty() || forceRespawn) {
 			moondrifts.forEach(e -> e.kill(world));
 
-			return SevenElementsEntityType.MOONDRIFT_FORMATION.spawn(world, MathHelper2.asBlockPos(target.getLerpedPos(1f)), SpawnReason.EVENT);
+			return SevenElementsEntityType.MOONDRIFT_FORMATION.spawn(world, MathHelper2.asBlockPos(target.getPosition(1f)), EntitySpawnReason.EVENT);
 		}
 
 		final MoondriftFormationEntity moondrift = moondrifts.getFirst();
@@ -73,7 +73,7 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 	}
 
 	public int getDuration() {
-		return this.getDataTracker().get(MoondriftFormationEntity.DURATION);
+		return this.getEntityData().get(MoondriftFormationEntity.DURATION);
 	}
 
 	private void setDuration(int duration) {
@@ -81,7 +81,7 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 	}
 
 	private void setDuration(int duration, boolean force) {
-		this.dataTracker.set(MoondriftFormationEntity.DURATION, duration, true);
+		this.entityData.set(MoondriftFormationEntity.DURATION, duration, true);
 	}
 
 	@Override
@@ -90,36 +90,36 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 	}
 
 	@Override
-	protected void initDataTracker(Builder builder) {
-		builder.add(MoondriftFormationEntity.DURATION, 0);
+	protected void defineSynchedData(Builder builder) {
+		builder.define(MoondriftFormationEntity.DURATION, 0);
 	}
 
 	@Override
-	protected void readCustomData(ReadView view) {
+	protected void readAdditionalSaveData(ValueInput view) {
 		final DataReadView readView = DataReadView.wrap(view);
 
 		this.triggerCount = readView.getInt("TriggerCount");
-		readView.overwrite("Contributors", Uuids.LINKED_SET_CODEC, this.contributors);
+		readView.overwrite("Contributors", UUIDUtil.CODEC_LINKED_SET, this.contributors);
 	}
 
 	@Override
-	protected void writeCustomData(WriteView view) {
+	protected void addAdditionalSaveData(ValueOutput view) {
 		final DataWriteView writeView = DataWriteView.wrap(view);
 
 		writeView.putInt("TriggerCount", this.triggerCount);
-		writeView.put("Contributors", this.contributors, Uuids.LINKED_SET_CODEC);
+		writeView.put("Contributors", this.contributors, UUIDUtil.CODEC_LINKED_SET);
 	}
 
 	@Override
 	public void tick() {
 		super.tick();
 
-		this.scheduler.tick(this.getEntityWorld());
+		this.scheduler.tick(this.level());
 
 		this.killOldEntities(MoondriftFormationEntity.MAX_RADIUS, MoondriftFormationEntity.MAX_FOR_RADIUS);
 		this.setDuration(this.getDuration() + 1);
 
-		if (!(this.getEntityWorld() instanceof final ServerWorld world))
+		if (!(this.level() instanceof final ServerLevel world))
 			return;
 
 		if (this.getDuration() > MoondriftFormationEntity.MAX_DURATION)
@@ -127,30 +127,30 @@ public final class MoondriftFormationEntity extends SevenElementsEntity {
 	}
 
 	public void trigger(LivingEntity target, Set<LivingEntity> contributors) {
-		if (!(this.getEntityWorld() instanceof final ServerWorld world)) return;
+		if (!(this.level() instanceof final ServerLevel world)) return;
 
 		this.setDuration(0, true);
 		this.triggerCount += 1;
-		this.contributors.addAll(contributors.stream().map(Entity::getUuid).toList());
+		this.contributors.addAll(contributors.stream().map(Entity::getUUID).toList());
 
 		if (triggerCount < 3) return;
 
-		final Set<LivingEntity> finalContributors = EntityUtils.toEntitySet(this.getEntityWorld(), this.contributors, LivingEntity.class);
+		final Set<LivingEntity> finalContributors = EntityUtils.toEntitySet(this.level(), this.contributors, LivingEntity.class);
 
 		for (int i = 0; i < 3; i++) {
 			final float yaw = i * 120f;
-			final Vec2f clientRot = this.getRotationClient();
-			final Vec2f rotation = new Vec2f(0, clientRot.y + yaw);
+			final Vec2 clientRot = this.getRotationVector();
+			final Vec2 rotation = new Vec2(0, clientRot.y + yaw);
 
 			this.scheduler.addRelative(3 + i * MoondriftFormationEntity.ROCK_SPAWN_DELAY, () -> {
 				final MoondriftRockEntity rock = new MoondriftRockEntity(SevenElementsEntityType.MOONDRIFT_ROCK, world, target, finalContributors);
 
-				world.spawnEntity(rock);
+				world.addFreshEntity(rock);
 
-				rock.setPosition(MathHelper2.absoluteFromLooking(this, new Vec3d(0, 0, 5), rotation).add(0, 1, 0));
+				rock.setPos(MathHelper2.absoluteFromLooking(this, new Vec3(0, 0, 5), rotation).add(0, 1, 0));
 				rock.lookAtTarget();
-				rock.setPitch(0);
-				rock.lastPitch = 0;
+				rock.setXRot(0);
+				rock.xRotO = 0;
 			});
 		}
 

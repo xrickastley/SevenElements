@@ -26,10 +26,10 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 
 public final class LunarChargedElementalReaction extends TickingElementalReaction {
 	LunarChargedElementalReaction() {
@@ -99,7 +99,7 @@ public final class LunarChargedElementalReaction extends TickingElementalReactio
 
 	@Override
 	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		if (!(target.getEntityWorld() instanceof final ServerWorld world))
+		if (!(target.level() instanceof final ServerLevel world))
 			return;
 
 		final TickedReactionData.View data = this.getReactionData(target);
@@ -111,12 +111,12 @@ public final class LunarChargedElementalReaction extends TickingElementalReactio
 		thundercloud.reset();
 
 		final Set<LivingEntity> contributors = this.getContributors(data.getOrigin(), auraElement, triggeringElement);
-		final SpecialReactionStrengthContext strengthContext = this.getIndirectSpecialReactionStrength(contributors, thundercloud.getEntityWorld());
+		final SpecialReactionStrengthContext strengthContext = this.getIndirectSpecialReactionStrength(contributors, thundercloud.level());
 
 		final ElementalDamageSource source = new ElementalDamageSource(
 			thundercloud
-				.getDamageSources()
-				.create(SevenElementsDamageTypes.ELECTRO_CHARGED, thundercloud, origin),
+				.damageSources()
+				.source(SevenElementsDamageTypes.ELECTRO_CHARGED, thundercloud, origin),
 			ElementalApplication.builder()
 				.element(Element.ELECTRO)
 				.gaugeUnits(0)
@@ -125,7 +125,7 @@ public final class LunarChargedElementalReaction extends TickingElementalReactio
 		).disableModifierTypes(ModifierType.DMG_BONUS, ModifierType.BASE_REACTION_COEFFICIENT, ModifierType.REACTION_DMG_BONUS);
 		source.sevenelements$isCrit(strengthContext.isCrit());
 
-		target.damage(world, source, strengthContext.strength());
+		target.hurtServer(world, source, strengthContext.strength());
 
 		this.triggerCooldownFor(target);
 		this.sendDisplayPacket(thundercloud, List.of(target));
@@ -136,7 +136,7 @@ public final class LunarChargedElementalReaction extends TickingElementalReactio
 
 		final ShowElectroChargeS2CPayload packet = new ShowElectroChargeS2CPayload(thundercloud, targets);
 
-		for (final ServerPlayerEntity otherPlayer : PlayerLookup.tracking(thundercloud)) {
+		for (final ServerPlayer otherPlayer : PlayerLookup.tracking(thundercloud)) {
 			if (otherPlayer.getId() == thundercloud.getId()) continue;
 
 			ServerPlayNetworking.send(otherPlayer, packet);

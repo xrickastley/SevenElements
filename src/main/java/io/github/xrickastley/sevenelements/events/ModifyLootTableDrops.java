@@ -4,10 +4,10 @@ import java.util.List;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.loot.LootTable;
-import net.minecraft.loot.context.LootContext;
-import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * Ported from Fabric API 0.125.3+1.21.6, LootTableEvents#MODIFY_DROPS
@@ -27,5 +27,5 @@ public interface ModifyLootTableDrops {
 	 * @param drops The list of drops from the loot table. This list is <b>mutable</b>, meaning
 	 * items may be added to the list of dropped items.
 	 */
-	public void modifyLootTableDrops(RegistryEntry<LootTable> entry, LootContext context, List<ItemStack> drops);
+	public void modifyLootTableDrops(Holder<LootTable> entry, LootContext context, List<ItemStack> drops);
 }

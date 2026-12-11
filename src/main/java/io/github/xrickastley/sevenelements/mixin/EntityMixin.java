@@ -25,54 +25,54 @@ import io.github.xrickastley.sevenelements.interfaces.IEntity;
 import io.github.xrickastley.sevenelements.item.ElementalAttunementSmithingTemplateItem;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LightningEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.fluid.Fluid;
-import net.minecraft.fluid.FluidState;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin implements IEntity {
 	@Shadow
-	public abstract World getEntityWorld();
+	public abstract Level level();
 
 	@Shadow
-	public abstract Vec3d getEntityPos();
+	public abstract Vec3 position();
 
 	@Shadow
-	public abstract float getHeight();
+	public abstract float getBbHeight();
 
 	@Final
 	@Inject(
-		method = "onStruckByLightning",
+		method = "thunderHit",
 		at = @At("TAIL")
 	)
-	private void applyElectroOnLightning(ServerWorld world, LightningEntity lightning, CallbackInfo ci) {
-		final PlayerEntity player = ClassInstanceUtil.castOrNull(this, PlayerEntity.class);
+	private void applyElectroOnLightning(ServerLevel world, LightningBolt lightning, CallbackInfo ci) {
+		final Player player = ClassInstanceUtil.castOrNull(this, Player.class);
 
 		ElementalAttunementSmithingTemplateItem.ELECTRO_ATTUNEMENT_PITY.roll(player);
 	}
 
 	@Final
 	@ModifyArg(
-		method = "onStruckByLightning",
+		method = "thunderHit",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/entity/Entity;damage(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/entity/damage/DamageSource;F)Z"
+			target = "Lnet/minecraft/world/entity/Entity;hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z"
 		)
 	)
-	private DamageSource applyElectroOnLightning(DamageSource source, @Local(argsOnly = true) ServerWorld world) {
+	private DamageSource applyElectroOnLightning(DamageSource source, @Local(argsOnly = true) ServerLevel world) {
 		return new ElementalDamageSource(
 			source,
 			ElementalApplication.builder()
 				.element(Element.ELECTRO)
-				.gaugeUnits(world.getGameRules().getValue(SevenElementsGameRules.ELECTRO_FROM_LIGHTNING) ? 2.0 : 0),
+				.gaugeUnits(world.getGameRules().get(SevenElementsGameRules.ELECTRO_FROM_LIGHTNING) ? 2.0 : 0),
 			InternalCooldownContext.ofType(null, "seven-elements:natural_environment", InternalCooldownType.INTERVAL_ONLY).forced()
 		);
 	}
@@ -88,18 +88,18 @@ public abstract class EntityMixin implements IEntity {
 	@Unique
 	@Override
 	public boolean sevenelements$isFullySubmergedIn(TagKey<Fluid> fluidTag) {
-		final World world = this.getEntityWorld();
-		final Vec3d pos = this.getEntityPos();
-		final double start = pos.getY();
-		final double end = start + this.getHeight();
+		final Level world = this.level();
+		final Vec3 pos = this.position();
+		final double start = pos.y();
+		final double end = start + this.getBbHeight();
 
 		return Stream.iterate(start, y -> y < Math.ceil(end), y -> y + 1)
 			.allMatch(y -> {
-				final BlockPos blockPos = BlockPos.ofFloored(pos.x, y, pos.z);
+				final BlockPos blockPos = BlockPos.containing(pos.x, y, pos.z);
 				final FluidState fluidState = world.getFluidState(blockPos);
 
 				return fluidState.getHeight(world, blockPos) >= Math.min(1, end - y)
-					&& fluidState.isIn(fluidTag);
+					&& fluidState.is(fluidTag);
 			});
 	}
 

@@ -32,12 +32,12 @@ import io.github.xrickastley.sevenelements.util.serialization.Overwritable;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
 
 public sealed interface ElementComponent
 	extends AutoSyncedComponent, CommonTickingComponent
@@ -100,7 +100,7 @@ public sealed interface ElementComponent
 
 	default boolean hasValidLastReaction() {
 		return this.hasLastReaction()
-			&& this.getLastReaction().time() + 10 >= this.getOwner().getEntityWorld().getTime();
+			&& this.getLastReaction().time() + 10 >= this.getOwner().level().getGameTime();
 	}
 
 	public TickedReactionData.View getTickedReactionData(ElementalReaction reaction);
@@ -281,7 +281,7 @@ public sealed interface ElementComponent
 	public Array<ElementalApplication> getPrioritizedElements();
 
 	public static void sync(Entity entity) {
-		if (entity.getEntityWorld().isClient()) return;
+		if (entity.level().isClientSide()) return;
 
 		SyncAggregator.syncFor(ElementComponent.KEY, entity);
 	}
@@ -349,7 +349,7 @@ public sealed interface ElementComponent
 			this.amount = Math.max(this.amount - (dmgTakenByShield / (elementBonus * shieldStrength)), 0);
 
 			if (dmgTakenByShield > 0)
-				this.reducedAt = component.getOwner().getEntityWorld().getTime();
+				this.reducedAt = component.getOwner().level().getGameTime();
 
 			return (float) dmgTakenByShield;
 		}
@@ -359,13 +359,13 @@ public sealed interface ElementComponent
 		}
 
 		void tick(final ElementComponentImpl component) {
-			if (component.crystallizeShield == null || (this.appliedAt + CrystallizeShield.MAX_TIME >= component.getOwner().getEntityWorld().getTime() && !this.isEmpty())) return;
+			if (component.crystallizeShield == null || (this.appliedAt + CrystallizeShield.MAX_TIME >= component.getOwner().level().getGameTime() && !this.isEmpty())) return;
 
 			component.crystallizeShield = null;
 			component
 				.getOwner()
-				.getEntityWorld()
-				.playSound(null, component.getOwner().getBlockPos(), SevenElementsSoundEvents.CRYSTALLIZE_SHIELD_BREAK, SoundCategory.PLAYERS, 1.0f, 1.0f);
+				.level()
+				.playSound(null, component.getOwner().blockPosition(), SevenElementsSoundEvents.CRYSTALLIZE_SHIELD_BREAK, SoundSource.PLAYERS, 1.0f, 1.0f);
 
 			ElementComponent.sync(component.getOwner());
 		}
@@ -475,7 +475,7 @@ public sealed interface ElementComponent
 		private final long time;
 
 		static final Codec<LastReaction> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			SevenElementsRegistries.ELEMENTAL_REACTION.getCodec().fieldOf("Id").forGetter(LastReaction::reaction),
+			SevenElementsRegistries.ELEMENTAL_REACTION.byNameCodec().fieldOf("Id").forGetter(LastReaction::reaction),
 			Codec.LONG.fieldOf("Time").forGetter(LastReaction::time)
 		).apply(instance, LastReaction::new));
 
@@ -524,11 +524,11 @@ public sealed interface ElementComponent
 			}
 
 			public final boolean isOnCooldown() {
-				return component.getOwner().getEntityWorld().getTime() < this.data.cooldownEnd;
+				return component.getOwner().level().getGameTime() < this.data.cooldownEnd;
 			}
 
 			public final void triggerCooldown() {
-				this.data.cooldownEnd = component.getOwner().getEntityWorld().getTime() + reaction.getCooldown();
+				this.data.cooldownEnd = component.getOwner().level().getGameTime() + reaction.getCooldown();
 			}
 
 			public final void clearCooldown() {
@@ -554,14 +554,14 @@ public sealed interface ElementComponent
 			 = ElementComponent.addInfusionMethod(
 				SevenElements.identifier("by_damage_type"),
 				source -> Element.getElementsWithTags()
-					.filter(element -> source.isIn(element.getDamageTag()))
+					.filter(element -> source.is(element.getDamageTag()))
 					.findFirst()
 					.map(element -> new ElementalDamageSource(
 							source,
 							ElementalApplication.builder()
 								.element(element)
 								.gaugeUnits(1.0),
-							source.getAttacker() instanceof final LivingEntity attacker
+							source.getEntity() instanceof final LivingEntity attacker
 								? InternalCooldownContext.ofDefault(attacker, "seven-elements:damage_infusion")
 								: InternalCooldownContext.ofNone()
 						)
@@ -571,9 +571,9 @@ public sealed interface ElementComponent
 		public static final Identifier BY_ENTITY_TYPE_PHASE
 			 = ElementComponent.addInfusionMethod(
 				SevenElements.identifier("by_entity_type"),
-				source -> source.getAttacker() instanceof final LivingEntity attacker
+				source -> source.getEntity() instanceof final LivingEntity attacker
 					? Element.getElementsWithTags()
-						.filter(element -> attacker.getType().isIn(element.getEntityTag()))
+						.filter(element -> attacker.getType().is(element.getEntityTag()))
 						.findFirst()
 						.map(element -> new ElementalDamageSource(
 							source,
@@ -588,7 +588,7 @@ public sealed interface ElementComponent
 		public static final Identifier BY_PROJECTILE_PHASE
 			 = ElementComponent.addInfusionMethod(
 				SevenElements.identifier("by_projectile"),
-				source -> !source.isDirect() && source.getSource() instanceof final ProjectileEntity projectile
+				source -> !source.isDirect() && source.getDirectEntity() instanceof final Projectile projectile
 					? projectile.sevenelements$attemptInfusion(source)
 					: Optional.empty() // Projectiles are indirect DMG sources.
 			);

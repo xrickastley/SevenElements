@@ -11,8 +11,8 @@ import io.github.xrickastley.sevenelements.entity.MoondriftFormationEntity;
 import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 
 public class LunarHydroCrystallizeElementalReaction extends ElementalReaction {
 	LunarHydroCrystallizeElementalReaction() {
@@ -32,7 +32,7 @@ public class LunarHydroCrystallizeElementalReaction extends ElementalReaction {
 
 	@Override
 	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		if (!(target.getEntityWorld() instanceof final ServerWorld world)) return;
+		if (!(target.level() instanceof final ServerLevel world)) return;
 
 		MoondriftFormationEntity
 			.getOrCreate(world, target)

@@ -8,27 +8,27 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 
-import net.minecraft.component.ComponentHolder;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.world.World;
+import net.minecraft.core.component.DataComponentHolder;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 @Mixin(value = ItemStack.class, priority = Integer.MIN_VALUE)
-public abstract class ItemStackMixin implements ComponentHolder {
+public abstract class ItemStackMixin implements DataComponentHolder {
 	// Frozen **must** disable using items.
 	@WrapOperation(
 		method = "use",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/item/Item;use(Lnet/minecraft/world/World;Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/util/Hand;)Lnet/minecraft/util/ActionResult;"
+			target = "Lnet/minecraft/world/item/Item;use(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;"
 		)
 	)
-	private ActionResult frozenPreventsItemUse(Item instance, World world, PlayerEntity user, Hand hand, Operation<ActionResult> original) {
-		return user.hasStatusEffect(SevenElementsStatusEffects.FROZEN)
-			? ActionResult.FAIL
+	private InteractionResult frozenPreventsItemUse(Item instance, Level world, Player user, InteractionHand hand, Operation<InteractionResult> original) {
+		return user.hasEffect(SevenElementsStatusEffects.FROZEN)
+			? InteractionResult.FAIL
 			: original.call(instance, world, user, hand);
 	}
 }

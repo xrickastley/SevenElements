@@ -10,21 +10,21 @@ import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.renderer.ElementGlintRenderer;
 
-import net.minecraft.client.render.item.ItemRenderState;
-import net.minecraft.client.render.item.model.BasicItemModel;
-import net.minecraft.client.render.item.model.SpecialItemModel;
-import net.minecraft.item.ItemStack;
+import net.minecraft.client.renderer.item.BlockModelWrapper;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.item.SpecialModelWrapper;
+import net.minecraft.world.item.ItemStack;
 
-@Mixin(value = { BasicItemModel.class, SpecialItemModel.class })
+@Mixin(value = { BlockModelWrapper.class, SpecialModelWrapper.class })
 public class BasicAndSpecialItemModelMixin {
 	@ModifyExpressionValue(
 		method = "update",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/client/render/item/ItemRenderState;newLayer()Lnet/minecraft/client/render/item/ItemRenderState$LayerRenderState;"
+			target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;newLayer()Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;"
 		)
 	)
-	private ItemRenderState.LayerRenderState addElementDataToLayerState(ItemRenderState.LayerRenderState original, @Local(argsOnly = true) ItemStack itemStack, @Local(argsOnly = true) ItemRenderState state) {
+	private ItemStackRenderState.LayerRenderState addElementDataToLayerState(ItemStackRenderState.LayerRenderState original, @Local(argsOnly = true) ItemStack itemStack, @Local(argsOnly = true) ItemStackRenderState state) {
 		if (itemStack.sevenelements$hasElementalGlint()) {
 			final ElementGlintRenderer.GlintType glintType = itemStack.sevenelements$hasAttunementGlint()
 				? ElementGlintRenderer.GlintType.ATTUNEMENT
@@ -38,11 +38,11 @@ public class BasicAndSpecialItemModelMixin {
 			original.sevenelements$setElement(element);
 
 			// In GUI rendering, rendering looks to be cached by model keys?, add these elements to them to force a unique render.
-			state.addModelKey(glintType);
-			state.addModelKey(element);
+			state.appendModelIdentityElement(glintType);
+			state.appendModelIdentityElement(element);
 
 			if (itemStack.sevenelements$hasAttunementGlint())
-				state.markAnimated();
+				state.setAnimated();
 		}
 
 		return original;

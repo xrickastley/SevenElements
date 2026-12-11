@@ -5,44 +5,43 @@ import java.util.function.Supplier;
 import io.github.xrickastley.sevenelements.SevenElements;
 
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.SpawnGroup;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKeys;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobCategory;
 
 public class SevenElementsEntityType {
 	public static final EntityType<DendroCoreEntity> DENDRO_CORE = EntityType.Builder
-		.<DendroCoreEntity>create(DendroCoreEntity::new, SpawnGroup.MISC)
-		.dimensions(0.3125f, 0.4296875f)
-		.maxTrackingRange(4)
-		.build(SevenElements.registryKey(RegistryKeys.ENTITY_TYPE, "dendro_core"));
+		.<DendroCoreEntity>of(DendroCoreEntity::new, MobCategory.MISC)
+		.sized(0.3125f, 0.4296875f)
+		.clientTrackingRange(4)
+		.build(SevenElements.registryKey(Registries.ENTITY_TYPE, "dendro_core"));
 
 	public static final EntityType<CrystallizeShardEntity> CRYSTALLIZE_SHARD = EntityType.Builder
-		.<CrystallizeShardEntity>create(CrystallizeShardEntity::new, SpawnGroup.MISC)
-		.dimensions(0.3125f, 0.875f)
-		.maxTrackingRange(4)
-		.build(SevenElements.registryKey(RegistryKeys.ENTITY_TYPE, "crystallize_shard"));
+		.<CrystallizeShardEntity>of(CrystallizeShardEntity::new, MobCategory.MISC)
+		.sized(0.3125f, 0.875f)
+		.clientTrackingRange(4)
+		.build(SevenElements.registryKey(Registries.ENTITY_TYPE, "crystallize_shard"));
 
 	public static final EntityType<LunarThundercloudEntity> LUNAR_THUNDERCLOUD = EntityType.Builder
-		.<LunarThundercloudEntity>create(LunarThundercloudEntity::new, SpawnGroup.MISC)
-		.maxTrackingRange(4)
-		.build(SevenElements.registryKey(RegistryKeys.ENTITY_TYPE, "lunar_thundercloud"));
+		.<LunarThundercloudEntity>of(LunarThundercloudEntity::new, MobCategory.MISC)
+		.clientTrackingRange(4)
+		.build(SevenElements.registryKey(Registries.ENTITY_TYPE, "lunar_thundercloud"));
 
 	public static final EntityType<MoondriftFormationEntity> MOONDRIFT_FORMATION = EntityType.Builder
-		.<MoondriftFormationEntity>create(MoondriftFormationEntity::new, SpawnGroup.MISC)
-		.maxTrackingRange(4)
-		.build(SevenElements.registryKey(RegistryKeys.ENTITY_TYPE, "moondrift_formation"));
+		.<MoondriftFormationEntity>of(MoondriftFormationEntity::new, MobCategory.MISC)
+		.clientTrackingRange(4)
+		.build(SevenElements.registryKey(Registries.ENTITY_TYPE, "moondrift_formation"));
 
 	public static final EntityType<MoondriftRockEntity> MOONDRIFT_ROCK = EntityType.Builder
-		.<MoondriftRockEntity>create(MoondriftRockEntity::new, SpawnGroup.MISC)
-		.dimensions(0.5F, 0.5F)
+		.<MoondriftRockEntity>of(MoondriftRockEntity::new, MobCategory.MISC)
+		.sized(0.5F, 0.5F)
 		.eyeHeight(0.13F)
-		.maxTrackingRange(4)
-		.build(SevenElements.registryKey(RegistryKeys.ENTITY_TYPE, "moondrift_rock"));
+		.clientTrackingRange(4)
+		.build(SevenElements.registryKey(Registries.ENTITY_TYPE, "moondrift_rock"));
 
 	public static void register() {
 		register("dendro_core", SevenElementsEntityType.DENDRO_CORE, DendroCoreEntity::createDendroCoreAttributes);
@@ -52,17 +51,17 @@ public class SevenElementsEntityType {
 		register("moondrift_rock", SevenElementsEntityType.MOONDRIFT_ROCK);
 	}
 
-	private static <T extends LivingEntity> void register(String id, EntityType<T> entityType, Supplier<DefaultAttributeContainer.Builder> builderSupplier) {
+	private static <T extends LivingEntity> void register(String id, EntityType<T> entityType, Supplier<net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder> builderSupplier) {
 		register(id, entityType, builderSupplier.get());
 	}
 
-	private static <T extends LivingEntity> void register(String id, EntityType<T> entityType, DefaultAttributeContainer.Builder builder) {
+	private static <T extends LivingEntity> void register(String id, EntityType<T> entityType, net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder builder) {
 		FabricDefaultAttributeRegistry.register(entityType, builder);
 
 		register(id, entityType);
 	}
 
 	private static <T extends Entity> void register(String id, EntityType<T> entityType) {
-		Registry.register(Registries.ENTITY_TYPE, SevenElements.identifier(id), entityType);
+		Registry.register(BuiltInRegistries.ENTITY_TYPE, SevenElements.identifier(id), entityType);
 	}
 }

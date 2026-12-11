@@ -8,11 +8,11 @@ import io.github.xrickastley.sevenelements.util.serialization.parser.DynamicPars
 import io.github.xrickastley.sevenelements.util.serialization.parser.JsonParser;
 import io.github.xrickastley.sevenelements.util.serialization.parser.NbtParser;
 
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 
 public class SerializationContext<T> {
-	public static final SerializationContext<NbtElement> NBT = new SerializationContext<>(NbtOps.INSTANCE, NbtParser.INSTANCE);
+	public static final SerializationContext<Tag> NBT = new SerializationContext<>(NbtOps.INSTANCE, NbtParser.INSTANCE);
 	public static final SerializationContext<JsonElement> JSON = new SerializationContext<>(JsonOps.INSTANCE, JsonParser.INSTANCE);
 
 	final DynamicOps<T> ops;

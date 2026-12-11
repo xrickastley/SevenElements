@@ -2,6 +2,8 @@ package io.github.xrickastley.sevenelements.renderer.genshin;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.PoseStack;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -40,19 +42,17 @@ import io.github.xrickastley.sevenelements.util.Predicates;
 import io.github.xrickastley.sevenelements.util.polyfill.rendering.WorldRenderContext;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.Context;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.client.Camera;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public class ChargeEffectRenderer
 	extends SevenElementsRenderer<ChargeEffectState>
@@ -72,15 +72,15 @@ public class ChargeEffectRenderer
 	}
 
 	@Override
-	public CustomPayload.Id<ShowElectroChargeS2CPayload> getPayloadId() {
+	public CustomPacketPayload.Type<ShowElectroChargeS2CPayload> getPayloadId() {
 		return ShowElectroChargeS2CPayload.ID;
 	}
 
 	@Override
 	public void receive(ShowElectroChargeS2CPayload payload, Context context) {
-		final ClientPlayerEntity player = context.player();
-		final World world = player.getEntityWorld();
-		final Entity mainEntity = world.getEntityById(payload.mainEntity());
+		final LocalPlayer player = context.player();
+		final Level world = player.level();
+		final Entity mainEntity = world.getEntity(payload.mainEntity());
 
 		if (mainEntity == null) {
 			SevenElements.sublogger().warn("Received packet for unknown main Electro-Charged entity, ignoring!");
@@ -95,7 +95,7 @@ public class ChargeEffectRenderer
 				payload
 					.otherEntities()
 					.stream()
-					.map(world::getEntityById)
+					.map(world::getEntity)
 					.filter(Objects::nonNull)
 					.toList()
 			)
@@ -108,50 +108,50 @@ public class ChargeEffectRenderer
 	protected void beforeRender(WorldRenderContext context) {
 		super.beforeRender(context);
 
-		StreamSupport.stream(context.world().getEntities().spliterator(), false)
+		StreamSupport.stream(context.world().entitiesForRendering().spliterator(), false)
 			.filter(Objects::nonNull)
-			.forEachOrdered(Consumers.with(this::extract, context.tickCounter().getTickProgress(false)));
+			.forEachOrdered(Consumers.with(this::extract, context.tickCounter().getGameTimeDeltaPartialTick(false)));
 
-		final MatrixStack matrices = context.matrixStack();
+		final PoseStack matrices = context.matrixStack();
 		final Camera camera = context.camera();
-		final Vec3d camPos = camera.getCameraPos();
+		final Vec3 camPos = camera.position();
 
-		matrices.push();
+		matrices.pushPose();
 		matrices.translate(-camPos.x, -camPos.y, -camPos.z);
 	}
 
 	@Override
 	protected void render(WorldRenderContext context, ChargeEffectState state) {
-		final MatrixStack matrices = context.matrixStack();
-		final Matrix4f posMat = matrices.peek().getPositionMatrix();
-		final MatrixStack.Entry entry = matrices.peek();
+		final PoseStack matrices = context.matrixStack();
+		final Matrix4f posMat = matrices.last().pose();
+		final PoseStack.Pose entry = matrices.last();
 
-		final BufferBuilder lineBuffer = this.getBuffer(SevenElementsRenderPipelines.CHARGE_LINE, RenderLayer.field_64009);
+		final BufferBuilder lineBuffer = this.getBuffer(SevenElementsRenderPipelines.CHARGE_LINE, RenderType.SMALL_BUFFER_SIZE);
 
 		for (int i = 1; i < state.positions.size(); i++) {
-			final Vec3d start = state.positions.get(i - 1);
-			final Vec3d end = state.positions.get(i);
-			final Vec3d normal = end.normalize();
+			final Vec3 start = state.positions.get(i - 1);
+			final Vec3 end = state.positions.get(i);
+			final Vec3 normal = end.normalize();
 
 			lineBuffer
-				.vertex(posMat, (float) start.x, (float) start.y, (float) start.z)
-				.color(state.outerColor.asARGB())
-				.normal(entry, (float) normal.x, (float) normal.y, (float) normal.z)
-				.lineWidth(6.0f)
-				.vertex(posMat, (float) end.x, (float) end.y, (float) end.z)
-				.color(state.outerColor.asARGB())
-				.normal(entry, (float) normal.x, (float) normal.y, (float) normal.z)
-				.lineWidth(6.0f);
+				.addVertex(posMat, (float) start.x, (float) start.y, (float) start.z)
+				.setColor(state.outerColor.asARGB())
+				.setNormal(entry, (float) normal.x, (float) normal.y, (float) normal.z)
+				.setLineWidth(6.0f)
+				.addVertex(posMat, (float) end.x, (float) end.y, (float) end.z)
+				.setColor(state.outerColor.asARGB())
+				.setNormal(entry, (float) normal.x, (float) normal.y, (float) normal.z)
+				.setLineWidth(6.0f);
 
 			lineBuffer
-				.vertex(posMat, (float) start.x, (float) start.y, (float) start.z)
-				.color(state.innerColor.asARGB())
-				.normal(entry, (float) normal.x, (float) normal.y, (float) normal.z)
-				.lineWidth(2.0f)
-				.vertex(posMat, (float) end.x, (float) end.y, (float) end.z)
-				.color(state.innerColor.asARGB())
-				.normal(entry, (float) normal.x, (float) normal.y, (float) normal.z)
-				.lineWidth(2.0f);
+				.addVertex(posMat, (float) start.x, (float) start.y, (float) start.z)
+				.setColor(state.innerColor.asARGB())
+				.setNormal(entry, (float) normal.x, (float) normal.y, (float) normal.z)
+				.setLineWidth(2.0f)
+				.addVertex(posMat, (float) end.x, (float) end.y, (float) end.z)
+				.setColor(state.innerColor.asARGB())
+				.setNormal(entry, (float) normal.x, (float) normal.y, (float) normal.z)
+				.setLineWidth(2.0f);
 		}
 
 		this.draw(lineBuffer, SevenElementsRenderPipelines.CHARGE_LINE, Optional.empty());
@@ -161,14 +161,14 @@ public class ChargeEffectRenderer
 	protected void afterRender(WorldRenderContext context) {
 		super.afterRender(context);
 
-		context.matrixStack().pop();
+		context.matrixStack().popPose();
 	}
 
 	@Override
-	protected void tick(ClientWorld world) {
+	protected void tick(ClientLevel world) {
 		super.tick(world);
 
-		if (world.getTime() % 10 == 0)
+		if (world.getGameTime() % 10 == 0)
 			this.auraCache.clear();
 
 		this.auraCache
@@ -219,7 +219,7 @@ public class ChargeEffectRenderer
 
 				state.positions = positions.getPositions()
 					.stream()
-					.map(pos -> pos.add(positions.initialPos).add(livingEntity.getEntityPos()))
+					.map(pos -> pos.add(positions.initialPos).add(livingEntity.position()))
 					.toList();
 
 				state.outerColor = positions.computeColorIfAbsent(colorSupplier);
@@ -231,12 +231,12 @@ public class ChargeEffectRenderer
 
 	private Collection<ChargeLinePositions> getOrCreatePositions(LivingEntity entity) {
 		if (!this.auraCache.containsKey(entity)) {
-			final Box box = BoxUtil.multiply(entity.getBoundingBox(), ChargeEffectRenderer.BOUNDING_BOX_SCALE);
+			final AABB box = BoxUtil.multiply(entity.getBoundingBox(), ChargeEffectRenderer.BOUNDING_BOX_SCALE);
 
 			Stream
 				.generate(() -> {
-					final Vec3d initialPos = BoxUtil.randomPos(box);
-					final Vec3d finalPos = BoxUtil.randomPos(box);
+					final Vec3 initialPos = BoxUtil.randomPos(box);
+					final Vec3 finalPos = BoxUtil.randomPos(box);
 					return new ChargeLinePositions(initialPos, finalPos, entity);
 				})
 				.limit(ChargeEffectRenderer.CHARGE_LINE_ITERATIONS)
@@ -246,22 +246,22 @@ public class ChargeEffectRenderer
 		return this.auraCache.get(entity);
 	}
 
-	private static List<Vec3d> generateRandomPositions(Vec3d initialPos, Vec3d finalPos, double density) {
-		final Vec3d norm = finalPos.subtract(initialPos);
+	private static List<Vec3> generateRandomPositions(Vec3 initialPos, Vec3 finalPos, double density) {
+		final Vec3 norm = finalPos.subtract(initialPos);
 
 		return Stream.generate(Math::random)
 			.limit(Math.max(1, MathHelper2.randomPoissonInt(density * norm.length())))
 			.sorted()
 			.map(m ->
 				initialPos
-					.add(norm.multiply(m))
+					.add(norm.scale(m))
 					.add(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5)
 			)
 			.collect(Collectors.toCollection(ArrayList::new));
 	}
 
-	private static List<Vec3d> generatePositionsTo(Vec3d initialPos, Vec3d finalPos, double density) {
-		final List<Vec3d> positions = generateRandomPositions(initialPos, finalPos, ChargeEffectRenderer.POISSON_DENSITY);
+	private static List<Vec3> generatePositionsTo(Vec3 initialPos, Vec3 finalPos, double density) {
+		final List<Vec3> positions = generateRandomPositions(initialPos, finalPos, ChargeEffectRenderer.POISSON_DENSITY);
 
 		positions.add(0, initialPos);
 		positions.add(finalPos);
@@ -272,28 +272,28 @@ public class ChargeEffectRenderer
 
 
 	private class ChargeLinePositions {
-		private final Vec3d initialPos;
-		private final Vec3d finalPos;
-		private @Nullable List<Vec3d> positions;
+		private final Vec3 initialPos;
+		private final Vec3 finalPos;
+		private @Nullable List<Vec3> positions;
 		private @Nullable Color color = null;
 
-		private ChargeLinePositions(Vec3d initialPos, Vec3d finalPos, LivingEntity relativeTo) {
-			final Vec3d entityPos = relativeTo.getEntityPos();
+		private ChargeLinePositions(Vec3 initialPos, Vec3 finalPos, LivingEntity relativeTo) {
+			final Vec3 entityPos = relativeTo.position();
 
 			this.initialPos = initialPos.subtract(entityPos);
 			this.finalPos = finalPos.subtract(entityPos);
 			this.positions = this.generatePositions();
 		}
 
-		private List<Vec3d> getPositions() {
+		private List<Vec3> getPositions() {
 			return this.generatePositions();
 		}
 
-		private List<Vec3d> generatePositions() {
+		private List<Vec3> generatePositions() {
 			if (this.positions != null)
 				return this.positions;
 
-			this.positions = generatePositionsTo(Vec3d.ZERO, finalPos.subtract(initialPos), ChargeEffectRenderer.POISSON_DENSITY);
+			this.positions = generatePositionsTo(Vec3.ZERO, finalPos.subtract(initialPos), ChargeEffectRenderer.POISSON_DENSITY);
 
 			return this.positions;
 		}
@@ -349,7 +349,7 @@ public class ChargeEffectRenderer
 
 		@Override
 		void extract(Entity entity, float tickDelta) {
-			final double gradientStep = MathHelper.clamp(MathHelper.getLerpProgress(this.age + tickDelta, 0, MAX_ELECTRO_CHARGE_TICKS), 0, 1);
+			final double gradientStep = Mth.clamp(Mth.inverseLerp(this.age + tickDelta, 0, MAX_ELECTRO_CHARGE_TICKS), 0, 1);
 			final Color outerColor = Color.gradientStep(Colors.ELECTRO, Colors.HYDRO, gradientStep, Ease.IN_QUART);
 			final Color innerColor = Colors.PHYSICAL;
 
@@ -386,9 +386,9 @@ public class ChargeEffectRenderer
 	private class ElectroChargedPositions {
 		private final Entity mainEntity;
 		private final Entity targetEntity;
-		private Vec3d prevMainEntityPos;
-		private Vec3d prevTargetEntityPos;
-		private @Nullable List<Vec3d> positions = null;
+		private Vec3 prevMainEntityPos;
+		private Vec3 prevTargetEntityPos;
+		private @Nullable List<Vec3> positions = null;
 
 		private ElectroChargedPositions(Entity mainEntity, Entity targetEntity) {
 			this.mainEntity = mainEntity;
@@ -406,25 +406,25 @@ public class ChargeEffectRenderer
 				&& this.centerEntityPos(targetEntity).equals(prevTargetEntityPos);
 		}
 
-		private List<Vec3d> getPositions() {
+		private List<Vec3> getPositions() {
 			return this.generatePositions();
 		}
 
-		private List<Vec3d> generatePositions() {
+		private List<Vec3> generatePositions() {
 			if (this.positions != null && this.shouldPositionsPersist())
 				return this.positions;
 
 			// Currently unequal due to shouldPositionsPersist() = false, refresh them
-			final Vec3d initialPos = this.prevMainEntityPos = this.centerEntityPos(this.mainEntity);
-			final Vec3d finalPos = this.prevTargetEntityPos = this.centerEntityPos(this.targetEntity);
+			final Vec3 initialPos = this.prevMainEntityPos = this.centerEntityPos(this.mainEntity);
+			final Vec3 finalPos = this.prevTargetEntityPos = this.centerEntityPos(this.targetEntity);
 
-			this.positions = generatePositionsTo(Vec3d.ZERO, finalPos.subtract(initialPos), ChargeEffectRenderer.POISSON_DENSITY);
+			this.positions = generatePositionsTo(Vec3.ZERO, finalPos.subtract(initialPos), ChargeEffectRenderer.POISSON_DENSITY);
 
 			return positions;
 		}
 
-		private Vec3d centerEntityPos(Entity entity) {
-			return entity.getEntityPos().add(0, entity.getHeight() * 0.5, 0);
+		private Vec3 centerEntityPos(Entity entity) {
+			return entity.position().add(0, entity.getBbHeight() * 0.5, 0);
 		}
 	}
 }

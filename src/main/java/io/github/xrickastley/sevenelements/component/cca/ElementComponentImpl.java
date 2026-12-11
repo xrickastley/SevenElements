@@ -38,15 +38,15 @@ import io.github.xrickastley.sevenelements.util.serialization.DataReadView;
 import io.github.xrickastley.sevenelements.util.serialization.DataWriteView;
 import io.github.xrickastley.sevenelements.util.serialization.Overwritable;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.decoration.ArmorStandEntity;
-import net.minecraft.registry.entry.RegistryEntry.Reference;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.Holder.Reference;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
@@ -104,7 +104,7 @@ public final class ElementComponentImpl implements ElementComponent {
 
 	@Override
 	public void setCrystallizeShield(Element element, double amount) {
-		this.crystallizeShield = new CrystallizeShield(element, amount, this.owner.getEntityWorld().getTime());
+		this.crystallizeShield = new CrystallizeShield(element, amount, this.owner.level().getGameTime());
 
 		ElementComponent.sync(owner);
 	}
@@ -126,8 +126,8 @@ public final class ElementComponentImpl implements ElementComponent {
 		final float reduced = this.crystallizeShield.reduce(this, eds, amount);
 
 		if (this.crystallizeShield == null || this.crystallizeShield.isEmpty()) {
-			this.owner.getEntityWorld()
-				.playSound(null, this.owner.getBlockPos(), SevenElementsSoundEvents.CRYSTALLIZE_SHIELD_BREAK, SoundCategory.PLAYERS, 1.0f, 1.0f);
+			this.owner.level()
+				.playSound(null, this.owner.blockPosition(), SevenElementsSoundEvents.CRYSTALLIZE_SHIELD_BREAK, SoundSource.PLAYERS, 1.0f, 1.0f);
 		}
 
 		return reduced;
@@ -136,7 +136,7 @@ public final class ElementComponentImpl implements ElementComponent {
 	@Override
 	public boolean reducedCrystallizeShield() {
 		return this.crystallizeShield != null
-			&& this.crystallizeShield.reducedAt() == this.owner.getEntityWorld().getTime();
+			&& this.crystallizeShield.reducedAt() == this.owner.level().getGameTime();
 	}
 
 	@Override
@@ -156,7 +156,7 @@ public final class ElementComponentImpl implements ElementComponent {
 
 	@ApiStatus.Internal
 	public void setLastReaction(ElementalReaction reaction) {
-		this.lastReaction = new LastReaction(reaction, this.owner.getEntityWorld().getTime());
+		this.lastReaction = new LastReaction(reaction, this.owner.level().getGameTime());
 	}
 
 	@Override
@@ -170,8 +170,8 @@ public final class ElementComponentImpl implements ElementComponent {
 	@Override
 	public List<ElementalReaction> addElementalApplication(ElementalApplication application, InternalCooldownContext icdContext) {
 		// Only do this on the server || Only do this when doElements is true.
-		if (!(application.getOwner().getEntityWorld() instanceof final ServerWorld world)
-			|| !world.getGameRules().getValue(SevenElementsGameRules.DO_ELEMENTS)) return Collections.emptyList();
+		if (!(application.getOwner().level() instanceof final ServerLevel world)
+			|| !world.getGameRules().get(SevenElementsGameRules.DO_ELEMENTS)) return Collections.emptyList();
 
 		// The elemental application is empty (excludes Physical).
 		if (application.getElement() != Element.PHYSICAL && application.isEmpty()) return Collections.emptyList();
@@ -194,8 +194,8 @@ public final class ElementComponentImpl implements ElementComponent {
 		application = application.asAuraElement();
 
 		if (
-			!(application.getOwner().getEntityWorld() instanceof final ServerWorld world)
-			|| !world.getGameRules().getValue(SevenElementsGameRules.DO_ELEMENTS)
+			!(application.getOwner().level() instanceof final ServerLevel world)
+			|| !world.getGameRules().get(SevenElementsGameRules.DO_ELEMENTS)
 			|| application.isEmpty()
 		) return false;
 
@@ -226,7 +226,7 @@ public final class ElementComponentImpl implements ElementComponent {
 	}
 
 	@Override
-	public void writeData(WriteView view) {
+	public void writeData(ValueOutput view) {
 		final DataWriteView writeView = DataWriteView.wrap(view);
 
 		writeView.put("AppliedElements", this.getAppliedElements(), Codec.list(ElementalApplication.CODEC));
@@ -239,7 +239,7 @@ public final class ElementComponentImpl implements ElementComponent {
 	}
 
 	@Override
-	public void readData(ReadView view) {
+	public void readData(ValueInput view) {
 		final DataReadView readView = DataReadView.wrap(view);
 
 		final List<ElementalApplication> applications = readView.getOptional("AppliedElements", ElementalApplication.Partial.LIST_CODEC).orElseGet(List::of)
@@ -329,7 +329,7 @@ public final class ElementComponentImpl implements ElementComponent {
 			.map(ElementalApplication::getElement);
 
 		return SevenElementsRegistries.ELEMENTAL_REACTION
-			.streamEntries()
+			.listElements()
 			.map(Reference::value)
 			.filter(reaction -> reaction.isTriggerable(owner) && reaction.hasAnyElement(validElements) && reaction.getHighestElementPriority(this.owner) >= priority)
 			.sorted(ElementalReaction.getComparator(triggeringElement));
@@ -430,7 +430,7 @@ public final class ElementComponentImpl implements ElementComponent {
 
 		final Optional<ElementalReaction> firstReaction = this.triggeredReactions.values().stream().findFirst();
 
-		firstReaction.ifPresent(reaction -> this.lastReaction = new LastReaction(reaction, this.owner.getEntityWorld().getTime()));
+		firstReaction.ifPresent(reaction -> this.lastReaction = new LastReaction(reaction, this.owner.level().getGameTime()));
 
 		final boolean canBeAura = holder.getElement().canBeAura();
 		final boolean hasTriggeredReactions = !this.triggeredReactions.isEmpty();
@@ -551,13 +551,13 @@ public final class ElementComponentImpl implements ElementComponent {
 
 				final ElementComponentImpl component = (ElementComponentImpl) ElementComponent.KEY.get(application.getOwner());
 
-				component.freezeDecayHandler.freezeReappliedAt = component.owner.getEntityWorld().getTime();
+				component.freezeDecayHandler.freezeReappliedAt = component.owner.level().getGameTime();
 				component.freezeDecayHandler.isFreezeReapplied = true;
 			});
 		}
 	}
 
 	static {
-		ElementComponent.denyElementsFor(ArmorStandEntity.class);
+		ElementComponent.denyElementsFor(ArmorStand.class);
 	}
 }

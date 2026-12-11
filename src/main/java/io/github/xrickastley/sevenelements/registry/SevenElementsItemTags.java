@@ -3,9 +3,9 @@ package io.github.xrickastley.sevenelements.registry;
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.element.Element;
 
-import net.minecraft.item.Item;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 
 public final class SevenElementsItemTags {
 	public static final TagKey<Item> ALL_SMITHABLE = SevenElementsItemTags.of("smithable/all");
@@ -22,6 +22,6 @@ public final class SevenElementsItemTags {
 	public static final TagKey<Item> GEO_INNATE_INFUSION = Element.GEO.getItemTag();
 
 	private static TagKey<Item> of(String id) {
-		return TagKey.of(RegistryKeys.ITEM, SevenElements.identifier(id));
+		return TagKey.create(Registries.ITEM, SevenElements.identifier(id));
 	}
 }

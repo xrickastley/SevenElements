@@ -24,18 +24,18 @@ import io.github.xrickastley.sevenelements.entity.util.EntityUtils;
 import io.github.xrickastley.sevenelements.events.ElementEvents;
 import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException.Operation;
 import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException;
-import io.github.xrickastley.sevenelements.mixin.WorldAccessor;
+import io.github.xrickastley.sevenelements.mixin.LevelAccessor;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 import io.github.xrickastley.sevenelements.util.codecs.WorldCodecs;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.Uuids;
-import net.minecraft.world.entity.EntityLookup;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.entity.LevelEntityGetter;
 
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
@@ -52,7 +52,7 @@ public final class ElementalApplication {
 	public static final Codec<ElementalApplication> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 		WorldCodecs.LIVING_ENTITY.fieldOf("Owner").forGetter(ElementalApplication::getOwner),
 		Element.CODEC.fieldOf("Element").forGetter(ElementalApplication::getElement),
-		Uuids.INT_STREAM_CODEC.fieldOf("UUID").forGetter(ElementalApplication::getUuid),
+		UUIDUtil.CODEC.fieldOf("UUID").forGetter(ElementalApplication::getUuid),
 		Codec.BOOL.fieldOf("IsFromAttack").forGetter(i -> i.isFromAttack),
 		Codec.BOOL.fieldOf("IsAura").forGetter(ElementalApplication::isAuraElement),
 		ElementalAttribute.SET_CODEC.optionalFieldOf("Attributes", new ObjectLinkedOpenHashSet<>()).forGetter(ElementalApplication::getAttributeSet),
@@ -94,7 +94,7 @@ public final class ElementalApplication {
 		this.gaugeUnits = gaugeUnits;
 		this.currentGauge = this.getInitialGauge();
 		this.initialDecayRate = this.element.getDurationFunction().getDecayRate(this);
-		this.appliedAt = owner.getEntityWorld().getTime();
+		this.appliedAt = owner.level().getGameTime();
 	}
 
 	/**
@@ -212,7 +212,7 @@ public final class ElementalApplication {
 	 * <p>This includes other entities when this element is <i>reapplied</i> by a different entity.
 	 */
 	public final Set<LivingEntity> getContributors() {
-		final EntityLookup<?> lookup = ((WorldAccessor) this.owner.getEntityWorld()).invokeGetEntityLookup();
+		final LevelEntityGetter<?> lookup = ((LevelAccessor) this.owner.level()).invokeGetEntities();
 
 		return this.contributors
 			.keySet()
@@ -231,7 +231,7 @@ public final class ElementalApplication {
 			.entrySet()
 			.stream()
 			.max(Map.Entry.comparingByValue())
-			.map(entry -> EntityUtils.getEntityFromUuid(this.owner.getEntityWorld(), entry.getKey(), LivingEntity.class))
+			.map(entry -> EntityUtils.getEntityFromUuid(this.owner.level(), entry.getKey(), LivingEntity.class))
 			.orElse(null);
 	}
 
@@ -290,7 +290,7 @@ public final class ElementalApplication {
 	 * {@return the number of ticks this elemental application has been applied for}
 	 */
 	public final int getAppliedForTicks() {
-		return (int) (this.owner.getEntityWorld().getTime() - this.appliedAt);
+		return (int) (this.owner.level().getGameTime() - this.appliedAt);
 	}
 
 	/**
@@ -303,19 +303,19 @@ public final class ElementalApplication {
 		return (int) (decayRate * this.currentGauge);
 	}
 
-	public final Text getText() {
+	public final Component getText() {
 		return this.getText(GAUGE_UNIT_FORMAT);
 	}
 
-	public final Text getText(@Nullable String gaugeFormat) {
+	public final Component getText(@Nullable String gaugeFormat) {
 		return this.getText(ClassInstanceUtil.<String, DecimalFormat>mapOrNull(gaugeFormat, DecimalFormat::new));
 	}
 
-	public final Text getText(@Nullable DecimalFormat gaugeFormat) {
+	public final Component getText(@Nullable DecimalFormat gaugeFormat) {
 		gaugeFormat = JavaScriptUtil.nullishCoalesing(gaugeFormat, GAUGE_UNIT_FORMAT);
 
 		return TextHelper.color(
-			Text.translatable("formats.seven-elements.elemental_application", gaugeFormat.format(this.currentGauge), this.element.getString()),
+			Component.translatable("formats.seven-elements.elemental_application", gaugeFormat.format(this.currentGauge), this.element.getString()),
 			this.element.getColor()
 		);
 	}
@@ -362,7 +362,7 @@ public final class ElementalApplication {
 	@ApiStatus.Internal
 	public final ElementalApplication addContributor(LivingEntity origin) {
 		if (origin != null)
-			this.contributors.put(origin.getUuid(), origin.getEntityWorld().getTime());
+			this.contributors.put(origin.getUUID(), origin.level().getGameTime());
 
 		return this;
 	}
@@ -557,7 +557,7 @@ public final class ElementalApplication {
 
 		private static final record Contributor(UUID entity, long appliedAt) {
 			private static final Codec<Contributor> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-				Uuids.INT_STREAM_CODEC.fieldOf("Origin").forGetter(Contributor::entity),
+				UUIDUtil.CODEC.fieldOf("Origin").forGetter(Contributor::entity),
 				Codec.LONG.fieldOf("AppliedAt").forGetter(Contributor::appliedAt)
 			).apply(instance, Contributor::new));
 		}
@@ -585,26 +585,26 @@ public final class ElementalApplication {
 			this.attributes = new HashSet<>(attributes);
 		}
 
-		public static Text getText(Builder builder) {
+		public static Component getText(Builder builder) {
 			return getText(builder, GAUGE_UNIT_FORMAT);
 		}
 
-		public static Text getText(Builder builder, @Nullable String gaugeFormat) {
+		public static Component getText(Builder builder, @Nullable String gaugeFormat) {
 			return getText(builder, ClassInstanceUtil.<String, DecimalFormat>mapOrNull(gaugeFormat, DecimalFormat::new));
 		}
 
-		public static Text getText(Builder builder, @Nullable DecimalFormat gaugeFormat) {
+		public static Component getText(Builder builder, @Nullable DecimalFormat gaugeFormat) {
 			gaugeFormat = JavaScriptUtil.nullishCoalesing(gaugeFormat, GAUGE_UNIT_FORMAT);
 
-			final Text symbols = !builder.attributes.isEmpty()
+			final Component symbols = !builder.attributes.isEmpty()
 				? builder.attributes
 					.stream()
 					.map(ElementalAttribute::getSymbol)
-					.collect(TextHelper.joiningCollector(Text.literal(" "), Text.literal(" "), Text.empty()))
-				: Text.empty();
+					.collect(TextHelper.joiningCollector(Component.literal(" "), Component.literal(" "), Component.empty()))
+				: Component.empty();
 
 			return TextHelper.color(
-				Text.translatable("formats.seven-elements.elemental_application", gaugeFormat.format(builder.gaugeUnits), symbols, builder.element.getString()),
+				Component.translatable("formats.seven-elements.elemental_application", gaugeFormat.format(builder.gaugeUnits), symbols, builder.element.getString()),
 				builder.element.getColor()
 			);
 		}
@@ -791,7 +791,7 @@ public final class ElementalApplication {
 	public static final class Partial {
 		public static final Codec<ElementalApplication.Partial> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Element.CODEC.fieldOf("Element").forGetter(i -> i.element),
-			Uuids.INT_STREAM_CODEC.fieldOf("UUID").forGetter(i -> i.uuid),
+			UUIDUtil.CODEC.fieldOf("UUID").forGetter(i -> i.uuid),
 			Codec.BOOL.fieldOf("IsFromAttack").forGetter(i -> i.isFromAttack),
 			Codec.BOOL.fieldOf("IsAura").forGetter(i -> i.isAura),
 			ElementalAttribute.SET_CODEC.optionalFieldOf("Attributes", new ObjectLinkedOpenHashSet<>()).forGetter(i -> i.attributes),

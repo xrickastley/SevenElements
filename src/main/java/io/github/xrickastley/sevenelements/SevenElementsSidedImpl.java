@@ -9,22 +9,22 @@ import java.util.stream.Stream;
 import io.github.xrickastley.sevenelements.annotation.ExpectedEnvironment;
 
 import net.fabricmc.api.EnvType;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.StringVisitable;
-import net.minecraft.text.Style;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 
 public class SevenElementsSidedImpl {
-	static BiFunction<Text, Integer, List<Text>> WRAP_LINES = (text, width) -> {
+	static BiFunction<Component, Integer, List<Component>> WRAP_LINES = (text, width) -> {
 		final LineBreakingVisistor<Object> visitor = new LineBreakingVisistor<>(width / 3);
 		text.visit(visitor, Style.EMPTY);
 		return visitor.getTexts();
 	};
 
-	private static class LineBreakingVisistor<T> implements StringVisitable.StyledVisitor<T> {
+	private static class LineBreakingVisistor<T> implements FormattedText.StyledContentConsumer<T> {
 		private final int maxLength;
-		private final List<Text> texts = new ArrayList<>();
-		private MutableText currentText = Text.empty();
+		private final List<Component> texts = new ArrayList<>();
+		private MutableComponent currentText = Component.empty();
 
 		LineBreakingVisistor(int maxLength) {
 			this.maxLength = maxLength;
@@ -49,13 +49,13 @@ public class SevenElementsSidedImpl {
 			if (this.currentText.getString().length() + word.length() > this.maxLength) {
 				this.texts.add(this.currentText);
 
-				this.currentText = Text.literal(word).setStyle(style);
+				this.currentText = Component.literal(word).setStyle(style);
 			} else {
 				if (!this.currentText.getString().isEmpty())
 					this.currentText.append(" ");
 
 				if (!word.isEmpty())
-					this.currentText.append(Text.literal(word).setStyle(style));
+					this.currentText.append(Component.literal(word).setStyle(style));
 			}
 
 			return Optional.empty();
@@ -65,10 +65,10 @@ public class SevenElementsSidedImpl {
 			if (force || this.currentText.getString().length() > 0)
 				this.texts.add(this.currentText);
 
-			this.currentText = Text.empty();
+			this.currentText = Component.empty();
 		}
 
-		List<Text> getTexts() {
+		List<Component> getTexts() {
 			this.pushText(false);
 			this.currentText = null;
 
@@ -77,7 +77,7 @@ public class SevenElementsSidedImpl {
 	}
 
 	@ExpectedEnvironment(EnvType.CLIENT)
-	public static BiFunction<Text, Integer, List<Text>> getWrapLinesFunction() {
+	public static BiFunction<Component, Integer, List<Component>> getWrapLinesFunction() {
 		return SevenElementsSidedImpl.WRAP_LINES;
 	}
 }

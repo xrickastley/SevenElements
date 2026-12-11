@@ -6,8 +6,8 @@ import io.github.xrickastley.sevenelements.component.states.instances.MoonlightP
 import io.github.xrickastley.sevenelements.component.states.instances.WildernessState;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.registry.Registry;
+import net.minecraft.core.Registry;
+import net.minecraft.world.entity.LivingEntity;
 
 public final class StateTypes {
 	public static final StateType<FrozenState> FROZEN

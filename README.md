@@ -31,6 +31,19 @@ If you wanna contribute to the wiki, the branch for it is [wiki](https://github.
 
 <hr>
 
+This branch exists in the repository as an **intermediary** branch between 1.21.11 and 26.1 (hence 1.21.11-intermediary-26.1), due to the fact that 26.1 now brings the deobfuscation of Minecraft, and with it, the removal of Yarn mappings.
+
+The main development branch for Seven Elements, which is `dev/1.21-1.21.1`, will likely remain on Yarn for the foreseeable future, which I've decided for some reasons:
+1. **Experience**: I've been using Yarn mappings to create mods for Minecraft since around June of 2023, which, given the time, has allowed me to get used to its naming conventions and structure, that which Mojmap violates at times (e.g. `getGameTimeDeltaPartialTick` over Yarn's `getTickDelta`, `createUntrusted` over Yarn's `ofValidated`, the *somewhat confusing* Mojang method mappings of `HolderLookup.Provider` compared to Yarn mappings, etc.)
+2. **Licensing**: Technically speaking, versions below 1.21.11 are still obfuscated, hence, using Mojmap for these likely means that the previous stricter licensing terms still apply, which I'd rather not deal with the semantics of, and
+3. **Stability**: Yarn mappings are usually more stable across versions, allowing me to port to multiple versions easier and faster.
+
+This intermediary branch takes the process of remapping the 1.21.11 build of Seven Elements from Yarn to Mojmap, which can then be merged into the 26.1 branch with Mojmap applied.
+
+This also does **not** guarantee Yarn mappings purely on the lower versions, they may eventually be ported to Mojmap when the time comes™, but for now and the forseeable future, that time is not now.
+
+<hr>
+
 <p align="center">
 	<b>© All rights reserved by HoYoverse. Other properties belong to their respective owners.</b>
 </p>

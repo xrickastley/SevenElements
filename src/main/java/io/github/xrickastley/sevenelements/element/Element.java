@@ -26,31 +26,31 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
 import io.netty.buffer.ByteBuf;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.entity.damage.DamageType;
-import net.minecraft.item.Item;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.StringNbtReader;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.particle.ParticleEffect;
-import net.minecraft.particle.ParticleType;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Style;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public enum Element {
 	// Only here to serve as a damage alignment. Other than that, this serves no use, since Physical isn't really an Element.
@@ -73,7 +73,7 @@ public enum Element {
 			.priority(PriorityFunction.BASE)
 			.refreshMode(RefreshMode.GREATER)
 			.decayInheritance(false)
-			.particleRenderer(new ParticleRenderer(ParticleTypes.FLAME, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.025, 2))
+			.particleRenderer(new ParticleRenderer(ParticleTypes.FLAME, new Vec3(0, 0.75, 0), new Vec3(0.125, 0.250, 0.125), 0.025, 2))
 			.createTags(true)
 	),
 	HYDRO(
@@ -84,7 +84,7 @@ public enum Element {
 			.damageBonusAttribute(SevenElementsAttributes.HYDRO_DMG_BONUS)
 			.resistanceAttribute(SevenElementsAttributes.HYDRO_RES)
 			.priority(PriorityFunction.HYDRO)
-			.particleRenderer(new ParticleRenderer(ParticleTypes.FALLING_WATER, new Vec3d(0, 0.75, 0), new Vec3d(0.25, 0.25, 0.25), 0.025, 2))
+			.particleRenderer(new ParticleRenderer(ParticleTypes.FALLING_WATER, new Vec3(0, 0.75, 0), new Vec3(0.25, 0.25, 0.25), 0.025, 2))
 			.createTags(true)
 	),
 	ANEMO(
@@ -117,7 +117,7 @@ public enum Element {
 			.resistanceAttribute(SevenElementsAttributes.DENDRO_RES)
 			.priority(PriorityFunction.BASE)
 			.decayRate(DecayFunction.CONSUMED_BY_BURNING)
-			.particleRenderer(new ParticleRenderer(ParticleTypes.TINTED_LEAVES, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.01, 2, "{color: [0, 1, 0, 1]}"))
+			.particleRenderer(new ParticleRenderer(ParticleTypes.TINTED_LEAVES, new Vec3(0, 0.75, 0), new Vec3(0.125, 0.250, 0.125), 0.01, 2, "{color: [0, 1, 0, 1]}"))
 			.createTags(true)
 	),
 	CRYO(
@@ -128,7 +128,7 @@ public enum Element {
 			.damageBonusAttribute(SevenElementsAttributes.CRYO_DMG_BONUS)
 			.resistanceAttribute(SevenElementsAttributes.CRYO_RES)
 			.priority(PriorityFunction.CRYO)
-			.particleRenderer(new ParticleRenderer(ParticleTypes.SNOWFLAKE, new Vec3d(0, 0.75, 0), new Vec3d(0.125, 0.250, 0.125), 0.01, 2))
+			.particleRenderer(new ParticleRenderer(ParticleTypes.SNOWFLAKE, new Vec3(0, 0.75, 0), new Vec3(0.125, 0.250, 0.125), 0.01, 2))
 			.createTags(true)
 	),
 	GEO(
@@ -178,7 +178,7 @@ public enum Element {
 	);
 
 	public static final Codec<Element> CODEC = EnumCodec.byLenientConstant(Element.class);
-	public static final PacketCodec<ByteBuf, Element> PACKET_CODEC = PacketCodecs.codec(Element.CODEC);
+	public static final StreamCodec<ByteBuf, Element> PACKET_CODEC = ByteBufCodecs.fromCodec(Element.CODEC);
 
 	private final Identifier id;
 	private final ElementSettings settings;
@@ -193,13 +193,13 @@ public enum Element {
 		this.linkedElements = new ArrayList<>();
 
 		this.damageTag = settings.createTags
-			? TagKey.of(RegistryKeys.DAMAGE_TYPE, SevenElements.identifier("elemental_damage/" + id.getPath()))
+			? TagKey.create(Registries.DAMAGE_TYPE, SevenElements.identifier("elemental_damage/" + id.getPath()))
 			: null;
 		this.entityTag = settings.createTags
-			? TagKey.of(RegistryKeys.ENTITY_TYPE, SevenElements.identifier("deals_elemental_damage/" + id.getPath()))
+			? TagKey.create(Registries.ENTITY_TYPE, SevenElements.identifier("deals_elemental_damage/" + id.getPath()))
 			: null;
 		this.itemTag = settings.createTags
-			? TagKey.of(RegistryKeys.ITEM, SevenElements.identifier("innate_infusion/" + id.getPath()))
+			? TagKey.create(Registries.ITEM, SevenElements.identifier("innate_infusion/" + id.getPath()))
 			: null;
 
 		if (settings.link != null)
@@ -246,24 +246,24 @@ public enum Element {
 	}
 
 	/**
-	 * Gets the registry entry of the {@link EntityAttribute} that refers to the DMG Bonus%
+	 * Gets the registry entry of the {@link Attribute} that refers to the DMG Bonus%
 	 * attribute of this element.
 	 *
 	 * This is guaranteed to be not null for elements that are used in DMG types, and is
 	 * nullable for elements that are mainly auras (e.g. Freeze, Quicken, Burning).
 	 */
-	public RegistryEntry<EntityAttribute> getDamageBonusAttribute() {
+	public Holder<Attribute> getDamageBonusAttribute() {
 		return this.settings.damageBonusAttribute;
 	}
 
 	/**
-	 * Gets the registry entry of the {@link EntityAttribute} that refers to the RES% attribute of
+	 * Gets the registry entry of the {@link Attribute} that refers to the RES% attribute of
 	 * this element.
 	 *
 	 * This is guaranteed to be not null for elements that are used in DMG types, and is
 	 * nullable for elements that are mainly auras (e.g. Freeze, Quicken, Burning).
 	 */
-	public RegistryEntry<EntityAttribute> getResistanceAttribute() {
+	public Holder<Attribute> getResistanceAttribute() {
 		return this.settings.resistanceAttribute;
 	}
 
@@ -357,16 +357,16 @@ public enum Element {
 		return this.itemTag;
 	}
 
-	public Text getText() {
+	public Component getText() {
 		final String string = this.toString();
 		final String fallback = string.substring(0, 1).toUpperCase() + string.substring(1).toLowerCase();
 
-		return Text.translatableWithFallback("seven-elements.element." + string.toLowerCase(), fallback);
+		return Component.translatableWithFallback("seven-elements.element." + string.toLowerCase(), fallback);
 	}
 
-	public Text getText(boolean withColor) {
+	public Component getText(boolean withColor) {
 		return withColor
-			? ((MutableText) this.getText())
+			? ((MutableComponent) this.getText())
 				.withColor(JavaScriptUtil.nullishCoalesing(this.getColor(), Colors.WHITE).asARGB())
 			: this.getText();
 	}
@@ -387,8 +387,8 @@ public enum Element {
 	private static class ElementSettings {
 		private Identifier texture;
 		private Color color;
-		private RegistryEntry<EntityAttribute> damageBonusAttribute;
-		private RegistryEntry<EntityAttribute> resistanceAttribute;
+		private Holder<Attribute> damageBonusAttribute;
+		private Holder<Attribute> resistanceAttribute;
 		private PriorityFunction priority = PriorityFunction.NONE;
 		private DurationFunction duration = DurationFunction.BASE;
 		private @Nullable DecayFunction decayRate = null;
@@ -440,7 +440,7 @@ public enum Element {
 		 * @param attribute The registry entry of the entity attribute that refers to the DMG
 		 * Bonus% attribute of this element.
 		 */
-		public ElementSettings damageBonusAttribute(@NotNull RegistryEntry<EntityAttribute> attribute) {
+		public ElementSettings damageBonusAttribute(@NotNull Holder<Attribute> attribute) {
 			this.damageBonusAttribute = attribute;
 
 			return this;
@@ -452,7 +452,7 @@ public enum Element {
 		 * @param attribute The registry entry of the entity attribute that refers to the RES%
 		 * attribute of this element.
 		 */
-		public ElementSettings resistanceAttribute(@NotNull RegistryEntry<EntityAttribute> attribute) {
+		public ElementSettings resistanceAttribute(@NotNull Holder<Attribute> attribute) {
 			this.resistanceAttribute = attribute;
 
 			return this;
@@ -470,7 +470,7 @@ public enum Element {
 		 * @param priorityFunction The priority of this element.
 		 *
 		 * @see ElementComponent#getPrioritizedElements() ElementComponent#getPrioritizedElements
-		 * @see ElementComponentImpl#triggerReactions(ElementalApplication, net.minecraft.entity.LivingEntity) ElementComponentImpl#triggerReactions
+		 * @see ElementComponentImpl#triggerReactions(ElementalApplication, net.minecraft.world.entity.LivingEntity) ElementComponentImpl#triggerReactions
 		 * @see ElementComponentImpl#attemptReapply(ElementalApplication) ElementComponentImpl#attemptReapply
 		 */
 		public ElementSettings priority(@NotNull PriorityFunction priorityFunction) {
@@ -785,20 +785,20 @@ public enum Element {
 		}
 	}
 
-	private static record ParticleRenderer(ParticleType<? extends ParticleEffect> particle, Vec3d relativePos, Vec3d delta, double speed, int count, NbtCompound compound) {
-		private static final Random random = Random.create();
+	private static record ParticleRenderer(ParticleType<? extends ParticleOptions> particle, Vec3 relativePos, Vec3 delta, double speed, int count, CompoundTag compound) {
+		private static final RandomSource random = RandomSource.create();
 
-		ParticleRenderer(ParticleType<? extends ParticleEffect> particle, Vec3d relativePos, Vec3d delta, double speed, int count, String nbt) {
+		ParticleRenderer(ParticleType<? extends ParticleOptions> particle, Vec3 relativePos, Vec3 delta, double speed, int count, String nbt) {
 			this(particle, relativePos, delta, speed, count, parseCompound(nbt));
 		}
 
-		ParticleRenderer(ParticleType<? extends ParticleEffect> particle, Vec3d relativePos, Vec3d delta, double speed, int count) {
-			this(particle, relativePos, delta, speed, count, new NbtCompound());
+		ParticleRenderer(ParticleType<? extends ParticleOptions> particle, Vec3 relativePos, Vec3 delta, double speed, int count) {
+			this(particle, relativePos, delta, speed, count, new CompoundTag());
 		}
 
-		private static NbtCompound parseCompound(String nbt) {
+		private static CompoundTag parseCompound(String nbt) {
 			try {
-				return StringNbtReader.readCompound(nbt);
+				return TagParser.parseCompoundFully(nbt);
 			} catch (Exception e) {
 				RuntimeException e2 = new NbtException("An invalid NBT string was provided!");
 				e2.addSuppressed(e);
@@ -807,20 +807,20 @@ public enum Element {
 			}
 		}
 
-		private ParticleEffect getParticle(World world) {
+		private ParticleOptions getParticle(Level world) {
 			return particle
-				.getCodec()
 				.codec()
-				.parse(world.getRegistryManager().getOps(NbtOps.INSTANCE), compound)
+				.codec()
+				.parse(world.registryAccess().createSerializationContext(NbtOps.INSTANCE), compound)
 				.getOrThrow();
 		}
 
 		private void render(LivingEntity entity) {
 			// ServerWorld has no impl. for addParticle.
-			if (!entity.getEntityWorld().isClient()) return;
+			if (!entity.level().isClientSide()) return;
 
-			final Box box = entity.getBoundingBox();
-			final Vec3d pos = entity.getEntityPos().add(relativePos.multiply(box.getLengthX(), box.getLengthY(), box.getLengthZ()));
+			final AABB box = entity.getBoundingBox();
+			final Vec3 pos = entity.position().add(relativePos.multiply(box.getXsize(), box.getYsize(), box.getZsize()));
 
 			if (count == 0)
 				this.addSingleParticle(entity, pos);
@@ -828,18 +828,18 @@ public enum Element {
 				this.addMultipleParticles(entity, pos);
 		}
 
-		private void addSingleParticle(LivingEntity entity, Vec3d pos) {
-			final World world = entity.getEntityWorld();
+		private void addSingleParticle(LivingEntity entity, Vec3 pos) {
+			final Level world = entity.level();
 
 			double velX = speed * delta.x;
 			double velY = speed * delta.y;
 			double velZ = speed * delta.z;
 
-			world.addParticleClient(this.getParticle(world), pos.x, pos.y, pos.z, velX, velY, velZ);
+			world.addParticle(this.getParticle(world), pos.x, pos.y, pos.z, velX, velY, velZ);
 		}
 
-		private void addMultipleParticles(LivingEntity entity, Vec3d pos) {
-			final World world = entity.getEntityWorld();
+		private void addMultipleParticles(LivingEntity entity, Vec3 pos) {
+			final Level world = entity.level();
 
 			for (int i = 0; i < count; ++i) {
 				double randX = random.nextGaussian() * delta.x;
@@ -849,7 +849,7 @@ public enum Element {
 				double velY = random.nextGaussian() * speed;
 				double velZ = random.nextGaussian() * speed;
 
-				world.addParticleClient(this.getParticle(world), pos.x + randX, pos.y + randY, pos.z + randZ, velX, velY, velZ);
+				world.addParticle(this.getParticle(world), pos.x + randX, pos.y + randY, pos.z + randZ, velX, velY, velZ);
 			}
 		}
 	}

@@ -8,11 +8,11 @@ import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException.Operation;
 import io.github.xrickastley.sevenelements.exception.ElementalApplicationOperationException;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.text.Text;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
 
 public class ElementalApplications {
 	private static final Logger LOGGER = SevenElements.sublogger();
@@ -44,14 +44,14 @@ public class ElementalApplications {
 	 * Creates an Elemental Application from an NBT.
 	 * @param entity The entity to create an Elemental Application for.
 	 * @param nbt The NBT to create the Elemental Application from.
-	 * @deprecated Use {@link ElementalApplication#readData(LivingEntity, NbtCompound, long)} instead!
+	 * @deprecated Use {@link ElementalApplication#readData(LivingEntity, CompoundTag, long)} instead!
 	 */
 	@Deprecated(forRemoval = true)
-	public static ElementalApplication fromData(LivingEntity entity, NbtElement nbt) {
-		if (!(nbt instanceof final NbtCompound compound))
+	public static ElementalApplication fromData(LivingEntity entity, Tag nbt) {
+		if (!(nbt instanceof final CompoundTag compound))
 			throw new ElementalApplicationOperationException(Operation.INVALID_NBT_DATA, null, null);
 
-		final DynamicOps<NbtElement> nbtOps = entity.getEntityWorld().getRegistryManager().getOps(NbtOps.INSTANCE);
+		final DynamicOps<Tag> nbtOps = entity.level().registryAccess().createSerializationContext(NbtOps.INSTANCE);
 
 		return ElementalApplication.Partial.CODEC
 			.parse(nbtOps, compound)
@@ -83,7 +83,7 @@ public class ElementalApplications {
 	 * @deprecated Use {@link ElementalApplication#getText()} instead!
 	 */
 	@Deprecated(forRemoval = true)
-	public static Text getTimerText(ElementalApplication application) {
+	public static Component getTimerText(ElementalApplication application) {
 		return application.getText();
 	}
 }

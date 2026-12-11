@@ -10,8 +10,8 @@ import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 
 public abstract sealed class AbstractSwirlElementalReaction
 	extends ElementalReaction
@@ -90,7 +90,7 @@ public abstract sealed class AbstractSwirlElementalReaction
 
 	@Override
 	protected void onReaction(LivingEntity mainTarget, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		if (!(mainTarget.getEntityWorld() instanceof final ServerWorld world)) return;
+		if (!(mainTarget.level() instanceof final ServerLevel world)) return;
 
 		final double gaugeOriginAura = auraElement.getCurrentGauge() + reducedGauge;
 		final double gaugeAnemo = triggeringElement.getCurrentGauge() + reducedGauge;
@@ -108,13 +108,13 @@ public abstract sealed class AbstractSwirlElementalReaction
 				.ignored(origin)
 		) {
 			final float damage = !spreadElementOnly || target == mainTarget
-				? this.getReactionStrength(mainTarget.getEntityWorld(), origin)
+				? this.getReactionStrength(mainTarget.level(), origin)
 				: 0f;
 
 			final ElementalDamageSource source = new ElementalDamageSource(
 				mainTarget
-					.getDamageSources()
-					.create(SevenElementsDamageTypes.SWIRL, origin),
+					.damageSources()
+					.source(SevenElementsDamageTypes.SWIRL, origin),
 				ElementalApplication.builder()
 					.element(swirlElement)
 					.gaugeUnits(target == mainTarget ? 0f : gaugeSwirlAttack)
@@ -122,7 +122,7 @@ public abstract sealed class AbstractSwirlElementalReaction
 				InternalCooldownContext.ofNone(origin)
 			).disableModifierTypes(ModifierType.DMG_BONUS);
 
-			target.damage(world, source, damage);
+			target.hurtServer(world, source, damage);
 		}
 	}
 }

@@ -8,16 +8,16 @@ import java.util.TreeMap;
 
 import io.github.xrickastley.sevenelements.events.TickEvents;
 
-import net.minecraft.world.World;
+import net.minecraft.world.level.Level;
 
 public final class Scheduler {
 	private static final List<Scheduler> INSTANCES = new ArrayList<>();
 
-	private final World world;
+	private final Level world;
 	private final boolean isAutoTicked;
 	private final Map<Long, List<ScheduledFunction>> scheduledFunctions;
 
-	private Scheduler(World world, boolean isAutoTicked) {
+	private Scheduler(Level world, boolean isAutoTicked) {
 		this.world = world;
 		this.isAutoTicked = isAutoTicked;
 		this.scheduledFunctions = new TreeMap<>();
@@ -25,15 +25,15 @@ public final class Scheduler {
 		Scheduler.INSTANCES.add(this);
 	}
 
-	public static Scheduler create(World world) {
+	public static Scheduler create(Level world) {
 		return new Scheduler(world, true);
 	}
 
-	public static Scheduler createManual(World world) {
+	public static Scheduler createManual(Level world) {
 		return new Scheduler(world, false);
 	}
 
-	private static void tickAll(World world) {
+	private static void tickAll(Level world) {
 		Scheduler.INSTANCES
 			.stream()
 			.filter(Scheduler::isAutoTicked)
@@ -45,7 +45,7 @@ public final class Scheduler {
 	}
 
 	public void add(long time, ScheduledFunction fn) {
-		if (this.world.getTime() >= time) {
+		if (this.world.getGameTime() >= time) {
 			fn.run(this.world);
 
 			return;
@@ -61,14 +61,14 @@ public final class Scheduler {
 	}
 
 	public void addRelative(long time, ScheduledFunction fn) {
-		this.add(this.world.getTime() + time, fn);
+		this.add(this.world.getGameTime() + time, fn);
 	}
 
-	public void tick(World world) {
+	public void tick(Level world) {
 		if (this.isAutoTicked && this.world != world) return;
 
 		Optional
-			.ofNullable(this.scheduledFunctions.remove(world.getTime()))
+			.ofNullable(this.scheduledFunctions.remove(world.getGameTime()))
 			.ifPresent(list -> list.forEach(Consumers.with(ScheduledFunction::run, world)));
 	}
 
@@ -78,7 +78,7 @@ public final class Scheduler {
 
 	@FunctionalInterface
 	public interface ScheduledFunction {
-		public void run(World world);
+		public void run(Level world);
 	}
 
 	static {

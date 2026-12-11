@@ -7,10 +7,10 @@ import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.entity.DendroCoreEntity;
 import io.github.xrickastley.sevenelements.entity.SevenElementsEntityType;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.SpawnReason;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.World;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 
 public abstract sealed class AbstractBloomElementalReaction
 	extends ElementalReaction
@@ -26,14 +26,14 @@ public abstract sealed class AbstractBloomElementalReaction
 
 	@Override
 	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		final World world = target.getEntityWorld();
+		final Level world = target.level();
 
-		if (!(world instanceof final ServerWorld serverWorld)) return;
+		if (!(world instanceof final ServerLevel serverWorld)) return;
 
-		final DendroCoreEntity dendroCore = SevenElementsEntityType.DENDRO_CORE.create(serverWorld, SpawnReason.TRIGGERED);
+		final DendroCoreEntity dendroCore = SevenElementsEntityType.DENDRO_CORE.create(serverWorld, EntitySpawnReason.TRIGGERED);
 		dendroCore.addOwner(origin);
-		dendroCore.setPosition(target.getEntityPos());
+		dendroCore.setPos(target.position());
 
-		serverWorld.spawnNewEntityAndPassengers(dendroCore);
+		serverWorld.tryAddFreshEntityWithPassengers(dendroCore);
 	}
 }

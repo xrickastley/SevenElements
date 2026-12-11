@@ -8,35 +8,35 @@ import io.github.xrickastley.sevenelements.networking.PerformEntityBreakpointS2C
 import io.github.xrickastley.sevenelements.util.Util2;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.command.argument.EntityArgumentType;
-import net.minecraft.entity.Entity;
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.world.entity.Entity;
 
-import static net.minecraft.server.command.CommandManager.argument;
-import static net.minecraft.server.command.CommandManager.literal;
+import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.literal;
 
 public class BreakpointCommand {
-	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
+	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
-			CommandManager
+			Commands
 				.literal("breakpoint")
 				.then(
 					literal("entity")
 					.then(
-						argument("entity", EntityArgumentType.entity())
+						argument("entity", EntityArgument.entity())
 						.executes(BreakpointCommand::breakpointEntity)
 					)
 				)
 		);
 	}
 
-	private static int breakpointEntity(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+	private static int breakpointEntity(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		final Entity entity = Util2.pauseFor(() ->
-			EntityArgumentType.getEntity(context, "entity")
+			EntityArgument.getEntity(context, "entity")
 		);
 
-		if (context.getSource().isExecutedByPlayer())
+		if (context.getSource().isPlayer())
 			ServerPlayNetworking.send(context.getSource().getPlayer(), new PerformEntityBreakpointS2CPayload(entity));
 
 		return 1;

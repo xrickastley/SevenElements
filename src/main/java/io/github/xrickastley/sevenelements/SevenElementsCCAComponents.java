@@ -12,8 +12,8 @@ import io.github.xrickastley.sevenelements.component.cca.ElementComponentImpl;
 import io.github.xrickastley.sevenelements.component.cca.SpecialStatesComponentImpl;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 
 public class SevenElementsCCAComponents implements EntityComponentInitializer, ItemComponentInitializer {
 	@Override

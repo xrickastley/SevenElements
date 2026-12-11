@@ -7,12 +7,12 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsRegistryKeys;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider.FabricValueLookupTagProvider;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.core.HolderLookup;
 
 public class SevenElementsTagProvider {
 	public abstract static class ElementalReactionTagProvider extends FabricValueLookupTagProvider<ElementalReaction> {
-		public ElementalReactionTagProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
-			super(output, SevenElementsRegistryKeys.ELEMENTAL_REACTION, registriesFuture, reaction -> reaction.getRegistryEntry().registryKey());
+		public ElementalReactionTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+			super(output, SevenElementsRegistryKeys.ELEMENTAL_REACTION, registriesFuture, reaction -> reaction.getRegistryEntry().key());
 		}
 	}
 }

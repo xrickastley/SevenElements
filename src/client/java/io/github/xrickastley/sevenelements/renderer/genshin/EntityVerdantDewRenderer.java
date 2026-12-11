@@ -1,5 +1,7 @@
 package io.github.xrickastley.sevenelements.renderer.genshin;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -12,14 +14,13 @@ import io.github.xrickastley.sevenelements.renderer.SevenElementsRenderLayers;
 import io.github.xrickastley.sevenelements.util.Ease;
 import io.github.xrickastley.sevenelements.util.MathHelper2;
 
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.entity.state.LivingEntityRenderState;
-import net.minecraft.client.render.state.CameraRenderState;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 
 public final class EntityVerdantDewRenderer {
 	public static final EntityVerdantDewRenderer INSTANCE = new EntityVerdantDewRenderer();
@@ -41,7 +42,7 @@ public final class EntityVerdantDewRenderer {
 
 	private EntityVerdantDewRenderer() {}
 
-	public void render(final LivingEntityRenderState entityState, final OrderedRenderCommandQueue queue, final MatrixStack matrixStack, final CameraRenderState cameraState) {
+	public void render(final LivingEntityRenderState entityState, final SubmitNodeCollector queue, final PoseStack matrixStack, final CameraRenderState cameraState) {
 		final @Nullable State state = entityState.sevenelements$getVerdantDewState();
 
 		if (state == null)
@@ -55,11 +56,11 @@ public final class EntityVerdantDewRenderer {
 		if (state.fadeAnimationStart > 0 && verdantDew > 0)
 			state.fadeAnimationStart = -1;
 
-		final Vec3d boxLength = entityState.sevenelements$getBoundingBoxLength();
+		final Vec3 boxLength = entityState.sevenelements$getBoundingBoxLength();
 
-		matrixStack.push();
+		matrixStack.pushPose();
 		matrixStack.translate(0, boxLength.y * 0.5, 0f);
-		matrixStack.multiplyPositionMatrix(new Matrix4f().rotation(cameraState.orientation));
+		matrixStack.mulPose(new Matrix4f().rotation(cameraState.orientation));
 		matrixStack.translate(-boxLength.x * 0.6, 0, 0);
 		matrixStack.scale(EntityVerdantDewRenderer.SCALE, EntityVerdantDewRenderer.SCALE, EntityVerdantDewRenderer.SCALE);
 
@@ -77,17 +78,17 @@ public final class EntityVerdantDewRenderer {
 		else
 			this.renderStandard(state, verdantDew, queue, matrixStack);
 
-		matrixStack.pop();
+		matrixStack.popPose();
 
 		state.prevVerdantDew = verdantDew;
 	}
 
-	private void renderConsumed(final State state, final double verdantDew, final OrderedRenderCommandQueue queue, final MatrixStack matrixStack) {
+	private void renderConsumed(final State state, final double verdantDew, final SubmitNodeCollector queue, final PoseStack matrixStack) {
 		final float animationTick = state.animationTick;
-		final float progress = (float) MathHelper.getLerpProgress(animationTick, 0, Math.max(EntityVerdantDewRenderer.TICKS_PER_DEW * state.consumedVerdantDew, EntityVerdantDewRenderer.MIN_CONSUME_TICKS));
+		final float progress = (float) Mth.inverseLerp(animationTick, 0, Math.max(EntityVerdantDewRenderer.TICKS_PER_DEW * state.consumedVerdantDew, EntityVerdantDewRenderer.MIN_CONSUME_TICKS));
 
-		final int add = (int) Math.ceil(MathHelper.lerp(progress, 0.0, state.consumedVerdantDew));
-		final double angleShift = MathHelper.lerp(progress, 0f, EntityVerdantDewRenderer.ANGLE_PER_DEW * state.consumedVerdantDew);
+		final int add = (int) Math.ceil(Mth.lerp(progress, 0.0, state.consumedVerdantDew));
+		final double angleShift = Mth.lerp(progress, 0f, EntityVerdantDewRenderer.ANGLE_PER_DEW * state.consumedVerdantDew);
 
 		final float consumeAlpha = MathHelper2.clampedLerpProgress(animationTick, EntityVerdantDewRenderer.MIN_CONSUME_TICKS, 0);
 
@@ -111,7 +112,7 @@ public final class EntityVerdantDewRenderer {
 		}
 	}
 
-	private void renderStandard(final State state, final double verdantDew, final OrderedRenderCommandQueue queue, final MatrixStack matrixStack) {
+	private void renderStandard(final State state, final double verdantDew, final SubmitNodeCollector queue, final PoseStack matrixStack) {
 		final float alpha = state.fadeAnimationTick > 0
 			? (float) Ease.IN_QUAD.clampedLerpProgress(Math.max(state.fadeAnimationTick, 0), EntityVerdantDewRenderer.FADE_TICKS, EntityVerdantDewRenderer.FADE_START_TICKS)
 			: 1f;
@@ -123,18 +124,18 @@ public final class EntityVerdantDewRenderer {
 			state.fadeAnimationStart = -1;
 	}
 
-	private void renderVerdantDew(final int index, final double dewProgress, final float glowMultiplier, final float alpha, final double angleShift, final OrderedRenderCommandQueue queue, final MatrixStack matrixStack) {
+	private void renderVerdantDew(final int index, final double dewProgress, final float glowMultiplier, final float alpha, final double angleShift, final SubmitNodeCollector queue, final PoseStack matrixStack) {
 		final double angle = angleShift + (EntityVerdantDewRenderer.ANGLE - (index * EntityVerdantDewRenderer.ANGLE_PER_DEW));
 
-		matrixStack.push();
+		matrixStack.pushPose();
 		matrixStack.translate(EntityVerdantDewRenderer.RADIUS * Math.cos(angle), EntityVerdantDewRenderer.RADIUS * Math.sin(angle), 0);
 
-		matrixStack.push();
+		matrixStack.pushPose();
 		matrixStack.translate(0.5f, 0.5f, -0.001f);
 
-		final int holderColor = MathHelper.clamp((int) (((0x30000000 >>> 24) & 0xFF) * alpha), 0, 255) << 24;
+		final int holderColor = Mth.clamp((int) (((0x30000000 >>> 24) & 0xFF) * alpha), 0, 255) << 24;
 
-		queue.submitCustom(
+		queue.submitCustomGeometry(
 			matrixStack,
 			SevenElementsRenderLayers.getVerdantDewHolder(),
 			(entry, consumer) -> {
@@ -149,31 +150,31 @@ public final class EntityVerdantDewRenderer {
 					final float x1 = (float) (EntityVerdantDewRenderer.CIRCLE_SCALE * Math.cos(theta1));
 					final float y1 = (float) (EntityVerdantDewRenderer.CIRCLE_SCALE * Math.sin(theta1));
 
-					consumer.vertex(entry, 0, 0, 0).color(holderColor);
-					consumer.vertex(entry, x0, y0, 0).color(holderColor);
-					consumer.vertex(entry, x1, y1, 0).color(holderColor);
+					consumer.addVertex(entry, 0, 0, 0).setColor(holderColor);
+					consumer.addVertex(entry, x0, y0, 0).setColor(holderColor);
+					consumer.addVertex(entry, x1, y1, 0).setColor(holderColor);
 				}
 			}
 		);
 
-		matrixStack.pop();
+		matrixStack.popPose();
 
 
 
-		queue.submitCustom(
+		queue.submitCustomGeometry(
 			matrixStack,
 			SevenElementsRenderLayers.getVerdantDew(EntityVerdantDewRenderer.EMPTY_TEXTURE),
 			(entry, consumer) -> {
-				consumer.vertex(entry, 0, 0, 0).texture(0f, 1f).color(1f, 1f, 1f, alpha);
-				consumer.vertex(entry, 1, 0, 0).texture(1f, 1f).color(1f, 1f, 1f, alpha);
-				consumer.vertex(entry, 1, 1, 0).texture(1f, 0f).color(1f, 1f, 1f, alpha);
-				consumer.vertex(entry, 0, 1, 0).texture(0f, 0f).color(1f, 1f, 1f, alpha);
+				consumer.addVertex(entry, 0, 0, 0).setUv(0f, 1f).setColor(1f, 1f, 1f, alpha);
+				consumer.addVertex(entry, 1, 0, 0).setUv(1f, 1f).setColor(1f, 1f, 1f, alpha);
+				consumer.addVertex(entry, 1, 1, 0).setUv(1f, 0f).setColor(1f, 1f, 1f, alpha);
+				consumer.addVertex(entry, 0, 1, 0).setUv(0f, 0f).setColor(1f, 1f, 1f, alpha);
 			}
 		);
 
 
 
-		final float progress = (float) MathHelper.clamp(dewProgress, 0, 1);
+		final float progress = (float) Mth.clamp(dewProgress, 0, 1);
 		final float textureAlpha = progress < 1
 			? alpha * 0.6f
 			: alpha;
@@ -181,18 +182,18 @@ public final class EntityVerdantDewRenderer {
 			? 1f
 			: glowMultiplier * 1f;
 
-		queue.submitCustom(
+		queue.submitCustomGeometry(
 			matrixStack,
 			SevenElementsRenderLayers.getVerdantDew(EntityVerdantDewRenderer.DEW_TEXTURE),
 			(entry, consumer) -> {
-				consumer.vertex(entry, 0, 0, 0).texture(0f, 1f).color(color, color, color, textureAlpha);
-				consumer.vertex(entry, 1, 0, 0).texture(1f, 1f).color(color, color, color, textureAlpha);
-				consumer.vertex(entry, 1, progress, 0).texture(1f, 1f - progress).color(color, color, color, textureAlpha);
-				consumer.vertex(entry, 0, progress, 0).texture(0f, 1f - progress).color(color, color, color, textureAlpha);
+				consumer.addVertex(entry, 0, 0, 0).setUv(0f, 1f).setColor(color, color, color, textureAlpha);
+				consumer.addVertex(entry, 1, 0, 0).setUv(1f, 1f).setColor(color, color, color, textureAlpha);
+				consumer.addVertex(entry, 1, progress, 0).setUv(1f, 1f - progress).setColor(color, color, color, textureAlpha);
+				consumer.addVertex(entry, 0, progress, 0).setUv(0f, 1f - progress).setColor(color, color, color, textureAlpha);
 			}
 		);
 
-		matrixStack.pop();
+		matrixStack.popPose();
 	}
 
 	public static class State {
@@ -210,7 +211,7 @@ public final class EntityVerdantDewRenderer {
 			final ElementComponent component = ElementComponent.KEY.get(entity);
 			final double verdantDew = component.getVerdantDew().getAmountProgress(tickDelta);
 
-			final long time = entity.getEntityWorld().getTime();
+			final long time = entity.level().getGameTime();
 
 			state.animationTick = state.animationStart > 0
 				? (time + tickDelta) - state.animationStart

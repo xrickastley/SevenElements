@@ -20,10 +20,10 @@ import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.util.serialization.DataWriteView.TypedListView;
 import io.github.xrickastley.sevenelements.util.serialization.parser.DynamicParser;
 
-import net.minecraft.storage.ReadView.ListReadView;
-import net.minecraft.storage.ReadView.TypedListReadView;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
+import net.minecraft.world.level.storage.ValueInput.TypedInputList;
+import net.minecraft.world.level.storage.ValueInput.ValueInputList;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class ViewImpls {
 	static class StreamListViewImpl<T> implements DataReadView.ListView<T> {
@@ -202,9 +202,9 @@ public class ViewImpls {
 	}
 
 	static class WrappedReadView implements DataReadView {
-		private final ReadView readView;
+		private final ValueInput readView;
 
-		WrappedReadView(final ReadView readView) {
+		WrappedReadView(final ValueInput readView) {
 			this.readView = readView;
 		}
 
@@ -229,7 +229,7 @@ public class ViewImpls {
 
 		@Override
 		public ListView<DataReadView> getList(String key) {
-			final ListReadView listReadView = this.readView.getListReadView(key);
+			final ValueInputList listReadView = this.readView.childrenListOrEmpty(key);
 
 			return new ListView<DataReadView>() {
 				@Override
@@ -253,7 +253,7 @@ public class ViewImpls {
 
 		@Override
 		public <A> ListView<A> getTypedList(String key, Codec<A> codec) {
-			final TypedListReadView<A> typedListReadView = this.readView.getTypedListView(key, codec);
+			final TypedInputList<A> typedListReadView = this.readView.listOrEmpty(key, codec);
 
 			return new ListView<A>() {
 				@Override
@@ -275,20 +275,20 @@ public class ViewImpls {
 
 		@Override
 		public DataReadView getObject(String key) {
-			return new WrappedReadView(readView.getReadView(key));
+			return new WrappedReadView(readView.childOrEmpty(key));
 		}
 	}
 
 	static class WrappedWriteView implements DataWriteView {
-		private final WriteView writeView;
+		private final ValueOutput writeView;
 
-		WrappedWriteView(final WriteView writeView) {
+		WrappedWriteView(final ValueOutput writeView) {
 			this.writeView = writeView;
 		}
 
 		@Override
 		public <A> void put(String key, A value, Codec<A> codec) {
-			this.writeView.put(key, codec, value);
+			this.writeView.store(key, codec, value);
 		}
 
 		@Override
@@ -298,12 +298,12 @@ public class ViewImpls {
 
 		@Override
 		public ListView createList(String key) {
-			final WriteView.ListView listView = this.writeView.getList(key);
+			final ValueOutput.ValueOutputList listView = this.writeView.childrenList(key);
 
 			return new ListView() {
 				@Override
 				public DataWriteView addElement() {
-					return new WrappedWriteView(listView.add());
+					return new WrappedWriteView(listView.addChild());
 				}
 
 				@Override
@@ -315,7 +315,7 @@ public class ViewImpls {
 
 		@Override
 		public <A> TypedListView<A> createTypedList(String key, Codec<A> codec) {
-			final WriteView.ListAppender<A> listAppender = this.writeView.getListAppender(key, codec);
+			final ValueOutput.TypedOutputList<A> listAppender = this.writeView.list(key, codec);
 
 			return new TypedListView<A>() {
 				@Override
@@ -332,12 +332,12 @@ public class ViewImpls {
 
 		@Override
 		public DataWriteView createObject(String key) {
-			return new WrappedWriteView(this.writeView.get(key));
+			return new WrappedWriteView(this.writeView.child(key));
 		}
 
 		@Override
 		public void remove(String key) {
-			this.writeView.remove(key);
+			this.writeView.discard(key);
 		}
 	}
 }

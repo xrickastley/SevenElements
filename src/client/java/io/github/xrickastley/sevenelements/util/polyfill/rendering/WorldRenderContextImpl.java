@@ -17,39 +17,40 @@
 
 package io.github.xrickastley.sevenelements.util.polyfill.rendering;
 
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.RenderTickCounter;
-import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.client.world.ClientWorld;
+import com.mojang.blaze3d.vertex.PoseStack;
+
+import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LevelRenderer;
 
 public final class WorldRenderContextImpl implements WorldRenderContext {
-	private WorldRenderer worldRenderer;
-	private RenderTickCounter tickCounter;
+	private LevelRenderer worldRenderer;
+	private DeltaTracker tickCounter;
 	private Camera camera;
-	private ClientWorld world;
-	private MatrixStack matrixStack;
+	private ClientLevel world;
+	private PoseStack matrixStack;
 
 	public void prepare(
-			WorldRenderer worldRenderer,
-			RenderTickCounter tickCounter,
-			Camera camera,
-			ClientWorld world
+		LevelRenderer worldRenderer,
+		DeltaTracker tickCounter,
+		Camera camera,
+		ClientLevel world
 	) {
 		this.worldRenderer = worldRenderer;
 		this.tickCounter = tickCounter;
 		this.camera = camera;
 		this.world = world;
-		this.matrixStack = new MatrixStack();
+		this.matrixStack = new PoseStack();
 	}
 
 	@Override
-	public WorldRenderer worldRenderer() {
+	public LevelRenderer worldRenderer() {
 		return worldRenderer;
 	}
 
 	@Override
-	public RenderTickCounter tickCounter() {
+	public DeltaTracker tickCounter() {
 		return this.tickCounter;
 	}
 
@@ -59,12 +60,12 @@ public final class WorldRenderContextImpl implements WorldRenderContext {
 	}
 
 	@Override
-	public ClientWorld world() {
+	public ClientLevel world() {
 		return world;
 	}
 
 	@Override
-	public MatrixStack matrixStack() {
+	public PoseStack matrixStack() {
 		return this.matrixStack;
 	}
 }

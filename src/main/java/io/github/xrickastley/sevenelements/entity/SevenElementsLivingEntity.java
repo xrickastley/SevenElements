@@ -2,17 +2,17 @@ package io.github.xrickastley.sevenelements.entity;
 
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityPose;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Arm;
-import net.minecraft.world.World;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 /**
  * Base class for all <i>special</i> entities for Seven Elements that need to be living entities,
@@ -23,65 +23,65 @@ public sealed abstract class SevenElementsLivingEntity
 	implements ISevenElementsEntity
 	permits DendroCoreEntity
 {
-	protected SevenElementsLivingEntity(EntityType<? extends LivingEntity> entityType, World world) {
+	protected SevenElementsLivingEntity(EntityType<? extends LivingEntity> entityType, Level world) {
 		super(entityType, world);
 	}
 
 	@Override
 	public int getAge() {
-		return this.age;
+		return this.tickCount;
 	}
 
 	@Override
-	public Arm getMainArm() {
-		return Arm.LEFT;
+	public HumanoidArm getMainArm() {
+		return HumanoidArm.LEFT;
 	}
 
 	@Override
-	public void setPose(EntityPose pose) {
-		super.setPose(EntityPose.STANDING);
+	public void setPose(Pose pose) {
+		super.setPose(Pose.STANDING);
 	}
 
 	@Override
-	public EntityPose getPose() {
-		return EntityPose.STANDING;
+	public Pose getPose() {
+		return Pose.STANDING;
 	}
 
 	@Override
-	public void equipStack(EquipmentSlot slot, ItemStack stack) {}
+	public void setItemSlot(EquipmentSlot slot, ItemStack stack) {}
 
 	@Override
-	public ItemStack getEquippedStack(EquipmentSlot slot) {
+	public ItemStack getItemBySlot(EquipmentSlot slot) {
 		return ItemStack.EMPTY;
 	}
 
 	@Override
-	public boolean canHaveStatusEffect(StatusEffectInstance effect) {
+	public boolean canBeAffected(MobEffectInstance effect) {
 		return false;
 	}
 
 	@Override
-	public boolean addStatusEffect(StatusEffectInstance effect, Entity source) {
+	public boolean addEffect(MobEffectInstance effect, Entity source) {
 		return false;
 	}
 
 	@Override
-	public void kill(ServerWorld world) {
+	public void kill(ServerLevel world) {
 		this.remove(RemovalReason.KILLED);
 	}
 
 	@Override
-	public boolean damage(ServerWorld world, DamageSource source, float amount) {
+	public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
 		return false;
 	}
 
 	@Override
-	public boolean collidesWith(Entity other) {
+	public boolean canCollideWith(Entity other) {
 		return false;
 	}
 
 	@Override
-	public boolean isCollidable(Entity entity) {
+	public boolean canBeCollidedWith(Entity entity) {
 		return false;
 	}
 
@@ -91,10 +91,10 @@ public sealed abstract class SevenElementsLivingEntity
 	}
 
 	@Override
-	public void pushAwayFrom(Entity entity) {}
+	public void push(Entity entity) {}
 
 	@Override
-	public void takeKnockback(double strength, double x, double z) {}
+	public void knockback(double strength, double x, double z) {}
 
 	static {
 		ElementComponent.denyElementsFor(SevenElementsLivingEntity.class);

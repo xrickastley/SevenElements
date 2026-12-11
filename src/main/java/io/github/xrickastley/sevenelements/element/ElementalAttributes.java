@@ -8,15 +8,15 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.text.StyleProperties;
 
-import net.minecraft.entity.attribute.EntityAttributeModifier.Operation;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.registry.Registry;
-import net.minecraft.text.Text;
+import net.minecraft.core.Registry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 public final class ElementalAttributes {
 	public static final ElementalAttribute MOONSIGN
-		 = ElementalAttribute.builder(Text.translatable("elemental_attribute.seven-elements.moonsign"), SevenElements.identifier("moonsign"))
-		 	.symbol(Text.translatable("symbols.seven-elements.elemental_attribute.seven-elements.moonsign"))
+		 = ElementalAttribute.builder(Component.translatable("elemental_attribute.seven-elements.moonsign"), SevenElements.identifier("moonsign"))
+		 	.symbol(Component.translatable("symbols.seven-elements.elemental_attribute.seven-elements.moonsign"))
 			.color(Colors.MOONSIGN)
 			.validElements(Element.HYDRO, Element.ELECTRO, Element.DENDRO, Element.GEO)
 		 	.styleModifier(
@@ -37,7 +37,7 @@ public final class ElementalAttributes {
 			.attributeModifier(
 				Set.of(Element.ELECTRO),
 				SevenElementsAttributes.ELECTRO_DMG_BONUS,
-				new EntityAttributeModifier(
+				new AttributeModifier(
 					SevenElements.identifier("attribute/moonsign"),
 					-15,
 					Operation.ADD_VALUE
@@ -46,7 +46,7 @@ public final class ElementalAttributes {
 			.attributeModifier(
 				Set.of(Element.DENDRO),
 				SevenElementsAttributes.DENDRO_DMG_BONUS,
-				new EntityAttributeModifier(
+				new AttributeModifier(
 					SevenElements.identifier("attribute/moonsign"),
 					-15,
 					Operation.ADD_VALUE
@@ -55,7 +55,7 @@ public final class ElementalAttributes {
 			.attributeModifier(
 				Set.of(Element.GEO),
 				SevenElementsAttributes.GEO_DMG_BONUS,
-				new EntityAttributeModifier(
+				new AttributeModifier(
 					SevenElements.identifier("attribute/moonsign"),
 					-15,
 					Operation.ADD_VALUE

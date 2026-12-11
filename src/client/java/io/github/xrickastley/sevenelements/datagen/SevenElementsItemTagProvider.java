@@ -6,17 +6,17 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsItemTags;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
-import net.minecraft.item.Items;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Items;
 
 public class SevenElementsItemTagProvider extends FabricTagProvider.ItemTagProvider {
-	public SevenElementsItemTagProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
+	public SevenElementsItemTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
 		super(output, registryLookup);
 	}
 
 	@Override
-	protected void configure(RegistryWrapper.WrapperLookup wrapperLookup) {
+	protected void addTags(HolderLookup.Provider wrapperLookup) {
 		valueLookupBuilder(SevenElementsItemTags.HEAVY_WEAPON)
 			.forceAddTag(ItemTags.AXES)
 			.forceAddTag(ItemTags.PICKAXES)

@@ -13,29 +13,29 @@ import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.SevenElementsSidedImpl;
 import io.github.xrickastley.sevenelements.util.text.StyleProperties;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Style;
-import net.minecraft.text.StyleSpriteSource;
-import net.minecraft.text.Text;
-import net.minecraft.text.TextColor;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 
 public final class TextHelper {
 	public static final Identifier GENSHIN_FONT = SevenElements.identifier("genshin");
-	public static final StyleSpriteSource GENSHIN_FONT_SOURCE = new StyleSpriteSource.Font(TextHelper.GENSHIN_FONT);
+	public static final FontDescription GENSHIN_FONT_SOURCE = new FontDescription.Resource(TextHelper.GENSHIN_FONT);
 
-	public static MutableText font(String text, Identifier font) {
-		return font(Text.literal(text), font);
+	public static MutableComponent font(String text, Identifier font) {
+		return font(Component.literal(text), font);
 	}
 
-	public static MutableText font(MutableText text, Identifier font) {
-		return text.setStyle(text.getStyle().withFont(new StyleSpriteSource.Font(font)));
+	public static MutableComponent font(MutableComponent text, Identifier font) {
+		return text.setStyle(text.getStyle().withFont(new FontDescription.Resource(font)));
 	}
 
-	public static MutableText gradient(String text, int start, int end) {
-		final MutableText result = Text.empty();
+	public static MutableComponent gradient(String text, int start, int end) {
+		final MutableComponent result = Component.empty();
 
 		final int startR = (start >>> 16) & 0xFF;
 		final int startG = (start >>> 8) & 0xFF;
@@ -55,66 +55,66 @@ public final class TextHelper {
 			final int color = (r << 16) | (g << 8) | b;
 
 			result.append(
-				Text.literal(String.valueOf(text.charAt(i)))
-					.fillStyle(Style.EMPTY.withColor(color))
+				Component.literal(String.valueOf(text.charAt(i)))
+					.withStyle(Style.EMPTY.withColor(color))
 			);
 		}
 
 		return result;
 	}
 
-	public static MutableText reaction(String translationKey, String color) {
+	public static MutableComponent reaction(String translationKey, String color) {
 		return TextHelper.reaction(translationKey, Color.fromRGBAHex(color));
 	}
 
-	public static MutableText reaction(String translationKey, Color color) {
+	public static MutableComponent reaction(String translationKey, Color color) {
 		return TextHelper
-			.font(Text.translatable(translationKey), TextHelper.GENSHIN_FONT)
-			.fillStyle(TextHelper.reactionStyle(color));
+			.font(Component.translatable(translationKey), TextHelper.GENSHIN_FONT)
+			.withStyle(TextHelper.reactionStyle(color));
 	}
 
-	public static MutableText specialReaction(String translationKey, String color) {
+	public static MutableComponent specialReaction(String translationKey, String color) {
 		return TextHelper.specialReaction(translationKey, Color.fromRGBAHex(color));
 	}
 
-	public static MutableText specialReaction(String translationKey, Color color) {
+	public static MutableComponent specialReaction(String translationKey, Color color) {
 		return TextHelper
-			.font(Text.translatable(translationKey), TextHelper.GENSHIN_FONT)
-			.fillStyle(TextHelper.specialReactionStyle(color));
+			.font(Component.translatable(translationKey), TextHelper.GENSHIN_FONT)
+			.withStyle(TextHelper.specialReactionStyle(color));
 	}
 
-	public static MutableText color(String text, Color color) {
+	public static MutableComponent color(String text, Color color) {
 		return TextHelper.color(text, color.asRGB());
 	}
 
-	public static MutableText color(String text, int rgbColor) {
-		return Text.literal(text).fillStyle(Style.EMPTY.withColor(rgbColor));
+	public static MutableComponent color(String text, int rgbColor) {
+		return Component.literal(text).withStyle(Style.EMPTY.withColor(rgbColor));
 	}
 
-	public static MutableText color(MutableText text, Color color) {
+	public static MutableComponent color(MutableComponent text, Color color) {
 		return TextHelper.color(text, color.asRGB());
 	}
 
-	public static MutableText color(MutableText text, int rgbColor) {
-		return text.fillStyle(text.getStyle().withColor(rgbColor));
+	public static MutableComponent color(MutableComponent text, int rgbColor) {
+		return text.withStyle(text.getStyle().withColor(rgbColor));
 	}
 
-	public static MutableText noModifiers(MutableText text) {
+	public static MutableComponent noModifiers(MutableComponent text) {
 		return text.setStyle(
 			text.getStyle()
 				.withBold(false)
 				.withItalic(false)
 				.withStrikethrough(false)
 				.withObfuscated(false)
-				.withUnderline(false)
+				.withUnderlined(false)
 		);
 	}
 
-	public static List<Text> wrapLines(Text text, int width) {
+	public static List<Component> wrapLines(Component text, int width) {
 		return SevenElementsSidedImpl.getWrapLinesFunction().apply(text, width);
 	}
 
-	public static Vec3d getRandomTextPosFor(Entity entity) {
+	public static Vec3 getRandomTextPosFor(Entity entity) {
 		return BoxUtil
 			.randomPos(BoxUtil.multiply(entity.getBoundingBox(), 0.85, 0, 0.85))
 			.add(0, ((Math.random() / 2) - 0.25) * 1.25, 0);
@@ -130,7 +130,7 @@ public final class TextHelper {
 
 	public static Style reactionStyle(TextColor color) {
 		return Style.EMPTY
-			.withFont(new StyleSpriteSource.Font(TextHelper.GENSHIN_FONT))
+			.withFont(new FontDescription.Resource(TextHelper.GENSHIN_FONT))
 			.withColor(color);
 	}
 
@@ -162,29 +162,29 @@ public final class TextHelper {
 			.withProperty(StyleProperties.GRADIENT_COLOR, gradientColor);
 	}
 
-	public static MutableText join(Text... texts) {
+	public static MutableComponent join(Component... texts) {
 		return Stream.of(texts)
 			.reduce(
-				Text.empty(),
-				MutableText::append,
-				MutableText::append
+				Component.empty(),
+				MutableComponent::append,
+				MutableComponent::append
 			);
 	}
 
-	public static MutableText join(Object... texts) {
+	public static MutableComponent join(Object... texts) {
 		return Stream.of(texts)
 			.reduce(
-				Text.empty(),
+				Component.empty(),
 				(text, o) -> {
 					if (o instanceof final CharSequence charSeq)
 						return text.append(charSeq.toString());
 
-					if (o instanceof final Text text2)
+					if (o instanceof final Component text2)
 						return text.append(text2);
 
 					throw new IllegalArgumentException("The provided text objects must either be an instance of CharSequence or Text! Received " + o.getClass().getTypeName());
 				},
-				MutableText::append
+				MutableComponent::append
 			);
 	}
 
@@ -192,8 +192,8 @@ public final class TextHelper {
 	 * {@return a {@code Collector} that concatenates Text elements into a single {@code Text}, in
 	 * encounter order}
 	 */
-	public static Collector<Text, ?, Text> joiningCollector() {
-		return TextHelper.joiningCollector(Text.empty());
+	public static Collector<Component, ?, Component> joiningCollector() {
+		return TextHelper.joiningCollector(Component.empty());
 	}
 
 	/**
@@ -202,8 +202,8 @@ public final class TextHelper {
 	 *
 	 * @param delimiter The delimiter to be used between each element.
 	 */
-	public static Collector<Text, ?, Text> joiningCollector(Text delimiter) {
-		return TextHelper.joiningCollector(delimiter, Text.empty(), Text.empty());
+	public static Collector<Component, ?, Component> joiningCollector(Component delimiter) {
+		return TextHelper.joiningCollector(delimiter, Component.empty(), Component.empty());
 	}
 
 	/**
@@ -214,19 +214,19 @@ public final class TextHelper {
 	 * @param prefix The sequence of characters to be used at the beginning of the joined result.
 	 * @param suffix The sequence of characters to be used at the end of the joined result.
 	 */
-	public static Collector<Text, ?, Text> joiningCollector(Text delimiter, Text prefix, Text suffix) {
-		return new Collector<Text, MutableText, Text>() {
+	public static Collector<Component, ?, Component> joiningCollector(Component delimiter, Component prefix, Component suffix) {
+		return new Collector<Component, MutableComponent, Component>() {
 			private boolean useDelimiter;
 
 			@Override
-			public Supplier<MutableText> supplier() {
+			public Supplier<MutableComponent> supplier() {
 				return prefix.getString().isEmpty()
-					? Text::empty
+					? Component::empty
 					: prefix::copy;
 			}
 
 			@Override
-			public BiConsumer<MutableText, Text> accumulator() {
+			public BiConsumer<MutableComponent, Component> accumulator() {
 				return (a, b) -> {
 					if (useDelimiter)
 						a.append(delimiter);
@@ -238,7 +238,7 @@ public final class TextHelper {
 			}
 
 			@Override
-			public BinaryOperator<MutableText> combiner() {
+			public BinaryOperator<MutableComponent> combiner() {
 				return (a, b) -> {
 					this.accumulator().accept(a, b);
 
@@ -247,8 +247,8 @@ public final class TextHelper {
 			}
 
 			@Override
-			public Function<MutableText, Text> finisher() {
-				return text -> text.equals(prefix) ? Text.empty() : text.append(suffix);
+			public Function<MutableComponent, Component> finisher() {
+				return text -> text.equals(prefix) ? Component.empty() : text.append(suffix);
 			}
 
 			@Override

@@ -17,23 +17,23 @@ import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
-import net.minecraft.component.ComponentsAccess;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.AttributeModifierSlot;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.entity.attribute.EntityAttributeModifier.Operation;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipAppender;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.StringIdentifiable;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipProvider;
 
-public record ElementalAttunementComponent(Element element) implements AttributeModifyingComponent, ElementModifyingComponent, TooltipAppender {
+public record ElementalAttunementComponent(Element element) implements AttributeModifyingComponent, ElementModifyingComponent, TooltipProvider {
 	public static final Codec<ElementalAttunementComponent> CODEC = Element.CODEC.comapFlatMap(ElementalAttunementComponent::validate, ElementalAttunementComponent::element);
 
 	private static DataResult<ElementalAttunementComponent> validate(Element element) {
@@ -62,7 +62,7 @@ public record ElementalAttunementComponent(Element element) implements Attribute
 	}
 
 	public static boolean hasAttunement(ItemStack stack) {
-		return stack.contains(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT);
+		return stack.has(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT);
 	}
 
 	public static boolean hasAttunement(ItemStack stack, Element element) {
@@ -77,30 +77,30 @@ public record ElementalAttunementComponent(Element element) implements Attribute
 	}
 
 	@Override
-	public Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> getModifiers(ItemStack itemStack, AttributeModifierSlot slot) {
-		final HashMultimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> attributeMultimap = HashMultimap.create();
+	public Multimap<Holder<Attribute>, AttributeModifier> getModifiers(ItemStack itemStack, EquipmentSlotGroup slot) {
+		final HashMultimap<Holder<Attribute>, AttributeModifier> attributeMultimap = HashMultimap.create();
 
-		if (itemStack.contains(DataComponentTypes.EQUIPPABLE)) {
-			if (slot == AttributeModifierSlot.forEquipmentSlot(itemStack.get(DataComponentTypes.EQUIPPABLE).slot()))
+		if (itemStack.has(DataComponents.EQUIPPABLE)) {
+			if (slot == EquipmentSlotGroup.bySlot(itemStack.get(DataComponents.EQUIPPABLE).slot()))
 				attributeMultimap.put(element.getResistanceAttribute(), this.createAttributeModifier(slot, 15, Operation.ADD_VALUE));
-		} else if (slot == AttributeModifierSlot.MAINHAND) {
+		} else if (slot == EquipmentSlotGroup.MAINHAND) {
 			attributeMultimap.put(element.getDamageBonusAttribute(), this.createAttributeModifier(slot, 50, Operation.ADD_VALUE));
 		}
 
 		return attributeMultimap;
 	}
 
-	public Identifier getModifierId(StringIdentifiable suffix) {
-		return SevenElements.identifier(element.toString().toLowerCase() + "/" + suffix.asString().toLowerCase());
+	public Identifier getModifierId(StringRepresentable suffix) {
+		return SevenElements.identifier(element.toString().toLowerCase() + "/" + suffix.getSerializedName().toLowerCase());
 	}
 
-	public EntityAttributeModifier createAttributeModifier(StringIdentifiable suffix, double value, EntityAttributeModifier.Operation operation) {
-		return new EntityAttributeModifier(this.getModifierId(suffix), value, operation);
+	public AttributeModifier createAttributeModifier(StringRepresentable suffix, double value, AttributeModifier.Operation operation) {
+		return new AttributeModifier(this.getModifierId(suffix), value, operation);
 	}
 
 	@Override
-	public @Nullable Text getSymbol() {
-		return Text.translatable("symbols.seven-elements.elemental_infusion.elemental_attunment");
+	public @Nullable Component getSymbol() {
+		return Component.translatable("symbols.seven-elements.elemental_infusion.elemental_attunment");
 	}
 
 	@Override
@@ -109,11 +109,11 @@ public record ElementalAttunementComponent(Element element) implements Attribute
 	}
 
 	@Override
-	public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
+	public void addToTooltip(Item.TooltipContext context, Consumer<Component> textConsumer, TooltipFlag type, DataComponentGetter components) {
 		textConsumer.accept(
 			TextHelper.join(
-				Text.translatable("item.seven-elements.components.elemental_attunement.attunement")
-					.formatted(Formatting.GRAY),
+				Component.translatable("item.seven-elements.components.elemental_attunement.attunement")
+					.withStyle(ChatFormatting.GRAY),
 				TextHelper.color(
 					TextHelper.join("[", element.getText(), "]"),
 					this.element.getColor()

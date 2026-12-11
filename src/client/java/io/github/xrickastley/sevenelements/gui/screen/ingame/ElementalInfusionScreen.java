@@ -10,19 +10,19 @@ import io.github.xrickastley.sevenelements.screen.ElementalInfusionScreenHandler
 import io.github.xrickastley.sevenelements.util.ClientConfig;
 import io.github.xrickastley.sevenelements.util.MathHelper2;
 
-import net.minecraft.client.gl.RenderPipelines;
-import net.minecraft.client.gui.Click;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.screen.slot.Slot;
-import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.CommonColors;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
-public class ElementalInfusionScreen extends HandledScreen<ElementalInfusionScreenHandler> {
+public class ElementalInfusionScreen extends AbstractContainerScreen<ElementalInfusionScreenHandler> {
 	private static final Identifier TEXTURE = SevenElements.identifier("textures/gui/container/infusion_table.png");
 	private static final Identifier UNINFUSE_TEXTURE = SevenElements.identifier("textures/gui/container/infusion_table_uninfuse.png");
 
@@ -37,42 +37,42 @@ public class ElementalInfusionScreen extends HandledScreen<ElementalInfusionScre
 	private static final Identifier UNINFUSE_LEVEL_DISABLED_TEXTURE = EnchantmentScreenAccessor.getLevelDisabledTextures()[1];
 
 	private static final int LOCK_TICKS = 10;
-	private final PlayerEntity player;
+	private final Player player;
 	private boolean locked = false;
 	private long lockedAt;
 	private long tooltipDisplayedAt;
 
-	public ElementalInfusionScreen(ElementalInfusionScreenHandler handler, PlayerInventory inventory, Text title) {
+	public ElementalInfusionScreen(ElementalInfusionScreenHandler handler, Inventory inventory, Component title) {
 		super(handler, inventory, title);
 
-		this.backgroundHeight = 246;
-		this.backgroundWidth = 176;
-		this.playerInventoryTitleX = 8;
-		this.playerInventoryTitleY = this.backgroundHeight - 94;
+		this.imageHeight = 246;
+		this.imageWidth = 176;
+		this.inventoryLabelX = 8;
+		this.inventoryLabelY = this.imageHeight - 94;
 		this.player = inventory.player;
 	}
 
 	@Override
-	protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
-		final Identifier texture = handler.canPerformUninfuse()
+	protected void renderBg(GuiGraphics context, float delta, int mouseX, int mouseY) {
+		final Identifier texture = menu.canPerformUninfuse()
 			? UNINFUSE_TEXTURE
 			: TEXTURE;
 
-		final int x = (width - backgroundWidth) / 2;
-		final int y = (height - backgroundHeight) / 2;
+		final int x = (width - imageWidth) / 2;
+		final int y = (height - imageHeight) / 2;
 
-		context.drawTexture(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, backgroundWidth, backgroundHeight, 256, 256);
+		context.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
 
 		this.drawElements(context, x, y);
 		this.drawButtons(context, x, y, mouseX, mouseY);
 
-		final Slot slot = this.handler.getResultSlot();
+		final Slot slot = this.menu.getResultSlot();
 
-		if (this.displayTooltip() && slot.hasStack())
-			context.drawTooltip(this.textRenderer, this.getTooltipFromItem(slot.getStack()), x + slot.x + 16, y + slot.y + 12);
+		if (this.displayTooltip() && slot.hasItem())
+			context.setComponentTooltipForNextFrame(this.font, this.getTooltipFromContainerItem(slot.getItem()), x + slot.x + 16, y + slot.y + 12);
 	}
 
-	private void drawElements(DrawContext context, final int x, final int y) {
+	private void drawElements(GuiGraphics context, final int x, final int y) {
 		this.drawElement(Element.PYRO, context, x + 76, y + 18);
 		this.drawElement(Element.HYDRO, context, x + 107, y + 33);
 		this.drawElement(Element.ANEMO, context, x + 115, y + 63);
@@ -82,30 +82,30 @@ public class ElementalInfusionScreen extends HandledScreen<ElementalInfusionScre
 		this.drawElement(Element.GEO, context, x + 45, y + 33);
 	}
 
-	private void drawElement(final Element element, final DrawContext context, final int x, final int y) {
-		final ItemStack targetItem = handler.getResultSlot().getStack();
+	private void drawElement(final Element element, final GuiGraphics context, final int x, final int y) {
+		final ItemStack targetItem = menu.getResultSlot().getItem();
 		final boolean cantInfuseElement = targetItem.isEmpty()
-			|| (targetItem.contains(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT)
+			|| (targetItem.has(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT)
 			&& targetItem.get(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT).element() != element);
 
 		final int color = cantInfuseElement ? 0x7f7f7f7f : 0xffffffff;
 
-		context.drawTexture(RenderPipelines.GUI_TEXTURED, element.getTexture(), x, y, 0, 0, 24, 24, 24, 24, color);
+		context.blit(RenderPipelines.GUI_TEXTURED, element.getTexture(), x, y, 0, 0, 24, 24, 24, 24, color);
 	}
 
-	private void drawButtons(DrawContext context, final int x, final int y, final int mouseX, final int mouseY) {
-		if (!handler.getResultSlot().hasStack()) return;
+	private void drawButtons(GuiGraphics context, final int x, final int y, final int mouseX, final int mouseY) {
+		if (!menu.getResultSlot().hasItem()) return;
 
 		this.drawInfuseButton(context, x, y, mouseX, mouseY);
 		this.drawUninfuseButton(context, x, y, mouseX, mouseY);
 	}
 
-	private void drawInfuseButton(DrawContext context, final int x, final int y, final int mouseX, final int mouseY) {
-		if (!handler.getResultSlot().hasStack()) return;
+	private void drawInfuseButton(GuiGraphics context, final int x, final int y, final int mouseX, final int mouseY) {
+		if (!menu.getResultSlot().hasItem()) return;
 
-		final int xStart = handler.canPerformUninfuse() ? 16 : 43;
+		final int xStart = menu.canPerformUninfuse() ? 16 : 43;
 		final int yStart = 128;
-		final int width = handler.canPerformUninfuse() ? 67 : 90;
+		final int width = menu.canPerformUninfuse() ? 67 : 90;
 		final int height = 19;
 
 		final int x1 = x + xStart;
@@ -127,16 +127,16 @@ public class ElementalInfusionScreen extends HandledScreen<ElementalInfusionScre
 			: INFUSE_LEVEL_DISABLED_TEXTURE;
 
 		final int color = isButtonHovered && canInfuse
-			? Colors.YELLOW
+			? CommonColors.YELLOW
 			: 0xFF685E4A;
 
-		context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, texture, x1, y1, width, height);
-		context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, expTexture, x2 - 24, y2 - 16, 24, 16);
-		context.drawText(this.textRenderer, Text.translatable("container.seven-elements.infusion_table.infuse"), x1 + 6, y1 + 6, color, false);
+		context.blitSprite(RenderPipelines.GUI_TEXTURED, texture, x1, y1, width, height);
+		context.blitSprite(RenderPipelines.GUI_TEXTURED, expTexture, x2 - 24, y2 - 16, 24, 16);
+		context.drawString(this.font, Component.translatable("container.seven-elements.infusion_table.infuse"), x1 + 6, y1 + 6, color, false);
 	}
 
-	private void drawUninfuseButton(DrawContext context, final int x, final int y, final int mouseX, final int mouseY) {
-		if (!handler.canPerformUninfuse()) return;
+	private void drawUninfuseButton(GuiGraphics context, final int x, final int y, final int mouseX, final int mouseY) {
+		if (!menu.canPerformUninfuse()) return;
 
 		final int xStart = 94;
 		final int yStart = 128;
@@ -162,42 +162,42 @@ public class ElementalInfusionScreen extends HandledScreen<ElementalInfusionScre
 			: UNINFUSE_LEVEL_DISABLED_TEXTURE;
 
 		final int color = isButtonHovered && canUninfuse
-			? Colors.RED
+			? CommonColors.RED
 			: 0xFF685E4A;
 
-		context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, texture, x1, y1, width, height);
-		context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, expTexture, x2 - 18, y2 - 16, 16, 16);
-		context.drawText(this.textRenderer, Text.translatable("container.seven-elements.infusion_table.uninfuse"), x1 + 6, y1 + 6, color, false);
+		context.blitSprite(RenderPipelines.GUI_TEXTURED, texture, x1, y1, width, height);
+		context.blitSprite(RenderPipelines.GUI_TEXTURED, expTexture, x2 - 18, y2 - 16, 16, 16);
+		context.drawString(this.font, Component.translatable("container.seven-elements.infusion_table.uninfuse"), x1 + 6, y1 + 6, color, false);
 	}
 
 	@Override
-	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+	public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
 		super.render(context, mouseX, mouseY, delta);
-		this.drawMouseoverTooltip(context, mouseX, mouseY);
+		this.renderTooltip(context, mouseX, mouseY);
 	}
 
 	@Override
 	protected void init() {
 		super.init();
 
-		titleX = (backgroundWidth - textRenderer.getWidth(title)) / 2;
+		titleLabelX = (imageWidth - font.width(title)) / 2;
 	}
 
 	@Override
-	public boolean mouseClicked(Click click, boolean doubled) {
+	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
 		return this.checkMouseClick(click, doubled)
 			|| super.mouseClicked(click, doubled);
 	}
 
-	private boolean checkMouseClick(Click click, boolean doubled) {
-		if (handler.canPerformUninfuse())
+	private boolean checkMouseClick(MouseButtonEvent click, boolean doubled) {
+		if (menu.canPerformUninfuse())
 			return this.checkMouseClickInfused(click, doubled);
 		else
 			return this.checkMouseClickUninfused(click, doubled);
 	}
 
 	// this is like really bad naming but "uninfused" refers to the current item.
-	private boolean checkMouseClickUninfused(Click click, boolean doubled) {
+	private boolean checkMouseClickUninfused(MouseButtonEvent click, boolean doubled) {
 		if (!this.isInRectangle(click, 43, 128, 90, 19))
 			return false;
 
@@ -205,7 +205,7 @@ public class ElementalInfusionScreen extends HandledScreen<ElementalInfusionScre
 	}
 
 	// this is like really bad naming but "infused" refers to the current item.
-	private boolean checkMouseClickInfused(Click click, boolean doubled) {
+	private boolean checkMouseClickInfused(MouseButtonEvent click, boolean doubled) {
 		if (this.isInRectangle(click, 16, 128, 67, 19))
 			return this.performInfusion();
 		else if (this.isInRectangle(click, 94, 128, 67, 19))
@@ -214,13 +214,13 @@ public class ElementalInfusionScreen extends HandledScreen<ElementalInfusionScre
 			return false;
 	}
 
-	private boolean isInRectangle(Click click, double x, double y, double dx, double dy) {
+	private boolean isInRectangle(MouseButtonEvent click, double x, double y, double dx, double dy) {
 		return this.isInRectangle(click.x(), click.y(), x, y, dx, dy);
 	}
 
 	private boolean isInRectangle(double mouseX, double mouseY, double x, double y, double dx, double dy) {
-		final double absX = (int) ((width - backgroundWidth) / 2) + x;
-		final double absY = (int) ((height - backgroundHeight) / 2) + y;
+		final double absX = (int) ((width - imageWidth) / 2) + x;
+		final double absY = (int) ((height - imageHeight) / 2) + y;
 
 		return MathHelper2.inRange(mouseX, absX, absX + dx) && MathHelper2.inRange(mouseY, absY, absY + dy);
 	}
@@ -229,8 +229,8 @@ public class ElementalInfusionScreen extends HandledScreen<ElementalInfusionScre
 		if (!this.canPerformInfuse()) return false;
 
 		this.lock();
-		this.client.interactionManager.clickButton(handler.syncId, 0);
-		this.client.player.playSound(SevenElementsSoundEvents.ITEM_INFUSION_APPLY, 1f, 1f);
+		this.minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
+		this.minecraft.player.playSound(SevenElementsSoundEvents.ITEM_INFUSION_APPLY, 1f, 1f);
 
 		return true;
 	}
@@ -239,8 +239,8 @@ public class ElementalInfusionScreen extends HandledScreen<ElementalInfusionScre
 		if (!this.canPerformUninfuse()) return false;
 
 		this.lock();
-		this.client.interactionManager.clickButton(handler.syncId, 1);
-		this.client.player.playSound(SevenElementsSoundEvents.ITEM_INFUSION_REMOVE, 1f, 1f);
+		this.minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1);
+		this.minecraft.player.playSound(SevenElementsSoundEvents.ITEM_INFUSION_REMOVE, 1f, 1f);
 
 		return true;
 	}
@@ -251,33 +251,33 @@ public class ElementalInfusionScreen extends HandledScreen<ElementalInfusionScre
 
 	private void lock() {
 		this.locked = true;
-		this.lockedAt = player.getEntityWorld().getTime();
-		this.handler.getResultSlot().lock();
+		this.lockedAt = player.level().getGameTime();
+		this.menu.getResultSlot().lock();
 	}
 
 	private void unlock() {
 		this.locked = false;
-		this.handler.getResultSlot().unlock();
-		this.tooltipDisplayedAt = player.getEntityWorld().getTime();
+		this.menu.getResultSlot().unlock();
+		this.tooltipDisplayedAt = player.level().getGameTime();
 	}
 
 	private boolean canPerformInfuse() {
-		return !this.isLocked() && handler.canInfuse(this.player);
+		return !this.isLocked() && menu.canInfuse(this.player);
 	}
 
 	private boolean canPerformUninfuse() {
-		return !this.isLocked() && handler.canUninfuse(this.player);
+		return !this.isLocked() && menu.canUninfuse(this.player);
 	}
 
 	private boolean isLocked() {
-		return locked || this.lockedAt + ElementalInfusionScreen.LOCK_TICKS >= this.player.getEntityWorld().getTime();
+		return locked || this.lockedAt + ElementalInfusionScreen.LOCK_TICKS >= this.player.level().getGameTime();
 	}
 
 	private boolean displayTooltip() {
 		final ClientConfig config = ClientConfig.get();
 
 		return config.rendering.text.displayTooltipAfterInfusion
-			&& this.tooltipDisplayedAt + config.rendering.text.tooltipDisplayTicks >= this.player.getEntityWorld().getTime()
-			&& (this.focusedSlot == null || !this.focusedSlot.hasStack());
+			&& this.tooltipDisplayedAt + config.rendering.text.tooltipDisplayTicks >= this.player.level().getGameTime()
+			&& (this.hoveredSlot == null || !this.hoveredSlot.hasItem());
 	}
 }

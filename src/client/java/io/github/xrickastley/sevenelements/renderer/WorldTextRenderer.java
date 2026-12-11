@@ -1,5 +1,8 @@
 package io.github.xrickastley.sevenelements.renderer;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,40 +16,38 @@ import io.github.xrickastley.sevenelements.util.Ease;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 import io.github.xrickastley.sevenelements.util.polyfill.rendering.WorldRenderContext;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer.TextLayerType;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.text.OrderedText;
-import net.minecraft.text.Style;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font.DisplayMode;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 public final class WorldTextRenderer {
 	private final List<TextEntry> entries = new ArrayList<>();
 
 	public void render(WorldRenderContext context) {
 		final Camera camera = context.camera();
-		final MatrixStack matrixStack = new MatrixStack();
+		final PoseStack matrixStack = new PoseStack();
 
-		matrixStack.push();
+		matrixStack.pushPose();
 
 		// Implement legacy WorldRenderer#renderWorld transforms.
-		matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));
-		matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(camera.getYaw() + 180.0F));
+		matrixStack.mulPose(Axis.XP.rotationDegrees(camera.xRot()));
+		matrixStack.mulPose(Axis.YP.rotationDegrees(camera.yRot() + 180.0F));
 
-		entries.forEach(entry -> entry.render(camera, context.tickCounter().getTickProgress(false), matrixStack));
+		entries.forEach(entry -> entry.render(camera, context.tickCounter().getGameTimeDeltaPartialTick(false), matrixStack));
 
-		matrixStack.pop();
+		matrixStack.popPose();
 	}
 
-	public void tick(ClientWorld world) {
-		if (!world.getTickManager().shouldTick())
+	public void tick(ClientLevel world) {
+		if (!world.tickRateManager().runsNormally())
 			return;
 
 		entries.forEach(TextEntry::tick);
@@ -59,28 +60,28 @@ public final class WorldTextRenderer {
 		return this;
 	}
 
-	public static void drawText(final Camera camera, final MatrixStack matrices, final VertexConsumerProvider vertexConsumers, final OrderedText text, final double x, final double y, final double z, final int color, final float size, final boolean center, final float offset, final boolean visibleThroughObjects) {
-		final MinecraftClient client = MinecraftClient.getInstance();
-		final TextRenderer textRenderer = client.textRenderer;
+	public static void drawText(final Camera camera, final PoseStack matrices, final MultiBufferSource vertexConsumers, final FormattedCharSequence text, final double x, final double y, final double z, final int color, final float size, final boolean center, final float offset, final boolean visibleThroughObjects) {
+		final Minecraft client = Minecraft.getInstance();
+		final Font textRenderer = client.font;
 		final ClientConfig config = ClientConfig.get();
 
-		final double d = camera.getCameraPos().x;
-		final double e = camera.getCameraPos().y;
-		final double f = camera.getCameraPos().z;
+		final double d = camera.position().x;
+		final double e = camera.position().y;
+		final double f = camera.position().z;
 
 		final float scale = (float) (size * config.rendering.text.globalTextScale);
 
-		matrices.push();
+		matrices.pushPose();
 		matrices.translate((float) (x - d), (float) (y - e), (float) (z - f));
-		matrices.multiplyPositionMatrix(new Matrix4f().rotation(camera.getRotation()));
+		matrices.mulPose(new Matrix4f().rotation(camera.rotation()));
 		matrices.scale(scale, -scale, scale);
 
-		float g = center ? (-textRenderer.getWidth(text) / 2.0f) : 0.0f;
+		float g = center ? (-textRenderer.width(text) / 2.0f) : 0.0f;
 		g -= offset / size;
 
-		textRenderer.draw(text, g, 0.0f, color, false, matrices.peek().getPositionMatrix(), vertexConsumers, visibleThroughObjects ? TextLayerType.SEE_THROUGH : TextLayerType.NORMAL, 0, 15728880);
+		textRenderer.drawInBatch(text, g, 0.0f, color, false, matrices.last().pose(), vertexConsumers, visibleThroughObjects ? DisplayMode.SEE_THROUGH : DisplayMode.NORMAL, 0, 15728880);
 
-		matrices.pop();
+		matrices.popPose();
 	}
 
 	public static abstract class TextEntry {
@@ -94,17 +95,17 @@ public final class WorldTextRenderer {
 		protected static final double SCALE_END = 0.75;
 		protected static final float SCALE_FACTOR = 0.04f;
 
-		protected final Text text;
-		protected final Vec3d pos;
+		protected final Component text;
+		protected final Vec3 pos;
 		protected final Color color;
 		protected final int maxAge;
 		protected int age;
 
-		TextEntry(Text text, Vec3d pos, Color color) {
+		TextEntry(Component text, Vec3 pos, Color color) {
 			this(text, pos, color, TextEntry.MAX_AGE);
 		}
 
-		TextEntry(Text text, Vec3d pos, Color color, int maxAge) {
+		TextEntry(Component text, Vec3 pos, Color color, int maxAge) {
 			this.text = text;
 			this.pos = pos;
 			this.color = color;
@@ -114,8 +115,8 @@ public final class WorldTextRenderer {
 
 		protected double getAlpha(final float deltaTime) {
 			return deltaTime < TextEntry.FADE_IN_TILL_AGE
-				? Math.min(1.0f, MathHelper.getLerpProgress(deltaTime, 0, TextEntry.FADE_IN_TILL_AGE))
-				: Math.max(0.0f, 1 - MathHelper.getLerpProgress(deltaTime, TextEntry.FADE_START_AGE, TextEntry.MAX_AGE));
+				? Math.min(1.0f, Mth.inverseLerp(deltaTime, 0, TextEntry.FADE_IN_TILL_AGE))
+				: Math.max(0.0f, 1 - Mth.inverseLerp(deltaTime, TextEntry.FADE_START_AGE, TextEntry.MAX_AGE));
 		}
 
 		protected double getScale(final float deltaTime) {
@@ -126,9 +127,9 @@ public final class WorldTextRenderer {
 			return Ease.OUT_SINE.clampedLerpProgress(deltaTime, 0, TextEntry.FLOAT_TILL_AGE) * TextEntry.FLOAT_FACTOR;
 		}
 
-		protected void render(Camera camera, float tickDelta, MatrixStack matrices) {
-			final MinecraftClient client = MinecraftClient.getInstance();
-			final VertexConsumerProvider.Immediate immediate = client.getBufferBuilders().getEntityVertexConsumers();
+		protected void render(Camera camera, float tickDelta, PoseStack matrices) {
+			final Minecraft client = Minecraft.getInstance();
+			final MultiBufferSource.BufferSource immediate = client.renderBuffers().bufferSource();
 
 			final float deltaTime = age + tickDelta;
 
@@ -146,9 +147,9 @@ public final class WorldTextRenderer {
 				.multiply(1, 1, 1, alpha)
 				.asARGB();
 
-			WorldTextRenderer.drawText(camera, matrices, immediate, this.text.asOrderedText(), x, y, z, color, (float) scale, true, 0f, true);
+			WorldTextRenderer.drawText(camera, matrices, immediate, this.text.getVisualOrderText(), x, y, z, color, (float) scale, true, 0f, true);
 
-			immediate.draw();
+			immediate.endBatch();
 		}
 
 		protected void tick() {
@@ -161,7 +162,7 @@ public final class WorldTextRenderer {
 	}
 
 	public static final class ReactionTextEntry extends TextEntry {
-		public ReactionTextEntry(ElementalReaction reaction, Vec3d pos) {
+		public ReactionTextEntry(ElementalReaction reaction, Vec3 pos) {
 			super(reaction.getText(), pos, Colors.WHITE);
 		}
 	}
@@ -169,13 +170,13 @@ public final class WorldTextRenderer {
 	public static final class DamageTextEntry extends TextEntry {
 		private final double scale;
 
-		public DamageTextEntry(double amount, Vec3d pos, Style style, double scale) {
+		public DamageTextEntry(double amount, Vec3 pos, Style style, double scale) {
 			super(DamageTextEntry.asText(amount, style), pos, Colors.WHITE);
 
 			this.scale = scale;
 		}
 
-		private static Text asText(double amount, Style style) {
+		private static Component asText(double amount, Style style) {
 			final ClientConfig config = ClientConfig.get();
 			final String damageFormat = config.developer.commafyDamage
 				? "%,.0f"

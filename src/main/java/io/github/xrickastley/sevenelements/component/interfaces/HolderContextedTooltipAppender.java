@@ -2,11 +2,11 @@ package io.github.xrickastley.sevenelements.component.interfaces;
 
 import java.util.function.Consumer;
 
-import net.minecraft.component.ComponentHolder;
-import net.minecraft.item.Item;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.text.Text;
+import net.minecraft.core.component.DataComponentHolder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.TooltipFlag;
 
 public interface HolderContextedTooltipAppender {
-	void appendTooltip(ComponentHolder holder, Item.TooltipContext context, Consumer<Text> tooltip, TooltipType type);
+	void appendTooltip(DataComponentHolder holder, Item.TooltipContext context, Consumer<Component> tooltip, TooltipFlag type);
 }

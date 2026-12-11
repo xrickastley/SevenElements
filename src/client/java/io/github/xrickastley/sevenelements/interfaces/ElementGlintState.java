@@ -5,13 +5,13 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.renderer.ElementGlintRenderer;
 
-import net.minecraft.client.render.item.ItemRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 
 /**
- * An extension of {@link ItemRenderState.Glint} and {@link ItemRenderState.LayerRenderState},
+ * An extension of {@link ItemStackRenderState.FoilType} and {@link ItemStackRenderState.LayerRenderState},
  * allowing elemental glints to work.
  *
- * <p>Unfortunately, {@link ItemRenderState.Glint} is an <b>enum</b>, which means that instances
+ * <p>Unfortunately, {@link ItemStackRenderState.FoilType} is an <b>enum</b>, which means that instances
  * reference the same object. In other words, any changes to an enum instance are permanent.
  *
  * <p>To solve this, you <b>must</b> reset the elemental glint state via
@@ -23,7 +23,7 @@ public interface ElementGlintState {
 	/**
 	 * Resets the elemental glint state.
 	 *
-	 * <p>Since {@link ItemRenderState.Glint} is an {@code enum}, this method <b>must</b> be called
+	 * <p>Since {@link ItemStackRenderState.FoilType} is an {@code enum}, this method <b>must</b> be called
 	 * every time an item is to be rendered or when the glint is about to be used to prevent the
 	 * element glint data from leaking between items.
 	 */

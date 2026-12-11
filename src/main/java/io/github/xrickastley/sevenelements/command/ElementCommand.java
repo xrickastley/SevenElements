@@ -29,32 +29,32 @@ import io.github.xrickastley.sevenelements.util.Consumers;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 
-import net.minecraft.command.CommandRegistryAccess;
-import net.minecraft.command.argument.EntityArgumentType;
-import net.minecraft.command.argument.RegistryEntryReferenceArgumentType;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry.Reference;
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.text.Text;
-import net.minecraft.text.Texts;
-import net.minecraft.util.Identifier;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.ResourceArgument;
+import net.minecraft.core.Holder.Reference;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 
-import static net.minecraft.server.command.CommandManager.argument;
-import static net.minecraft.server.command.CommandManager.literal;
+import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.literal;
 
 public class ElementCommand {
-	public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess) {
+	public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registryAccess) {
 		dispatcher.register(
-			CommandManager
+			Commands
 				.literal("element")
-				.requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
+				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(
 					literal("apply")
 					.then(
-						argument("target", EntityArgumentType.entity())
+						argument("target", EntityArgument.entity())
 						.then(
 							argument("element", ElementArgumentType.element())
 							.then(
@@ -71,7 +71,7 @@ public class ElementCommand {
 				.then(
 					literal("remove")
 					.then(
-						argument("target", EntityArgumentType.entity())
+						argument("target", EntityArgument.entity())
 						.executes(ElementCommand::removeAllElements)
 						.then(
 							argument("element", ElementArgumentType.element())
@@ -82,7 +82,7 @@ public class ElementCommand {
 				.then(
 					literal("reduce")
 					.then(
-						argument("target", EntityArgumentType.entity())
+						argument("target", EntityArgument.entity())
 						.then(
 							argument("element", ElementArgumentType.element())
 							.then(
@@ -95,7 +95,7 @@ public class ElementCommand {
 				.then(
 					literal("query")
 					.then(
-						argument("target", EntityArgumentType.entity())
+						argument("target", EntityArgument.entity())
 						.executes(ElementCommand::queryElements)
 						.then(
 							argument("element", ElementArgumentType.element())
@@ -108,7 +108,7 @@ public class ElementCommand {
 					.then(
 						literal("apply")
 						.then(
-							argument("entity", EntityArgumentType.entity())
+							argument("entity", EntityArgument.entity())
 							.then(
 								argument("element", ElementArgumentType.element())
 								.then(
@@ -118,7 +118,7 @@ public class ElementCommand {
 										argument("tag", InternalCooldownTagType.tag())
 										.executes(ElementCommand::infuse)
 										.then(
-											argument("type", RegistryEntryReferenceArgumentType.registryEntry(registryAccess, SevenElementsRegistryKeys.INTERNAL_COOLDOWN_TYPE))
+											argument("type", ResourceArgument.resource(registryAccess, SevenElementsRegistryKeys.INTERNAL_COOLDOWN_TYPE))
 											.executes(ElementCommand::infuse)
 										)
 									)
@@ -133,7 +133,7 @@ public class ElementCommand {
 					.then(
 						literal("remove")
 						.then(
-							argument("entity", EntityArgumentType.entity())
+							argument("entity", EntityArgument.entity())
 							.executes(ElementCommand::infuseRemove)
 						)
 					)
@@ -143,7 +143,7 @@ public class ElementCommand {
 					.then(
 						literal("apply")
 						.then(
-							argument("entity", EntityArgumentType.entity())
+							argument("entity", EntityArgument.entity())
 							.then(
 								argument("element", ElementArgumentType.element())
 								.executes(ElementCommand::attuneApply)
@@ -153,7 +153,7 @@ public class ElementCommand {
 					.then(
 						literal("remove")
 						.then(
-							argument("entity", EntityArgumentType.entity())
+							argument("entity", EntityArgument.entity())
 							.executes(ElementCommand::attuneRemove)
 						)
 					)
@@ -161,29 +161,29 @@ public class ElementCommand {
 		);
 	}
 
-	private static int apply(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-		final Entity entity = EntityArgumentType.getEntity(context, "target");
+	private static int apply(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+		final Entity entity = EntityArgument.getEntity(context, "target");
 		final Element element = ElementArgumentType.getElement(context, "element");
 		final double gaugeUnits = DoubleArgumentType.getDouble(context, "gaugeUnits");
 		final boolean fromAttack = CommandUtils.getOrDefault(context, "isFromAttack", Boolean.class, true);
 
 		if (!(entity instanceof final LivingEntity target))
-			return CommandUtils.sendError(context, Text.translatable("commands.element.failed.entity", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.element.failed.entity", entity.getDisplayName()));
 
 		final ElementComponent component = ElementComponent.KEY.get(target);
 		final ElementalApplication application = ElementalApplication.create(target, element, gaugeUnits, fromAttack).asAuraElement();
 		final List<ElementalReaction> reactions = component.addElementalApplication(application.copy(), InternalCooldownContext.ofNone());
 
 		return reactions.isEmpty()
-			? CommandUtils.sendFeedback(context, Text.translatable("commands.element.apply", application.getText(), entity.getDisplayName()), true)
-			: CommandUtils.sendFeedback(context, Text.translatable("commands.element.apply.reactions", application.getText(), entity.getDisplayName(), Texts.join(reactions, Functions.map(ElementalReaction::getId, Identifier::toString, Text::literal))), true);
+			? CommandUtils.sendFeedback(context, Component.translatable("commands.element.apply", application.getText(), entity.getDisplayName()), true)
+			: CommandUtils.sendFeedback(context, Component.translatable("commands.element.apply.reactions", application.getText(), entity.getDisplayName(), ComponentUtils.formatList(reactions, Functions.map(ElementalReaction::getId, Identifier::toString, Component::literal))), true);
 	}
 
-	private static int removeAllElements(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-		final Entity entity = EntityArgumentType.getEntity(context, "target");
+	private static int removeAllElements(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+		final Entity entity = EntityArgument.getEntity(context, "target");
 
 		if (!(entity instanceof final LivingEntity target))
-			return CommandUtils.sendError(context, Text.translatable("commands.element.failed.entity", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.element.failed.entity", entity.getDisplayName()));
 
 		final ElementComponent component = ElementComponent.KEY.get(target);
 		final int removedElements = component
@@ -196,43 +196,43 @@ public class ElementCommand {
 		ElementComponent.sync(target);
 
 		return removedElements > 0
-			? CommandUtils.sendFeedback(context, Text.translatable("commands.element.remove.multiple.success", entity.getDisplayName(), removedElements), true)
-			: CommandUtils.sendError(context, Text.translatable("commands.element.remove.multiple.none", entity.getDisplayName()));
+			? CommandUtils.sendFeedback(context, Component.translatable("commands.element.remove.multiple.success", entity.getDisplayName(), removedElements), true)
+			: CommandUtils.sendError(context, Component.translatable("commands.element.remove.multiple.none", entity.getDisplayName()));
 	}
 
-	private static int removeElement(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-		final Entity entity = EntityArgumentType.getEntity(context, "target");
+	private static int removeElement(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+		final Entity entity = EntityArgument.getEntity(context, "target");
 		final Element element = ElementArgumentType.getElement(context, "element");
 
 		if (!(entity instanceof final LivingEntity target))
-			return CommandUtils.sendError(context, Text.translatable("commands.element.failed.entity", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.element.failed.entity", entity.getDisplayName()));
 
 		final ElementComponent component = ElementComponent.KEY.get(target);
 		final ElementHolder holder = component.getElementHolder(element);
 
 		if (!holder.hasApplication())
-			return CommandUtils.sendError(context, Text.translatable("commands.element.failed.none", entity.getDisplayName(), element.getText()));
+			return CommandUtils.sendError(context, Component.translatable("commands.element.failed.none", entity.getDisplayName(), element.getText()));
 
 		holder.set(null);
 
 		ElementComponent.sync(entity);
 
-		return CommandUtils.sendFeedback(context, Text.translatable("commands.element.remove", element.getText(true), entity.getDisplayName()), true);
+		return CommandUtils.sendFeedback(context, Component.translatable("commands.element.remove", element.getText(true), entity.getDisplayName()), true);
 	}
 
-	private static int reduceElement(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-		final Entity entity = EntityArgumentType.getEntity(context, "target");
+	private static int reduceElement(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+		final Entity entity = EntityArgument.getEntity(context, "target");
 		final Element element = ElementArgumentType.getElement(context, "element");
 		final double gaugeUnits = DoubleArgumentType.getDouble(context, "gaugeUnits");
 
 		if (!(entity instanceof final LivingEntity target))
-			return CommandUtils.sendError(context, Text.translatable("commands.element.failed.entity", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.element.failed.entity", entity.getDisplayName()));
 
 		final ElementComponent component = ElementComponent.KEY.get(target);
 		final ElementHolder holder = component.getElementHolder(element);
 
 		if (!holder.hasApplication())
-			return CommandUtils.sendError(context, Text.translatable("commands.element.failed.none", entity.getDisplayName(), element.getText()));
+			return CommandUtils.sendError(context, Component.translatable("commands.element.failed.none", entity.getDisplayName(), element.getText()));
 
 		final double reducedGauge = holder
 			.get()
@@ -240,41 +240,41 @@ public class ElementCommand {
 
 		ElementComponent.sync(entity);
 
-		return CommandUtils.sendFeedback(context, Text.translatable("commands.element.reduce", entity.getDisplayName(), element.getText(true), reducedGauge), true);
+		return CommandUtils.sendFeedback(context, Component.translatable("commands.element.reduce", entity.getDisplayName(), element.getText(true), reducedGauge), true);
 	}
 
-	private static int queryElements(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-		final Entity entity = EntityArgumentType.getEntity(context, "target");
+	private static int queryElements(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+		final Entity entity = EntityArgument.getEntity(context, "target");
 
 		if (!(entity instanceof final LivingEntity target))
-			return CommandUtils.sendError(context, Text.translatable("commands.element.failed.entity", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.element.failed.entity", entity.getDisplayName()));
 
 		final ElementComponent component = ElementComponent.KEY.get(target);
 		final Array<ElementalApplication> appliedElements = component.getAppliedElements();
 
 		if (appliedElements.isEmpty())
-			return CommandUtils.sendError(context, Text.translatable("commands.element.query.multiple.none", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.element.query.multiple.none", entity.getDisplayName()));
 
-		return CommandUtils.sendFeedback(context, Text.translatable("commands.element.query.multiple.success", entity.getDisplayName(), Texts.join(appliedElements, ElementalApplication::getText)), true);
+		return CommandUtils.sendFeedback(context, Component.translatable("commands.element.query.multiple.success", entity.getDisplayName(), ComponentUtils.formatList(appliedElements, ElementalApplication::getText)), true);
 	}
 
-	private static int queryElement(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-		final Entity entity = EntityArgumentType.getEntity(context, "target");
+	private static int queryElement(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+		final Entity entity = EntityArgument.getEntity(context, "target");
 		final Element element = ElementArgumentType.getElement(context, "element");
 
 		if (!(entity instanceof final LivingEntity target))
-			return CommandUtils.sendError(context, Text.translatable("commands.element.failed.entity", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.element.failed.entity", entity.getDisplayName()));
 
 		final ElementComponent component = ElementComponent.KEY.get(target);
 		final @Nullable ElementalApplication application = component.getElementHolder(element).get();
 
 		if (application == null)
-			return CommandUtils.sendError(context, Text.translatable("commands.element.query.single.none", entity.getDisplayName(), element.getText()));
+			return CommandUtils.sendError(context, Component.translatable("commands.element.query.single.none", entity.getDisplayName(), element.getText()));
 
-		return CommandUtils.sendFeedback(context, Text.translatable("commands.element.query.single.success", entity.getDisplayName(), application.getText()), true);
+		return CommandUtils.sendFeedback(context, Component.translatable("commands.element.query.single.success", entity.getDisplayName(), application.getText()), true);
 	}
 
-	private static int infuse(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+	private static int infuse(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		final Element element = ElementArgumentType.getElement(context, "element");
 		final double gaugeUnits = DoubleArgumentType.getDouble(context, "gaugeUnits");
 		final InternalCooldownTag tag = InternalCooldownTagType.getTagOrDefault(context, "tag", InternalCooldownTag.NONE);
@@ -285,15 +285,15 @@ public class ElementCommand {
 			InternalCooldownType.DEFAULT
 		);
 
-		final Entity entity = EntityArgumentType.getEntity(context, "entity");
+		final Entity entity = EntityArgument.getEntity(context, "entity");
 
 		if (!(entity instanceof final LivingEntity livingEntity))
-			return CommandUtils.sendError(context, Text.translatable("commands.enchant.failed.entity", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.enchant.failed.entity", entity.getDisplayName()));
 
-		final ItemStack stack = livingEntity.getMainHandStack();
+		final ItemStack stack = livingEntity.getMainHandItem();
 
 		if (stack.isEmpty())
-			return CommandUtils.sendError(context, Text.translatable("commands.enchant.failed.itemless", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.enchant.failed.itemless", entity.getDisplayName()));
 
 		final ElementalApplication.Builder infusionBuilder = ElementalApplication.builder()
 			.element(element)
@@ -304,80 +304,80 @@ public class ElementCommand {
 			.type(type);
 
 		return ElementalInfusionComponent.applyInfusion(stack, infusionBuilder, icdBuilder)
-			? CommandUtils.sendFeedback(context, Text.translatable("commands.element.infuse.apply.success", ElementalApplication.Builder.getText(infusionBuilder), InternalCooldownContext.Builder.getText(icdBuilder), entity.getDisplayName()), true)
-			: CommandUtils.sendError(context, Text.translatable("commands.element.infuse.failed.incompatible", entity.getDisplayName(), element.getText()));
+			? CommandUtils.sendFeedback(context, Component.translatable("commands.element.infuse.apply.success", ElementalApplication.Builder.getText(infusionBuilder), InternalCooldownContext.Builder.getText(icdBuilder), entity.getDisplayName()), true)
+			: CommandUtils.sendError(context, Component.translatable("commands.element.infuse.failed.incompatible", entity.getDisplayName(), element.getText()));
 	}
 
-	private static int infuseRandom(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-		final Entity entity = EntityArgumentType.getEntity(context, "entity");
+	private static int infuseRandom(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+		final Entity entity = EntityArgument.getEntity(context, "entity");
 
 		if (!(entity instanceof final LivingEntity livingEntity))
-			return CommandUtils.sendError(context, Text.translatable("commands.enchant.failed.entity", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.enchant.failed.entity", entity.getDisplayName()));
 
-		final ItemStack stack = livingEntity.getMainHandStack();
+		final ItemStack stack = livingEntity.getMainHandItem();
 
 		if (stack.isEmpty())
-			return CommandUtils.sendError(context, Text.translatable("commands.enchant.failed.itemless", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.enchant.failed.itemless", entity.getDisplayName()));
 
-		ElementalInfusionComponent.generateAndApplyInfusion(stack, entity.getEntityWorld());
+		ElementalInfusionComponent.generateAndApplyInfusion(stack, entity.level());
 
 		final ElementalInfusionComponent infusion = stack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT);
 
-		final Text elementText = ElementalApplication.Builder.getText(infusion.elementalInfusion());
-		final Text icdText = InternalCooldownContext.Builder.getText(infusion.internalCooldown());
+		final Component elementText = ElementalApplication.Builder.getText(infusion.elementalInfusion());
+		final Component icdText = InternalCooldownContext.Builder.getText(infusion.internalCooldown());
 
-		return CommandUtils.sendFeedback(context, Text.translatable("commands.element.infuse.apply.success", elementText, icdText, entity.getDisplayName()), true);
+		return CommandUtils.sendFeedback(context, Component.translatable("commands.element.infuse.apply.success", elementText, icdText, entity.getDisplayName()), true);
 	}
 
-	private static int infuseRemove(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-		final Entity entity = EntityArgumentType.getEntity(context, "entity");
+	private static int infuseRemove(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+		final Entity entity = EntityArgument.getEntity(context, "entity");
 
 		if (!(entity instanceof final LivingEntity livingEntity))
-			return CommandUtils.sendError(context, Text.translatable("commands.enchant.failed.entity", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.enchant.failed.entity", entity.getDisplayName()));
 
-		final ItemStack stack = livingEntity.getMainHandStack();
+		final ItemStack stack = livingEntity.getMainHandItem();
 
 		if (stack.isEmpty())
-			return CommandUtils.sendError(context, Text.translatable("commands.enchant.failed.itemless", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.enchant.failed.itemless", entity.getDisplayName()));
 
 		return ElementalInfusionComponent.removeInfusion(stack)
-			? CommandUtils.sendFeedback(context, Text.translatable("commands.element.infuse.remove.success", entity.getDisplayName()), true)
-			: CommandUtils.sendError(context, Text.translatable("commands.element.infuse.remove.none", entity.getDisplayName()));
+			? CommandUtils.sendFeedback(context, Component.translatable("commands.element.infuse.remove.success", entity.getDisplayName()), true)
+			: CommandUtils.sendError(context, Component.translatable("commands.element.infuse.remove.none", entity.getDisplayName()));
 	}
 
-	private static int attuneApply(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+	private static int attuneApply(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		final Element element = ElementArgumentType.getElement(context, "element");
-		final Entity entity = EntityArgumentType.getEntity(context, "entity");
+		final Entity entity = EntityArgument.getEntity(context, "entity");
 
 		if (!(entity instanceof final LivingEntity livingEntity))
-			return CommandUtils.sendError(context, Text.translatable("commands.enchant.failed.entity", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.enchant.failed.entity", entity.getDisplayName()));
 
 		if (!ElementalAttunementComponent.isValidForAttunement(element))
-			return CommandUtils.sendError(context, Text.translatable("commands.element.attune.failed.element", element.getText()));
+			return CommandUtils.sendError(context, Component.translatable("commands.element.attune.failed.element", element.getText()));
 
-		final ItemStack stack = livingEntity.getMainHandStack();
+		final ItemStack stack = livingEntity.getMainHandItem();
 
 		if (stack.isEmpty())
-			return CommandUtils.sendError(context, Text.translatable("commands.enchant.failed.itemless", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.enchant.failed.itemless", entity.getDisplayName()));
 
 		ElementalAttunementComponent.applyAttunement(stack, element);
 
-		return CommandUtils.sendFeedback(context, Text.translatable("commands.element.attune.apply.success", element.getText(true), entity.getDisplayName()), true);
+		return CommandUtils.sendFeedback(context, Component.translatable("commands.element.attune.apply.success", element.getText(true), entity.getDisplayName()), true);
 	}
 
-	private static int attuneRemove(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-		final Entity entity = EntityArgumentType.getEntity(context, "entity");
+	private static int attuneRemove(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+		final Entity entity = EntityArgument.getEntity(context, "entity");
 
 		if (!(entity instanceof final LivingEntity livingEntity))
-			return CommandUtils.sendError(context, Text.translatable("commands.enchant.failed.entity", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.enchant.failed.entity", entity.getDisplayName()));
 
-		final ItemStack stack = livingEntity.getMainHandStack();
+		final ItemStack stack = livingEntity.getMainHandItem();
 
 		if (stack.isEmpty())
-			return CommandUtils.sendError(context, Text.translatable("commands.enchant.failed.itemless", entity.getDisplayName()));
+			return CommandUtils.sendError(context, Component.translatable("commands.enchant.failed.itemless", entity.getDisplayName()));
 
 		return ElementalAttunementComponent.removeAttunement(stack)
-			? CommandUtils.sendFeedback(context, Text.translatable("commands.element.attune.remove.success", entity.getDisplayName()), true)
-			: CommandUtils.sendError(context, Text.translatable("commands.element.attune.remove.none", entity.getDisplayName()));
+			? CommandUtils.sendFeedback(context, Component.translatable("commands.element.attune.remove.success", entity.getDisplayName()), true)
+			: CommandUtils.sendError(context, Component.translatable("commands.element.attune.remove.none", entity.getDisplayName()));
 	}
 }

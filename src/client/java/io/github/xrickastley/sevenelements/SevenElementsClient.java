@@ -31,12 +31,12 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.screen.ingame.HandledScreens;
-import net.minecraft.client.render.entity.EmptyEntityRenderer;
-import net.minecraft.client.render.entity.EntityRendererFactories;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.network.chat.Component;
 
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
@@ -66,11 +66,11 @@ public class SevenElementsClient implements ClientModInitializer {
 		ClientTickEvents.START_WORLD_TICK.register(TickEvents.START_WORLD_TICK.invoker()::onStartTick);
 		ClientTickEvents.END_WORLD_TICK.register(TickEvents.END_WORLD_TICK.invoker()::onEndTick);
 
-		EntityRendererFactories.register(SevenElementsEntityType.DENDRO_CORE, DendroCoreEntityRenderer::new);
-		EntityRendererFactories.register(SevenElementsEntityType.CRYSTALLIZE_SHARD, CrystallizeShardEntityRenderer::new);
-		EntityRendererFactories.register(SevenElementsEntityType.LUNAR_THUNDERCLOUD, EmptyEntityRenderer::new);
-		EntityRendererFactories.register(SevenElementsEntityType.MOONDRIFT_FORMATION, MoondriftFormationEntityRenderer::new);
-		EntityRendererFactories.register(SevenElementsEntityType.MOONDRIFT_ROCK, MoondriftRockEntityRenderer::new);
+		EntityRenderers.register(SevenElementsEntityType.DENDRO_CORE, DendroCoreEntityRenderer::new);
+		EntityRenderers.register(SevenElementsEntityType.CRYSTALLIZE_SHARD, CrystallizeShardEntityRenderer::new);
+		EntityRenderers.register(SevenElementsEntityType.LUNAR_THUNDERCLOUD, NoopRenderer::new);
+		EntityRenderers.register(SevenElementsEntityType.MOONDRIFT_FORMATION, MoondriftFormationEntityRenderer::new);
+		EntityRenderers.register(SevenElementsEntityType.MOONDRIFT_ROCK, MoondriftRockEntityRenderer::new);
 
 		EntityModelLayerRegistry.registerModelLayer(DendroCoreEntityModel.MODEL_LAYER, DendroCoreEntityModel::getTexturedModelData);
 		EntityModelLayerRegistry.registerModelLayer(CrystallizeShardEntityModel.MODEL_LAYER, CrystallizeShardEntityModel::getTexturedModelData);
@@ -82,7 +82,7 @@ public class SevenElementsClient implements ClientModInitializer {
 
 		AutoConfig.register(ClientConfig.class, GsonConfigSerializer::new);
 
-		HandledScreens.register(SevenElementsScreenHandlers.ELEMENTAL_INFUSION_SCREEN_HANDLER, ElementalInfusionScreen::new);
+		MenuScreens.register(SevenElementsScreenHandlers.ELEMENTAL_INFUSION_SCREEN_HANDLER, ElementalInfusionScreen::new);
 
 		Util.pass(new VerdantDewHudElement(),
 			element -> HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, VerdantDewHudElement.DRAW_LAYER, element),
@@ -94,11 +94,11 @@ public class SevenElementsClient implements ClientModInitializer {
 
 	private void overrideSidedImpl() {
 		SevenElementsSidedImpl.WRAP_LINES = (text, width) -> {
-			final TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
+			final Font textRenderer = Minecraft.getInstance().font;
 
-			return textRenderer.wrapLines(text, width)
+			return textRenderer.split(text, width)
 				.stream()
-				.<Text>map(SevenElementsClientUtil.TextRebuilder::rebuild)
+				.<Component>map(SevenElementsClientUtil.TextRebuilder::rebuild)
 				.toList();
 		};
 	}

@@ -21,17 +21,17 @@ import io.github.xrickastley.sevenelements.renderer.genshin.EntityVerdantDewRend
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.Util;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.entity.state.LivingEntityRenderState;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 @Mixin(LivingEntityRenderState.class)
 public class LivingEntityRenderStateMixin implements SevenElementsLivingEntityRenderState {
 	public boolean sevenelements$isDead;
 	public boolean sevenelements$isClientPlayer;
-	public Vec3d sevenelements$boundingBoxLength;
+	public Vec3 sevenelements$boundingBoxLength;
 	public boolean sevenelements$isFrozen;
 	public @Nullable List<ElementRenderer.ElementState> sevenelements$elementStates;
 	public @Nullable List<ElementRenderer.ElementGaugeState> sevenelements$gaugeStates;
@@ -41,13 +41,13 @@ public class LivingEntityRenderStateMixin implements SevenElementsLivingEntityRe
 	@Unique
 	@Override
 	public void sevenelements$fillRenderState(LivingEntity entity, float tickDelta) {
-		final MinecraftClient client = MinecraftClient.getInstance();
+		final Minecraft client = Minecraft.getInstance();
 
-		final Box box = entity.getBoundingBox();
+		final AABB box = entity.getBoundingBox();
 
-		this.sevenelements$isDead = entity.isDead();
+		this.sevenelements$isDead = entity.isDeadOrDying();
 		this.sevenelements$isClientPlayer = entity == client.player;
-		this.sevenelements$boundingBoxLength = new Vec3d(box.getLengthX(), box.getLengthY(), box.getLengthZ());
+		this.sevenelements$boundingBoxLength = new Vec3(box.getXsize(), box.getYsize(), box.getZsize());
 		this.sevenelements$verdantDewState = EntityVerdantDewRenderer.State.createOrUpdate(entity, tickDelta);
 		this.sevenelements$fillElementRenderState(entity, tickDelta);
 		this.sevenelements$fillFrozenEffectRenderState(entity);
@@ -73,7 +73,7 @@ public class LivingEntityRenderStateMixin implements SevenElementsLivingEntityRe
 
 	@Unique
 	@Override
-	public Vec3d sevenelements$getBoundingBoxLength() {
+	public Vec3 sevenelements$getBoundingBoxLength() {
 		return this.sevenelements$boundingBoxLength;
 	}
 
@@ -129,7 +129,7 @@ public class LivingEntityRenderStateMixin implements SevenElementsLivingEntityRe
 
 		if (component.hasValidLastReaction()) {
 			final ElementalReaction reaction = component.getLastReaction().reaction();
-			final long appliedForTicks = entity.getEntityWorld().getTime() - component.getLastReaction().time();
+			final long appliedForTicks = entity.level().getGameTime() - component.getLastReaction().time();
 
 			reaction
 				.getReactionDisplayOrder()

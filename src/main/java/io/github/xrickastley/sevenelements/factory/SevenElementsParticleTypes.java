@@ -3,9 +3,9 @@ package io.github.xrickastley.sevenelements.factory;
 import io.github.xrickastley.sevenelements.SevenElements;
 
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
-import net.minecraft.particle.SimpleParticleType;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class SevenElementsParticleTypes {
 	public static final SimpleParticleType LUNAR_THUNDERCLOUDS = register("lunar_thunderclouds", true);
@@ -16,6 +16,6 @@ public class SevenElementsParticleTypes {
 	public static void register() {}
 
 	private static SimpleParticleType register(String name, boolean alwaysShow) {
-		return Registry.register(Registries.PARTICLE_TYPE, SevenElements.identifier(name), FabricParticleTypes.simple(alwaysShow));
+		return Registry.register(BuiltInRegistries.PARTICLE_TYPE, SevenElements.identifier(name), FabricParticleTypes.simple(alwaysShow));
 	}
 }

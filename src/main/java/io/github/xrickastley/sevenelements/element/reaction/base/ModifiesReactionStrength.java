@@ -4,8 +4,8 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 
 public sealed interface ModifiesReactionStrength
 	permits AmplifyingElementalReaction
@@ -19,5 +19,5 @@ public sealed interface ModifiesReactionStrength
 	 * @param world The world this elemental reaction was triggered in.
 	 * @param origin The entity that triggered this elemental reaction, if existent.
 	 */
-	float getCustomReactionStrength(World world, @Nullable Entity origin);
+	float getCustomReactionStrength(Level world, @Nullable Entity origin);
 }

@@ -48,35 +48,35 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 import net.fabricmc.fabric.api.event.registry.RegistryEntryAddedCallback;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.entry.RegistryEntryList;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 public abstract class ElementalReaction {
-	private final RegistryEntry.Reference<ElementalReaction> registryEntry = SevenElementsRegistries.ELEMENTAL_REACTION.createEntry(this);
+	private final Holder.Reference<ElementalReaction> registryEntry = SevenElementsRegistries.ELEMENTAL_REACTION.createIntrusiveHolder(this);
 
 	protected final Identifier id;
-	protected final @Nullable Text text;
+	protected final @Nullable Component text;
 	protected final Type type;
 	protected final double reactionConsumption;
 	protected final ReactionCoefficientProvider reactionCoefficient;
 	protected final ReactionElement auraElement;
 	protected final ReactionElement triggeringElement;
-	protected final Set<RegistryEntry<EntityAttribute>> reactionBonusAttributes;
+	protected final Set<Holder<Attribute>> reactionBonusAttributes;
 	protected final ElementalReaction reactionKey;
 	protected final int priority;
 	protected final boolean reversible;
@@ -120,15 +120,15 @@ public abstract class ElementalReaction {
 			.collect(Collectors.toList());
 	}
 
-	public static float getLevelMultiplier(ServerWorld world) {
+	public static float getLevelMultiplier(ServerLevel world) {
 		return (float) world
 			.getGameRules()
-			.getValue(SevenElementsGameRules.LEVEL_MULTIPLIER)
+			.get(SevenElementsGameRules.LEVEL_MULTIPLIER)
 			.floatValue();
 	}
 
-	public static float getLevelMultiplier(World world) {
-		return world instanceof final ServerWorld serverWorld
+	public static float getLevelMultiplier(Level world) {
+		return world instanceof final ServerLevel serverWorld
 			? ElementalReaction.getLevelMultiplier(serverWorld)
 			: 1;
 	}
@@ -142,19 +142,19 @@ public abstract class ElementalReaction {
 	/** @deprecated Use {@link AoEContext} instead. */
 	@Deprecated(forRemoval = true)
 	public static List<Entity> getEntitiesInAoE(Entity target, double radius, Predicate<? super Entity> filter) {
-		return ElementalReaction.getEntitiesInAoE(target.getLerpedPos(1f), target.getEntityWorld(), radius, filter);
+		return ElementalReaction.getEntitiesInAoE(target.getPosition(1f), target.level(), radius, filter);
 	}
 
 	/** @deprecated Use {@link AoEContext} instead. */
 	@Deprecated(forRemoval = true)
-	public static List<Entity> getEntitiesInAoE(Vec3d pos, World world, double radius, Predicate<? super Entity> filter) {
+	public static List<Entity> getEntitiesInAoE(Vec3 pos, Level world, double radius, Predicate<? super Entity> filter) {
 		return ElementalReaction.getEntitiesInAoE(Entity.class, pos, world, radius, filter);
 	}
 
-	public static <E extends Entity> List<E> getEntitiesInAoE(Class<E> entityClass, Vec3d pos, World world, double radius, Predicate<? super E> filter) {
-		final List<E> targets = world.getNonSpectatingEntities(entityClass, Box.of(pos, radius * 2, radius * 2, radius * 2));
+	public static <E extends Entity> List<E> getEntitiesInAoE(Class<E> entityClass, Vec3 pos, Level world, double radius, Predicate<? super E> filter) {
+		final List<E> targets = world.getEntitiesOfClass(entityClass, AABB.ofSize(pos, radius * 2, radius * 2, radius * 2));
 
-		targets.removeIf(entity -> entity.squaredDistanceTo(pos) >= radius * radius || !filter.test(ClassInstanceUtil.cast(entity)));
+		targets.removeIf(entity -> entity.distanceToSqr(pos) >= radius * radius || !filter.test(ClassInstanceUtil.cast(entity)));
 
 		return targets;
 	}
@@ -175,13 +175,13 @@ public abstract class ElementalReaction {
 
 	public static boolean isValidTarget(Entity entity) {
 		return entity instanceof final LivingEntity livingEntity
-			&& !livingEntity.isDead()
-			&& !livingEntity.getType().isIn(SevenElementsEntityTypeTags.IGNORED_TARGETS)
-			&& !livingEntity.isInCreativeMode();
+			&& !livingEntity.isDeadOrDying()
+			&& !livingEntity.getType().is(SevenElementsEntityTypeTags.IGNORED_TARGETS)
+			&& !livingEntity.hasInfiniteMaterials();
 	}
 
 	@SafeVarargs
-	public static final SpecialReactionStrengthContext getIndirectSpecialMultiReactionStrength(Set<? extends LivingEntity> contributors, World world, ElementalReaction mainReaction, ElementalReaction... otherReactions) {
+	public static final SpecialReactionStrengthContext getIndirectSpecialMultiReactionStrength(Set<? extends LivingEntity> contributors, Level world, ElementalReaction mainReaction, ElementalReaction... otherReactions) {
 		final Iterator<Double> dmgMultiplierIt = List.of(0.6, 0.3, 0.05, 0.05).iterator();
 
 		return contributors
@@ -194,7 +194,7 @@ public abstract class ElementalReaction {
 			.orElse(getSingleIndirectSpecialMultiReactionStrength(null, world, mainReaction, otherReactions));
 	}
 
-	private static final SpecialReactionStrengthContext getSingleIndirectSpecialMultiReactionStrength(LivingEntity origin, World world, ElementalReaction mainReaction, ElementalReaction... otherReactions) {
+	private static final SpecialReactionStrengthContext getSingleIndirectSpecialMultiReactionStrength(LivingEntity origin, Level world, ElementalReaction mainReaction, ElementalReaction... otherReactions) {
 		final CritMultiplierContext critContext = CritMultiplierContext.create(origin);
 		final double bonusReactionMultiplier = 1 + mainReaction.type.getElementalMasteryBonus(origin)
 			+ mainReaction.getReactionBonus(origin)
@@ -244,7 +244,7 @@ public abstract class ElementalReaction {
 		);
 	}
 
-	public final @Nullable Text getText() {
+	public final @Nullable Component getText() {
 		return text;
 	}
 
@@ -253,10 +253,10 @@ public abstract class ElementalReaction {
 	}
 
 	public final double getReactionCoefficient(Entity origin) {
-		return this.reactionCoefficient.get(ClassInstanceUtil.mapOrNull(origin, Entity::getEntityWorld), origin);
+		return this.reactionCoefficient.get(ClassInstanceUtil.mapOrNull(origin, Entity::level), origin);
 	}
 
-	public final double getReactionCoefficient(World world, Entity origin) {
+	public final double getReactionCoefficient(Level world, Entity origin) {
 		return this.reactionCoefficient.get(world, origin);
 	}
 
@@ -276,22 +276,22 @@ public abstract class ElementalReaction {
 	}
 
 	public final float getReactionStrength(@NotNull Entity origin) {
-		return this.getReactionStrength(origin.getEntityWorld(), origin);
+		return this.getReactionStrength(origin.level(), origin);
 	}
 
-	public final float getReactionStrength(World world) {
+	public final float getReactionStrength(Level world) {
 		return this.getReactionStrength(world, null);
 	}
 
 	@Sealed({ AdditiveElementalReaction.class, AmplifyingElementalReaction.class })
-	public final float getReactionStrength(World world, @Nullable Entity origin) {
+	public final float getReactionStrength(Level world, @Nullable Entity origin) {
 		return this instanceof final ModifiesReactionStrength reaction
 			? reaction.getCustomReactionStrength(world, origin)
 			: (float) (this.getReactionCoefficient(world, origin) * ElementalReaction.getLevelMultiplier(world)
 			* this.getBonusReactionMultiplier(origin));
 	}
 
-	public final SpecialReactionStrengthContext getIndirectSpecialReactionStrength(Set<? extends LivingEntity> contributors, World world) {
+	public final SpecialReactionStrengthContext getIndirectSpecialReactionStrength(Set<? extends LivingEntity> contributors, Level world) {
 		final Iterator<Double> dmgMultiplierIt = List.of(0.6, 0.3, 0.05, 0.05).iterator();
 
 		return contributors
@@ -304,7 +304,7 @@ public abstract class ElementalReaction {
 			.orElse(this.getSingleIndirectSpecialReactionStrength(null, world));
 	}
 
-	private final SpecialReactionStrengthContext getSingleIndirectSpecialReactionStrength(LivingEntity origin, World world) {
+	private final SpecialReactionStrengthContext getSingleIndirectSpecialReactionStrength(LivingEntity origin, Level world) {
 		final CritMultiplierContext critContext = CritMultiplierContext.create(origin);
 
 		return new SpecialReactionStrengthContext(
@@ -373,7 +373,7 @@ public abstract class ElementalReaction {
 		return id;
 	}
 
-	public final RegistryEntry.Reference<ElementalReaction> getRegistryEntry() {
+	public final Holder.Reference<ElementalReaction> getRegistryEntry() {
 		return this.registryEntry;
 	}
 
@@ -385,10 +385,10 @@ public abstract class ElementalReaction {
 	 * {@return whether this elemental reaction is in {@code tag}}
 	 */
 	public final boolean isIn(TagKey<ElementalReaction> tag) {
-		return this.registryEntry.isIn(tag);
+		return this.registryEntry.is(tag);
 	}
 
-	public final boolean isIn(RegistryEntryList<ElementalReaction> registryEntryList) {
+	public final boolean isIn(HolderSet<ElementalReaction> registryEntryList) {
 		return registryEntryList.contains(this.registryEntry);
 	}
 
@@ -428,7 +428,7 @@ public abstract class ElementalReaction {
 
 		final double reducedGauge = this.reduceElementalGauges(auraElement, triggeringElement);
 
-		if (origin instanceof final ServerPlayerEntity player)
+		if (origin instanceof final ServerPlayer player)
 			SevenElementsCriteria.REACTION_TRIGGERED.trigger(player, this, triggeringElement.getElement());
 
 		ReactionTriggered.EVENT
@@ -439,8 +439,8 @@ public abstract class ElementalReaction {
 		this.displayReaction(entity);
 
 		entity
-			.getEntityWorld()
-			.playSound(null, entity.getBlockPos(), SevenElementsSoundEvents.REACTION, SoundCategory.PLAYERS, 1.0f, 1.0f);
+			.level()
+			.playSound(null, entity.blockPosition(), SevenElementsSoundEvents.REACTION, SoundSource.PLAYERS, 1.0f, 1.0f);
 
 		return true;
 	}
@@ -507,14 +507,14 @@ public abstract class ElementalReaction {
 	protected abstract void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin);
 
 	protected final void displayReaction(LivingEntity target) {
-		if (target.getEntityWorld().isClient()) return;
+		if (target.level().isClientSide()) return;
 
-		final Vec3d pos = TextHelper.getRandomTextPosFor(target);
+		final Vec3 pos = TextHelper.getRandomTextPosFor(target);
 		final ShowElementalReactionS2CPayload packet = new ShowElementalReactionS2CPayload(pos, this);
 
-		if (target instanceof final ServerPlayerEntity serverPlayer) ServerPlayNetworking.send(serverPlayer, packet);
+		if (target instanceof final ServerPlayer serverPlayer) ServerPlayNetworking.send(serverPlayer, packet);
 
-		for (final ServerPlayerEntity otherPlayer : PlayerLookup.tracking(target)) {
+		for (final ServerPlayer otherPlayer : PlayerLookup.tracking(target)) {
 			if (otherPlayer.getId() == target.getId()) continue;
 
 			ServerPlayNetworking.send(otherPlayer, packet);
@@ -523,13 +523,13 @@ public abstract class ElementalReaction {
 
 	public static final class Settings {
 		private final Identifier id;
-		private final @Nullable Text text;
+		private final @Nullable Component text;
 		private Type type = Type.TRANSFORMATIVE;
 		private double reactionConsumption = 1.0;
 		private ReactionCoefficientProvider reactionCoefficient = new ReactionCoefficientProvider(1.0);
 		private ReactionElement auraElement;
 		private ReactionElement triggeringElement;
-		private Set<RegistryEntry<EntityAttribute>> reactionBonusAttributes = new HashSet<>();
+		private Set<Holder<Attribute>> reactionBonusAttributes = new HashSet<>();
 		private boolean finalReactionBonusAttributes = false;
 		private int priority = 0;
 		private boolean reversible = false;
@@ -546,11 +546,11 @@ public abstract class ElementalReaction {
 		 * @deprecated `name` has been removed. Use the new constructor.
 		 */
 		@Deprecated(forRemoval = true)
-		public Settings(String name, Identifier id, @Nullable Text text) {
+		public Settings(String name, Identifier id, @Nullable Component text) {
 			this(id, text);
 		}
 
-		public Settings(Identifier id, @Nullable Text text) {
+		public Settings(Identifier id, @Nullable Component text) {
 			this.id = id;
 			this.text = text;
 		}
@@ -686,7 +686,7 @@ public abstract class ElementalReaction {
 		 * elemental reaction.
 		 */
 		@SafeVarargs
-		public final Settings reactionBonusAttributes(RegistryEntry<EntityAttribute>... attributes) {
+		public final Settings reactionBonusAttributes(Holder<Attribute>... attributes) {
 			if (!this.finalReactionBonusAttributes)
 				this.reactionBonusAttributes = Set.copyOf(Arrays.asList(attributes));
 
@@ -704,7 +704,7 @@ public abstract class ElementalReaction {
 		 * elemental reaction.
 		 */
 		@SafeVarargs
-		public final Settings reactionBonusAttributesFinal(RegistryEntry<EntityAttribute>... attributes) {
+		public final Settings reactionBonusAttributesFinal(Holder<Attribute>... attributes) {
 			this.reactionBonusAttributes(attributes);
 			this.finalReactionBonusAttributes = true;
 
@@ -933,7 +933,7 @@ public abstract class ElementalReaction {
 		 *
 		 * @param reactions The reactions to prevent from triggering <b>directly after</b> this reaction.
 		 */
-		public Settings preventsReactionsAfter(Identifier ...reactions) {
+		public Settings preventsReactionsAfter(Identifier...reactions) {
 			this.preventsReactionsAfter = Set.of(reactions);
 
 			return this;
@@ -976,13 +976,13 @@ public abstract class ElementalReaction {
 
 	protected static class ReactionCoefficientProvider {
 		private final double base;
-		private final @Nullable BiFunction<World, Entity, Double> customProvider;
+		private final @Nullable BiFunction<Level, Entity, Double> customProvider;
 
 		protected ReactionCoefficientProvider(double base) {
 			this(base, null);
 		}
 
-		protected ReactionCoefficientProvider(double base, @Nullable BiFunction<World, Entity, Double> customProvider) {
+		protected ReactionCoefficientProvider(double base, @Nullable BiFunction<Level, Entity, Double> customProvider) {
 			this.base = base;
 			this.customProvider = customProvider;
 		}
@@ -1000,7 +1000,7 @@ public abstract class ElementalReaction {
 		 * @param origin The origin of this elemental reaction.
 		 * @return
 		 */
-		public double get(@Nullable World world, @Nullable Entity origin) {
+		public double get(@Nullable Level world, @Nullable Entity origin) {
 			return this.customProvider != null && (world == null || origin == null)
 				? this.customProvider.apply(world, origin)
 				: this.base;
@@ -1118,8 +1118,8 @@ public abstract class ElementalReaction {
 
 	public static final class AoEContext<E extends Entity> implements Iterable<E> {
 		private final Class<E> entityClass;
-		private Vec3d pos;
-		private World world;
+		private Vec3 pos;
+		private Level world;
 		private OptionalDouble radius;
 		private final List<Predicate<? super E>> filters;
 		private @Nullable Entity origin;
@@ -1144,19 +1144,19 @@ public abstract class ElementalReaction {
 		}
 
 		public final AoEContext<E> at(Entity target) {
-			this.pos = target.getLerpedPos(1f);
-			this.world = target.getEntityWorld();
+			this.pos = target.getPosition(1f);
+			this.world = target.level();
 
 			return this;
 		}
 
-		public final AoEContext<E> at(Vec3d pos) {
+		public final AoEContext<E> at(Vec3 pos) {
 			this.pos = pos;
 
 			return this;
 		}
 
-		public final AoEContext<E> world(World world) {
+		public final AoEContext<E> world(Level world) {
 			this.world = world;
 
 			return this;
@@ -1215,7 +1215,7 @@ public abstract class ElementalReaction {
 		}
 
 		@SafeVarargs
-		public final AoEContext<E> of(Vec3d pos, World world, double radius, Predicate<? super E>... filters) {
+		public final AoEContext<E> of(Vec3 pos, Level world, double radius, Predicate<? super E>... filters) {
 			this.pos = pos;
 			this.world = world;
 			this.radius = OptionalDouble.of(radius);
@@ -1240,13 +1240,13 @@ public abstract class ElementalReaction {
 			final double radius = this.radius.orElseThrow(IllegalStateException::new);
 
 			return world
-				.getNonSpectatingEntities(entityClass, Box.of(pos, radius * 2, radius * 2, radius * 2))
+				.getEntitiesOfClass(entityClass, AABB.ofSize(pos, radius * 2, radius * 2, radius * 2))
 				.stream()
 				.distinct()
 				.filter(
 					entity ->
 						entity != this.origin
-						&& entity.squaredDistanceTo(pos) <= radius * radius
+						&& entity.distanceToSqr(pos) <= radius * radius
 						&& this.filters.stream().allMatch(Predicates.with(Predicate::test, entity))
 						&& (!this.onlyValid || ElementalReaction.isValidTarget(entity))
 				)
@@ -1265,7 +1265,7 @@ public abstract class ElementalReaction {
 		private Comparator<E> comparator() {
 			final Comparator<E> baseComparator = Comparator
 				.<E>comparingInt(e -> this.toInt(!this.ignored.contains(e)))
-				.thenComparingInt(e -> this.toInt(this.considerTeammates && this.ignored.stream().noneMatch(e2 -> e2.isTeammate(e))));
+				.thenComparingInt(e -> this.toInt(this.considerTeammates && this.ignored.stream().noneMatch(e2 -> e2.isAlliedTo(e))));
 
 			return this.comparators
 				.stream()

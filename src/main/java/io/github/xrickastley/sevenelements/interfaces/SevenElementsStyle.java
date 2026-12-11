@@ -4,7 +4,7 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.util.text.StyleProperty;
 
-import net.minecraft.text.Style;
+import net.minecraft.network.chat.Style;
 
 /**
  * A general purpose extension of {@link Style}, allowing for the addition of extra Style

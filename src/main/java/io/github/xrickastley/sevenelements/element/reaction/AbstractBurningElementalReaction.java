@@ -19,9 +19,9 @@ import io.github.xrickastley.sevenelements.element.InternalCooldownType;
 import io.github.xrickastley.sevenelements.element.reaction.base.TickingElementalReaction;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 
 public abstract sealed class AbstractBurningElementalReaction
 	extends TickingElementalReaction
@@ -75,7 +75,7 @@ public abstract sealed class AbstractBurningElementalReaction
 		if (component.hasElementalApplication(Element.BURNING) && !component.hasElementalApplication(Element.DENDRO) && !component.hasElementalApplication(Element.QUICKEN))
 			component.clearElementalApplication(Element.BURNING);
 
-		if (!(entity.getEntityWorld() instanceof final ServerWorld world) || !component.hasElementalApplication(Element.BURNING) || this.isOnCooldownFor(entity))
+		if (!(entity.level() instanceof final ServerLevel world) || !component.hasElementalApplication(Element.BURNING) || this.isOnCooldownFor(entity))
 			return;
 
 		final TickedReactionData.View data = this.getReactionData(entity);
@@ -85,20 +85,20 @@ public abstract sealed class AbstractBurningElementalReaction
 				.createAoEContext(LivingEntity.class)
 				.of(entity, 1.0, Predicate.not(this::isOnCooldownFor))
 		) {
-			final float damage = ElementalReactions.BURNING.getReactionStrength(entity.getEntityWorld(), data.getOrigin());
+			final float damage = ElementalReactions.BURNING.getReactionStrength(entity.level(), data.getOrigin());
 			final ElementalDamageSource source = new ElementalDamageSource(
 				entity
-					.getDamageSources()
-					.create(SevenElementsDamageTypes.BURNING, entity, data.getOrigin()),
+					.damageSources()
+					.source(SevenElementsDamageTypes.BURNING, entity, data.getOrigin()),
 				ElementalApplication.builder()
 					.element(Element.PYRO)
 					.gaugeUnits(1),
 				InternalCooldownContext.ofType(entity, "seven-elements:reactions/burning", AbstractBurningElementalReaction.BURNING_PYRO_ICD)
 			).disableModifierTypes(ModifierType.DMG_BONUS);
 
-			target.damage(world, source, damage);
-			target.setOnFire(true);
-			target.setFireTicks(Math.max(0, target.getFireTicks()) + this.cooldown);
+			target.hurtServer(world, source, damage);
+			target.setSharedFlagOnFire(true);
+			target.setRemainingFireTicks(Math.max(0, target.getRemainingFireTicks()) + this.cooldown);
 
 			this.triggerCooldownFor(target);
 		}
