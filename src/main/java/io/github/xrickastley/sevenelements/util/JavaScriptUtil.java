@@ -42,11 +42,11 @@ public final class JavaScriptUtil {
 
 	/**
 	 * Mimics JavaScript's "nullish coalesing" (??) operator, returning the first {@code Supplier}
-	 * to produce a <b>non-null</b> value or {@code null} if all provided values are {@code null}. <br> <br>
+	 * to produce a <b>non-null</b> value or {@code null} if all provided values are {@code null}.
 	 *
-	 * Provided {@code Supplier} instances are evaluated in insertion order. If a {@code Supplier}
-	 * is encountered, such that {@link Supplier#get() Supplier#get} returns a <b>non-null</b> value,
-	 * the value is immediately returned and evaluation is ended.
+	 * <p>Provided {@code Supplier} instances are evaluated in insertion order. If a
+	 * {@code Supplier} is encountered, such that {@link Supplier#get() Supplier#get} returns a
+	 * <b>non-null</b> value, the value is immediately returned and evaluation is ended.
 	 *
 	 * @param <T> The type of the array.
 	 * @param suppliers The {@code Suppliers} to perform the nullish coalesing operation on.
@@ -64,9 +64,9 @@ public final class JavaScriptUtil {
 
 	/**
 	 * Mimics JavaScript's falsy coercion, returning {@code true} if the value is considered
-	 * <i>falsy</i>. <br> <br>
+	 * <i>falsy</i>.
 	 *
-	 * A value is considered <i>falsy</i> if:
+	 * <p>A value is considered <i>falsy</i> if:
 	 * <ul>
 	 * 	<li>it is {@code null},</li>
 	 * 	<li>it is {@code false},</li>
@@ -87,10 +87,10 @@ public final class JavaScriptUtil {
 
 	/**
 	 * Mimics JavaScript's truthy coercion, returning {@code true} if the value is considered
-	 * <i>truthy</i>. <br> <br>
+	 * <i>truthy</i>.
 	 *
-	 * A value is considered <i>truthy</i> if {@code isFalsy(value)} is {@code false}, as <i>truthy</i>
-	 * is a direct negation of <i>falsy</i>.
+	 * <p>A value is considered <i>truthy</i> if {@code isFalsy(value)} is {@code false}, as
+	 * <i>truthy</i> is a direct negation of <i>falsy</i>.
 	 *
 	 * @param any The value to test.
 	 */

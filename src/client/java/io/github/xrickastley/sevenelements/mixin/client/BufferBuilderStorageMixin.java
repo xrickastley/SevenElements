@@ -58,20 +58,20 @@ public class BufferBuilderStorageMixin {
 		// could technically make this an event, but I don't really need it right now
 		if (layer == RenderLayers.armorEntityGlint()) {
 			sevenelements$getAllElementGlintPaths("_enchanted_glint_armor.png")
-				.map(SevenElementsRenderLayers.getArmorEntityElementGlint())
+				.map(SevenElementsRenderLayers.armorEntityElementGlint())
 				.forEach(layer2 -> assignBufferBuilder(builderStorage, layer2));
 		} else if (layer == RenderLayers.glint()) {
 			sevenelements$getAllElementGlintPaths("_enchanted_glint_item.png")
 				.mapMulti(sevenelements$mapMultipleRenderLayers(
-					SevenElementsRenderLayers.getStaticElementGlint(),
-					SevenElementsRenderLayers.getElementGlint()
+					SevenElementsRenderLayers.staticElementGlint(),
+					SevenElementsRenderLayers.elementGlint()
 				))
 				.forEach(layer2 -> assignBufferBuilder(builderStorage, layer2));
 		} else if (layer == RenderLayers.entityGlint()) {
 			sevenelements$getAllElementGlintPaths("_enchanted_glint_armor.png")
 				.mapMulti(sevenelements$mapMultipleRenderLayers(
-					SevenElementsRenderLayers.getStaticEntityElementGlint(),
-					SevenElementsRenderLayers.getEntityElementGlint()
+					SevenElementsRenderLayers.staticEntityElementGlint(),
+					SevenElementsRenderLayers.entityElementGlint()
 				))
 				.forEach(layer2 -> assignBufferBuilder(builderStorage, layer2));
 		}

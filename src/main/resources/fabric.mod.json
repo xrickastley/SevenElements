@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "seven-elements",
 	"version": "${version}",
-	"name": "Seven Elements",
+	"name": "Seven Elements: Song of the Welkin Moon",
 	"description": "A Minecraft mod that brings a faithful implementation of Genshin Impact's Elemental Combat system in Minecraft",
 	"authors": [
 		"_xRickAstley"
@@ -21,6 +21,9 @@
 		],
 		"client": [
 			"io.github.xrickastley.sevenelements.SevenElementsClient"
+		],
+		"fabric-datagen": [
+			"io.github.xrickastley.sevenelements.SevenElementsDataGenerator"
 		],
 		"modmenu": [
 			"io.github.xrickastley.sevenelements.SevenElementsModMenu"
@@ -71,6 +74,12 @@
 			"net/minecraft/class_1799": [
 				"io/github/xrickastley/sevenelements/interfaces/IItemStack"
 			],
+			"net/minecraft/class_2583": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsStyle"
+			],
+			"net/minecraft/class_3002\u0024class_10765": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsCommandBossBarSerialized"
+			],
 			"net/minecraft/class_10042": [
 				"io/github/xrickastley/sevenelements/interfaces/SevenElementsLivingEntityRenderState"
 			],
@@ -79,6 +88,12 @@
 			],
 			"net/minecraft/class_10444\u0024class_10446": [
 				"io/github/xrickastley/sevenelements/interfaces/ElementGlintState"
+			],
+			"net/minecraft/class_11368": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsReadView"
+			],
+			"net/minecraft/class_11372": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsWriteView"
 			],
 			"net/minecraft/class_11661\u0024class_11668": [
 				"io/github/xrickastley/sevenelements/interfaces/ElementGlintState"
@@ -90,7 +105,8 @@
 		"cardinal-components": [
 			"seven-elements:elements",
 			"seven-elements:elemental_infusion",
-			"seven-elements:frozen_effect"
+			"seven-elements:frozen_effect",
+			"seven-elements:special_states"
 		]
 	}
 }

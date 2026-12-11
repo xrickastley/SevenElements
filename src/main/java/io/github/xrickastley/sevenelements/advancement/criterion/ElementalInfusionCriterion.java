@@ -6,8 +6,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Predicates;
 
+import net.minecraft.advancement.AdvancementCriterion;
 import net.minecraft.advancement.criterion.AbstractCriterion;
 import net.minecraft.item.ItemStack;
 import net.minecraft.predicate.entity.LootContextPredicate;
@@ -20,7 +21,7 @@ public class ElementalInfusionCriterion extends AbstractCriterion<ElementalInfus
 	}
 
 	public void trigger(ServerPlayerEntity player, ItemStack stack, Element infused) {
-		this.trigger(player, Functions.withArgument(Conditions::requirementsMet, stack, infused));
+		this.trigger(player, Predicates.with(Conditions::requirementsMet, stack, infused));
 	}
 
 	public record Conditions(Optional<LootContextPredicate> player, Optional<ItemPredicate> item, Optional<Element> element) implements AbstractCriterion.Conditions {
@@ -29,6 +30,26 @@ public class ElementalInfusionCriterion extends AbstractCriterion<ElementalInfus
 			ItemPredicate.CODEC.optionalFieldOf("item").forGetter(Conditions::item),
 			Element.CODEC.optionalFieldOf("element").forGetter(Conditions::element)
 		).apply(instance, Conditions::new));
+
+		public static AdvancementCriterion<Conditions> infusion() {
+			return SevenElementsCriteria.ELEMENTAL_INFUSION.create(
+				new ElementalInfusionCriterion.Conditions(
+					Optional.empty(),
+					Optional.empty(),
+					Optional.empty()
+				)
+			);
+		}
+
+		public static AdvancementCriterion<Conditions> infusion(Element element) {
+			return SevenElementsCriteria.ELEMENTAL_INFUSION.create(
+				new ElementalInfusionCriterion.Conditions(
+					Optional.empty(),
+					Optional.empty(),
+					Optional.of(element)
+				)
+			);
+		}
 
 		public boolean requirementsMet(ItemStack stack, Element infused) {
 			return SevenElementsCriteria.emptyOrEqual(element, infused)

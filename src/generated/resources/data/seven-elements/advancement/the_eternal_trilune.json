@@ -1,0 +1,54 @@
+{
+  "parent": "seven-elements:power_of_the_elements",
+  "criteria": {
+    "has_moonsign_aligned_weapon": {
+      "conditions": {
+        "items": [
+          {
+            "components": {
+              "seven-elements:elemental_attribute": "seven-elements:moonsign"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "advancements.seven-elements.the_eternal_trilune.description.0"
+        },
+        {
+          "color": "#EFC6EF",
+          "extra": [
+            " ",
+            {
+              "translate": "elemental_attribute.seven-elements.moonsign"
+            }
+          ],
+          "translate": "symbols.seven-elements.elemental_attribute.seven-elements.moonsign"
+        },
+        {
+          "translate": "advancements.seven-elements.the_eternal_trilune.description.1"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "seven-elements:teardrop_of_the_moon"
+    },
+    "title": {
+      "translate": "advancements.seven-elements.the_eternal_trilune.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_moonsign_aligned_weapon"
+    ]
+  ]
+}

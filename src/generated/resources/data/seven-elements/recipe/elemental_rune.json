@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "minecraft:wind_charge",
+    "B": "minecraft:smooth_stone",
+    "C": "minecraft:ice",
+    "D": "#minecraft:leaves",
+    "E": "minecraft:lightning_rod",
+    "G": "#minecraft:stone_crafting_materials",
+    "H": "minecraft:water_bucket",
+    "P": "minecraft:fire_charge"
+  },
+  "pattern": [
+    "GPH",
+    "CBA",
+    "D E"
+  ],
+  "result": {
+    "count": 2,
+    "id": "seven-elements:elemental_rune"
+  }
+}

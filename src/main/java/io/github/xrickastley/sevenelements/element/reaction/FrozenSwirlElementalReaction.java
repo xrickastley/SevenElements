@@ -8,11 +8,12 @@ import io.github.xrickastley.sevenelements.util.TextHelper;
 public final class FrozenSwirlElementalReaction extends AbstractSwirlElementalReaction {
 	FrozenSwirlElementalReaction() {
 		super(
-			new Settings("Swirl", SevenElements.identifier("swirl_frozen"), TextHelper.reaction("reaction.seven-elements.swirl", Colors.ANEMO))
-				.setReactionCoefficient(0.5)
-				.setAuraElement(Element.FREEZE, 4)
-				.setTriggeringElement(Element.ANEMO, 5)
-				.reversable(true),
+			new Settings(SevenElements.identifier("swirl/frozen"), TextHelper.reaction("reaction.seven-elements.swirl", Colors.ANEMO))
+				.reactionConsumption(0.5)
+				.auraElement(Element.FREEZE, 4)
+				.triggeringElement(Element.ANEMO, 5)
+				.reversible()
+				.preventsPriorityUpgrade(),
 			Element.CRYO
 		);
 	}

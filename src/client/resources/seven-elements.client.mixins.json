@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "AnvilScreenMixin",
+    "BakedGlyphImplMixin",
     "BasicAndSpecialItemModelMixin",
     "BossBarHud$1Mixin",
     "BossBarHudAccessor",

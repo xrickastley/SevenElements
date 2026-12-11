@@ -29,6 +29,17 @@ repositories {
 	maven {
 		url = 'https://jitpack.io'
 	}
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = "Modrinth"
+				url = "https://api.modrinth.com/maven"
+			}
+		}
+		filter {
+			includeGroup "maven.modrinth"
+		}
+	}
 }
 
 loom {
@@ -40,8 +51,21 @@ loom {
 			sourceSet sourceSets.client
 		}
 	}
-	
+
 	accessWidenerPath = file("src/main/resources/seven-elements.classtweaker")
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "${archives_base_name}-test"
+		eula = true
+	}
+
+	configureDataGeneration() {
+		outputDirectory = file("src/generated/resources/")
+		client = true
+	}
 }
 
 dependencies {
@@ -64,7 +88,7 @@ dependencies {
     include modImplementation ("org.ladysnake.cardinal-components-api:cardinal-components-entity:${project.cca_version}")
 	include modImplementation ("org.ladysnake.cardinal-components-api:cardinal-components-item:${project.cca_version}")
 	
-	modCompileOnly 'com.github.Fourmisain:TaxFreeLevels:loom-SNAPSHOT'
+	modCompileOnly "maven.modrinth:tax-free-levels:${project.tax_free_levels_version}"
 }
 
 processResources {

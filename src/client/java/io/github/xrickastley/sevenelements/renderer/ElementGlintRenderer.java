@@ -21,11 +21,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 
 public final class ElementGlintRenderer {
-	public static final GlintRenderLayer ARMOR_ENTITY_GLINT = new GlintRenderLayer(SevenElementsRenderLayers.getArmorEntityElementGlint(), GlintRenderType.ENTITY);
-	public static final GlintRenderLayer GLINT = new GlintRenderLayer(SevenElementsRenderLayers.getElementGlint(), GlintRenderType.ITEM);
-	public static final GlintRenderLayer STATIC_GLINT = new GlintRenderLayer(SevenElementsRenderLayers.getStaticElementGlint(), GlintRenderType.ITEM);
-	public static final GlintRenderLayer ENTITY_GLINT = new GlintRenderLayer(SevenElementsRenderLayers.getEntityElementGlint(), GlintRenderType.ENTITY);
-	public static final GlintRenderLayer STATIC_ENTITY_GLINT = new GlintRenderLayer(SevenElementsRenderLayers.getStaticEntityElementGlint(), GlintRenderType.ENTITY);
+	public static final GlintRenderLayer ARMOR_ENTITY_GLINT = new GlintRenderLayer(SevenElementsRenderLayers.armorEntityElementGlint(), GlintRenderType.ENTITY);
+	public static final GlintRenderLayer GLINT = new GlintRenderLayer(SevenElementsRenderLayers.elementGlint(), GlintRenderType.ITEM);
+	public static final GlintRenderLayer STATIC_GLINT = new GlintRenderLayer(SevenElementsRenderLayers.staticElementGlint(), GlintRenderType.ITEM);
+	public static final GlintRenderLayer ENTITY_GLINT = new GlintRenderLayer(SevenElementsRenderLayers.entityElementGlint(), GlintRenderType.ENTITY);
+	public static final GlintRenderLayer STATIC_ENTITY_GLINT = new GlintRenderLayer(SevenElementsRenderLayers.staticEntityElementGlint(), GlintRenderType.ENTITY);
 
 	public static RenderLayer getArmorEntityGlintLayer(ItemStack stack) {
 		return ElementGlintRenderer.getArmorEntityGlintLayer(RenderLayers.armorEntityGlint(), stack);

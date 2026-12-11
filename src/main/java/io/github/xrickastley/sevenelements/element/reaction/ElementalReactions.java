@@ -7,14 +7,14 @@ import net.minecraft.registry.Registry;
 public class ElementalReactions {
 	// Also known as Reverse Melt, amplifies Cryo DMG by 1.5x
 	public static final ElementalReaction CRYO_MELT = new CryoMeltElementalReaction();
-	// Also known as Forward Vaporize, amplifies Hydro DMG by 2x
-	public static final ElementalReaction HYDRO_VAPORIZE = new HydroVaporizeElementalReaction();
 	// Also known as Forward Melt, with the Cryo aura. Amplifies Pyro DMG by 2x
 	public static final ElementalReaction PYRO_CRYO_MELT = new PyroCryoMeltElementalReaction();
 	// Also known as Forward Melt, with the Frozen aura. Amplifies Pyro DMG by 2x
 	public static final ElementalReaction PYRO_FROZEN_MELT = new PyroFrozenMeltElementalReaction();
 	// Also known as Reverse Vaporize, amplifies Pyro DMG by 1.5x
 	public static final ElementalReaction PYRO_VAPORIZE = new PyroVaporizeElementalReaction();
+	// Also known as Forward Vaporize, amplifies Hydro DMG by 2x
+	public static final ElementalReaction HYDRO_VAPORIZE = new HydroVaporizeElementalReaction();
 	// Keeps the entity in place, preventing movement, attacks and actions.
 	public static final ElementalReaction FROZEN = new FrozenElementalReaction();
 	// Deals DoT Electro DMG to the target and nearby entities.
@@ -57,6 +57,16 @@ public class ElementalReactions {
 	// Dendro Core Reaction: Explodes the Dendro Core and deals increased AoE Dendro DMG.
 	public static final ElementalReaction BURGEON = new BurgeonElementalReaction();
 
+	/* Lunar Reactions */
+	// Creates a thundercloud, dealing DoT Electro DMG to nearby entities.
+	public static final ElementalReaction LUNAR_CHARGED = new LunarChargedElementalReaction();
+	// Creates a Dendro Core at the source, and charges Verdant Dew to all origin entities.
+	public static final ElementalReaction LUNAR_DENDRO_BLOOM = new LunarDendroBloomElementalReaction();
+	public static final ElementalReaction LUNAR_HYDRO_BLOOM = new LunarHydroBloomElementalReaction();
+	public static final ElementalReaction LUNAR_QUICKEN_BLOOM = new LunarQuickenBloomElementalReaction();
+	// Creates Moondrifts at the source, and on the third trigger, resonates and initiates Moondrift Harmony
+	public static final ElementalReaction LUNAR_CRYSTALLIZE = new LunarHydroCrystallizeElementalReaction();
+
 	public static void register() {
 		register(ElementalReactions.CRYO_MELT);
 		register(ElementalReactions.HYDRO_VAPORIZE);
@@ -90,6 +100,12 @@ public class ElementalReactions {
 		register(ElementalReactions.FROZEN_CRYSTALLIZE);
 		register(ElementalReactions.HYPERBLOOM);
 		register(ElementalReactions.BURGEON);
+
+		register(ElementalReactions.LUNAR_CHARGED);
+		register(ElementalReactions.LUNAR_DENDRO_BLOOM);
+		register(ElementalReactions.LUNAR_HYDRO_BLOOM);
+		register(ElementalReactions.LUNAR_QUICKEN_BLOOM);
+		register(ElementalReactions.LUNAR_CRYSTALLIZE);
 	}
 
 	private static void register(ElementalReaction reaction) {

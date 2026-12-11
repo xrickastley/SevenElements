@@ -1,9 +1,11 @@
 package io.github.xrickastley.sevenelements.renderer;
 
 import java.util.SequencedMap;
-import java.util.function.Function;
 
 import org.joml.Matrix4f;
+
+import io.github.xrickastley.sevenelements.util.Util;
+import io.github.xrickastley.sevenelements.util.functions.MemoizedFunction;
 
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.render.LayeringTransform;
@@ -14,7 +16,6 @@ import net.minecraft.client.render.TextureTransform;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Util;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 
@@ -51,7 +52,7 @@ public class SevenElementsRenderLayers {
 			.build()
 	);
 
-	private static final Function<Identifier, RenderLayer> ELEMENTS = Util.memoize(
+	private static final MemoizedFunction<Identifier, RenderLayer> ELEMENTS = Util.memoize(
 		texture -> {
 			return RenderLayer.of(
 				"seven-elements:elements",
@@ -88,7 +89,26 @@ public class SevenElementsRenderLayers {
 			.build()
 	);
 
-	private static final Function<Identifier, RenderLayer> ARMOR_ENTITY_ELEMENT_GLINT = Util.memoize(
+	private static final RenderLayer VERDANT_DEW_HOLDER = RenderLayer.of(
+		"seven-elements:verdant_dew/holder",
+		RenderSetup
+			.builder(SevenElementsRenderPipelines.VERDANT_DEW_HOLDER)
+			.outlineMode(OutlineMode.NONE)
+			.build()
+	);
+
+	private static final MemoizedFunction<Identifier, RenderLayer> VERDANT_DEW = Util.memoize(
+		texture -> RenderLayer.of(
+			"seven-elements:verdant_dew",
+			RenderSetup
+				.builder(SevenElementsRenderPipelines.VERDANT_DEW)
+				.outlineMode(OutlineMode.NONE)
+				.texture("Sampler0", texture)
+				.build()
+		)
+	);
+
+	private static final MemoizedFunction<Identifier, RenderLayer> ARMOR_ENTITY_ELEMENT_GLINT = Util.memoize(
 		texture -> RenderLayer.of(
 			"seven-elements:armor_entity_element_glint",
 			RenderSetup
@@ -101,7 +121,7 @@ public class SevenElementsRenderLayers {
 		)
 	);
 
-	public static final Function<Identifier, RenderLayer> ELEMENT_GLINT = Util.memoize(
+	public static final MemoizedFunction<Identifier, RenderLayer> ELEMENT_GLINT = Util.memoize(
 		texture -> RenderLayer.of(
 			"seven-elements:element_glint",
 			RenderSetup
@@ -113,7 +133,7 @@ public class SevenElementsRenderLayers {
 		)
 	);
 
-	public static final Function<Identifier, RenderLayer> STATIC_ELEMENT_GLINT = Util.memoize(
+	public static final MemoizedFunction<Identifier, RenderLayer> STATIC_ELEMENT_GLINT = Util.memoize(
 		texture -> RenderLayer.of(
 			"seven-elements:static_element_glint",
 			RenderSetup
@@ -125,7 +145,7 @@ public class SevenElementsRenderLayers {
 		)
 	);
 
-	private static final Function<Identifier, RenderLayer> ENTITY_ELEMENT_GLINT = Util.memoize(
+	private static final MemoizedFunction<Identifier, RenderLayer> ENTITY_ELEMENT_GLINT = Util.memoize(
 		texture -> RenderLayer.of(
 			"seven-elements:entity_element_glint_direct",
 			RenderSetup
@@ -137,7 +157,7 @@ public class SevenElementsRenderLayers {
 		)
 	);
 
-	private static final Function<Identifier, RenderLayer> STATIC_ENTITY_ELEMENT_GLINT = Util.memoize(
+	private static final MemoizedFunction<Identifier, RenderLayer> STATIC_ENTITY_ELEMENT_GLINT = Util.memoize(
 		texture -> RenderLayer.of(
 			"seven-elements:entity_element_glint_direct",
 			RenderSetup
@@ -169,7 +189,7 @@ public class SevenElementsRenderLayers {
 		return SevenElementsRenderLayers.RULER_LINES;
 	}
 
-	public static Function<Identifier, RenderLayer> getElements() {
+	public static MemoizedFunction<Identifier, RenderLayer> getElements() {
 		return SevenElementsRenderLayers.ELEMENTS;
 	}
 
@@ -189,11 +209,23 @@ public class SevenElementsRenderLayers {
 		return SevenElementsRenderLayers.CRYSTALLIZE_SHIELD;
 	}
 
+	public static RenderLayer getVerdantDewHolder() {
+		return SevenElementsRenderLayers.VERDANT_DEW_HOLDER;
+	}
+
+	public static MemoizedFunction<Identifier, RenderLayer> getVerdantDew() {
+		return SevenElementsRenderLayers.VERDANT_DEW;
+	}
+
+	public static RenderLayer getVerdantDew(Identifier texture) {
+		return SevenElementsRenderLayers.VERDANT_DEW.apply(texture);
+	}
+
 	public static VertexConsumerProvider.Immediate getWorldTextImmediate() {
 		return WORLD_TEXT_IMMEDIATE;
 	}
 
-	public static Function<Identifier, RenderLayer> getArmorEntityElementGlint() {
+	public static MemoizedFunction<Identifier, RenderLayer> armorEntityElementGlint() {
 		return SevenElementsRenderLayers.ARMOR_ENTITY_ELEMENT_GLINT;
 	}
 
@@ -201,7 +233,7 @@ public class SevenElementsRenderLayers {
 		return SevenElementsRenderLayers.ARMOR_ENTITY_ELEMENT_GLINT.apply(texture);
 	}
 
-	public static Function<Identifier, RenderLayer> getElementGlint() {
+	public static MemoizedFunction<Identifier, RenderLayer> elementGlint() {
 		return SevenElementsRenderLayers.ELEMENT_GLINT;
 	}
 
@@ -209,7 +241,7 @@ public class SevenElementsRenderLayers {
 		return SevenElementsRenderLayers.ELEMENT_GLINT.apply(texture);
 	}
 
-	public static Function<Identifier, RenderLayer> getStaticElementGlint() {
+	public static MemoizedFunction<Identifier, RenderLayer> staticElementGlint() {
 		return SevenElementsRenderLayers.STATIC_ELEMENT_GLINT;
 	}
 
@@ -217,7 +249,7 @@ public class SevenElementsRenderLayers {
 		return SevenElementsRenderLayers.STATIC_ELEMENT_GLINT.apply(texture);
 	}
 
-	public static Function<Identifier, RenderLayer> getEntityElementGlint() {
+	public static MemoizedFunction<Identifier, RenderLayer> entityElementGlint() {
 		return SevenElementsRenderLayers.ENTITY_ELEMENT_GLINT;
 	}
 
@@ -225,7 +257,7 @@ public class SevenElementsRenderLayers {
 		return SevenElementsRenderLayers.ENTITY_ELEMENT_GLINT.apply(texture);
 	}
 
-	public static Function<Identifier, RenderLayer> getStaticEntityElementGlint() {
+	public static MemoizedFunction<Identifier, RenderLayer> staticEntityElementGlint() {
 		return SevenElementsRenderLayers.STATIC_ENTITY_ELEMENT_GLINT;
 	}
 

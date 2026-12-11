@@ -43,13 +43,13 @@ public class ElementArgumentType implements ArgumentType<Element> {
 
 	public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
 		return CommandSource.suggestMatching(
-			ElementArgumentType.map(Element.values(), Functions.compose(Element::toString, String::toLowerCase)),
+			ElementArgumentType.map(Element.values(), Functions.map(Element::toString, String::toLowerCase)),
 			builder
 		);
 	}
 
 	public Collection<String> getExamples() {
-		return ElementArgumentType.map(Element.values(), Functions.compose(Element::toString, String::toLowerCase));
+		return ElementArgumentType.map(Element.values(), Functions.map(Element::toString, String::toLowerCase));
 	}
 
 	private static <T, R> List<R> map(T[] array, Function<T, R> mapper) {

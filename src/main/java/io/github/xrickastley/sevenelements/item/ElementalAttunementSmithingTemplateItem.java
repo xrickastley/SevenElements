@@ -11,11 +11,11 @@ import org.jetbrains.annotations.ApiStatus;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.advancement.criterion.SevenElementsCriteria;
-import io.github.xrickastley.sevenelements.component.ElementComponent;
-import io.github.xrickastley.sevenelements.component.ElementComponentImpl;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponentImpl;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.registry.SevenElementsBlockTags;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Predicates;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -297,7 +297,7 @@ public class ElementalAttunementSmithingTemplateItem extends Item {
 		private void giveReward(ServerPlayerEntity serverPlayer) {
 			SevenElementsCriteria.PERFORM_ATTUNEMENT.trigger(serverPlayer, attunement);
 
-			serverPlayer.getInventory().remove(Functions.withArgument(ItemStack::isOf, SevenElementsItems.ELEMENTAL_ATTUNEMENT_SMITHING_TEMPLATE), 1, serverPlayer.playerScreenHandler.getCraftingInput());
+			serverPlayer.getInventory().remove(Predicates.with(ItemStack::isOf, SevenElementsItems.ELEMENTAL_ATTUNEMENT_SMITHING_TEMPLATE), 1, serverPlayer.playerScreenHandler.getCraftingInput());
 
 			final ItemStack reward = this.reward.get();
 

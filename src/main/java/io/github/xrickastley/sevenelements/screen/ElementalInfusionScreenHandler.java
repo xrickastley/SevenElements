@@ -98,7 +98,7 @@ public final class ElementalInfusionScreenHandler extends ScreenHandler {
 		if (slot == null || !slot.hasStack()) return false;
 
 		final ItemStack stack = slot.getStack();
-		final Element infusedElement = ElementalInfusionComponent.generateAndApplyInfusion(stack, player.getEntityWorld()).getLeft();
+		final Element infusedElement = ElementalInfusionComponent.generateAndApplyInfusion(stack, player.getEntityWorld()).element();
 
 		if (!player.isInCreativeMode()) serverPlayer.addExperienceLevels(-INFUSE_REQUIRED_LEVEL);
 
