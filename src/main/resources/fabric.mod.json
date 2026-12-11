@@ -71,7 +71,7 @@
 			"net/minecraft/network/chat/Style": [
 				"io/github/xrickastley/sevenelements/interfaces/SevenElementsStyle"
 			],
-			"net/minecraft/server/bossevents/CustomBossEvent$Packed": [
+			"net/minecraft/server/bossevents/CustomBossEvent\u0024Packed": [
 				"io/github/xrickastley/sevenelements/interfaces/SevenElementsCommandBossBarSerialized"
 			],
 			"net/minecraft/world/BossEvent": [
