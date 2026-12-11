@@ -21,8 +21,7 @@
     "ItemRenderState$LayerRenderStateMixin",
     "LivingEntityMixin",
     "LivingEntityRendererMixin",
-    "TridentModelRendererMixin",
-    "WorldRendererMixin"
+    "TridentModelRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
