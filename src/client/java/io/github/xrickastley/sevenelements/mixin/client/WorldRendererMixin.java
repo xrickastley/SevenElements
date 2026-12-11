@@ -1,7 +1,6 @@
 
 package io.github.xrickastley.sevenelements.mixin.client;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 
 import org.jetbrains.annotations.Nullable;
@@ -15,15 +14,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import io.github.xrickastley.sevenelements.events.WorldRenderEnd;
-import io.github.xrickastley.sevenelements.renderer.SevenElementsRenderLayer;
 import io.github.xrickastley.sevenelements.util.polyfill.rendering.WorldRenderContext;
 import io.github.xrickastley.sevenelements.util.polyfill.rendering.WorldRenderContextImpl;
 import io.github.xrickastley.sevenelements.util.polyfill.rendering.WorldRendererHooks;
 
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderTickCounter;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.util.ObjectAllocator;
 import net.minecraft.client.world.ClientWorld;
@@ -41,40 +37,6 @@ public class WorldRendererMixin implements WorldRendererHooks {
 	@Unique
 	public WorldRenderContext sevenelements$getWorldRenderContext() {
 		return this.sevenelements$worldRenderContext;
-	}
-
-	@WrapOperation(
-		method = "method_62214",
-		at = @At(
-			value = "INVOKE",
-			target = "Lnet/minecraft/client/render/VertexConsumerProvider$Immediate;draw(Lnet/minecraft/client/render/RenderLayer;)V"
-		)
-	)
-	private void drawCustomGlintLayers(VertexConsumerProvider.Immediate instance, RenderLayer layer, Operation<Void> original) {
-		// could technically make this an event, but I don't really need it right now
-		if (layer == RenderLayer.getArmorEntityGlint()) {
-			SevenElementsRenderLayer.getArmorEntityElementGlint()
-				.getResults()
-				.forEach(instance::draw);
-		} else if (layer == RenderLayer.getGlint()) {
-			SevenElementsRenderLayer.getStaticElementGlint()
-				.getResults()
-				.stream()
-				.forEach(instance::draw);
-			SevenElementsRenderLayer.getElementGlint()
-				.getResults()
-				.stream()
-				.forEach(instance::draw);
-		} else if (layer == RenderLayer.getEntityGlint()) {
-			SevenElementsRenderLayer.getStaticEntityElementGlint()
-				.getResults()
-				.stream()
-				.forEach(instance::draw);
-			SevenElementsRenderLayer.getEntityElementGlint()
-				.getResults()
-				.stream()
-				.forEach(instance::draw);
-		}
 	}
 
 	@Inject(
