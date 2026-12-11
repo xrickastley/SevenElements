@@ -10,7 +10,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 
 public class SevenElementsRecipeSerializer {
 	public static void register() {
-		register("smithing_attunement", SmithingAttunementRecipe.SERIALIZER);
+		register("smithing_modification", SmithingModificationRecipe.SERIALIZER);
 	}
 
 	public static <T extends Recipe<?>> void register(String id, RecipeSerializer<T> serializer) {

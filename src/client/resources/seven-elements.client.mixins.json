@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "AnvilScreenMixin",
+    "BakedSheetGlyphMixin",
     "BossHealthOverlay$1Mixin",
     "BossHealthOverlayAccessor",
     "BossHealthOverlayMixin",
@@ -17,8 +18,8 @@
     "ItemFeatureRendererMixin",
     "ItemStackRenderState$LayerRenderStateMixin",
     "LivingEntityMixin",
-    "LivingEntityRendererMixin",
     "LivingEntityRenderStateMixin",
+    "LivingEntityRendererMixin",
     "ModelPartFeatureRendererMixin",
     "RenderBuffersMixin",
     "SpecialModelRendererMixin",

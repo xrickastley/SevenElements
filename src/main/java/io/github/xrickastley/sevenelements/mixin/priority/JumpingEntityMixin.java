@@ -27,7 +27,6 @@ public abstract class JumpingEntityMixin extends Entity {
 		method = { "jumpFromGround", "executeRidersJump" },
 		at = @At("HEAD"),
 		cancellable = true,
-		remap = false,
 		order = Integer.MIN_VALUE // Frozen **must** disable movements and actions.
 	)
 	private void frozenPreventsJumping(CallbackInfo ci) {

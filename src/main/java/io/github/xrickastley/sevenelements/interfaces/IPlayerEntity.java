@@ -10,6 +10,15 @@ public interface IPlayerEntity {
 	 * @param source The {@code DamageSource} to test.
 	 */
 	default boolean sevenelements$isCrit(DamageSource source) {
-		return false;
+		throw new AssertionError("Implemented by mixin");
+	}
+
+	/**
+	 * Returns the critical damage used for {@code DamageSource}.
+	 *
+	 * @param source The {@code DamageSource} to get the critical damage of.
+	 */
+	default float sevenelements$getCritDMGFor(DamageSource source) {
+		throw new AssertionError("Implemented by mixin");
 	}
 }

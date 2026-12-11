@@ -1,0 +1,30 @@
+{
+  "parent": "seven-elements:elements_reborn",
+  "criteria": {
+    "perform_cryo_attunement": {
+      "conditions": {
+        "element": "CRYO"
+      },
+      "trigger": "seven-elements:perform_attunement"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.seven-elements.freeze.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "id": "seven-elements:cryo_attunement_smithing_template"
+    },
+    "title": {
+      "translate": "advancements.seven-elements.freeze.title"
+    }
+  },
+  "requirements": [
+    [
+      "perform_cryo_attunement"
+    ]
+  ]
+}

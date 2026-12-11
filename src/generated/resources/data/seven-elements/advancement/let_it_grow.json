@@ -1,0 +1,30 @@
+{
+  "parent": "seven-elements:elements_reborn",
+  "criteria": {
+    "perform_dendro_attunement": {
+      "conditions": {
+        "element": "DENDRO"
+      },
+      "trigger": "seven-elements:perform_attunement"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.seven-elements.let_it_grow.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "id": "seven-elements:dendro_attunement_smithing_template"
+    },
+    "title": {
+      "translate": "advancements.seven-elements.let_it_grow.title"
+    }
+  },
+  "requirements": [
+    [
+      "perform_dendro_attunement"
+    ]
+  ]
+}

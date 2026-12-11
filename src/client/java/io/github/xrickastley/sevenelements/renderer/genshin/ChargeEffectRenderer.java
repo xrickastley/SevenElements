@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 import io.github.xrickastley.sevenelements.SevenElements;
-import io.github.xrickastley.sevenelements.component.ElementComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.networking.PayloadHandler;
 import io.github.xrickastley.sevenelements.networking.ShowElectroChargeS2CPayload;
@@ -33,10 +33,12 @@ import io.github.xrickastley.sevenelements.util.BoxUtil;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Color;
 import io.github.xrickastley.sevenelements.util.Colors;
+import io.github.xrickastley.sevenelements.util.Consumers;
 import io.github.xrickastley.sevenelements.util.Ease;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.MathHelper2;
+import io.github.xrickastley.sevenelements.util.Predicates;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.Context;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
@@ -108,15 +110,12 @@ public class ChargeEffectRenderer
 		super.extract(context);
 
 		StreamSupport.stream(context.level().entitiesForRendering().spliterator(), false)
-			.map(entity -> ClassInstanceUtil.castOrNull(entity, LivingEntity.class))
 			.filter(Objects::nonNull)
-			.forEachOrdered(Functions.withArgument(this::extractEntity, context.deltaTracker().getGameTimeDeltaPartialTick(false)));
+			.forEachOrdered(Consumers.with(this::extractEntity, context.deltaTracker().getGameTimeDeltaPartialTick(false)));
 	}
 
 	@Override
 	protected void beforeRender(LevelRenderContext context) {
-		super.beforeRender(context);
-
 		final PoseStack matrices = context.poseStack();
 		final Camera camera = context.gameRenderer().getMainCamera();
 		final Vec3 camPos = camera.position();
@@ -200,8 +199,8 @@ public class ChargeEffectRenderer
 	private void extractEffectsFor(final Entity entity, final float tickDelta) {
 		this.effectEntryCache.get(entity)
 			.stream()
-			.filter(Functions.withArgument(EffectEntry::shouldExtractFor, entity))
-			.forEach(Functions.withArgument(EffectEntry::extract, entity, tickDelta));
+			.filter(Predicates.with(EffectEntry::shouldExtractFor, entity))
+			.forEach(Consumers.with(EffectEntry::extract, entity, tickDelta));
 	}
 
 	private void extractElementalAura(final Entity entity) {
@@ -236,7 +235,7 @@ public class ChargeEffectRenderer
 
 	private Collection<ChargeLinePositions> getOrCreatePositions(LivingEntity entity) {
 		if (!this.auraCache.containsKey(entity)) {
-			final AABB box = BoxUtil.multiplyBox(entity.getBoundingBox(), ChargeEffectRenderer.BOUNDING_BOX_SCALE);
+			final AABB box = BoxUtil.multiply(entity.getBoundingBox(), ChargeEffectRenderer.BOUNDING_BOX_SCALE);
 
 			Stream
 				.generate(() -> {

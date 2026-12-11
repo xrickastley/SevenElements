@@ -4,6 +4,6 @@ import io.github.xrickastley.sevenelements.element.Element;
 
 public final class PyroCryoMeltElementalReaction extends AbstractPyroMeltElementalReaction {
 	PyroCryoMeltElementalReaction() {
-		super("Melt", "melt_pyro-cryo", Element.CRYO);
+		super("Melt", "melt/pyro/cryo", Element.CRYO);
 	}
 }

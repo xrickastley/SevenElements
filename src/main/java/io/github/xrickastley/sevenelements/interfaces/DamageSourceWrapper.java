@@ -12,9 +12,9 @@ import net.minecraft.world.damagesource.DamageSource;
 public interface DamageSourceWrapper {
 	/**
 	 * Recursively gets the possible {@code DamageSource} instances of the provided
-	 * {@code DamageSource} and return them as a {@code Stream}. <br> <br>
+	 * {@code DamageSource} and return them as a {@code Stream}.
 	 *
-	 * The {@code Stream} will terminate when
+	 * <p>The {@code Stream} will terminate when
 	 * {@link DamageSourceWrapper#getOriginalSource DamageSourceWrapper#getOriginalSource} returns
 	 * a value that is not an instance of {@code DamageSource}, normally {@code null}.
 	 *

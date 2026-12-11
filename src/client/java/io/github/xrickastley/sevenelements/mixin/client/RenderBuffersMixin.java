@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.renderer.SevenElementsRenderLayers;
+import io.github.xrickastley.sevenelements.renderer.genshin.EntityVerdantDewRenderer;
 
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -49,6 +50,11 @@ public class RenderBuffersMixin {
 
 		put(map, SevenElementsRenderLayers.getGaugeDisplay());
 		put(map, SevenElementsRenderLayers.getLines());
+
+		put(map, SevenElementsRenderLayers.getVerdantDewHolder());
+		Stream.of(EntityVerdantDewRenderer.EMPTY_TEXTURE, EntityVerdantDewRenderer.DEW_TEXTURE)
+			.map(SevenElementsRenderLayers.getVerdantDew())
+			.forEach(layer -> put(map, layer));
 	}
 
 	@Inject(
@@ -59,20 +65,20 @@ public class RenderBuffersMixin {
 		// could technically make this an event, but I don't really need it right now
 		if (layer == RenderTypes.armorEntityGlint()) {
 			sevenelements$getAllElementGlintPaths("_enchanted_glint_armor.png")
-				.map(SevenElementsRenderLayers.getArmorEntityElementGlint())
+				.map(SevenElementsRenderLayers.armorEntityElementGlint())
 				.forEach(layer2 -> put(builderStorage, layer2));
 		} else if (layer == RenderTypes.glint()) {
 			sevenelements$getAllElementGlintPaths("_enchanted_glint_item.png")
 				.mapMulti(sevenelements$mapMultipleRenderLayers(
-					SevenElementsRenderLayers.getStaticElementGlint(),
-					SevenElementsRenderLayers.getElementGlint()
+					SevenElementsRenderLayers.staticElementGlint(),
+					SevenElementsRenderLayers.elementGlint()
 				))
 				.forEach(layer2 -> put(builderStorage, layer2));
 		} else if (layer == RenderTypes.entityGlint()) {
 			sevenelements$getAllElementGlintPaths("_enchanted_glint_armor.png")
 				.mapMulti(sevenelements$mapMultipleRenderLayers(
-					SevenElementsRenderLayers.getStaticEntityElementGlint(),
-					SevenElementsRenderLayers.getEntityElementGlint()
+					SevenElementsRenderLayers.staticEntityElementGlint(),
+					SevenElementsRenderLayers.entityElementGlint()
 				))
 				.forEach(layer2 -> put(builderStorage, layer2));
 		}

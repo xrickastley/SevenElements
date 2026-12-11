@@ -1,80 +1,92 @@
 package io.github.xrickastley.sevenelements.entity;
 
-import java.util.UUID;
+import com.google.common.base.Predicates;
 
-import org.jetbrains.annotations.Nullable;
+import java.util.Comparator;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Queue;
 
-import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
-// Base class for all "special" entities: Crystallize Shard and Dendro Core
-// Should technically extend Entity, but extends LivingEntity instead to NOT deal with more Networking and Spawn Packets.
-public sealed class SevenElementsEntity
-	extends LivingEntity
-	permits DendroCoreEntity, CrystallizeShardEntity
+/**
+ * Base class for all <i>special</i> entities for Seven Elements that don't need to be living
+ * entities.
+ */
+public abstract sealed class SevenElementsEntity
+	extends Entity
+	implements ISevenElementsEntity
+	permits CrystallizeShardEntity, LunarThundercloudEntity, MoondriftFormationEntity
 {
-	protected SevenElementsEntity(EntityType<? extends LivingEntity> entityType, Level world) {
+	protected SevenElementsEntity(EntityType<? extends Entity> entityType, Level world) {
 		super(entityType, world);
 	}
 
-	public static AttributeSupplier.Builder getAttributeBuilder() {
-		return LivingEntity.createLivingAttributes()
-			.add(Attributes.MAX_HEALTH, 1);
+	/**
+	 * When {@code true}, <b>all</b> changes to velocity must be done via
+	 * {@link #setVelocityInternal}, as all changes to velocity made through
+	 * {@link Entity#setVelocity} are ignored.
+	 */
+	protected boolean affectedByExternalVelocity = true;
+	protected boolean ignoreFriction = false;
+
+	@Override
+	public void tick() {
+		super.tick();
+
+		this.applyGravity();
+
+		final BlockPos blockPos = this.getBlockPosBelowThatAffectsMyMovement();
+		final float slipperiness = this.level().getBlockState(blockPos).getBlock().getFriction();
+		final float friction = this.onGround() ? slipperiness * 0.91F : 0.91F;
+
+		this.move(MoverType.SELF, this.getDeltaMovement());
+
+		if (!this.ignoreFriction)
+			this.setDeltaMovement(this.getDeltaMovement().multiply(friction, 0.98, friction));
 	}
 
+	@Override
 	public int getAge() {
 		return this.tickCount;
 	}
 
 	@Override
-	public HumanoidArm getMainArm() {
-		return HumanoidArm.LEFT;
+	protected double getDefaultGravity() {
+		return Attributes.GRAVITY.value().getDefaultValue();
 	}
 
 	@Override
-	public void setPose(Pose pose) {
-		super.setPose(Pose.STANDING);
+	protected void applyGravity() {
+		double gravity = this.getGravity();
+
+		if (gravity != 0.0)
+			this.setDeltaMovement(this.getDeltaMovement().add(0.0, -gravity, 0.0));
 	}
 
-	@Override
-	public Pose getPose() {
-		return Pose.STANDING;
-	}
+	protected void killOldEntities(int maxRadius, int maxForRadius) {
+		if (!(this.level() instanceof final ServerLevel world)) return;
 
-	@Override
-	public void setItemSlot(EquipmentSlot slot, ItemStack stack) {}
+		final AABB box = AABB.ofSize(this.getPosition(1f), maxRadius, maxRadius, maxRadius);
+		final List<LunarThundercloudEntity> entities = this.level().getEntitiesOfClass(LunarThundercloudEntity.class, box, Predicates.alwaysTrue());
 
-	@Override
-	public ItemStack getItemBySlot(EquipmentSlot slot) {
-		return ItemStack.EMPTY;
-	}
+		if (entities.size() <= 1) return;
 
-	@Override
-	public boolean canBeAffected(MobEffectInstance effect) {
-		return false;
-	}
+		entities.sort(Comparator.comparing(LunarThundercloudEntity::getAge).reversed());
 
-	@Override
-	public boolean addEffect(MobEffectInstance effect, Entity source) {
-		return false;
-	}
+		final Queue<LunarThundercloudEntity> queue = new LinkedList<>(entities);
 
-	@Override
-	public void kill(ServerLevel world) {
-		this.remove(RemovalReason.KILLED);
+		while (queue.peek() != null && queue.size() > maxForRadius)
+			queue.remove().kill(world);
 	}
 
 	@Override
@@ -83,8 +95,37 @@ public sealed class SevenElementsEntity
 	}
 
 	@Override
-	public boolean canCollideWith(Entity other) {
-		return false;
+	public void setDeltaMovement(Vec3 velocity) {
+		if (this.affectedByExternalVelocity)
+			super.setDeltaMovement(velocity);
+	}
+
+	/**
+	 * A protected version of {@link Entity#setDeltaMovement(double, double, double)}, to be mainly used
+	 * by instances of the class.
+	 *
+	 * <p>This bypasses {@code setVelocity}, preventing external modifications to the velocity done
+	 * by events such as explosions and knockback while permitting internal velocity modification.
+	 *
+	 * @param x The x-component of the velocity.
+	 * @param y The y-component of the velocity.
+	 * @param z The z-component of the velocity.
+	 */
+	protected void setVelocityInternal(double x, double y, double z) {
+		this.setVelocityInternal(new Vec3(x, y, z));
+	}
+
+	/**
+	 * A protected version of {@link Entity#setDeltaMovement(Vec3)}, to be mainly used by instances of
+	 * the class.
+	 *
+	 * <p>This bypasses {@code setVelocity}, preventing external modifications to the velocity done
+	 * by events such as explosions and knockback while permitting internal velocity modification.
+	 *
+	 * @param velocity The velocity as a {@link Vec3} instance.
+	 */
+	protected void setVelocityInternal(Vec3 velocity) {
+		super.setDeltaMovement(velocity);
 	}
 
 	@Override
@@ -99,13 +140,4 @@ public sealed class SevenElementsEntity
 
 	@Override
 	public void push(Entity entity) {}
-
-	@Override
-	public void knockback(double strength, double x, double z) {}
-
-	protected final @Nullable LivingEntity getEntityFromUUID(UUID uuid) {
-		return this.level() instanceof final ServerLevel world
-			? ClassInstanceUtil.castOrNull(world.getEntity(uuid), LivingEntity.class)
-			: null;
-	}
 }

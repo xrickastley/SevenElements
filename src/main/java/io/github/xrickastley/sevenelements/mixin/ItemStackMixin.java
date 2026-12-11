@@ -3,7 +3,6 @@ package io.github.xrickastley.sevenelements.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.function.TriConsumer;
 import org.jetbrains.annotations.Nullable;
@@ -22,7 +21,6 @@ import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.interfaces.IItemStack;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 import io.github.xrickastley.sevenelements.util.Util;
@@ -69,18 +67,14 @@ public abstract class ItemStackMixin implements DataComponentHolder, IItemStack 
 
 		final Element element = component.getElement();
 
-		final String symbols = this.getComponents()
-			.stream()
-			.<ElementModifyingComponent>mapMulti((component2, mapper) ->
-				ClassInstanceUtil.ifInstanceOf(component2.value(), ElementModifyingComponent.class, mapper)
-			)
-			.filter(Functions.withArgument(ElementModifyingComponent::shouldModify, component))
-			.map(emc -> " " + emc.getSymbol().getString())
-			.collect(Collectors.joining());
+		final Component symbols = ElementModifyingComponent.getComponents(this)
+			.map(ElementModifyingComponent::getSymbol)
+			.collect(TextHelper.joiningCollector(Component.literal(" "), Component.literal(" "), Component.empty()));
 
-		return Component.empty()
-			.append(original)
-			.append(TextHelper.noModifiers(TextHelper.color(" [" + element.getString() + symbols + "]", element.getDamageColor())));
+		return TextHelper.join(
+			original,
+			TextHelper.noModifiers(TextHelper.color(TextHelper.join(" [", element.getText(), symbols, "]"), element.getColor()))
+		);
 	}
 
 	@Inject(

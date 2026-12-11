@@ -11,10 +11,11 @@ import org.jetbrains.annotations.ApiStatus;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.advancement.criterion.SevenElementsCriteria;
-import io.github.xrickastley.sevenelements.component.ElementComponent;
-import io.github.xrickastley.sevenelements.component.ElementComponentImpl;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponentImpl;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.registry.SevenElementsBlockTags;
+import io.github.xrickastley.sevenelements.util.Predicates;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -296,7 +297,7 @@ public class ElementalAttunementSmithingTemplateItem extends Item {
 		private void giveReward(ServerPlayer serverPlayer) {
 			SevenElementsCriteria.PERFORM_ATTUNEMENT.trigger(serverPlayer, attunement);
 
-			serverPlayer.getInventory().clearOrCountMatchingItems(stack -> stack.is(SevenElementsItems.ELEMENTAL_ATTUNEMENT_SMITHING_TEMPLATE), 1, serverPlayer.inventoryMenu.getCraftSlots());
+			serverPlayer.getInventory().clearOrCountMatchingItems(Predicates.with(ItemStack::is, SevenElementsItems.ELEMENTAL_ATTUNEMENT_SMITHING_TEMPLATE), 1, serverPlayer.inventoryMenu.getCraftSlots());
 
 			final ItemStack reward = this.reward.get();
 

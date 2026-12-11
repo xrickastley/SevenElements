@@ -4,10 +4,12 @@ import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import com.mojang.authlib.GameProfile;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -17,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.interfaces.DamageSourceWrapper;
 import io.github.xrickastley.sevenelements.interfaces.IPlayerEntity;
 
@@ -39,15 +41,7 @@ public abstract class PlayerMixin
 	}
 
 	@Unique
-	private Set<DamageSource> sevenelements$critDamageSources = new HashSet<>();
-
-	@Unique
-	@Override
-	public boolean sevenelements$isCrit(DamageSource source) {
-		return this.sevenelements$critDamageSources != null
-			&& DamageSourceWrapper.getDamageSources(source)
-				.anyMatch(this.sevenelements$critDamageSources::contains);
-	}
+	private Map<DamageSource, Float> sevenelements$critDamageSources = new WeakHashMap<>();
 
 	@ModifyVariable(
 		method = "actuallyHurt",
@@ -61,6 +55,8 @@ public abstract class PlayerMixin
 	private float applyCrystallizeShield$PlayerEntity(float amount, @Local(argsOnly = true) DamageSource source) {
 		return this.sevenelements$applyCrystallizeShield(amount, source);
 	}
+
+
 
 	// why are there two separate knockbacks :sob:
 	@ModifyExpressionValue(
@@ -96,6 +92,23 @@ public abstract class PlayerMixin
 		return original + (float) (this.getAttributeValue(SevenElementsAttributes.CRITICAL_DAMAGE) / 100);
 	}
 
+	// done this way to allow other mods that modify CRIT DMG to have their modifications accounted for
+	@Definition(id = "f", local = @Local(type = float.class, ordinal = 0))
+	@Expression("f = @(?)")
+	@ModifyExpressionValue(
+		method = "attack",
+		at = @At(
+			value = "MIXINEXTRAS:EXPRESSION",
+			ordinal = 2
+		),
+		order = Integer.MAX_VALUE
+	)
+	private float retrieveCriticalDamageMultiplier(float original, @Local(ordinal = 0) float f, @Share("critDmg") LocalFloatRef critDmg) {
+		critDmg.set(original / f);
+
+		return original;
+	}
+
 	@ModifyArg(
 		method = "attack",
 		at = @At(
@@ -104,8 +117,8 @@ public abstract class PlayerMixin
 		),
 		index = 0
 	)
-	private DamageSource checkForCritMain(DamageSource source, @Local(ordinal = 2) boolean crit) {
-		return this.sevenelements$addCritDamageSource(source, crit);
+	private DamageSource checkForCritMain(DamageSource source, @Local(ordinal = 2) boolean crit, @Share("critDmg") LocalFloatRef critDmg) {
+		return this.sevenelements$addCritDamageSource(source, crit, critDmg.get());
 	}
 
 	@ModifyArg(
@@ -116,26 +129,44 @@ public abstract class PlayerMixin
 		),
 		index = 2
 	)
-	private DamageSource checkForCritSweep(DamageSource source, @Local(ordinal = 2) boolean crit) {
-		return this.sevenelements$addCritDamageSource(source, crit);
+	private DamageSource checkForCritSweep(DamageSource source, @Local(ordinal = 2) boolean crit, @Share("critDmg") LocalFloatRef critDmg) {
+		return this.sevenelements$addCritDamageSource(source, crit, critDmg.get());
 	}
 
 	@Inject(
 		method = "tick",
 		at = @At("HEAD")
 	)
-	private void removeCritDS(CallbackInfo ci) {
+	private void removeCritDamageSource(CallbackInfo ci) {
 		if (sevenelements$critDamageSources != null)
 			sevenelements$critDamageSources.clear();
 		else
-			sevenelements$critDamageSources = new HashSet<>();
+			sevenelements$critDamageSources = new WeakHashMap<>();
 	}
 
-	private DamageSource sevenelements$addCritDamageSource(DamageSource source, boolean crit) {
-		if (sevenelements$critDamageSources == null) sevenelements$critDamageSources = new HashSet<>();
+	private DamageSource sevenelements$addCritDamageSource(DamageSource source, boolean crit, float critDmg) {
+		if (sevenelements$critDamageSources == null)
+			sevenelements$critDamageSources = new WeakHashMap<>();
 
-		if (crit) sevenelements$critDamageSources.add(source);
+		if (crit)
+			sevenelements$critDamageSources.put(source, critDmg);
 
 		return source;
+	}
+
+	@Unique
+	@Override
+	public boolean sevenelements$isCrit(DamageSource source) {
+		return this.sevenelements$critDamageSources != null
+			&& DamageSourceWrapper.getDamageSources(source)
+				.anyMatch(this.sevenelements$critDamageSources::containsKey);
+	}
+
+	@Unique
+	@Override
+	public float sevenelements$getCritDMGFor(DamageSource source) {
+		return this.sevenelements$critDamageSources != null
+			? this.sevenelements$critDamageSources.getOrDefault(source, 0f)
+			: 0f;
 	}
 }

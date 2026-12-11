@@ -1,0 +1,30 @@
+{
+  "parent": "seven-elements:elements_reborn",
+  "criteria": {
+    "perform_hydro_attunement": {
+      "conditions": {
+        "element": "HYDRO"
+      },
+      "trigger": "seven-elements:perform_attunement"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.seven-elements.shipwreck_sailor_experience.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "id": "seven-elements:hydro_attunement_smithing_template"
+    },
+    "title": {
+      "translate": "advancements.seven-elements.shipwreck_sailor_experience.title"
+    }
+  },
+  "requirements": [
+    [
+      "perform_hydro_attunement"
+    ]
+  ]
+}

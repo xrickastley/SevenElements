@@ -6,8 +6,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Predicates;
 
+import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.criterion.ContextAwarePredicate;
 import net.minecraft.advancements.criterion.EntityPredicate;
 import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
@@ -19,7 +20,7 @@ public class PerformAttunementCriterion extends SimpleCriterionTrigger<PerformAt
 	}
 
 	public void trigger(ServerPlayer player, Element attunement) {
-		this.trigger(player, Functions.withArgument(Conditions::requirementsMet, attunement));
+		this.trigger(player, Predicates.with(Conditions::requirementsMet, attunement));
 	}
 
 	public record Conditions(Optional<ContextAwarePredicate> player, Optional<Element> element) implements SimpleCriterionTrigger.SimpleInstance {
@@ -27,6 +28,24 @@ public class PerformAttunementCriterion extends SimpleCriterionTrigger<PerformAt
 			EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Conditions::player),
 			Element.CODEC.optionalFieldOf("element").forGetter(Conditions::element)
 		).apply(instance, Conditions::new));
+
+		public static Criterion<Conditions> attunement() {
+			return SevenElementsCriteria.PERFORM_ATTUNEMENT.createCriterion(
+				new PerformAttunementCriterion.Conditions(
+					Optional.empty(),
+					Optional.empty()
+				)
+			);
+		}
+
+		public static Criterion<Conditions> attunement(Element element) {
+			return SevenElementsCriteria.PERFORM_ATTUNEMENT.createCriterion(
+				new PerformAttunementCriterion.Conditions(
+					Optional.empty(),
+					Optional.of(element)
+				)
+			);
+		}
 
 		public boolean requirementsMet(Element attunement) {
 			return SevenElementsCriteria.emptyOrEqual(element, attunement);

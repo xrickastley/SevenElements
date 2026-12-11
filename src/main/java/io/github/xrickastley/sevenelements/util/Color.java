@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import net.minecraft.network.chat.TextColor;
+
 public final class Color {
 	private final int red;
 	private final int green;
@@ -99,6 +101,10 @@ public final class Color {
 		int b = blue & 0xFF;
 
 		return (a << 24) | (r << 16) | (g << 8) | b;
+	}
+
+	public TextColor asTextColor() {
+		return TextColor.fromRgb(this.asRGB());
 	}
 
 	/**
@@ -229,10 +235,10 @@ public final class Color {
 
 	public static Color gradientStep(final Color start, final Color end, final double step, final Ease ease) {
 		return new Color(
-			ease.applyLerp(step, start.red, end.red),
-			ease.applyLerp(step, start.green, end.green),
-			ease.applyLerp(step, start.blue, end.blue),
-			ease.applyLerp(step, start.alpha, end.alpha)
+			ease.clampedLerp(step, start.red, end.red),
+			ease.clampedLerp(step, start.green, end.green),
+			ease.clampedLerp(step, start.blue, end.blue),
+			ease.clampedLerp(step, start.alpha, end.alpha)
 		);
 	}
 }

@@ -44,7 +44,7 @@ public class SevenElementsRenderPipelines {
 	);
 
 	public static final RenderPipeline CIRCLE = RenderPipelines.register(
-		RenderPipeline.builder(RenderPipelines.GUI_SNIPPET)
+		RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
 			.withLocation(SevenElements.identifier("pipeline/circle"))
 			.withFragmentShader(SevenElements.identifier("circle"))
 			.build()
@@ -85,6 +85,21 @@ public class SevenElementsRenderPipelines {
 				new ColorTargetState(new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA, SourceFactor.ONE, DestFactor.ZERO))
 			)
 			.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+			.build()
+	);
+
+	public static final RenderPipeline VERDANT_DEW_HOLDER = RenderPipelines.register(
+		RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+			.withLocation(SevenElements.identifier("pipeline/verdant_dew/holder"))
+			.withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLES)
+			.build()
+	);
+
+	public static final RenderPipeline VERDANT_DEW = RenderPipelines.register(
+		RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
+			.withLocation(SevenElements.identifier("pipeline/verdant_dew"))
+			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+			.withCull(false)
 			.build()
 	);
 }

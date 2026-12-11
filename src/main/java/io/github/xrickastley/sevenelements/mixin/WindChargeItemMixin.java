@@ -36,8 +36,7 @@ public class WindChargeItemMixin {
 			target = "Lnet/minecraft/world/entity/projectile/hurtingprojectile/windcharge/WindCharge;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V"
 		)
 	)
-	private void setElementalInfusion2(Level world, Position pos, ItemStack stack, Direction direction, CallbackInfoReturnable<Projectile> cir, @Local WindCharge windCharge) {
-		windCharge.sevenelements$setOriginStack(stack);
+	private void setElementalInfusion$2(Level world, Position pos, ItemStack stack, Direction direction, CallbackInfoReturnable<Projectile> cir, @Local WindCharge windCharge) {
 		windCharge.sevenelements$setProjectileStack(stack);
 	}
 }

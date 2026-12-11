@@ -1,17 +1,18 @@
 package io.github.xrickastley.sevenelements.component;
 
 import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 
 import java.util.function.Consumer;
 
+import org.jetbrains.annotations.Nullable;
+
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.component.interfaces.AttributeModifyingComponent;
 import io.github.xrickastley.sevenelements.component.interfaces.ElementModifyingComponent;
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes.ModifierType;
-import io.github.xrickastley.sevenelements.factory.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.TextHelper;
@@ -48,7 +49,7 @@ public record ElementalAttunementComponent(Element element) implements Attribute
 			new ElementalAttunementComponent(element)
 		);
 
-		if (ClassInstanceUtil.mapOrNull(stack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT), ElementalInfusionComponent::getElement) != element)
+		if (ClassInstanceUtil.mapOrNull(stack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT), c -> c.getElement(stack)) != element)
 			stack.remove(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT);
 	}
 
@@ -66,18 +67,19 @@ public record ElementalAttunementComponent(Element element) implements Attribute
 
 	public static boolean isValidForAttunement(Element element) {
 		return element != Element.PHYSICAL
-			&& SevenElementsAttributes.hasElementalAttribute(element);
+			&& element.getDamageBonusAttribute() != null
+			&& element.getResistanceAttribute() != null;
 	}
 
 	@Override
-	public HashMultimap<Holder<Attribute>, AttributeModifier> getModifiers(ItemStack itemStack, EquipmentSlotGroup slot) {
+	public Multimap<Holder<Attribute>, AttributeModifier> getModifiers(ItemStack itemStack, EquipmentSlotGroup slot) {
 		final HashMultimap<Holder<Attribute>, AttributeModifier> attributeMultimap = HashMultimap.create();
 
 		if (itemStack.has(DataComponents.EQUIPPABLE)) {
 			if (slot == EquipmentSlotGroup.bySlot(itemStack.get(DataComponents.EQUIPPABLE).slot()))
-				attributeMultimap.put(SevenElementsAttributes.getElementalAttribute(element, ModifierType.RES), this.createAttributeModifier(slot, 15, Operation.ADD_VALUE));
+				attributeMultimap.put(element.getResistanceAttribute(), this.createAttributeModifier(slot, 15, Operation.ADD_VALUE));
 		} else if (slot == EquipmentSlotGroup.MAINHAND) {
-			attributeMultimap.put(SevenElementsAttributes.getElementalAttribute(element, ModifierType.DMG_BONUS), this.createAttributeModifier(slot, 50, Operation.ADD_VALUE));
+			attributeMultimap.put(element.getDamageBonusAttribute(), this.createAttributeModifier(slot, 50, Operation.ADD_VALUE));
 		}
 
 		return attributeMultimap;
@@ -92,28 +94,26 @@ public record ElementalAttunementComponent(Element element) implements Attribute
 	}
 
 	@Override
-	public Component getSymbol() {
+	public @Nullable Component getSymbol() {
 		return Component.translatable("symbols.seven-elements.elemental_infusion.elemental_attunment");
 	}
 
 	@Override
-	public boolean shouldModify(ElementalInfusionComponent infusion) {
-		return infusion.getElement() == this.element;
+	public boolean shouldModify(ElementalInfusionComponent component) {
+		return component.getElement() == this.element;
 	}
 
 	@Override
 	public void addToTooltip(Item.TooltipContext context, Consumer<Component> textConsumer, TooltipFlag type, DataComponentGetter components) {
 		textConsumer.accept(
-			Component.empty()
-				.append(Component.translatable("item.seven-elements.components.attunement.attunement")).withStyle(ChatFormatting.GRAY)
-				.append(
-					TextHelper.color(
-						Component.literal("[")
-							.append(element.getText())
-							.append("]"),
-						this.element.getDamageColor()
-					)
+			TextHelper.join(
+				Component.translatable("item.seven-elements.components.elemental_attunement.attunement")
+					.withStyle(ChatFormatting.GRAY),
+				TextHelper.color(
+					TextHelper.join("[", element.getText(), "]"),
+					this.element.getColor()
 				)
+			)
 		);
 	}
 }

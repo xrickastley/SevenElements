@@ -10,18 +10,19 @@ import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
-import io.github.xrickastley.sevenelements.component.ElementComponent;
-import io.github.xrickastley.sevenelements.component.FrozenEffectComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent.CrystallizeShield;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
+import io.github.xrickastley.sevenelements.component.states.StateTypes;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.interfaces.SevenElementsLivingEntityRenderState;
 import io.github.xrickastley.sevenelements.renderer.genshin.ElementRenderer;
+import io.github.xrickastley.sevenelements.renderer.genshin.EntityVerdantDewRenderer;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.Util;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -35,6 +36,7 @@ public class LivingEntityRenderStateMixin implements SevenElementsLivingEntityRe
 	public @Nullable List<ElementRenderer.ElementState> sevenelements$elementStates;
 	public @Nullable List<ElementRenderer.ElementGaugeState> sevenelements$gaugeStates;
 	public @Nullable Element sevenelements$crystallizeShieldElement;
+	public @Nullable EntityVerdantDewRenderer.State sevenelements$verdantDewState;
 
 	@Unique
 	@Override
@@ -46,6 +48,7 @@ public class LivingEntityRenderStateMixin implements SevenElementsLivingEntityRe
 		this.sevenelements$isDead = entity.isDeadOrDying();
 		this.sevenelements$isClientPlayer = entity == client.player;
 		this.sevenelements$boundingBoxLength = new Vec3(box.getXsize(), box.getYsize(), box.getZsize());
+		this.sevenelements$verdantDewState = EntityVerdantDewRenderer.State.createOrUpdate(entity, tickDelta);
 		this.sevenelements$fillElementRenderState(entity, tickDelta);
 		this.sevenelements$fillFrozenEffectRenderState(entity);
 	}
@@ -97,20 +100,27 @@ public class LivingEntityRenderStateMixin implements SevenElementsLivingEntityRe
 	}
 
 	@Unique
+	@Override
+	public @Nullable EntityVerdantDewRenderer.State sevenelements$getVerdantDewState() {
+		return this.sevenelements$verdantDewState;
+	}
+
+	@Unique
 	private void sevenelements$fillElementRenderState(LivingEntity entity, float tickDelta) {
 		final ElementComponent component = ElementComponent.KEY.get(entity);
 
-		this.sevenelements$crystallizeShieldElement = Optional.ofNullable(component.getCrystallizeShield())
-			.map(Tuple::getA)
-			.orElse(null);
+		final @Nullable CrystallizeShield.View crystallizeShield = component.getCrystallizeShield();
+
+		if (crystallizeShield != null)
+			this.sevenelements$crystallizeShieldElement = crystallizeShield.element();
 
 
 
 		this.sevenelements$gaugeStates = component
 			.getAppliedElements()
 			.stream()
-			.sorted(Comparator.comparingInt(application -> application.getElement().getPriority()))
-			.map(Functions.withArgument(ElementRenderer::gaugeState, tickDelta))
+			.sorted(Comparator.comparingInt(application -> application.getElement().getPriorityFunction().getRenderPriority(application)))
+			.map(Functions.with(ElementRenderer::gaugeState, tickDelta))
 			.toList();
 
 
@@ -118,12 +128,12 @@ public class LivingEntityRenderStateMixin implements SevenElementsLivingEntityRe
 		this.sevenelements$elementStates = new ArrayList<>();
 
 		if (component.hasValidLastReaction()) {
-			final ElementalReaction reaction = component.getLastReaction().getA();
-			final long reactionAt = component.getLastReaction().getB();
+			final ElementalReaction reaction = component.getLastReaction().reaction();
+			final long appliedForTicks = entity.level().getGameTime() - component.getLastReaction().time();
 
 			reaction
 				.getReactionDisplayOrder()
-				.forEach(element -> this.sevenelements$elementStates.add(new ElementRenderer.ElementState(element, 60.0, reactionAt, tickDelta)));
+				.forEach(element -> this.sevenelements$elementStates.add(new ElementRenderer.ElementState(element, 60.0, appliedForTicks + tickDelta)));
 		} else {
 			if (component.getAppliedElements().isEmpty()) return;
 
@@ -134,21 +144,19 @@ public class LivingEntityRenderStateMixin implements SevenElementsLivingEntityRe
 			this.sevenelements$elementStates.addAll(
 				component
 					.getAppliedElements()
-					.filter(application -> application.getElement().getPriority() == priority.get())
-					.map(Functions.withArgument(ElementRenderer::elementState, tickDelta))
+					.filter(application -> application.getElement().getPriorityFunction().getRenderPriority(application) == priority.get())
+					.map(Functions.with(ElementRenderer::elementState, tickDelta))
 			);
 		}
 
 		this.sevenelements$elementStates = this.sevenelements$elementStates
 			.stream()
-			.filter(Util.distinctKeyed(Functions.compose(ElementRenderer.ElementState::element, Element::getTexture)))
+			.filter(Util.distinctKeyed(Functions.map(ElementRenderer.ElementState::element, Element::getTexture)))
 			.toList();
 	}
 
 	@Unique
 	private void sevenelements$fillFrozenEffectRenderState(LivingEntity entity) {
-		final FrozenEffectComponent component = FrozenEffectComponent.KEY.get(entity);
-
-		this.sevenelements$isFrozen = component.isFrozen();
+		this.sevenelements$isFrozen = entity.sevenelements$getSpecialStates().contains(StateTypes.FROZEN);
 	}
 }

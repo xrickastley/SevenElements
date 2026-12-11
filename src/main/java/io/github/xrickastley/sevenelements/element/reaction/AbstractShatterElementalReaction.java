@@ -2,14 +2,16 @@ package io.github.xrickastley.sevenelements.element.reaction;
 
 import org.jetbrains.annotations.Nullable;
 
-import io.github.xrickastley.sevenelements.component.ElementComponent;
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
+import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,39 +30,46 @@ public abstract sealed class AbstractShatterElementalReaction
 	AbstractShatterElementalReaction(Settings settings) {
 		super(
 			settings
-				.setReactionMultiplier(3.0)
+				.reactionConsumption(8.0)
+				.reactionCoefficient(3.0)
+				.reactionBonusAttributes(SevenElementsAttributes.SHATTER_DMG_BONUS)
+				.reactionPriority(Integer.MAX_VALUE)
 		);
 	}
 
 	@Override
-	public boolean trigger(LivingEntity entity, @Nullable LivingEntity origin) {
-		if (!isTriggerable(entity)) return false;
-
-		final ElementComponent component = ElementComponent.KEY.get(entity);
-		final ElementalApplication auraElement = component.getElementalApplication(this.auraElement.getA());
-		final ElementalApplication triggeringElement = component.getElementalApplication(this.triggeringElement.getA());
-
-		final double reducedGauge = auraElement.reduceGauge(Double.MAX_VALUE);
-
-		this.onTrigger(entity, auraElement, triggeringElement, reducedGauge, origin);
-
-		return true;
+	protected ApplicationContext getElementalApplications(ElementComponent component) {
+		return new ApplicationContext(
+			component.getElementalApplication(this.auraElement.element()),
+			JavaScriptUtil.nullishCoalesing(
+				component.getElementalApplication(this.triggeringElement.element()),
+				ElementalApplication.create(component.getOwner(), Element.PHYSICAL, 0.0)
+			)
+		);
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		if (!(entity.level() instanceof final ServerLevel world)) return;
+	protected double reduceElementalGauges(ElementalApplication auraElement, ElementalApplication triggeringElement) {
+		return auraElement.reduceGauge(this.reactionConsumption);
+	}
 
-		final float damage = this.getReactionStrength(origin, world);
+	@Override
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		if (!(target.level() instanceof final ServerLevel world)) return;
+
+		final float damage = this.getReactionStrength(world, origin);
 		final ElementalDamageSource source = new ElementalDamageSource(
-			entity
+			target
 				.damageSources()
 				.source(SevenElementsDamageTypes.SHATTER, origin),
-			ElementalApplications.gaugeUnits(entity, Element.PHYSICAL, 0.0, false),
-			InternalCooldownContext.ofNone(entity)
-		).shouldApplyDMGBonus(false).shouldInfuse(false);
+			ElementalApplication.builder()
+				.element(Element.PHYSICAL)
+				.gaugeUnits(0)
+				.isFromAttack(false),
+			InternalCooldownContext.ofNone(target)
+		).disableModifierTypes(ModifierType.DMG_BONUS).shouldInfuse(false);
 
-		entity.hurtServer(world, source, damage);
-		entity.removeEffect(SevenElementsStatusEffects.FROZEN);
+		target.hurtServer(world, source, damage);
+		target.removeEffect(SevenElementsStatusEffects.FROZEN);
 	}
 }

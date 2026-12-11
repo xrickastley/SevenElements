@@ -12,18 +12,16 @@ import io.github.xrickastley.sevenelements.renderer.entity.state.CrystallizeShar
 
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 
-public class CrystallizeShardEntityRenderer extends LivingEntityRenderer<CrystallizeShardEntity, CrystallizeShardEntityState, CrystallizeShardEntityModel> {
+public final class CrystallizeShardEntityRenderer extends SevenElementsEntityRenderer<CrystallizeShardEntity, CrystallizeShardEntityState, CrystallizeShardEntityModel> {
 	private static final Set<Element> VALID_ELEMENTS = Set.of(Element.PYRO, Element.HYDRO, Element.ELECTRO, Element.CRYO, Element.GEO);
 
 	public CrystallizeShardEntityRenderer(EntityRendererProvider.Context context) {
 		super(
 			context,
-			CrystallizeShardEntityRenderer.createModel(context),
-			0.5f
+			CrystallizeShardEntityRenderer.createModel(context)
 		);
 	}
 
@@ -32,7 +30,7 @@ public class CrystallizeShardEntityRenderer extends LivingEntityRenderer<Crystal
 	}
 
 	@Override
-	public Identifier getTextureLocation(CrystallizeShardEntityState state) {
+	public Identifier getTexture(CrystallizeShardEntityState state) {
 		return state.element != null && VALID_ELEMENTS.contains(state.element)
 			? SevenElements.identifier("textures/entity/crystallize_shard/crystallize_shard_" + state.element.toString().toLowerCase() + ".png")
 			: SevenElements.identifier("textures/entity/crystallize_shard/crystallize_shard.png");

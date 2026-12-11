@@ -2,10 +2,11 @@ package io.github.xrickastley.sevenelements.element.reaction;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
@@ -21,23 +22,32 @@ public abstract sealed class AbstractSuperconductElementalReaction
 	AbstractSuperconductElementalReaction(Settings settings) {
 		super(
 			settings
-				.setReactionMultiplier(1.5)
+				.reactionCoefficient(1.5)
+				.reactionBonusAttributes(SevenElementsAttributes.SUPERCONDUCT_DMG_BONUS)
 		);
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		if (!(entity.level() instanceof final ServerLevel world)) return;
+	protected void onReaction(LivingEntity mainTarget, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		if (!(mainTarget.level() instanceof final ServerLevel world)) return;
 
-		for (final LivingEntity target : ElementalReaction.getEntitiesInAoE(entity, 3, t -> t != origin)) {
-			final float damage = this.getReactionStrength(entity, world);
+		for (
+			final LivingEntity target : ElementalReaction
+				.createAoEContext(LivingEntity.class)
+				.of(mainTarget, 5)
+				.ignored(origin)
+		) {
+			final float damage = this.getReactionStrength(world, origin);
+
 			final ElementalDamageSource source = new ElementalDamageSource(
-				entity
+				mainTarget
 					.damageSources()
 					.source(SevenElementsDamageTypes.SUPERCONDUCT, origin),
-				ElementalApplications.gaugeUnits(target, Element.CRYO, 0),
+				ElementalApplication.builder()
+					.element(Element.CRYO)
+					.gaugeUnits(0),
 				InternalCooldownContext.ofNone(origin)
-			).shouldApplyDMGBonus(false);
+			).disableModifierTypes(ModifierType.DMG_BONUS);
 
 			target.hurtServer(world, source, damage);
 			target.addEffect(new MobEffectInstance(SevenElementsStatusEffects.SUPERCONDUCT, 240, 0, false, true), origin);
