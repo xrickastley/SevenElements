@@ -41,13 +41,12 @@ public class ElementFeatureRenderer extends RenderTypeFeatureRenderer<ElementFea
 		}
 	}
 
-	public record ElementState(Element element, double secondsLeft, long appliedForTicks, float tickDelta) {
+	public record ElementState(Element element, double secondsLeft, float appliedForTicks) {
 		public ElementState(ElementalApplication application, float tickDelta) {
 			this(
 				application.getElement(),
 				(application.getRemainingTicks() - tickDelta) / 20.0,
-				application.getEntity().level().getGameTime() - application.getAppliedAt(),
-				tickDelta
+				application.getOwner().level().getGameTime() - application.getAppliedAt() + tickDelta
 			);
 		}
 	}

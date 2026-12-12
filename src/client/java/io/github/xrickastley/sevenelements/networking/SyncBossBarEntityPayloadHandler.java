@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
@@ -13,11 +14,27 @@ import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.Context;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.LerpingBossEvent;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+
 public class SyncBossBarEntityPayloadHandler implements PayloadHandler<SyncBossBarEntityS2CPayload> {
+	private final Map<Integer, LerpingBossEvent> unknownEntities = new Int2ObjectOpenHashMap<>();
 	private final Map<UUID, LivingEntity> deferredEntities = new HashMap<>();
+
+	@ApiStatus.Internal
+	public void onClientWorldEntityLoad(Entity entity, ClientLevel clientWorld) {
+		if (!this.unknownEntities.containsKey(entity.getId()))
+			return;
+
+		final LerpingBossEvent bossBar = this.unknownEntities.remove(entity.getId());
+
+		if (entity instanceof final LivingEntity livingEntity)
+			bossBar.sevenelements$setEntity(livingEntity);
+	}
 
 	@Override
 	public Type<SyncBossBarEntityS2CPayload> getPayloadId() {
@@ -37,30 +54,29 @@ public class SyncBossBarEntityPayloadHandler implements PayloadHandler<SyncBossB
 
 		// set to map and call on add action (basically defer)
 		if (bossBar == null) {
-			if (entity == null) return;
+			if (entity == null)
+				return;
 
 			SevenElements
 				.sublogger()
-				.warn("Received packet for unknown boss bar! Deferring LivingEntity set for {}", packet.uuid());
+				.warn("Received packet for unknown boss bar but known entity! Deferring LivingEntity set for {}", packet.uuid());
 
 			this.deferredEntities.put(packet.uuid(), entity);
-
-			return;
-		}
-
-		if (!packet.hasEntity()) {
+		} else if (!packet.hasEntity()) {
 			bossBar.sevenelements$setEntity(null);
+		} else if (entity == null) {
+			SevenElements
+				.sublogger()
+				.warn("Received packet for unknown entity but known boss bar! Deferring LivingEntity set for {}", packet.uuid());
 
-			return;
+			this.unknownEntities.put(packet.entityId(), bossBar);
+		} else {
+			bossBar.sevenelements$setEntity(entity);
 		}
-
-		if (entity == null) return;
-
-		bossBar.sevenelements$setEntity(entity);
 	}
 
 	public LerpingBossEvent setPossibleEntity(LerpingBossEvent bossBar) {
-		bossBar.sevenelements$setEntity(this.deferredEntities.get(bossBar.getId()));
+		ClassInstanceUtil.ifPresentMapped(bossBar.getId(), this.deferredEntities::remove, bossBar::sevenelements$setEntity);
 
 		return bossBar;
 	}

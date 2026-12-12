@@ -1,4 +1,4 @@
-	plugins {
+plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
 }
@@ -51,8 +51,21 @@ loom {
 			sourceSet sourceSets.client
 		}
 	}
-	
+
 	accessWidenerPath = file("src/main/resources/seven-elements.classtweaker")
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "${archives_base_name}-test"
+		eula = true
+	}
+
+	configureDataGeneration() {
+		outputDirectory = file("src/generated/resources/")
+		client = true
+	}
 }
 
 dependencies {
@@ -74,9 +87,7 @@ dependencies {
     include implementation ("org.ladysnake.cardinal-components-api:cardinal-components-entity:${project.cca_version}")
 	include implementation ("org.ladysnake.cardinal-components-api:cardinal-components-item:${project.cca_version}")
 	
-	// compileOnly "com.github.Fourmisain:TaxFreeLevels:${project.tax_free_levels_version}"
-	compileOnly "maven.modrinth:tax-free-levels:${project.tax_free_levels_version}" // Above dependency has a JitPack error
-
+	compileOnly "maven.modrinth:tax-free-levels:${project.tax_free_levels_version}"
 }
 
 processResources {

@@ -28,7 +28,7 @@ public class CrystallizeShieldFeatureRenderer extends RenderTypeFeatureRenderer<
 				(float) (submit.yLength / 2 * 1.25),
 				config.rendering.elements.sphereResolution,
 				config.rendering.elements.sphereResolution * 2,
-				pos -> submit.element.getDamageColor().multiply(1, 1, 1, 0.75 * Math.pow(pos.x, 4)).asARGB()
+				pos -> submit.element.getColor().multiply(1, 1, 1, 0.75 * Math.pow(pos.x, 4)).asARGB()
 			);
 		}
 	}

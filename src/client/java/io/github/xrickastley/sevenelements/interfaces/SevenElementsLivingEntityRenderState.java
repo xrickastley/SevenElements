@@ -8,7 +8,7 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.renderer.feature.ElementFeatureRenderer;
 import io.github.xrickastley.sevenelements.renderer.feature.ElementGaugeFeatureRenderer;
-
+import io.github.xrickastley.sevenelements.renderer.genshin.EntityVerdantDewRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -56,6 +56,10 @@ public interface SevenElementsLivingEntityRenderState {
 	}
 
 	default @Nullable Element sevenelements$getCrystallizeShieldElement() {
+		return null;
+	}
+
+	default @Nullable EntityVerdantDewRenderer.State sevenelements$getVerdantDewState() {
 		return null;
 	}
 }

@@ -6,14 +6,18 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class BoxUtil {
-	public static AABB multiplyBox(AABB box, double factor) {
+	public static AABB multiply(AABB box, double factor) {
+		return BoxUtil.multiply(box, factor, factor, factor);
+	}
+
+	public static AABB multiply(AABB box, double x, double y, double z) {
 		final double centerX = (box.minX + box.maxX) / 2;
 		final double centerY = (box.minY + box.maxY) / 2;
 		final double centerZ = (box.minZ + box.maxZ) / 2;
 
-		final double halfExtentX = ((box.maxX - box.minX) / 2) * factor;
-		final double halfExtentY = ((box.maxY - box.minY) / 2) * factor;
-		final double halfExtentZ = ((box.maxZ - box.minZ) / 2) * factor;
+		final double halfExtentX = ((box.maxX - box.minX) / 2) * x;
+		final double halfExtentY = ((box.maxY - box.minY) / 2) * y;
+		final double halfExtentZ = ((box.maxZ - box.minZ) / 2) * z;
 
 		return new AABB(centerX - halfExtentX, centerY - halfExtentY, centerZ - halfExtentZ, centerX + halfExtentX, centerY + halfExtentY, centerZ + halfExtentZ);
 	}

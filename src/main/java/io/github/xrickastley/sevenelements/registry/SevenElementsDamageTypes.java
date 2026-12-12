@@ -14,4 +14,5 @@ public final class SevenElementsDamageTypes {
 	public static final ResourceKey<DamageType> SHATTER = ResourceKey.create(Registries.DAMAGE_TYPE, SevenElements.identifier("shatter"));
 	public static final ResourceKey<DamageType> SUPERCONDUCT = ResourceKey.create(Registries.DAMAGE_TYPE, SevenElements.identifier("superconduct"));
 	public static final ResourceKey<DamageType> SWIRL = ResourceKey.create(Registries.DAMAGE_TYPE, SevenElements.identifier("swirl"));
+	public static final ResourceKey<DamageType> MOONDRIFT_ROCK = ResourceKey.create(Registries.DAMAGE_TYPE, SevenElements.identifier("moondrift_rock"));
 }

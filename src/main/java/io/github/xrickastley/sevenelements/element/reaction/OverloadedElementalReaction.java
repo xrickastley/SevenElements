@@ -5,14 +5,16 @@ import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.mixin.LevelAccessor;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
+import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.NonEntityDamagingExplosion;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
@@ -29,18 +31,20 @@ import net.minecraft.world.level.ExplosionDamageCalculator;
 public class OverloadedElementalReaction extends ElementalReaction {
 	OverloadedElementalReaction() {
 		super(
-			new Settings("Overloaded", SevenElements.identifier("overloaded"), TextHelper.reaction("reaction.seven-elements.overloaded", "#fc7fa4"))
-				.setReactionCoefficient(1.0)
-				.setReactionMultiplier(2.75)
-				.setAuraElement(Element.PYRO, 2)
-				.setTriggeringElement(Element.ELECTRO, 3)
-				.reversable(true)
+			new Settings(SevenElements.identifier("overloaded"), TextHelper.reaction("reaction.seven-elements.overloaded", Colors.OVERLOADED))
+				.reactionConsumption(1.0)
+				.reactionCoefficient(2.75)
+				.auraElement(Element.PYRO, 2)
+				.triggeringElement(Element.ELECTRO, 3)
+				.reactionBonusAttributes(SevenElementsAttributes.OVERLOADED_DMG_BONUS)
+				.reversible()
 		);
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		if (!(entity.level() instanceof final ServerLevel world)) return;
+	protected void onReaction(LivingEntity target, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		if (!(target.level() instanceof final ServerLevel world)) return;
+
 
 		final float power = 3;
 
@@ -48,7 +52,7 @@ public class OverloadedElementalReaction extends ElementalReaction {
 			world,
 			null,
 			new ExplosionDamageCalculator(),
-			entity.position(),
+			target.position(),
 			power,
 			world.getGameRules().get(SevenElementsGameRules.OVERLOADED_EXPLOSIONS_CREATE_FIRE),
 			world.getGameRules().get(SevenElementsGameRules.OVERLOADED_EXPLOSIONS_DAMAGE_BLOCKS)
@@ -62,11 +66,11 @@ public class OverloadedElementalReaction extends ElementalReaction {
 			.forEach(e -> damage(e, origin));
 
 		for (ServerPlayer serverPlayerEntity : world.players()) {
-			if (serverPlayerEntity.distanceToSqr(entity.position()) >= 4096.0) continue;
+			if (serverPlayerEntity.distanceToSqr(target.position()) >= 4096.0) continue;
 
 			serverPlayerEntity.connection.send(
 				new ClientboundExplodePacket(
-					entity.position(),
+					target.position(),
 					explosion.radius(),
 					0,
 					Optional.ofNullable(explosion.getKnockbackByPlayer().get(serverPlayerEntity)),
@@ -79,23 +83,24 @@ public class OverloadedElementalReaction extends ElementalReaction {
 	}
 
 	private void damage(Entity entity, @Nullable Entity origin) {
-		if (!(entity instanceof final LivingEntity living)) return;
+		if (!(entity instanceof final LivingEntity target)) return;
 
 		if (!(entity.level() instanceof final ServerLevel world)) return;
 
-		final ElementalApplication application = ElementalApplications.gaugeUnits(living, Element.PYRO, 0);
 		final ElementalDamageSource source = new ElementalDamageSource(
-			entity
+			target
 				.damageSources()
 				.source(SevenElementsDamageTypes.OVERLOADED, origin),
-			application,
-			InternalCooldownContext.ofNone(entity)
-		).shouldApplyDMGBonus(false);
+			ElementalApplication.builder()
+				.element(Element.PYRO)
+				.gaugeUnits(0),
+			InternalCooldownContext.ofNone(target)
+		).disableModifierTypes(ModifierType.DMG_BONUS);
 
-		float amount = this.getReactionStrength(origin, world);
+		final float amount = target == origin || (origin != null && origin.isAlliedTo(target))
+			? 0
+			: this.getReactionStrength(world, origin);
 
-		if (entity == origin) amount = 0;
-
-		entity.hurtServer(world, source, amount);
+		target.hurtServer(world, source, amount);
 	}
 }

@@ -16,29 +16,30 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * An {@code InternalCooldownContext} is a class used for holding the various {@code InternalCooldown}
- * components together in a single class. It also contains utility functions for getting the
- * {@code InternalCooldown} instance from an {@code InternalCooldownContext} instance.
+ * An {@code InternalCooldownContext} is a class used for holding the various
+ * {@code InternalCooldown} components together in a single class. It also contains utility
+ * functions for getting the {@code InternalCooldown} instance from it.
  *
  * <h2>Definitions</h2>
  *
  * <b>ICD</b> is the commonly used shorthand term for <b>Internal Cooldown</b>, a system that
- * handles how frequent elements (of the same type) are applied by the same attack. <br> <br>
+ * handles how frequent elements (of the same type) are applied by the same attack.
  *
- * The <b>origin</b> is the {@code LivingEntity} the elemental attack comes from. Each {@code LivingEntity}
- * has their own seperate Internal Cooldown, ensuring that same {@code tag} and {@code type}(s) that come
- * from different entities are handled respectively, allowing the Internal Cooldown of entity "A"
- * to not conflict with that of entity "B". <br> <br>
+ * <p>The <b>origin</b> is the {@code LivingEntity} the elemental attack comes from. Each
+ * {@code LivingEntity} has their own seperate Internal Cooldown, ensuring that same {@code tag}
+ * and {@code type}(s) that come from different entities are handled respectively, allowing the
+ * Internal Cooldown of entity "A" to not conflict with that of entity "B".
  *
- * The <b>tag</b>, referred to as the {@link InternalCooldownTag} in this codebase, is internally a
- * {@code String} that identifes the attack. This tag can be shared or differ across different
- * elemental attacks, and is one of the factors that dictate Whether two elemental attacks (with the
- * same Element) share ICD. <br> <br>
+ * <p>The <b>tag</b>, referred to as the {@link InternalCooldownTag} in this codebase, is
+ * internally a {@code String} that identifes the attack. This tag can be shared or differ across
+ * different elemental attacks, and is one of the factors that dictate whether two elemental
+ * attacks (with the same Element) share ICD.
  *
- * The <b>type</b>, referred to as the {@link InternalCooldownType} in this codebase, is an instance of
- * {@code InternalCooldownType} that controls the "Reset Interval" and the "Gauge Sequence" for an attack.
- * Much like the tag, this type can be shared or differ across different elemental attacks, and is also
- * one of the factors that dictate Whether two elemental attacks (with the same Element) share ICD. <br> <br>
+ * <p>The <b>type</b>, referred to as the {@link InternalCooldownType} in this codebase, is an
+ * instance of {@code InternalCooldownType} that controls the "Reset Interval" and the "Gauge
+ * Sequence" for an attack. Much like the tag, this type can be shared or differ across different
+ * elemental attacks, and is also one of the factors that dictate whether two elemental attacks
+ * (with the same Element) share ICD.
  *
  * <h2>Sharing ICD</h2>
  *
@@ -55,12 +56,13 @@ import net.minecraft.world.entity.LivingEntity;
  *
  * <h2>"Removing" ICD</h2>
  *
- * Internal Cooldown is <b>only</b> taken into account when an {@code origin} exists. If no {@code origin}
- * exists, the element is regarded to have been applied by <i>other</i> means, such as the environment. <br> <br>
+ * Internal Cooldown is <b>only</b> taken into account when an {@code origin} exists. If no
+ * {@code origin} exists, the element is regarded to have been applied by <i>other</i> means, such
+ * as the environment.
  *
- * The Internal Cooldown may still be taken into account without an {@code origin} by using
- * {@link InternalCooldownContext#forced() InternalCooldownContext#forced}. All forced Internal Cooldowns
- * without an {@code origin} are grouped under this holder.
+ * <p>The Internal Cooldown may still be taken into account without an {@code origin} by using
+ * {@link InternalCooldownContext#forced() InternalCooldownContext#forced}. All forced Internal
+ * Cooldowns without an {@code origin} are grouped under this holder.
  */
 public final class InternalCooldownContext {
 	private static final UUID FORCE_HANDLER_UUID = UUID.fromString("301286c7-09eb-4ce0-a11a-94303bbc795e");
@@ -190,8 +192,20 @@ public final class InternalCooldownContext {
 
 		public static InternalCooldownContext.Builder ofNone() {
 			return new InternalCooldownContext.Builder()
-				.setTag(InternalCooldownTag.NONE)
-				.setType(InternalCooldownType.NONE);
+				.tag(InternalCooldownTag.NONE)
+				.type(InternalCooldownType.NONE);
+		}
+
+		public InternalCooldownContext.Builder tag(InternalCooldownTag tag) {
+			this.tag = tag;
+
+			return this;
+		}
+
+		public InternalCooldownContext.Builder type(InternalCooldownType type) {
+			this.type = type;
+
+			return this;
 		}
 
 		public static InternalCooldownTag getTag(Builder builder) {
@@ -206,18 +220,6 @@ public final class InternalCooldownContext {
 			return Component.translatable("formats.seven-elements.icd_context", builder.tag.getText(), builder.type.getText());
 		}
 
-		public InternalCooldownContext.Builder setTag(InternalCooldownTag tag) {
-			this.tag = tag;
-
-			return this;
-		}
-
-		public InternalCooldownContext.Builder setType(InternalCooldownType type) {
-			this.type = type;
-
-			return this;
-		}
-
 		public InternalCooldownContext build(@Nullable LivingEntity origin) {
 			Objects.requireNonNull(this.tag);
 			Objects.requireNonNull(this.type);
@@ -229,10 +231,14 @@ public final class InternalCooldownContext {
 		public boolean equals(Object obj) {
 			if (this == obj) return true;
 
-			if (!(obj instanceof final Builder builder)) return false;
-
-			return Objects.equals(this.type, builder.type)
+			return obj instanceof final Builder builder
+				&& Objects.equals(this.type, builder.type)
 				&& Objects.equals(this.tag, builder.tag);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(this.type, this.tag);
 		}
 	}
 }

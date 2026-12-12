@@ -5,12 +5,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import io.github.xrickastley.sevenelements.component.ElementComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.renderer.genshin.SpecialEffectsRenderer;
 import io.github.xrickastley.sevenelements.util.ClientConfig;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Consumers;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -36,6 +36,6 @@ public abstract class LivingEntityMixin extends Entity {
 
 		component
 			.getPrioritizedElements()
-			.forEach(Functions.composeConsumer(ElementalApplication::getElement, Functions.withArgument(Element::renderEffects, (LivingEntity)(Entity) this)));
+			.forEach(Consumers.map(ElementalApplication::getElement, Consumers.with(Element::renderEffects, (LivingEntity)(Entity) this)));
 	}
 }

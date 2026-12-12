@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import io.github.xrickastley.sevenelements.renderer.feature.CrystallizeShieldFeatureRenderer;
 import io.github.xrickastley.sevenelements.renderer.feature.ElementFeatureRenderer;
 import io.github.xrickastley.sevenelements.renderer.feature.ElementGaugeFeatureRenderer;
-
+import io.github.xrickastley.sevenelements.renderer.feature.VerdantDewFeatureRenderer;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.feature.FeatureRendererMap;
 
@@ -28,5 +28,6 @@ public class FeatureRenderDispatcherMixin {
 		featureRenderers.put(ElementFeatureRenderer.TYPE, new ElementFeatureRenderer());
 		featureRenderers.put(ElementGaugeFeatureRenderer.TYPE, new ElementGaugeFeatureRenderer());
 		featureRenderers.put(CrystallizeShieldFeatureRenderer.TYPE, new CrystallizeShieldFeatureRenderer());
+		featureRenderers.put(VerdantDewFeatureRenderer.TYPE, new VerdantDewFeatureRenderer());
 	}
 }

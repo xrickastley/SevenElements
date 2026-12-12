@@ -9,9 +9,11 @@ import java.util.List;
 
 import org.joml.Matrix4f;
 
+import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.renderer.state.WorldTextState;
 import io.github.xrickastley.sevenelements.util.ClientConfig;
 import io.github.xrickastley.sevenelements.util.Color;
+import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.Ease;
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.TextHelper;
@@ -26,7 +28,9 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 public final class WorldTextRenderer extends SevenElementsRenderer<WorldTextState> {
 	private final List<TextEntry> entries = new ArrayList<>();
@@ -43,7 +47,7 @@ public final class WorldTextRenderer extends SevenElementsRenderer<WorldTextStat
 
 		this.entries
 			.stream()
-			.map(Functions.withArgument(TextEntry::extract, context))
+			.map(Functions.with(TextEntry::extract, context))
 			.forEachOrdered(this::addRenderState);
 	}
 
@@ -119,112 +123,108 @@ public final class WorldTextRenderer extends SevenElementsRenderer<WorldTextStat
 
 			this.force = false;
 
-			renderable.render(this.pose, consumer, 15728880, false);
+			renderable.render(this.pose, consumer, 0xffffff, false);
 		}
 	}
 
 	public static abstract class TextEntry {
-		protected final double x;
-		protected final double y;
-		protected final double z;
+		protected static final int MAX_AGE = 20;
+		protected static final int FADE_IN_TILL_AGE = 1;
+		protected static final int FADE_START_AGE = 14;
+		protected static final int FLOAT_TILL_AGE = 20;
+		protected static final float FLOAT_FACTOR = 0.1f;
+		protected static final int SCALE_TILL_AGE = 7;
+		protected static final double SCALE_START = 2.50;
+		protected static final double SCALE_END = 0.75;
+		protected static final float SCALE_FACTOR = 0.04f;
+
+		protected final Component text;
+		protected final Vec3 pos;
 		protected final Color color;
+		protected final int maxAge;
 		protected int age;
 
-		protected TextEntry(double x, double y, double z, Color color) {
-			this.x = x;
-			this.y = y;
-			this.z = z;
+		TextEntry(Component text, Vec3 pos, Color color) {
+			this(text, pos, color, TextEntry.MAX_AGE);
+		}
+
+		TextEntry(Component text, Vec3 pos, Color color, int maxAge) {
+			this.text = text;
+			this.pos = pos;
 			this.color = color;
+			this.maxAge = maxAge;
 			this.age = 0;
 		}
 
-		protected abstract WorldTextState extract(LevelExtractionContext context);
+		protected double getAlpha(final float deltaTime) {
+			return deltaTime < TextEntry.FADE_IN_TILL_AGE
+				? Math.min(1.0f, Mth.inverseLerp(deltaTime, 0, TextEntry.FADE_IN_TILL_AGE))
+				: Math.max(0.0f, 1 - Mth.inverseLerp(deltaTime, TextEntry.FADE_START_AGE, TextEntry.MAX_AGE));
+		}
+
+		protected double getScale(final float deltaTime) {
+			return Ease.OUT_SINE.clampedLerp(deltaTime / TextEntry.SCALE_TILL_AGE, 2.5, 0.75) * TextEntry.SCALE_FACTOR;
+		}
+
+		protected double getFloatOffset(final float deltaTime) {
+			return Ease.OUT_SINE.clampedLerpProgress(deltaTime, 0, TextEntry.FLOAT_TILL_AGE) * TextEntry.FLOAT_FACTOR;
+		}
+
+		protected WorldTextState extract(LevelExtractionContext context) {
+			final float deltaTime = age + context.deltaTracker().getGameTimeDeltaPartialTick(false);
+
+			final double alpha = this.getAlpha(deltaTime);
+			final double scale = this.getScale(deltaTime);
+			final double floatOffset = this.getFloatOffset(deltaTime);
+
+			final double x = this.pos.x;
+			final double y = this.pos.y + floatOffset - (scale - 1) / 2;
+			final double z = this.pos.z;
+
+			final int color = this.color
+				.multiply(1, 1, 1, alpha)
+				.asARGB();
+
+			return new WorldTextState(this.text.getVisualOrderText(), x, y, z, color, (float) scale, true, 0f, true);
+		}
 
 		protected void tick() {
 			this.age++;
 		}
 
-		protected abstract boolean shouldRemove();
-	}
-
-	public static final class ReactionText extends TextEntry {
-		protected final Component text;
-		protected final int maxAge = 30;
-		protected final int fadeAge = maxAge - 15;
-		protected final int scaleAge = 8;
-
-		public ReactionText(double x, double y, double z, Color color, Component text) {
-			super(x, y, z, color);
-
-			this.text = text;
-		}
-
-		@Override
-		protected WorldTextState extract(LevelExtractionContext context) {
-			final float deltaTime = age + context.deltaTracker().getGameTimeDeltaPartialTick(false);
-			final double alpha = Math.max(0.0f, Mth.lerp((deltaTime - fadeAge) / (maxAge - fadeAge), 1.0, 0.0));
-			final double scale = 1.25 - (Ease.IN_OUT_QUART.applyLerpProgress(deltaTime / scaleAge, 0, 1) * 0.5);
-
-			return new WorldTextState(
-				this.text.getVisualOrderText(),
-				this.x,
-				this.y + Ease.OUT_SINE.applyLerpProgress(deltaTime, 0, maxAge) * 0.75f,
-				this.z,
-				this.color.multiply(1, 1, 1, alpha).asARGB(),
-				(float) (0.04 * scale),
-				true,
-				0f,
-				true
-			);
-		}
-
-		@Override
 		protected boolean shouldRemove() {
-			return age > maxAge;
+			return this.age > this.maxAge;
 		}
 	}
 
-	public static final class DamageText extends TextEntry {
-		protected final int maxAge = 30;
-		protected final int fadeAge = maxAge - 15;
-		protected final int scaleAge = 12;
-		protected final Component amount;
-		protected final double scale;
+	public static final class ReactionTextEntry extends TextEntry {
+		public ReactionTextEntry(ElementalReaction reaction, Vec3 pos) {
+			super(reaction.getText(), pos, Colors.WHITE);
+		}
+	}
 
-		public DamageText(double x, double y, double z, Color color, double amount, double scale) {
-			super(x, y, z, color);
+	public static final class DamageTextEntry extends TextEntry {
+		private final double scale;
 
+		public DamageTextEntry(double amount, Vec3 pos, Style style, double scale) {
+			super(DamageTextEntry.asText(amount, style), pos, Colors.WHITE);
+
+			this.scale = scale;
+		}
+
+		private static Component asText(double amount, Style style) {
 			final ClientConfig config = ClientConfig.get();
 			final String damageFormat = config.developer.commafyDamage
 				? "%,.0f"
 				: "%.0f";
 
-			this.amount = TextHelper.font(String.format(damageFormat, Math.max(amount, 1)), TextHelper.GENSHIN_FONT);
-			this.scale = scale;
+			return TextHelper.font(String.format(damageFormat, Math.max(amount, 1)), TextHelper.GENSHIN_FONT)
+				.setStyle(style);
 		}
 
 		@Override
-		protected WorldTextState extract(LevelExtractionContext context) {
-			final float deltaTime = age + context.deltaTracker().getGameTimeDeltaPartialTick(false);
-			final double alpha = Math.max(0.0f, Mth.lerp((deltaTime - fadeAge) / (maxAge - fadeAge), 1.0, 0.0));
-			final double scale = (1.25 - (Ease.IN_OUT_QUART.applyLerpProgress(deltaTime / scaleAge, 0, 1) * 0.5)) * this.scale;
-
-			return new WorldTextState(
-				this.amount.getVisualOrderText(),
-				this.x,
-				this.y + Ease.OUT_SINE.applyLerpProgress(deltaTime, 0, maxAge) * 0.75f,
-				this.z,
-				this.color.multiply(1, 1, 1, alpha).asARGB(),
-				(float) (0.04 * scale),
-				true,
-				0f,
-				true
-			);
-		}
-
-		@Override
-		protected boolean shouldRemove() {
-			return age > maxAge;
+		protected double getScale(float deltaTime) {
+			return super.getScale(deltaTime) * this.scale;
 		}
 	}
 }

@@ -1,107 +1,130 @@
 package io.github.xrickastley.sevenelements.element.reaction;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
-import io.github.xrickastley.sevenelements.annotation.mixin.At;
-import io.github.xrickastley.sevenelements.annotation.mixin.Inject;
-import io.github.xrickastley.sevenelements.annotation.mixin.Local;
-import io.github.xrickastley.sevenelements.component.ElementComponent;
+import io.github.xrickastley.sevenelements.attribute.ElementalDamageModifier.ModifierType;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent.TickedReactionData;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
+import io.github.xrickastley.sevenelements.element.reaction.base.TickingElementalReaction;
 import io.github.xrickastley.sevenelements.networking.ShowElectroChargeS2CPayload;
 import io.github.xrickastley.sevenelements.registry.SevenElementsDamageTypes;
+import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
-public class ElectroChargedElementalReaction extends ElementalReaction {
+public final class ElectroChargedElementalReaction extends TickingElementalReaction {
+	static final Identifier DATA_KEY = SevenElements.identifier("electro-charged");
+
 	ElectroChargedElementalReaction() {
 		super(
-			new Settings("Electro-Charged", SevenElements.identifier("electro-charged"), TextHelper.reaction("reaction.seven-elements.electro-charged", "#d691fc"))
-				.setReactionCoefficient(0)
-				.setReactionMultiplier(2.0)
-				.setAuraElement(Element.ELECTRO, 5)
-				.setTriggeringElement(Element.HYDRO, 6)
-				.applyResultAsAura(true)
-				.reversable(true)
+			new Settings(SevenElements.identifier("electro-charged"), TextHelper.reaction("reaction.seven-elements.electro-charged", Colors.ELECTRO_CHARGED))
+				.reactionConsumption(0)
+				.reactionCoefficient(2.0)
+				.auraElement(Element.ELECTRO, 5)
+				.triggeringElement(Element.HYDRO, 6)
+				.reactionBonusAttributes(SevenElementsAttributes.ELECTRO_CHARGED_DMG_BONUS)
+				.reversible()
+				.applyResultAsAura()
+				.allowDoubleAura(),
+			20
 		);
 	}
 
 	@Override
 	public boolean isTriggerable(LivingEntity entity) {
+		return this.isTriggerableWithoutCooldown(entity)
+			&& !this.isOnCooldownFor(entity);
+	}
+
+	@Override
+	public boolean isTriggerableWithoutCooldown(LivingEntity entity) {
 		final ElementComponent component = ElementComponent.KEY.get(entity);
 
-		final ElementalApplication applicationAE = component.getElementalApplication(auraElement.getFirst());
-		final ElementalApplication applicationTE = component.getElementalApplication(triggeringElement.getFirst());
-
-		// We need both Elements to exist for Electro-Charged.
-		return applicationAE != null && !applicationAE.isEmpty()
-			&& applicationTE != null && !applicationTE.isEmpty()
-			&& !component.isElectroChargedOnCD()
+		return super.isTriggerable(entity)
 			&& !component.hasElementalApplication(Element.FREEZE);
 	}
 
 	@Override
-	public boolean trigger(LivingEntity entity, @Nullable LivingEntity origin) {
-		if (!isTriggerable(entity) || entity.level().isClientSide()) return false;
-
-		final ElementComponent component = ElementComponent.KEY.get(entity);
-		final ElementalApplication auraElement = component.getElementalApplication(this.auraElement.getFirst());
-		final ElementalApplication triggeringElement = component.getElementalApplication(this.triggeringElement.getFirst());
-
-		final double reducedGauge = auraElement.reduceGauge(0.4);
-		triggeringElement.reduceGauge(reducedGauge);
-
-		this.onTrigger(entity, auraElement, triggeringElement, reducedGauge, origin);
-
-		return true;
+	public Identifier getDataKey() {
+		return ElectroChargedElementalReaction.DATA_KEY;
 	}
 
 	@Override
-	protected void onReaction(LivingEntity entity, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
-		if (!(entity.level() instanceof final ServerLevel world)) return;
+	public void tickFor(LivingEntity entity) {
+		if (entity.level().isClientSide() || entity.isDeadOrDying())
+			return;
 
-		final ElementComponent entityComponent = ElementComponent.KEY.get(entity);
+		if (this.triggerWithDataOrigin(entity))
+			ElementComponent.sync(entity);
+	}
 
-		entityComponent.setOrRetainElectroChargedOrigin(origin);
+	@Override
+	protected ApplicationContext getElementalApplications(ElementComponent component) {
+		return ApplicationContext.fromElements(component, this.auraElement, this.triggeringElement);
+	}
+
+	@Override
+	protected double reduceElementalGauges(ElementalApplication auraElement, ElementalApplication triggeringElement) {
+		return Math.max(
+			auraElement.reduceGauge(0.4),
+			triggeringElement.reduceGauge(0.4)
+		);
+	}
+
+	@Override
+	protected void onReaction(LivingEntity mainTarget, ElementalApplication auraElement, ElementalApplication triggeringElement, double reducedGauge, @Nullable LivingEntity origin) {
+		if (!(mainTarget.level() instanceof final ServerLevel world)) return;
+
+		final TickedReactionData.View data = this.getReactionData(mainTarget);
+
+		data.setOrRetainOrigin(origin);
 
 		final Predicate<LivingEntity> predicate = e -> {
-			final ElementComponent c = ElementComponent.KEY.get(e);
-
-			return (e == entity || c.hasElementalApplication(Element.HYDRO)) && !c.isElectroChargedOnCD();
+			return (e == mainTarget || ElementComponent.KEY.get(e).hasElementalApplication(Element.HYDRO)) && !this.isOnCooldownFor(e);
 		};
 
-		final List<LivingEntity> targets = ElementalReaction.getEntitiesInAoE(entity, 2.5, predicate);
+		final List<LivingEntity> targets = new ArrayList<>();
 
-		for (final LivingEntity target : targets) {
-			final float damage = this.getReactionStrength(origin, world);
+		for (
+			final LivingEntity target : ElementalReaction
+				.createAoEContext(LivingEntity.class)
+				.of(mainTarget, 2.5, predicate)
+		) {
+			final float damage = this.getReactionStrength(mainTarget.level(), origin);
 			final ElementalDamageSource source = new ElementalDamageSource(
-				entity
+				mainTarget
 					.damageSources()
-					.source(SevenElementsDamageTypes.ELECTRO_CHARGED, entity, origin),
-				ElementalApplications.gaugeUnits(target, Element.ELECTRO, 0),
+					.source(SevenElementsDamageTypes.ELECTRO_CHARGED, mainTarget, origin),
+				ElementalApplication.builder()
+					.element(Element.ELECTRO)
+					.gaugeUnits(0),
 				InternalCooldownContext.ofNone(origin)
-			).shouldApplyDMGBonus(false);
+			).disableModifierTypes(ModifierType.DMG_BONUS);
 
 			target.hurtServer(world, source, damage);
 
-			ElementComponent.KEY
-				.get(target)
-				.resetElectroChargedCD();
+			this.triggerCooldownFor(target);
+
+			targets.add(target);
 		}
 
-		this.sendDisplayPacket(entity, targets);
+		this.sendDisplayPacket(mainTarget, targets);
 	}
 
 	private void sendDisplayPacket(LivingEntity mainTarget, List<LivingEntity> otherTargets) {
@@ -116,18 +139,5 @@ public class ElectroChargedElementalReaction extends ElementalReaction {
 
 			ServerPlayNetworking.send(otherPlayer, packet);
 		}
-	}
-
-	// These "mixins" are injected pieces of code that allow Electro-Charged to work properly, and allow code readers to easily see the way it was hardcoded.
-	@Inject(
-		method = "Lio/github/xrickastley/sevenelements/component/ElementComponentImpl;tick()V",
-		at = @At("HEAD")
-	)
-	public static void mixin$tick(@Local(field = "owner:Lnet/minecraft/entity/LivingEntity;") LivingEntity entity, @Local(self = true) ElementComponent component) {
-		if (!ElementalReactions.ELECTRO_CHARGED.isTriggerable(entity) || entity.level().isClientSide() || entity.isDeadOrDying()) return;
-
-		ElementalReactions.ELECTRO_CHARGED.trigger(entity, component.getElectroChargedOrigin());
-
-		ElementComponent.sync(entity);
 	}
 }

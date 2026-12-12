@@ -25,5 +25,6 @@ public class ProjectileWeaponItemMixin {
 	)
 	private void applyInfusionToProjectile(Level world, LivingEntity shooter, ItemStack weaponStack, ItemStack projectileStack, boolean critical, CallbackInfoReturnable<Projectile> cir, @Local AbstractArrow projectile) {
 		projectile.sevenelements$setOriginStack(weaponStack);
+		projectile.sevenelements$setProjectileStack(projectileStack);
 	}
 }

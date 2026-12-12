@@ -14,12 +14,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import io.github.xrickastley.sevenelements.component.cca.SpecialStatesComponent;
 import io.github.xrickastley.sevenelements.element.Element;
-import io.github.xrickastley.sevenelements.element.ElementalApplications;
+import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.ElementalDamageSource;
 import io.github.xrickastley.sevenelements.element.InternalCooldownContext;
 import io.github.xrickastley.sevenelements.element.InternalCooldownType;
-import io.github.xrickastley.sevenelements.entity.CrystallizeShardEntity;
 import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.interfaces.IEntity;
 import io.github.xrickastley.sevenelements.item.ElementalAttunementSmithingTemplateItem;
@@ -31,7 +31,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LightningBolt;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
@@ -69,27 +68,13 @@ public abstract class EntityMixin implements IEntity {
 		)
 	)
 	private DamageSource applyElectroOnLightning(DamageSource source, @Local(argsOnly = true) ServerLevel world) {
-		return (Entity)(Object) this instanceof final LivingEntity entity
-			? new ElementalDamageSource(
-				source,
-				ElementalApplications
-					.gaugeUnits(entity, Element.ELECTRO, world.getGameRules().get(SevenElementsGameRules.ELECTRO_FROM_LIGHTNING) ? 2.0 : 0),
-				InternalCooldownContext.ofType(null, "seven-elements:natural_environment", InternalCooldownType.INTERVAL_ONLY).forced()
-			)
-			: source;
-	}
-
-	@Inject(
-		method = "setPosRaw",
-		at = @At("TAIL")
-	)
-	private void syncOnPosChangeIfCrystallizeShard(double x, double y, double z, CallbackInfo ci) {
-		final CrystallizeShardEntity crystallizeShard = ClassInstanceUtil.castOrNull(this, CrystallizeShardEntity.class);
-
-		if (crystallizeShard == null) return;
-
-		// Sync after pos change, that way PlayerTracking.lookup properly works.
-		crystallizeShard.syncToPlayers();
+		return new ElementalDamageSource(
+			source,
+			ElementalApplication.builder()
+				.element(Element.ELECTRO)
+				.gaugeUnits(world.getGameRules().get(SevenElementsGameRules.ELECTRO_FROM_LIGHTNING) ? 2.0 : 0),
+			InternalCooldownContext.ofType(null, "seven-elements:natural_environment", InternalCooldownType.INTERVAL_ONLY).forced()
+		);
 	}
 
 	@ModifyReturnValue(
@@ -116,5 +101,11 @@ public abstract class EntityMixin implements IEntity {
 				return fluidState.getHeight(world, blockPos) >= Math.min(1, end - y)
 					&& fluidState.is(fluidTag);
 			});
+	}
+
+	@Unique
+	@Override
+	public SpecialStatesComponent sevenelements$getSpecialStates() {
+		return SpecialStatesComponent.KEY.get(this);
 	}
 }

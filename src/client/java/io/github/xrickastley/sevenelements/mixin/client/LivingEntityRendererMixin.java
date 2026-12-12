@@ -4,7 +4,6 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.datafixers.util.Pair;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -18,10 +17,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import io.github.xrickastley.sevenelements.component.FrozenEffectComponent;
+import io.github.xrickastley.sevenelements.component.states.StateTypes;
+import io.github.xrickastley.sevenelements.component.states.instances.FrozenState;
 import io.github.xrickastley.sevenelements.renderer.feature.ElementFeatureRenderer;
 import io.github.xrickastley.sevenelements.renderer.feature.ElementGaugeFeatureRenderer;
+import io.github.xrickastley.sevenelements.renderer.genshin.EntityVerdantDewRenderer;
 import io.github.xrickastley.sevenelements.renderer.genshin.SpecialEffectsRenderer;
+import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.ClientConfig;
 
 import net.fabricmc.api.EnvType;
@@ -66,6 +68,8 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
 		this.sevenelements$renderElements(state, orderedRenderCommandQueue, matrixStack);
 		this.sevenelements$renderElementalGauges(state, orderedRenderCommandQueue, matrixStack);
 		this.sevenelements$renderCrystallizeShield(state, orderedRenderCommandQueue, matrixStack);
+
+		EntityVerdantDewRenderer.INSTANCE.render(state, orderedRenderCommandQueue, matrixStack, cameraRenderState);
 	}
 
 	@Unique
@@ -92,8 +96,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
 
 		elementStates
 			.stream()
-			.map(state -> new Pair<>(state, (float) coords.next().z()))
-			.forEachOrdered(statePair -> orderedRenderCommandQueue.sevenelements$submitElement(matrixStack, statePair.getFirst(), entityRenderDispatcher.camera, statePair.getSecond(), (float) entityState.sevenelements$getBoundingBoxLength().y()));
+			.forEachOrdered(state -> orderedRenderCommandQueue.sevenelements$submitElement(matrixStack, state, entityRenderDispatcher.camera, (float) coords.next().z(), (float) entityState.sevenelements$getBoundingBoxLength().y()));
 	}
 
 	@Unique
@@ -108,8 +111,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
 
 		Stream
 			.iterate(0.0f, n -> (n / 1.25f) < elementCount, n -> n + 1.25f)
-			.map(yOffset -> new Pair<>(stateIterator.next(), yOffset - 0.5f))
-			.forEachOrdered(statePair -> orderedRenderCommandQueue.sevenelements$submitElementalGauge(matrixStack, statePair.getFirst(), entityRenderDispatcher.camera, (float) entityState.sevenelements$getBoundingBoxLength().x(), (float) entityState.sevenelements$getBoundingBoxLength().y(), statePair.getSecond() - 0.5f));
+			.forEachOrdered(yOffset -> orderedRenderCommandQueue.sevenelements$submitElementalGauge(matrixStack, stateIterator.next(), entityRenderDispatcher.camera, (float) entityState.sevenelements$getBoundingBoxLength().x(), (float) entityState.sevenelements$getBoundingBoxLength().y(), yOffset - 0.5f));
 	}
 
 	@Unique
@@ -122,12 +124,8 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
 	}
 
 	@Unique
-	private <R> R sevenelements$ifFrozen(LivingEntity entity, Function<FrozenEffectComponent, R> ifFrozen, R ifNotFrozen) {
-		final FrozenEffectComponent component = FrozenEffectComponent.KEY.get(entity);
-
-		return component.isFrozen()
-			? ifFrozen.apply(component)
-			: ifNotFrozen;
+	private <R> R sevenelements$ifFrozen(LivingEntity entity, Function<FrozenState, R> ifFrozen, R ifNotFrozen) {
+		return ClassInstanceUtil.compute(entity.sevenelements$getSpecialStates().get(StateTypes.FROZEN), ifFrozen, ifNotFrozen);
 	}
 
 	@ModifyExpressionValue(
@@ -159,7 +157,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
 		)
 	)
 	private Pose forceFrozenPose(Pose original, @Local(argsOnly = true) LivingEntity entity) {
-		return this.sevenelements$ifFrozen(entity, FrozenEffectComponent::getForcePose, original);
+		return this.sevenelements$ifFrozen(entity, FrozenState::forcePose, original);
 	}
 
 	@ModifyExpressionValue(
@@ -170,7 +168,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
 		)
 	)
 	private float forceFrozenBodyYaw(float original, @Local(argsOnly = true) LivingEntity entity) {
-		return this.sevenelements$ifFrozen(entity, FrozenEffectComponent::getForceBodyYaw, original);
+		return this.sevenelements$ifFrozen(entity, FrozenState::forceBodyYaw, original);
 	}
 
 	@ModifyExpressionValue(
@@ -181,7 +179,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
 		)
 	)
 	private float forceFrozenHeadYaw(float original, @Local(argsOnly = true) LivingEntity entity) {
-		return this.sevenelements$ifFrozen(entity, FrozenEffectComponent::getForceHeadYaw, original);
+		return this.sevenelements$ifFrozen(entity, FrozenState::forceHeadYaw, original);
 	}
 
 	@ModifyExpressionValue(
@@ -192,7 +190,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
 		)
 	)
 	private float forceFrozenPitch(float original, @Local(argsOnly = true) LivingEntity entity) {
-		return this.sevenelements$ifFrozen(entity, FrozenEffectComponent::getForcePitch, original);
+		return this.sevenelements$ifFrozen(entity, FrozenState::forcePitch, original);
 	}
 
 	@ModifyExpressionValue(
@@ -203,7 +201,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
 		)
 	)
 	private float forceFrozenLimbDistance(float original, @Local(argsOnly = true) LivingEntity entity) {
-		return this.sevenelements$ifFrozen(entity, FrozenEffectComponent::getForceLimbDistance, original);
+		return this.sevenelements$ifFrozen(entity, FrozenState::forceLimbDistance, original);
 	}
 
 	@ModifyExpressionValue(
@@ -214,6 +212,6 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
 		)
 	)
 	private float forceFrozenLimbAngle(float original, @Local(argsOnly = true) LivingEntity entity) {
-		return this.sevenelements$ifFrozen(entity, FrozenEffectComponent::getForceLimbAngle, original);
+		return this.sevenelements$ifFrozen(entity, FrozenState::forceLimbAngle, original);
 	}
 }

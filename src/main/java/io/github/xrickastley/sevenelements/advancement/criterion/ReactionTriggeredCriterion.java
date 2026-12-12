@@ -8,7 +8,7 @@ import java.util.Optional;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistryKeys;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Predicates;
 
 import net.minecraft.advancements.predicates.ContextAwarePredicate;
 import net.minecraft.advancements.predicates.entity.EntityPredicate;
@@ -23,7 +23,7 @@ public class ReactionTriggeredCriterion extends SimpleCriterionTrigger<ReactionT
 	}
 
 	public void trigger(ServerPlayer player, ElementalReaction reaction, Element triggeringElement) {
-		this.trigger(player, Functions.withArgument(Conditions::requirementsMet, reaction, triggeringElement));
+		this.trigger(player, Predicates.with(Conditions::requirementsMet, reaction, triggeringElement));
 	}
 
 	public record Conditions(Optional<ContextAwarePredicate> player, Optional<HolderSet<ElementalReaction>> elementalReactions, Optional<Element> triggeringElement) implements SimpleCriterionTrigger.SimpleInstance {

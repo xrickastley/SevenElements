@@ -12,10 +12,8 @@ import io.github.xrickastley.sevenelements.command.ElementArgumentType;
 import io.github.xrickastley.sevenelements.command.ElementCommand;
 import io.github.xrickastley.sevenelements.command.InternalCooldownTagType;
 import io.github.xrickastley.sevenelements.element.InternalCooldownType;
-import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
-import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
+import io.github.xrickastley.sevenelements.events.TickEvents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsFactories;
-import io.github.xrickastley.sevenelements.factory.SevenElementsGameRules;
 import io.github.xrickastley.sevenelements.registry.SevenElementsPayloadsS2C;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistryKeys;
 import io.github.xrickastley.sevenelements.registry.dynamic.DynamicRegistries;
@@ -25,17 +23,14 @@ import io.github.xrickastley.sevenelements.registry.dynamic.DynamicRegistryLoadE
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.item.v1.ItemComponentTooltipProviderRegistry;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
 
 public class SevenElements implements ModInitializer {
 	public static final String MOD_ID = "seven-elements";
@@ -76,7 +71,8 @@ public class SevenElements implements ModInitializer {
 			SingletonArgumentInfo.contextFree(InternalCooldownTagType::new)
 		);
 
-		ItemComponentTooltipProviderRegistry.addAfter(DataComponents.TRIM, SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT);
+		ServerTickEvents.START_LEVEL_TICK.register(TickEvents.START_WORLD_TICK.invoker()::onStartTick);
+		ServerTickEvents.END_LEVEL_TICK.register(TickEvents.END_WORLD_TICK.invoker()::onEndTick);
 	}
 
 	public static Identifier identifier(String path) {
@@ -103,27 +99,6 @@ public class SevenElements implements ModInitializer {
 
 	public static Logger sublogger(Object sublogger) {
 		return LoggerFactory.getLogger(MOD_ID + "/" + sublogger.getClass().getSimpleName());
-	}
-
-	/**
-	 * @deprecated Use {@link ElementalReaction#getLevelMultiplier()} instead.
-	 */
-	@Deprecated(forRemoval = true)
-	public static float getLevelMultiplier(Entity entity) {
-		return entity.level() instanceof final ServerLevel world
-			? SevenElements.getLevelMultiplier(world)
-			: 5.0f;
-	}
-
-	/**
-	 * @deprecated Use {@link ElementalReaction#getLevelMultiplier()} instead.
-	 */
-	@Deprecated(forRemoval = true)
-	public static float getLevelMultiplier(ServerLevel world) {
-		return world
-			.getGameRules()
-			.get(SevenElementsGameRules.LEVEL_MULTIPLIER)
-			.floatValue();
 	}
 
 	private static void onCommandRegistration(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registryAccess, Commands.CommandSelection environment) {

@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import io.github.xrickastley.sevenelements.interfaces.IEnderDragonFight;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
-import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Consumers;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
@@ -39,7 +39,7 @@ public abstract class EnderDragonMixin
 		ClassInstanceUtil.ifPresentMapped(
 			fight,
 			IEnderDragonFight.class::cast,
-			Functions.withArgument(IEnderDragonFight::sevenelements$setDragon, ClassInstanceUtil.cast(this))
+			Consumers.with(IEnderDragonFight::sevenelements$setDragon, ClassInstanceUtil.cast(this))
 		);
 	}
 
@@ -53,7 +53,7 @@ public abstract class EnderDragonMixin
 		ClassInstanceUtil.ifPresentMapped(
 			world.getDragonFight(),
 			IEnderDragonFight.class::cast,
-			Functions.withArgument(IEnderDragonFight::sevenelements$setDragon, ClassInstanceUtil.cast(this))
+			Consumers.with(IEnderDragonFight::sevenelements$setDragon, ClassInstanceUtil.cast(this))
 		);
 	}
 
@@ -68,7 +68,7 @@ public abstract class EnderDragonMixin
 		ClassInstanceUtil.ifPresentMapped(
 			enderDragonFight,
 			IEnderDragonFight.class::cast,
-			Functions.withArgument(IEnderDragonFight::sevenelements$setDragon, ClassInstanceUtil.cast(this))
+			Consumers.with(IEnderDragonFight::sevenelements$setDragon, ClassInstanceUtil.cast(this))
 		);
 	}
 }

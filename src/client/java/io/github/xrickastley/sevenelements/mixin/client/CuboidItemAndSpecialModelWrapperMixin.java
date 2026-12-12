@@ -32,7 +32,7 @@ public class CuboidItemAndSpecialModelWrapperMixin {
 
 			final Element element = itemStack.sevenelements$hasAttunementGlint()
 				? itemStack.get(SevenElementsComponents.ELEMENTAL_ATTUNEMENT_COMPONENT).element()
-				: itemStack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT).getElement();
+				: itemStack.get(SevenElementsComponents.ELEMENTAL_INFUSION_COMPONENT).getElement(itemStack);
 
 			original.sevenelements$setGlintType(glintType);
 			original.sevenelements$setElement(element);

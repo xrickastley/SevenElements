@@ -1,175 +1,226 @@
 package io.github.xrickastley.sevenelements.element;
 
-import com.mojang.datafixers.util.Pair;
+import com.google.common.base.Predicates;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
-import io.github.xrickastley.sevenelements.component.ElementComponent;
-import io.github.xrickastley.sevenelements.component.ElementComponentImpl;
+import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
+import io.github.xrickastley.sevenelements.component.cca.ElementComponentImpl;
 import io.github.xrickastley.sevenelements.util.Color;
 import io.github.xrickastley.sevenelements.util.Colors;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
+import io.github.xrickastley.sevenelements.util.TextHelper;
+import io.github.xrickastley.sevenelements.util.codecs.EnumCodec;
+import io.netty.buffer.ByteBuf;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.ExtraCodecs;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public enum Element {
-	// Only here for Attribute Identification. Other than that, this serves no use, since Physical isn't really an Element.
+	// Only here to serve as a damage alignment. Other than that, this serves no use, since Physical isn't really an Element.
 	PHYSICAL(
 		SevenElements.identifier("physical"),
-		ElementSettings
-			.create()
-			.setDamageColor(Color.fromRGBAHex("#ffffff"))
+		ElementSettings.create()
+			.color(Colors.PHYSICAL)
+			.damageBonusAttribute(SevenElementsAttributes.PHYSICAL_DMG_BONUS)
+			.resistanceAttribute(SevenElementsAttributes.PHYSICAL_RES)
 			.canBeAura(false)
+			.bypassesCooldown(true)
 	),
 	PYRO(
 		SevenElements.identifier("pyro"),
-		ElementSettings
-			.create()
-			.setTexture(SevenElements.identifier("textures/element/pyro.png"))
-			.setDamageColor(Colors.PYRO)
-			.setPriority(2)
+		ElementSettings.create()
+			.texture(SevenElements.identifier("textures/element/pyro.png"))
+			.color(Colors.PYRO)
+			.damageBonusAttribute(SevenElementsAttributes.PYRO_DMG_BONUS)
+			.resistanceAttribute(SevenElementsAttributes.PYRO_RES)
+			.priority(PriorityFunction.BASE)
+			.refreshMode(RefreshMode.GREATER)
 			.decayInheritance(false)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.FLAME, new Vec3(0, 0.75, 0), new Vec3(0.125, 0.250, 0.125), 0.025, 2))
+			.createTags(true)
 	),
 	HYDRO(
 		SevenElements.identifier("hydro"),
-		ElementSettings
-			.create()
-			.setTexture(SevenElements.identifier("textures/element/hydro.png"))
-			.setDamageColor(Colors.HYDRO)
-			.setPriority(2)
+		ElementSettings.create()
+			.texture(SevenElements.identifier("textures/element/hydro.png"))
+			.color(Colors.HYDRO)
+			.damageBonusAttribute(SevenElementsAttributes.HYDRO_DMG_BONUS)
+			.resistanceAttribute(SevenElementsAttributes.HYDRO_RES)
+			.priority(PriorityFunction.HYDRO)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.FALLING_WATER, new Vec3(0, 0.75, 0), new Vec3(0.25, 0.25, 0.25), 0.025, 2))
+			.createTags(true)
 	),
 	ANEMO(
 		SevenElements.identifier("anemo"),
-		ElementSettings
-			.create()
-			.setTexture(SevenElements.identifier("textures/element/anemo.png"))
-			.setDamageColor(Colors.ANEMO)
-			.setPriority(2)
+		ElementSettings.create()
+			.texture(SevenElements.identifier("textures/element/anemo.png"))
+			.color(Colors.ANEMO)
+			.damageBonusAttribute(SevenElementsAttributes.ANEMO_DMG_BONUS)
+			.resistanceAttribute(SevenElementsAttributes.ANEMO_RES)
+			.priority(PriorityFunction.BASE)
 			.canBeAura(false)
+			.createTags(true)
 	),
 	ELECTRO(
 		SevenElements.identifier("electro"),
-		ElementSettings
-			.create()
-			.setTexture(SevenElements.identifier("textures/element/electro.png"))
-			.setDamageColor(Colors.ELECTRO)
-			.setPriority(2)
+		ElementSettings.create()
+			.texture(SevenElements.identifier("textures/element/electro.png"))
+			.color(Colors.ELECTRO)
+			.damageBonusAttribute(SevenElementsAttributes.ELECTRO_DMG_BONUS)
+			.resistanceAttribute(SevenElementsAttributes.ELECTRO_RES)
+			.priority(PriorityFunction.BASE)
+			.createTags(true)
 	),
 	DENDRO(
 		SevenElements.identifier("dendro"),
-		ElementSettings
-			.create()
-			.setTexture(SevenElements.identifier("textures/element/dendro.png"))
-			.setDamageColor(Colors.DENDRO)
-			.setPriority(2)
-			.setDecayRate(Decays.DENDRO_DECAY_RATE)
+		ElementSettings.create()
+			.texture(SevenElements.identifier("textures/element/dendro.png"))
+			.color(Colors.DENDRO)
+			.damageBonusAttribute(SevenElementsAttributes.DENDRO_DMG_BONUS)
+			.resistanceAttribute(SevenElementsAttributes.DENDRO_RES)
+			.priority(PriorityFunction.BASE)
+			.decayRate(DecayFunction.CONSUMED_BY_BURNING)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.TINTED_LEAVES, new Vec3(0, 0.75, 0), new Vec3(0.125, 0.250, 0.125), 0.01, 2, "{color: [0, 1, 0, 1]}"))
+			.createTags(true)
 	),
 	CRYO(
 		SevenElements.identifier("cryo"),
-		ElementSettings
-			.create()
-			.setTexture(SevenElements.identifier("textures/element/cryo.png"))
-			.setDamageColor(Colors.CRYO)
-			.setPriority(2)
+		ElementSettings.create()
+			.texture(SevenElements.identifier("textures/element/cryo.png"))
+			.color(Colors.CRYO)
+			.damageBonusAttribute(SevenElementsAttributes.CRYO_DMG_BONUS)
+			.resistanceAttribute(SevenElementsAttributes.CRYO_RES)
+			.priority(PriorityFunction.CRYO)
 			.particleRenderer(new ParticleRenderer(ParticleTypes.SNOWFLAKE, new Vec3(0, 0.75, 0), new Vec3(0.125, 0.250, 0.125), 0.01, 2))
+			.createTags(true)
 	),
 	GEO(
 		SevenElements.identifier("geo"),
-		ElementSettings
-			.create()
-			.setTexture(SevenElements.identifier("textures/element/geo.png"))
-			.setDamageColor(Colors.GEO)
-			.setPriority(2)
+		ElementSettings.create()
+			.texture(SevenElements.identifier("textures/element/geo.png"))
+			.color(Colors.GEO)
+			.damageBonusAttribute(SevenElementsAttributes.GEO_DMG_BONUS)
+			.resistanceAttribute(SevenElementsAttributes.GEO_RES)
+			.priority(PriorityFunction.BASE)
 			.canBeAura(false)
+			.createTags(true)
 	),
 	FREEZE(
 		SevenElements.identifier("freeze"),
 		ElementSettings.create()
-			.setTexture(SevenElements.identifier("textures/element/cryo.png"))
-			.setDamageColor(Color.fromRGBAHex("#b4ffff"))
-			.setPriority(2)
+			.texture(SevenElements.identifier("textures/element/cryo.png"))
+			.color(Colors.FREEZE)
+			.priority(PriorityFunction.FREEZE)
+			.duration(DurationFunction.FREEZE)
 			.bypassesCooldown(true)
-			.linkToElement(Element.CRYO)
+			.decayInheritance(false)
+			.link(new Link(Element.CRYO))
 	),
 	BURNING(
 		SevenElements.identifier("burning"),
 		ElementSettings.create()
-			.setTexture(SevenElements.identifier("textures/element/pyro.png"))
-			.setDamageColor(Colors.PYRO)
-			.setPriority(1)
-			.setDecayRate(Decays.NO_DECAY_RATE)
+			.texture(SevenElements.identifier("textures/element/pyro.png"))
+			.color(Colors.PYRO)
+			.priority(PriorityFunction.SPECIAL_AURA)
+			.decayRate(DecayFunction.NONE)
 			.bypassesCooldown(true)
 			.hasAuraTax(false)
-			.linkToElement(Element.PYRO)
+			.link(new Link(Element.PYRO))
 	),
 	QUICKEN(
 		SevenElements.identifier("quicken"),
 		ElementSettings.create()
-			.setTexture(SevenElements.identifier("textures/element/dendro.png"))
-			.setDamageColor(Color.fromRGBAHex("#01e858"))
-			.setPriority(2)
+			.texture(SevenElements.identifier("textures/element/dendro.png"))
+			.color(Colors.QUICKEN)
+			.priority(PriorityFunction.SPECIAL_AURA)
+			.duration(DurationFunction.QUICKEN)
+			.decayRate(DecayFunction.CONSUMED_BY_BURNING)
+			.refreshMode(RefreshMode.GREATER)
 			.bypassesCooldown(true)
-			.linkToElement(Element.DENDRO)
-			.linkGaugeDecayIf(application -> ElementComponent.KEY.get(application.getEntity()).hasElementalApplication(Element.BURNING))
+			.link(new Link(Element.DENDRO))
 	);
 
-	public static final Codec<Element> CODEC = ExtraCodecs.NON_EMPTY_STRING.comapFlatMap(Element::validate, Element::toString);
+	public static final Codec<Element> CODEC = EnumCodec.byLenientConstant(Element.class);
+	public static final StreamCodec<ByteBuf, Element> PACKET_CODEC = ByteBufCodecs.fromCodec(Element.CODEC);
 
 	private final Identifier id;
 	private final ElementSettings settings;
-	private final List<Pair<Element, Predicate<ElementalApplication>>> linkedElements;
-
-	private static DataResult<Element> validate(String element) {
-		try {
-			return DataResult.success(Element.valueOf(element.toUpperCase()));
-		} catch (IllegalArgumentException e) {
-			return DataResult.error(() -> "Not a valid Element: " + element + " " + e.getMessage());
-		}
-	}
+	private final List<Link> linkedElements;
+	private final @Nullable TagKey<DamageType> damageTag;
+	private final @Nullable TagKey<EntityType<?>> entityTag;
+	private final @Nullable TagKey<Item> itemTag;
 
 	private Element(Identifier id, ElementSettings settings) {
 		this.id = id;
 		this.settings = settings;
 		this.linkedElements = new ArrayList<>();
 
-		if (settings.linkedElement == null) return;
+		this.damageTag = settings.createTags
+			? TagKey.create(Registries.DAMAGE_TYPE, SevenElements.identifier("elemental_damage/" + id.getPath()))
+			: null;
+		this.entityTag = settings.createTags
+			? TagKey.create(Registries.ENTITY_TYPE, SevenElements.identifier("deals_elemental_damage/" + id.getPath()))
+			: null;
+		this.itemTag = settings.createTags
+			? TagKey.create(Registries.ITEM, SevenElements.identifier("innate_infusion/" + id.getPath()))
+			: null;
 
-		if (settings.reverseLinkedElement) {
-			this.linkedElements.add(new Pair<>(settings.linkedElement, settings.linkDecayOnlyIf));
-		} else {
-			settings.linkedElement.linkedElements.add(new Pair<>(this, settings.linkDecayOnlyIf));
-		}
+		if (settings.link != null)
+			settings.link.add(new Link(this, settings.link.linkDecay));
 	}
 
-	public boolean hasDecayInheritance() {
-		return settings.decayInheritance;
+	public static Stream<Element> getElementsWithTags() {
+		return Stream.of(Element.values())
+			.filter(Element::hasTags);
+	}
+
+	@ApiStatus.Internal
+	static Stream<Element> getLinkedElementsFor(ElementalApplication application, boolean isGaugeDecay) {
+		return application.getElement().linkedElements
+			.stream()
+			.filter(link -> !isGaugeDecay || link.linkDecay.test(application))
+			.map(link -> link.linkToElement);
+	}
+
+	public Identifier getId() {
+		return this.id;
 	}
 
 	public boolean hasTexture() {
@@ -180,28 +231,64 @@ public enum Element {
 		return settings.texture;
 	}
 
-	public boolean hasDamageColor() {
-		return settings.damageColor != null;
+	public boolean hasColor() {
+		return settings.color != null;
 	}
 
-	public Color getDamageColor() {
-		return settings.damageColor;
+	public Color getColor() {
+		return settings.color;
 	}
 
-	public Identifier getId() {
-		return this.id;
+	public Style getTextStyle() {
+		return Style.EMPTY
+			.withFont(TextHelper.GENSHIN_FONT_SOURCE)
+			.withColor(this.settings.color.asTextColor());
+	}
+
+	/**
+	 * Gets the registry entry of the {@link Attribute} that refers to the DMG Bonus%
+	 * attribute of this element.
+	 *
+	 * This is guaranteed to be not null for elements that are used in DMG types, and is
+	 * nullable for elements that are mainly auras (e.g. Freeze, Quicken, Burning).
+	 */
+	public Holder<Attribute> getDamageBonusAttribute() {
+		return this.settings.damageBonusAttribute;
+	}
+
+	/**
+	 * Gets the registry entry of the {@link Attribute} that refers to the RES% attribute of
+	 * this element.
+	 *
+	 * This is guaranteed to be not null for elements that are used in DMG types, and is
+	 * nullable for elements that are mainly auras (e.g. Freeze, Quicken, Burning).
+	 */
+	public Holder<Attribute> getResistanceAttribute() {
+		return this.settings.resistanceAttribute;
+	}
+
+	public PriorityFunction getPriorityFunction() {
+		return this.settings.priority;
+	}
+
+	public DurationFunction getDurationFunction() {
+		return settings.duration;
+	}
+
+	public @Nullable DecayFunction getDecayFunction() {
+		return settings.decayRate;
+	}
+
+	public RefreshMode getRefreshMode() {
+		return settings.refreshMode;
 	}
 
 	public boolean canBeAura() {
 		return settings.canBeAura;
 	}
 
-	public int getPriority() {
-		return this.settings.priority;
-	}
-
-	public @Nullable Function<ElementalApplication, Number> getCustomDecayRate() {
-		return settings.decayRate;
+	public boolean hasDecayInheritance() {
+		return settings.decayInheritance;
 	}
 
 	public boolean bypassesInternalCooldown() {
@@ -210,6 +297,64 @@ public enum Element {
 
 	public boolean hasAuraTax() {
 		return settings.hasAuraTax;
+	}
+
+	public boolean hasTags() {
+		return this.settings.createTags;
+	}
+
+	/**
+	 * {@return the damage tag of this element}
+	 *
+	 * <p>This returns a {@link TagKey} containing {@link DamageType} instances that should be
+	 * dealing damage of this element, if none was set prior to damage infusion.
+	 *
+	 * <p>The ID for the damage tag follows the format
+	 * {@code seven-elements:elemental_damage/<id>}, and its tag entry in a datapack must be
+	 * placed under {@code seven-elements/tags/damage_type/elemental_damage/<id>}, where the
+	 * namespace of the id: {@code seven-elements} must be omitted from the path.
+	 */
+	public TagKey<DamageType> getDamageTag() {
+		if (this.damageTag == null)
+			throw new UnsupportedOperationException("This Element does not have a damage tag!");
+
+		return this.damageTag;
+	}
+
+	/**
+	 * {@return the entity tag of this element}
+	 *
+	 * <p>This returns a {@link TagKey} containing {@link EntityType} instances that should be
+	 * innately dealing damage of this element, if none was set prior to entity damage infusion.
+	 *
+	 * <p>The ID for the entity tag follows the format
+	 * {@code seven-elements:deals_elemental_damage/<id>}, and its tag entry in a datapack must be
+	 * placed under {@code seven-elements/tags/damage_type/deals_elemental_damage/<id>}, where the
+	 * namespace of the id: {@code seven-elements} must be omitted from the path.
+	 */
+	public TagKey<EntityType<?>> getEntityTag() {
+		if (this.entityTag == null)
+			throw new UnsupportedOperationException("This Element does not have an entity tag!");
+
+		return this.entityTag;
+	}
+
+	/**
+	 * {@return the damage tag of this element}
+	 *
+	 * <p>This returns a {@link TagKey} containing {@link Item} instances that should be innately
+	 * dealing damage of this element, if none was set prior to item innate infusion.
+	 *
+	 * <p>The ID for the item tag follows the format
+	 * {@code seven-elements:innate_infusion/<id>}, and its tag entry in a datapack must be
+	 * placed under {@code seven-elements/tags/damage_type/innate_infusion/<id>}, where the
+	 * namespace of the id: {@code seven-elements} must be omitted from the path.
+	 */
+	public TagKey<Item> getItemTag() {
+		if (this.itemTag == null)
+			throw new UnsupportedOperationException("This Element does not have an item tag!");
+
+		return this.itemTag;
 	}
 
 	public Component getText() {
@@ -222,7 +367,7 @@ public enum Element {
 	public Component getText(boolean withColor) {
 		return withColor
 			? ((MutableComponent) this.getText())
-				.withColor(JavaScriptUtil.nullishCoalesing(this.getDamageColor(), Colors.PHYSICAL).asARGB())
+				.withColor(JavaScriptUtil.nullishCoalesing(this.getColor(), Colors.WHITE).asARGB())
 			: this.getText();
 	}
 
@@ -236,40 +381,27 @@ public enum Element {
 		this.settings.particleRenderer.render(entity);
 	}
 
-	void reduceLinkedElements(double reduction, ElementalApplication application, boolean isGaugeDecay) {
-		final ElementComponent component = ElementComponent.KEY.get(application.getEntity());
-
-		if (component == null) return;
-
-		for (final Pair<Element, Predicate<ElementalApplication>> pair : application.getElement().linkedElements) {
-			if (!component.hasElementalApplication(pair.getFirst())) continue;
-
-			if (isGaugeDecay && !pair.getSecond().test(application)) continue;
-
-			component.getElementalApplication(pair.getFirst()).currentGauge -= reduction;
-		}
-
-		ElementComponent.sync(application.getEntity());
-	}
-
 	/**
 	 * A class used in creating data for Elements, instead of multiple overloaded constructors.
 	 */
 	private static class ElementSettings {
-		private ElementSettings() {}
-
 		private Identifier texture;
-		private Color damageColor;
-		private int priority;
-		private @Nullable Function<ElementalApplication, Number> decayRate = null;
+		private Color color;
+		private Holder<Attribute> damageBonusAttribute;
+		private Holder<Attribute> resistanceAttribute;
+		private PriorityFunction priority = PriorityFunction.NONE;
+		private DurationFunction duration = DurationFunction.BASE;
+		private @Nullable DecayFunction decayRate = null;
+		private RefreshMode refreshMode = RefreshMode.STANDARD;
 		private boolean canBeAura = true;
 		private boolean decayInheritance = true;
 		private boolean bypassesCooldown = false;
 		private boolean hasAuraTax = true;
-		private @Nullable Element linkedElement = null;
-		private boolean reverseLinkedElement = false;
-		private Predicate<ElementalApplication> linkDecayOnlyIf = entity -> true;
+		private boolean createTags = false;
+		private @Nullable Link link = null;
 		private @Nullable ParticleRenderer particleRenderer = null;
+
+		private ElementSettings() {}
 
 		/**
 		 * Creates a new, empty instance of {@code ElementSettings}.
@@ -279,62 +411,117 @@ public enum Element {
 		}
 
 		/**
-		 * Sets the texture of the element.
-		 * @param texture The texture of the element.
+		 * Sets the texture of this element.
+		 *
+		 * @param texture The texture of this element.
 		 */
-		public ElementSettings setTexture(Identifier texture) {
+		public ElementSettings texture(Identifier texture) {
 			this.texture = texture;
 
 			return this;
 		}
 
 		/**
-		 * Sets the damage color of the element.
-		 * @param damageColor The damage color of the element.
+		 * Sets the color of this element.
+		 *
+		 * <p>This is normally applied to the damage text attributed with this element.
+		 *
+		 * @param color The color of this element.
 		 */
-		public ElementSettings setDamageColor(Color damageColor) {
-			this.damageColor = damageColor;
+		public ElementSettings color(Color color) {
+			this.color = color;
 
 			return this;
 		}
 
 		/**
-		 * Controls the priority of this element over the others. <br> <br>
+		 * Sets the damage bonus attribute of this element.
 		 *
-		 * An element's <b>priority</b> dictates when it can be applied, reapplied, reacted
-		 * with or when it is rendered on top of the entity. Element priority uses natural
-		 * ordering, also known as ascending order or "least to greatest". <br> <br>
+		 * @param attribute The registry entry of the entity attribute that refers to the DMG
+		 * Bonus% attribute of this element.
+		 */
+		public ElementSettings damageBonusAttribute(@NotNull Holder<Attribute> attribute) {
+			this.damageBonusAttribute = attribute;
+
+			return this;
+		}
+
+		/**
+		 * Sets the resistance attribute modifiers of this element.
 		 *
-		 * For more information, you may refer to the methods that use Element priority.
+		 * @param attribute The registry entry of the entity attribute that refers to the RES%
+		 * attribute of this element.
+		 */
+		public ElementSettings resistanceAttribute(@NotNull Holder<Attribute> attribute) {
+			this.resistanceAttribute = attribute;
+
+			return this;
+		}
+
+		/**
+		 * Sets the priority function of this element.
 		 *
-		 * @param priority The priority of this element.
+		 * <p>An element's <b>priority</b> dictates when it can be reacted with or when it is
+		 * rendered on top of the entity. Element priority uses reverse ordering, also known as
+		 * descending order or "greatest to least".
+		 *
+		 * <p>For more information, you may refer to the methods that use Element priority.
+		 *
+		 * @param priorityFunction The priority of this element.
+		 *
 		 * @see ElementComponent#getPrioritizedElements() ElementComponent#getPrioritizedElements
 		 * @see ElementComponentImpl#triggerReactions(ElementalApplication, net.minecraft.world.entity.LivingEntity) ElementComponentImpl#triggerReactions
 		 * @see ElementComponentImpl#attemptReapply(ElementalApplication) ElementComponentImpl#attemptReapply
 		 */
-		public ElementSettings setPriority(int priority) {
-			this.priority = priority;
+		public ElementSettings priority(@NotNull PriorityFunction priorityFunction) {
+			this.priority = priorityFunction;
 
 			return this;
 		}
 
 		/**
-		 * Sets the function controlling the decay rate of this element. <br> <br>
+		 * Sets the function controlling the duration of this element.
 		 *
-		 * This function must output a number {@code x} such that {@code x} is the amount of Gauge
+		 * <p>This function must output a number {@code x} such that {@code x} is the duration of this
+		 * element in seconds, to be used in calculating the per-tick gauge decay.
+		 *
+		 * @param durationFunction The duration function of this element.
+		 */
+		public ElementSettings duration(@NotNull DurationFunction durationFunction) {
+			this.duration = durationFunction;
+
+			return this;
+		}
+
+		/**
+		 * Sets the function controlling the decay rate of this element.
+		 *
+		 * <p>This function must output a number {@code x} such that {@code x} is the amount of Gauge
 		 * Units deducted per tick.
 		 *
-		 * @param decayRate The damage color of the element.
+		 * @param decayFunction The decay function of this element.
 		 */
-		public ElementSettings setDecayRate(@NotNull Function<ElementalApplication, Number> decayRate) {
-			this.decayRate = decayRate;
+		public ElementSettings decayRate(@NotNull DecayFunction decayFunction) {
+			this.decayRate = decayFunction;
 
 			return this;
 		}
 
 		/**
-		 * Sets if the element can be an Aura Element.
-		 * @param aura If the element can be an Aura Element.
+		 * Sets the mode controlling how this element is refreshed.
+		 *
+		 * @param refreshMode The refresh mode of this element.
+		 */
+		public ElementSettings refreshMode(@NotNull RefreshMode refreshMode) {
+			this.refreshMode = refreshMode;
+
+			return this;
+		}
+
+		/**
+		 * Sets if this element can be an Aura Element.
+		 *
+		 * @param aura If this element can be an Aura Element.
 		 */
 		public ElementSettings canBeAura(boolean aura) {
 			this.canBeAura = aura;
@@ -343,29 +530,9 @@ public enum Element {
 		}
 
 		/**
-		 * Sets if the element, when applied as an Aura Element, would have its Gauge Units
-		 * deducted by the <a href="https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory#Aura_Tax">Aura Tax</a>.
-		 * @param auraTax If the element's Gauge Units should be deducted by the Aura Tax.
-		 */
-		public ElementSettings hasAuraTax(boolean auraTax) {
-			this.hasAuraTax = auraTax;
-
-			return this;
-		}
-
-		/**
-		 * Sets if the Elemental Application tied to this element is tied to can bypass <a href="https://genshin-impact.fandom.com/wiki/Internal_Cooldown">Internal Cooldown</a>.
-		 * @param bypassesCooldown If the Elemental Application tied to this element can bypass Internal Cooldown.
-		 */
-		public ElementSettings bypassesCooldown(boolean bypassesCooldown) {
-			this.bypassesCooldown = bypassesCooldown;
-
-			return this;
-		}
-
-		/**
-		 * Sets if the element has <a href="https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory#Decay_Rate_Inheritance">decay rate inheritance</a>.
-		 * @param decayInheritance If the element has decay rate inheritance.
+		 * Sets if this element has <a href="https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory#Decay_Rate_Inheritance">decay rate inheritance</a>.
+		 *
+		 * @param decayInheritance If this element has decay rate inheritance.
 		 */
 		public ElementSettings decayInheritance(boolean decayInheritance) {
 			this.decayInheritance = decayInheritance;
@@ -374,9 +541,69 @@ public enum Element {
 		}
 
 		/**
-		 * Sets the particle renderer for this Element. <br> <br>
+		 * Sets if this Elemental Application tied to this element is tied to can bypass <a href="https://genshin-impact.fandom.com/wiki/Internal_Cooldown">Internal Cooldown</a>.
 		 *
-		 * This renders particles on the entity per tick while the element is applied.
+		 * @param bypassesCooldown If this Elemental Application tied to this element can bypass Internal Cooldown.
+		 */
+		public ElementSettings bypassesCooldown(boolean bypassesCooldown) {
+			this.bypassesCooldown = bypassesCooldown;
+
+			return this;
+		}
+
+		/**
+		 * Sets if this element, when applied as an Aura Element, would have its Gauge Units
+		 * deducted by the <a href="https://genshin-impact.fandom.com/wiki/Elemental_Gauge_Theory#Aura_Tax">Aura Tax</a>.
+		 *
+		 * @param auraTax If this element's Gauge Units should be deducted by the Aura Tax.
+		 */
+		public ElementSettings hasAuraTax(boolean auraTax) {
+			this.hasAuraTax = auraTax;
+
+			return this;
+		}
+
+		/**
+		 * Sets if this element should have tags created for datapack integration.
+		 *
+		 * <p>Each element contains unique registry tags that allow integrations to be implemented
+		 * through datapacks. This setting allows these tags to be created and considered.
+		 *
+		 * @param createTags Whether tags should be created for this element for datapack
+		 * integration.
+		 */
+		public ElementSettings createTags(boolean createTags) {
+			this.createTags = createTags;
+
+			return this;
+		}
+
+		/**
+		 * Links this element using the provided {@code elementLink}.
+		 *
+		 * <p>Upon linking, if this element provided has its elemental gauge reduced and it does not
+		 * originate from the gauge decay, the reduction will be <i>synced</i> to this elemental
+		 * gauge units of this element, if it exists.
+		 *
+		 * <p>Do note that linking isn't a <i>recursive</i> operation, i.e. Element A linked to
+		 * Element B and Element B linked to Element C will not sync the gauge reduction on Element
+		 * A, B and C, only Element A and B.
+		 *
+		 * <p>In addition, this elemental gauge reduction caused by gauge decay may be optionally
+		 * linked. Using the second overload of {@link Link} will automatically link it.
+		 *
+		 * @param elementLink The {@link Link} to use in linking this element.
+		 */
+		public ElementSettings link(Link elementLink) {
+			this.link = elementLink;
+
+			return this;
+		}
+
+		/**
+		 * Sets the particle renderer for this Element.
+		 *
+		 * <p>This renders particles on the entity per tick while this element is applied.
 		 *
 		 * @param particleRenderer The particle renderer to use.
 		 */
@@ -385,93 +612,177 @@ public enum Element {
 
 			return this;
 		}
+	}
 
-		/**
-		 * Links this element to the provided {@code element}. <br> <br>
-		 *
-		 * Upon linking, <i>gauge reduction</i> not originating from the gauge decay will be
-		 * "synced" to the gauge units of this element, if it exists. <br> <br>
-		 *
-		 * Do note that linking isn't a "recursive" operation, i.e. Element A linked to Element B,
-		 * Element B linked to Element C, reduction on Element A, B and C. <br> <br>
-		 *
-		 * You may also choose to sync the gauge decay permanently or with a {@code Predicate}.
-		 *
-		 * @param element The {@link Element} to link this element to.
-		 * @see ElementSettings#linkElement(Element) ElementSettings#linkElement — For linking the specified {@code element} to <b>this</b> element.
-		 * @see ElementSettings#linkGaugeDecay(boolean) ElementSettings#linkGaugeDecay — For permanent gauge decay linking.
-		 * @see ElementSettings#linkGaugeDecayIf(Predicate) ElementSettings#linkGaugeDecayIf — For conditional gauge decay linking.
-		 */
-		public ElementSettings linkToElement(Element element) {
-			this.linkedElement = element;
+	public static final class PriorityFunction {
+		public static final PriorityFunction NONE = PriorityFunction.constant(0);
+		public static final PriorityFunction BASE = PriorityFunction.constant(1);
+		public static final PriorityFunction CRYO = PriorityFunction.mapped(application -> {
+			return application != null && ElementComponent.KEY.get(application.getOwner()).hasElementalApplication(Element.FREEZE)
+				? PriorityFunction.FREEZE
+				: PriorityFunction.BASE;
+		});
+		public static final PriorityFunction HYDRO = PriorityFunction.mapped(application -> {
+			return application != null && Optional.ofNullable(ElementComponent.KEY.get(application.getOwner()).getElementalApplication(Element.FREEZE)).map(ElementalApplication::getAppliedAt).orElse(-1L) >= application.getAppliedAt()
+				? PriorityFunction.FREEZE
+				: PriorityFunction.BASE;
+		});
+		public static final PriorityFunction FREEZE = PriorityFunction.constant(2);
+		public static final PriorityFunction SPECIAL_AURA = PriorityFunction.renderOnly(PriorityFunction.BASE, 2);
 
-			return this;
+		private final Function<@Nullable ElementalApplication, Integer> priorityFn;
+		private final Function<@Nullable ElementalApplication, Integer> renderPriorityFn;
+
+		private PriorityFunction(Function<@Nullable ElementalApplication, Integer> priorityFn) {
+			this(priorityFn, priorityFn);
+		}
+
+		private PriorityFunction(Function<@Nullable ElementalApplication, Integer> priorityFn, Function<@Nullable ElementalApplication, Integer> renderPriorityFn) {
+			this.priorityFn = priorityFn;
+			this.renderPriorityFn = renderPriorityFn;
+		}
+
+		private static PriorityFunction constant(final int value) {
+			return new PriorityFunction(a -> value);
+		}
+
+		private static PriorityFunction mapped(final Function<@Nullable ElementalApplication, PriorityFunction> mapper) {
+			return new PriorityFunction(a -> mapper.apply(a).getPriority(a), a -> mapper.apply(a).getRenderPriority(a));
+		}
+
+		private static PriorityFunction renderOnly(final PriorityFunction base, final int value) {
+			return PriorityFunction.renderOnly(base, a -> value);
+		}
+
+		private static PriorityFunction renderOnly(final PriorityFunction base, Function<@Nullable ElementalApplication, Integer> renderPriorityFn) {
+			return new PriorityFunction(base.priorityFn, renderPriorityFn);
 		}
 
 		/**
-		 * Links the provided {@code element} to this element. <br> <br>
+		 * Creates a comparator for {@code Element} instances, comparing them in <b>reverse
+		 * order</b>, the natural ordering for element priority.
 		 *
-		 * Upon linking, <i>gauge reduction</i> not originating from the gauge decay will be
-		 * "synced" to the gauge units of the provided {@code element}, if it exists. <br> <br>
+		 * <p>This means that, when sorted, the first element is the element with the highest
+		 * priority and the last element is the element with the lowest priority. As such, when
+		 * using {@link Stream#max} or {@link Stream#min}, the logic must be inverted.
 		 *
-		 * Do note that linking isn't a "recursive" operation, i.e. Element A linked to Element B,
-		 * Element B linked to Element C, reduction on Element A, B and C. <br> <br>
-		 *
-		 * You may also choose to sync the gauge decay permanently or with a {@code Predicate}.
-		 *
-		 * @param element The {@link Element} to link to this element.
-		 * @see ElementSettings#linkToElement(Element) ElementSettings#linkToElement — For linking <b>this</b> element to the specified {@code element}.
-		 * @see ElementSettings#linkGaugeDecay(boolean) ElementSettings#linkGaugeDecay — For permanent gauge decay linking.
-		 * @see ElementSettings#linkGaugeDecayIf(Predicate) ElementSettings#linkGaugeDecayIf — For conditional gauge decay linking.
+		 * @param component The element component to use in creating the comparator.
 		 */
-		@SuppressWarnings("unused")
-		public ElementSettings linkElement(Element element) {
-			this.linkedElement = element;
-			this.reverseLinkedElement = true;
-
-			return this;
+		public static Comparator<ElementalApplication> createComparator() {
+			return Comparator.comparingInt(ElementalApplication::getElementPriority).reversed();
 		}
 
 		/**
-		 * Sets whether the gauge decay is linked to the gauge of this element, or the gauge of the
-		 * corresponding element, if {@code reverse} was {@code true} for
-		 * {@link ElementSettings#linkElement(Element) ElementSettings#linkedElement}.
+		 * Creates a comparator for {@code Element} instances, comparing them in <b>reverse
+		 * order</b>, the natural ordering for element priority.
 		 *
-		 * @param link Whether the gauge decay is also linked.
+		 * @param component The element component to use in creating the comparator.
 		 */
-		@SuppressWarnings("unused")
-		public ElementSettings linkGaugeDecay(boolean link) {
-			return this.linkGaugeDecayIf(a -> link);
+		public static Comparator<Element> createComparator(final ElementComponent component) {
+			return (a, b) -> b.getPriorityFunction().getPriority(component.getElementalApplication(b)) - a.getPriorityFunction().getPriority(component.getElementalApplication(a));
 		}
 
-		/**
-		 * Sets whether, at this instance in time, the gauge decay is linked to the gauge of this
-		 * element, or the gauge of the corresponding element, if {@code reverse} was {@code true}
-		 * for {@link ElementSettings#linkElement(Element, boolean) ElementSettings#linkedElement}.
-		 *
-		 * @param predicate A {@code Predicate} indicating whether the gauge decay is also linked at this instance in time. The passed {@code ElementalApplication} is the one belonging to the linked element, or more formally, the element this element is linked to.
-		 */
-		public ElementSettings linkGaugeDecayIf(Predicate<ElementalApplication> predicate) {
-			this.linkDecayOnlyIf = predicate;
+		public final int getPriority(ElementalApplication application) {
+			return this.priorityFn.apply(application);
+		}
 
-			return this;
+		public final int getRenderPriority(ElementalApplication application) {
+			return this.renderPriorityFn.apply(application);
 		}
 	}
 
-	private static class Decays {
-		private static final Function<ElementalApplication, Number> NO_DECAY_RATE = a -> {
-			return 0;
+	@FunctionalInterface
+	public static interface DurationFunction {
+		public static final DurationFunction BASE = application -> 2.5 * application.getGaugeUnits() + 7;
+		public static final DurationFunction QUICKEN = application -> 5 * application.getGaugeUnits() + 6;
+		public static final DurationFunction FREEZE = application -> {
+			final ElementComponent component = ElementComponent.KEY.get(application.getOwner());
+			final double decayTimeModifier = component.getFreezeDecayTimeModifier();
+
+			return decayTimeModifier <= 0
+				// = 2√(5 * freezeAuraGauge) + 4) - 4
+				? 2.0 * Math.sqrt((5 * application.getGaugeUnits()) + 4) - 4
+				: Math.sqrt(20 * application.getGaugeUnits() + Math.pow(decayTimeModifier + 4, 2)) - decayTimeModifier - 4;
 		};
 
-		private static final Function<ElementalApplication, Number> DENDRO_DECAY_RATE = application -> {
-			final ElementComponent component = ElementComponent.KEY.get(application.getEntity());
+		public double getTotalDuration(ElementalApplication application);
 
-			return component.hasElementalApplication(Element.valueOf("BURNING"))
+		/**
+		 * {@return the decay rate of the provided {@code application}, in seconds/GU}
+		 *
+		 * @param application This elemental application to get the decay rate of.
+		 */
+		default double getDecayRate(ElementalApplication application) {
+			return this.getTotalDuration(application) / application.getInitialGauge();
+		}
+	}
+
+	@FunctionalInterface
+	public static interface DecayFunction {
+		public static final DecayFunction NONE = a -> 0;
+		public static final DecayFunction CONSUMED_BY_BURNING = application -> {
+			final ElementComponent component = ElementComponent.KEY.get(application.getOwner());
+
+			return component.hasElementalApplication(Element.BURNING)
 				// max(0.4, Natural Decay Rate_Dendro Aura × 2)
 				// 0.4 is in GU/s, convert to GU/tick
 				? Math.max(0.02, application.getDefaultDecayRate() * 2)
 				: application.getDefaultDecayRate();
 		};
+
+		public double getCustomDecayRate(ElementalApplication application);
+	}
+
+	public static enum RefreshMode {
+		STANDARD {
+			@Override
+			public double refreshGaugeUnits(double current, double reapplied) {
+				return Math.max(current, reapplied);
+			}
+
+			@Override
+			public double refreshCurrentGauge(ElementalApplication current, ElementalApplication reapplied) {
+				return current.getInitialGauge();
+			}
+		},
+		GREATER {
+			@Override
+			public double refreshGaugeUnits(double current, double reapplied) {
+				return Math.max(current, reapplied);
+			}
+
+			@Override
+			public double refreshCurrentGauge(ElementalApplication current, ElementalApplication reapplied) {
+				return current.getGaugeUnits() > reapplied.getGaugeUnits()
+					? current.getCurrentGauge()
+					: current.getInitialGauge();
+			}
+		},
+		OVERRIDE {
+			@Override
+			public double refreshGaugeUnits(double current, double reapplied) {
+				return reapplied;
+			}
+
+			@Override
+			public double refreshCurrentGauge(ElementalApplication current, ElementalApplication reapplied) {
+				return reapplied.getCurrentGauge();
+			}
+		};
+
+		public abstract double refreshGaugeUnits(double current, double reapplied);
+
+		public abstract double refreshCurrentGauge(ElementalApplication current, ElementalApplication reapplied);
+	}
+
+	private static record Link(Element linkToElement, Predicate<ElementalApplication> linkDecay) {
+		Link(Element linkToElement) {
+			this(linkToElement, Predicates.alwaysFalse());
+		}
+
+		private void add(Link link) {
+			linkToElement.linkedElements.add(link);
+		}
 	}
 
 	private static record ParticleRenderer(ParticleType<? extends ParticleOptions> particle, Vec3 relativePos, Vec3 delta, double speed, int count, CompoundTag compound) {
@@ -511,8 +822,10 @@ public enum Element {
 			final AABB box = entity.getBoundingBox();
 			final Vec3 pos = entity.position().add(relativePos.multiply(box.getXsize(), box.getYsize(), box.getZsize()));
 
-			if (count == 0) this.addSingleParticle(entity, pos);
-			else this.addMultipleParticles(entity, pos);
+			if (count == 0)
+				this.addSingleParticle(entity, pos);
+			else
+				this.addMultipleParticles(entity, pos);
 		}
 
 		private void addSingleParticle(LivingEntity entity, Vec3 pos) {

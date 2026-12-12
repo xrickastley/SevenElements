@@ -5,9 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import java.util.List;
 
-import org.jetbrains.annotations.Nullable;
-
-import io.github.xrickastley.sevenelements.element.DurationElementalApplication;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.renderer.SevenElementsRenderLayers;
@@ -36,9 +33,7 @@ public class ElementGaugeFeatureRenderer extends RenderTypeFeatureRenderer<Eleme
 		final ClientConfig config = ClientConfig.get();
 
 		final float xOffset = (float) (submit.xOffset * 1.5f) / GAUGE_SCALE;
-		final float gaugeWidth = submit.gaugeState.isGaugeUnits()
-			? (float) Math.min(SCALE_PER_GU * submit.gaugeState.gaugeUnits, SCALE_PER_GU * 4)
-			: 2 * SCALE_PER_GU;
+		final float gaugeWidth = (float) Math.min(SCALE_PER_GU * submit.gaugeState.gaugeUnits, SCALE_PER_GU * 4);
 
 		drawElementalGauge(submit.pose, submit.gaugeState, gaugeWidth, xOffset, submit.yOffset);
 
@@ -71,18 +66,10 @@ public class ElementGaugeFeatureRenderer extends RenderTypeFeatureRenderer<Eleme
 		drawQuad(consumer, pose, xOffset, yOffset, 1, gaugeWidth, 1, 0xffffffff);
 
 		final float progress = (float) (gaugeState.currentGauge / gaugeState.gaugeUnits);
-		final Color elementColor = gaugeState.element.getDamageColor();
-		final int color = gaugeState.isGaugeUnits()
-			? elementColor.asARGB()
-			: elementColor.multiply(1, 1, 1, 0.5).asARGB();
+		final Color elementColor = gaugeState.element.getColor();
+		final int color = elementColor.asARGB();
 
 		drawQuad(consumer, pose, xOffset, yOffset, 2, gaugeWidth * progress, 1, color);
-
-		if (gaugeState.isDuration()) {
-			final float durationProgress = (float) (gaugeState.durationLeft / gaugeState.totalDuration);
-
-			drawQuad(consumer, pose, xOffset, yOffset, 2, gaugeWidth * durationProgress, 1, color);
-		}
 	}
 
 	private void drawLineState(final PoseStack.Pose entry, final Vec3 start, final Vec3 end, final int color, final float lineWidth) {
@@ -116,33 +103,13 @@ public class ElementGaugeFeatureRenderer extends RenderTypeFeatureRenderer<Eleme
 		}
 	}
 
-	public record ElementGaugeState(Element element, ElementalApplication.Type type, double gaugeUnits, double currentGauge, @Nullable Double durationLeft, @Nullable Double totalDuration) {
+	public record ElementGaugeState(Element element, double gaugeUnits, double currentGauge) {
 		public ElementGaugeState(ElementalApplication application, float tickDelta) {
-			this(
-				application.getElement(),
-				application.getType(),
-				application.getGaugeUnits(),
-				application.getCurrentGauge(),
-				application instanceof final DurationElementalApplication durationApp
-					? (double) (durationApp.getRemainingTicks() - tickDelta)
-					: null,
-				application instanceof final DurationElementalApplication durationApp
-					? durationApp.getDuration()
-					: null
-			);
+			this(application.getElement(), application.getGaugeUnits(), application.getCurrentGauge());
 		}
 
 		public boolean isEmpty() {
-			return this.currentGauge <= 0
-				|| (this.durationLeft != null && this.durationLeft <= 0);
-		}
-
-		public boolean isGaugeUnits() {
-			return this.type == ElementalApplication.Type.GAUGE_UNIT;
-		}
-
-		public boolean isDuration() {
-			return this.type == ElementalApplication.Type.DURATION;
+			return this.currentGauge <= 0;
 		}
 	}
 }

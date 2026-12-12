@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "seven-elements",
 	"version": "${version}",
-	"name": "Seven Elements",
+	"name": "Seven Elements: Song of the Welkin Moon",
 	"description": "A Minecraft mod that brings a faithful implementation of Genshin Impact's Elemental Combat system in Minecraft",
 	"authors": [
 		"_xRickAstley"
@@ -21,6 +21,9 @@
 		],
 		"client": [
 			"io.github.xrickastley.sevenelements.SevenElementsClient"
+		],
+		"fabric-datagen": [
+			"io.github.xrickastley.sevenelements.SevenElementsDataGenerator"
 		],
 		"modmenu": [
 			"io.github.xrickastley.sevenelements.SevenElementsModMenu"
@@ -47,6 +50,36 @@
 	},
 	"custom": {
 		"loom:injected_interfaces": {
+			"net/minecraft/client/gui/GuiGraphicsExtractor": [
+				"io/github/xrickastley/sevenelements/interfaces/ExtendedDrawContext"
+			],
+			"net/minecraft/client/renderer/OrderedSubmitNodeCollector": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsOrderedSubmitNodeCollector"
+			],
+			"net/minecraft/client/renderer/SubmitNodeStorage\u0024ItemSubmit": [
+				"io/github/xrickastley/sevenelements/interfaces/ElementGlintState"
+			],
+			"net/minecraft/client/renderer/SubmitNodeStorage\u0024ModelPartSubmit": [
+				"io/github/xrickastley/sevenelements/interfaces/DataAttachmentAccess"
+			],
+			"net/minecraft/client/renderer/entity/state/LivingEntityRenderState": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsLivingEntityRenderState"
+			],
+			"net/minecraft/client/renderer/feature/ItemFeatureRenderer\u0024Submit": [
+				"io/github/xrickastley/sevenelements/interfaces/ElementGlintState"
+			],
+			"net/minecraft/client/renderer/item/ItemStackRenderState\u0024FoilType": [
+				"io/github/xrickastley/sevenelements/interfaces/ElementGlintState"
+			],
+			"net/minecraft/client/renderer/item/ItemStackRenderState\u0024LayerRenderState": [
+				"io/github/xrickastley/sevenelements/interfaces/ElementGlintState"
+			],
+			"net/minecraft/network/chat/Style": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsStyle"
+			],
+			"net/minecraft/server/bossevents/CustomBossEvent\u0024Packed": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsCommandBossBarSerialized"
+			],
 			"net/minecraft/world/BossEvent": [
 				"io/github/xrickastley/sevenelements/interfaces/IBossBar"
 			],
@@ -68,29 +101,18 @@
 			"net/minecraft/world/item/ItemStack": [
 				"io/github/xrickastley/sevenelements/interfaces/IItemStack"
 			],
-			"net/minecraft/client/gui/GuiGraphicsExtractor": [
-				"io/github/xrickastley/sevenelements/interfaces/ExtendedGuiGraphicsExtractor"
+			"net/minecraft/world/level/storage/ValueInput": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsReadView"
 			],
-			"net/minecraft/client/renderer/OrderedSubmitNodeCollector": [
-				"io/github/xrickastley/sevenelements/interfaces/SevenElementsOrderedSubmitNodeCollector"
-			],
-			"net/minecraft/client/renderer/feature/ItemFeatureRenderer\u0024Submit": [
-				"io/github/xrickastley/sevenelements/interfaces/ElementGlintState"
-			],
-			"net/minecraft/client/renderer/entity/state/LivingEntityRenderState": [
-				"io/github/xrickastley/sevenelements/interfaces/SevenElementsLivingEntityRenderState"
-			],
-			"net/minecraft/client/renderer/item/ItemStackRenderState\u0024FoilType": [
-				"io/github/xrickastley/sevenelements/interfaces/ElementGlintState"
-			],
-			"net/minecraft/client/renderer/item/ItemStackRenderState\u0024LayerRenderState": [
-				"io/github/xrickastley/sevenelements/interfaces/ElementGlintState"
+			"net/minecraft/world/level/storage/ValueOutput": [
+				"io/github/xrickastley/sevenelements/interfaces/SevenElementsWriteView"
 			]
 		},
 		"cardinal-components": [
 			"seven-elements:elements",
 			"seven-elements:elemental_infusion",
-			"seven-elements:frozen_effect"
+			"seven-elements:frozen_effect",
+			"seven-elements:special_states"
 		]
 	}
 }

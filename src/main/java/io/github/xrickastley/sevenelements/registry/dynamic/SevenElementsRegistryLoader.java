@@ -24,6 +24,7 @@ import io.github.xrickastley.sevenelements.element.InternalCooldownType;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistryKeys;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Functions;
+import io.github.xrickastley.sevenelements.util.Suppliers;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
@@ -182,13 +183,13 @@ public final class SevenElementsRegistryLoader {
 		public Either<T, Exception> parse(RegistryOps<JsonElement> ops, JsonElement jsonElement, Identifier identifier) {
 			DataResult<C> dataResult = this.elementCodec.parse(ops, jsonElement);
 
-			return tryGet(Functions.map(dataResult::getOrThrow, entryClass::cast));
+			return tryGet(Suppliers.map(dataResult::getOrThrow, entryClass::cast));
 		}
 
 		public Either<T, Exception> parse(RegistryOps<Tag> ops, Tag nbt, Identifier identifier) {
 			DataResult<C> dataResult = this.elementCodec.parse(ops, nbt);
 
-			return tryGet(Functions.map(dataResult::getOrThrow, entryClass::cast));
+			return tryGet(Suppliers.map(dataResult::getOrThrow, entryClass::cast));
 		}
 
 		public boolean isUnmodifiable(Identifier id) {

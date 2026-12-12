@@ -15,7 +15,6 @@ import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-// Prioritized since Frozen **MUST** disable block placements.
 @Mixin(value = BlockStateBase.class, priority = Integer.MIN_VALUE)
 public class AbstractBlockStateMixin {
 	// Frozen **must** disable block placements.

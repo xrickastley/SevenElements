@@ -9,7 +9,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 
 public record ShowElectroChargeS2CPayload(int mainEntity, List<Integer> otherEntities) implements CustomPacketPayload {
 	public static final CustomPacketPayload.Type<ShowElectroChargeS2CPayload> ID = new CustomPacketPayload.Type<>(
@@ -22,8 +22,8 @@ public record ShowElectroChargeS2CPayload(int mainEntity, List<Integer> otherEnt
 		ShowElectroChargeS2CPayload::new
 	);
 
-	public ShowElectroChargeS2CPayload(LivingEntity mainEntity, List<LivingEntity> otherEntities) {
-		this(mainEntity.getId(), otherEntities.stream().map(LivingEntity::getId).collect(Collectors.toList()));
+	public ShowElectroChargeS2CPayload(Entity mainEntity, List<? extends Entity> otherEntities) {
+		this(mainEntity.getId(), otherEntities.stream().map(Entity::getId).collect(Collectors.toList()));
 	}
 
 	@Override

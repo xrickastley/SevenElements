@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import io.github.xrickastley.sevenelements.SevenElements;
-import io.github.xrickastley.sevenelements.recipe.SmithingAttunementRecipe;
+import io.github.xrickastley.sevenelements.recipe.SmithingModificationRecipe;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
@@ -61,7 +61,7 @@ public class SevenElementsSlotDisplay {
 					return Stream.generate(() -> {
 						ItemStack itemStack = Util.getRandom(list, random);
 						ItemStack itemStack3 = Util.getRandom(list3, random);
-						return SmithingAttunementRecipe.craft(itemStack, itemStack3);
+						return SmithingModificationRecipe.craft(itemStack, itemStack3);
 					}).limit(256L).filter(stack -> !stack.isEmpty()).limit(16L).map(fromStack::forStack);
 				}
 			}

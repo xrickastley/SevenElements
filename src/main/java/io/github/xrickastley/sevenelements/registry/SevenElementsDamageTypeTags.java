@@ -1,20 +1,24 @@
 package io.github.xrickastley.sevenelements.registry;
 
 import io.github.xrickastley.sevenelements.SevenElements;
+import io.github.xrickastley.sevenelements.element.Element;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 
 public final class SevenElementsDamageTypeTags {
+	public static final TagKey<DamageType> ELEMENTAL_REACTION = SevenElementsDamageTypeTags.of("elemental_reaction");
+	public static final TagKey<DamageType> IS_BLUNT = SevenElementsDamageTypeTags.of("is_blunt");
 	public static final TagKey<DamageType> PREVENTS_COOLDOWN_TRIGGER = SevenElementsDamageTypeTags.of("prevents_cooldown_trigger");
-	public static final TagKey<DamageType> HAS_PYRO_INFUSION = SevenElementsDamageTypeTags.of("has_pyro_infusion");
-	public static final TagKey<DamageType> HAS_HYDRO_INFUSION = SevenElementsDamageTypeTags.of("has_hydro_infusion");
-	public static final TagKey<DamageType> HAS_ELECTRO_INFUSION = SevenElementsDamageTypeTags.of("has_electro_infusion");
-	public static final TagKey<DamageType> HAS_ANEMO_INFUSION = SevenElementsDamageTypeTags.of("has_anemo_infusion");
-	public static final TagKey<DamageType> HAS_DENDRO_INFUSION = SevenElementsDamageTypeTags.of("has_dendro_infusion");
-	public static final TagKey<DamageType> HAS_CRYO_INFUSION = SevenElementsDamageTypeTags.of("has_cryo_infusion");
-	public static final TagKey<DamageType> HAS_GEO_INFUSION = SevenElementsDamageTypeTags.of("has_geo_infusion");
+
+	public static final TagKey<DamageType> PYRO_ELEMENTAL_DAMAGE = Element.PYRO.getDamageTag();
+	public static final TagKey<DamageType> HYDRO_ELEMENTAL_DAMAGE = Element.HYDRO.getDamageTag();
+	public static final TagKey<DamageType> ELECTRO_ELEMENTAL_DAMAGE = Element.ELECTRO.getDamageTag();
+	public static final TagKey<DamageType> ANEMO_ELEMENTAL_DAMAGE = Element.ANEMO.getDamageTag();
+	public static final TagKey<DamageType> DENDRO_ELEMENTAL_DAMAGE = Element.DENDRO.getDamageTag();
+	public static final TagKey<DamageType> CRYO_ELEMENTAL_DAMAGE = Element.CRYO.getDamageTag();
+	public static final TagKey<DamageType> GEO_ELEMENTAL_DAMAGE = Element.GEO.getDamageTag();
 
 	private static TagKey<DamageType> of(String path) {
 		return TagKey.create(Registries.DAMAGE_TYPE, SevenElements.identifier(path));

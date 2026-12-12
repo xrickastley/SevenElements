@@ -1,0 +1,30 @@
+{
+  "parent": "seven-elements:elements_reborn",
+  "criteria": {
+    "perform_electro_attunement": {
+      "conditions": {
+        "element": "ELECTRO"
+      },
+      "trigger": "seven-elements:perform_attunement"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.seven-elements.stormy_execution.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "id": "seven-elements:electro_attunement_smithing_template"
+    },
+    "title": {
+      "translate": "advancements.seven-elements.stormy_execution.title"
+    }
+  },
+  "requirements": [
+    [
+      "perform_electro_attunement"
+    ]
+  ]
+}

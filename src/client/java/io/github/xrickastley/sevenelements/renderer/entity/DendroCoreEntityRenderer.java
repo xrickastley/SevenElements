@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 
-public class DendroCoreEntityRenderer extends LivingEntityRenderer<DendroCoreEntity, DendroCoreEntityState, DendroCoreEntityModel> {
+public final class DendroCoreEntityRenderer extends LivingEntityRenderer<DendroCoreEntity, DendroCoreEntityState, DendroCoreEntityModel> {
 	public DendroCoreEntityRenderer(EntityRendererProvider.Context context) {
 		super(
 			context,
@@ -31,7 +31,9 @@ public class DendroCoreEntityRenderer extends LivingEntityRenderer<DendroCoreEnt
 
 	@Override
 	public Identifier getTextureLocation(DendroCoreEntityState state) {
-		return SevenElements.identifier("textures/entity/dendro_core/dendro_core.png");
+		return state.isMoonfruit
+			? SevenElements.identifier("textures/entity/dendro_core/moonfruit_core.png")
+			: SevenElements.identifier("textures/entity/dendro_core/dendro_core.png");
 	}
 
 	@Override
@@ -59,9 +61,9 @@ public class DendroCoreEntityRenderer extends LivingEntityRenderer<DendroCoreEnt
 		super.scale(state, matrices);
 
 		final float delta = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		final double explodeProgress = Ease.IN_QUAD.applyLerp(MathHelper2.endOffset(state.ageInTicks + delta, 2, 0, 120), 0, 1.5);
+		final double explodeProgress = Ease.IN_QUAD.clampedLerp(MathHelper2.endOffset(state.ageInTicks + delta, 2, 0, 120), 0, 1.5);
 		final float scale = !state.isHyperbloom()
-			? 0.5f + (float) (explodeProgress * 5)
+			? (float) ((0.5 + (explodeProgress * 5)) * Ease.IN_QUART.clampedLerpProgress(state.ageInTicks, 0, 5))
 			: 0.35f;
 
 		matrices.translate(0, 0, 0);

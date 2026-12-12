@@ -23,6 +23,7 @@ import io.github.xrickastley.sevenelements.renderer.feature.ElementFeatureRender
 import io.github.xrickastley.sevenelements.renderer.feature.ElementFeatureRenderer;
 import io.github.xrickastley.sevenelements.renderer.feature.ElementGaugeFeatureRenderer.ElementGaugeState;
 import io.github.xrickastley.sevenelements.renderer.feature.ElementGaugeFeatureRenderer;
+import io.github.xrickastley.sevenelements.renderer.feature.VerdantDewFeatureRenderer;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Ease;
 
@@ -34,8 +35,10 @@ import net.minecraft.util.Mth;
 @Mixin(SubmitNodeCollection.class)
 public class SubmitNodeCollectionMixin implements SevenElementsSubmitNodeCollection, SevenElementsOrderedSubmitNodeCollector {
 	@Shadow
-	@Final
-	public SimpleFeatureRenderPhase translucentCustomGeometry;
+	public @Final SimpleFeatureRenderPhase translucentCustomGeometry;
+	
+	@Shadow
+	public @Final SimpleFeatureRenderPhase alwaysOnTop;
 
 	@Unique
 	private final SimpleFeatureRenderPhase sevenelements$elements = new SimpleFeatureRenderPhase();
@@ -54,6 +57,7 @@ public class SubmitNodeCollectionMixin implements SevenElementsSubmitNodeCollect
 	private <E> List<E> addToAllPhases(List<E> original) {
 		final List<E> allPhases = new ArrayList<>(original);
 
+		// omfg do i REALLY have to like abstract this dawg
 		allPhases.addAll(allPhases.indexOf(this.translucentCustomGeometry), ClassInstanceUtil.cast(List.of(this.sevenelements$elements, this.sevenelements$elementGauges, this.sevenelements$crystalizeShields)));
 
 		return Collections.unmodifiableList(allPhases);
@@ -100,13 +104,13 @@ public class SubmitNodeCollectionMixin implements SevenElementsSubmitNodeCollect
 		);
 
 		if (elementState.appliedForTicks() <= 5) {
-			final double animationProgress = Ease.LINEAR.applyLerpProgress(elementState.appliedForTicks() + elementState.tickDelta(), 1, 6);
+			final double animationProgress = Ease.LINEAR.clampedLerpProgress(elementState.appliedForTicks(), 1, 6);
 			final float scale2 = (float) (animationProgress * 2);
 			final float alpha2 = (float) (1 - (animationProgress * 0.5));
 
 			stack.scale(scale2, scale2, scale2);
 
-			this.sevenelements$elements.submit(
+			this.translucentCustomGeometry.submit(
 				new ElementFeatureRenderer.Submit(stack.last().copy().pose(), elementState.element(), xOffset, alpha2)
 			);
 		}
@@ -122,7 +126,7 @@ public class SubmitNodeCollectionMixin implements SevenElementsSubmitNodeCollect
 		stack.mulPose(new Matrix4f().rotation(camera.rotation()));
 		stack.scale(ElementGaugeFeatureRenderer.GAUGE_SCALE, ElementGaugeFeatureRenderer.GAUGE_SCALE * 0.5f, ElementGaugeFeatureRenderer.GAUGE_SCALE);
 
-		this.sevenelements$elementGauges.submit(
+		this.translucentCustomGeometry.submit(
 			new ElementGaugeFeatureRenderer.Submit(stack.last().copy(), gaugeState, xOffset, gaugeYOffset)
 		);
 
@@ -136,10 +140,18 @@ public class SubmitNodeCollectionMixin implements SevenElementsSubmitNodeCollect
 		stack.mulPose(Axis.YN.rotationDegrees(camera.yRot()));
 		stack.translate(0, yLength * 0.6, 0);
 
-		this.sevenelements$crystalizeShields.submit(
+		this.translucentCustomGeometry.submit(
 			new CrystallizeShieldFeatureRenderer.Submit(stack.last().copy(), shieldElement, yLength)
 		);
 
 		stack.popPose();
+	}
+
+	@Unique
+	@Override
+	public void sevenelements$submitVerdantDew(PoseStack stack, double dewProgress, float glowMultiplier, float alpha) {
+		this.alwaysOnTop.submit(
+			new VerdantDewFeatureRenderer.Submit(stack.last().copy(), dewProgress, glowMultiplier, alpha)
+		);
 	}
 }

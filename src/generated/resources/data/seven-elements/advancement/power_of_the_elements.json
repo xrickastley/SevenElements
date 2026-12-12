@@ -1,0 +1,24 @@
+{
+  "parent": "seven-elements:elemental_awakening",
+  "criteria": {
+    "infuse_item": {
+      "trigger": "seven-elements:elemental_infusion"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.seven-elements.power_of_the_elements.description"
+    },
+    "icon": {
+      "id": "seven-elements:infusion_table"
+    },
+    "title": {
+      "translate": "advancements.seven-elements.power_of_the_elements.title"
+    }
+  },
+  "requirements": [
+    [
+      "infuse_item"
+    ]
+  ]
+}

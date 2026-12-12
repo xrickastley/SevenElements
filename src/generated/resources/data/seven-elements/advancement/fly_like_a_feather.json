@@ -1,0 +1,30 @@
+{
+  "parent": "seven-elements:elements_reborn",
+  "criteria": {
+    "perform_anemo_attunement": {
+      "conditions": {
+        "element": "ANEMO"
+      },
+      "trigger": "seven-elements:perform_attunement"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.seven-elements.fly_like_a_feather.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "id": "seven-elements:anemo_attunement_smithing_template"
+    },
+    "title": {
+      "translate": "advancements.seven-elements.fly_like_a_feather.title"
+    }
+  },
+  "requirements": [
+    [
+      "perform_anemo_attunement"
+    ]
+  ]
+}

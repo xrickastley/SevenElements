@@ -32,4 +32,9 @@ public abstract class SubmitNodeStorageMixin implements SubmitNodeCollector {
 	public void sevenelements$submitCrystallizeShield(PoseStack stack, Element shieldElement, Camera camera, float yLength) {
 		this.order(0).sevenelements$submitCrystallizeShield(stack, shieldElement, camera, yLength);
 	}
+
+	@Override
+	public void sevenelements$submitVerdantDew(PoseStack stack, double dewProgress, float glowMultiplier, float alpha) {
+		this.order(0).sevenelements$submitVerdantDew(stack, dewProgress, glowMultiplier, alpha);
+	}
 }
