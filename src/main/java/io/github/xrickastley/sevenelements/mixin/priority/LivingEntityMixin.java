@@ -226,7 +226,7 @@ public abstract class LivingEntityMixin
 			|| this.level().isClientSide()
 			|| this.isDeadOrDying()
 			|| (source.is(DamageTypeTags.IS_FIRE) && this.hasEffect(MobEffects.FIRE_RESISTANCE))
-			|| this.invulnerableTime > 10.0F && !source.is(DamageTypeTags.BYPASSES_COOLDOWN) && amount <= this.lastHurt
+			|| this.getInvulnerableTime() > 10.0F && !source.is(DamageTypeTags.BYPASSES_COOLDOWN) && amount <= this.lastHurt
 		) return amount;
 
 		final float critMultiplier = source.getEntity() instanceof final IPlayerEntity player && player.sevenelements$isCrit(source)

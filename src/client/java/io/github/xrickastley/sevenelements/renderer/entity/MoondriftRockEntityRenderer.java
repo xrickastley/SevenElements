@@ -44,8 +44,8 @@ public final class MoondriftRockEntityRenderer extends EntityRenderer<MoondriftR
 	public void submit(MoondriftRockEntityState renderState, PoseStack matrices, SubmitNodeCollector queue, CameraRenderState cameraState) {
 		matrices.pushPose();
 
-		matrices.mulPose(Axis.YP.rotationDegrees(renderState.yaw - 90.0f));
-		matrices.mulPose(Axis.ZP.rotationDegrees(renderState.pitch));
+		matrices.rotate(Axis.YP.rotationDegrees(renderState.yaw - 90.0f));
+		matrices.rotate(Axis.ZP.rotationDegrees(renderState.pitch));
 
 	    matrices.scale(0.05625F, 0.05625F, 0.05625F);
 	    matrices.translate(-4.0F, 0.0F, 0.0F);

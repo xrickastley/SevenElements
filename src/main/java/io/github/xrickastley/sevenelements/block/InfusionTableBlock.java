@@ -1,7 +1,5 @@
 package io.github.xrickastley.sevenelements.block;
 
-import com.mojang.serialization.MapCodec;
-
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
@@ -40,7 +38,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class InfusionTableBlock extends HorizontalDirectionalBlock {
-	public static final MapCodec<InfusionTableBlock> CODEC = simpleCodec(InfusionTableBlock::new);
 	public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
 	public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
 	private static final VoxelShape LOWER;
@@ -59,7 +56,7 @@ public final class InfusionTableBlock extends HorizontalDirectionalBlock {
 			settings
 				.requiresCorrectToolForDrops()
 				.strength(3, 4)
-				.pushReaction(PushReaction.BLOCK)
+				.pushReaction(PushReaction.IMMOVEABLE)
 		);
 
 		this.registerDefaultState(
@@ -91,11 +88,6 @@ public final class InfusionTableBlock extends HorizontalDirectionalBlock {
 		}
 
 		return super.playerWillDestroy(world, pos, state, player);
-	}
-
-	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-		return CODEC;
 	}
 
 	@Override

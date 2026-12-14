@@ -67,7 +67,7 @@ public class MoondriftFormationEntityRenderer extends SevenElementsEntityRendere
 
 			matrices.pushPose();
 			matrices.translate(position.x, position.y, position.z);
-			matrices.mulPose(new Quaternionf().rotateY((float) Math.atan(position.x / position.z)));
+			matrices.rotate(new Quaternionf().rotateY((float) Math.atan(position.x / position.z)));
 
 			super.submit(renderState, matrices, queue, cameraState);
 

@@ -12,7 +12,6 @@
     "CuboidItemAndSpecialModelWrapperMixin",
     "EnchantmentScreenAccessor",
     "EquipmentLayerRendererMixin",
-    "FeatureRenderDispatcher$PreparedFrameMixin",
     "FeatureRenderDispatcherMixin",
     "GameRendererMixin",
     "GuiGraphicsExtractorMixin",

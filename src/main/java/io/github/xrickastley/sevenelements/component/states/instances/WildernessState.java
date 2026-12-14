@@ -67,7 +67,7 @@ public record WildernessState() implements BaseState<LivingEntity> {
 	}
 
 	private static void modifyLootTableDrops(Holder<LootTable> entry, LootContext context, List<ItemStack> drops) {
-		final Entity mob = context.getOptionalParameter(LootContextParams.THIS_ENTITY);
+		final Entity mob = context.getOptional(LootContextParams.THIS_ENTITY);
 
 		if (mob == null || !mob.sevenelements$getSpecialStates().contains(StateTypes.WILDERNESS) || entry.is(WildernessState.LOOT_TABLE_ID))
 			return;

@@ -1,16 +1,17 @@
 package io.github.xrickastley.sevenelements.renderer;
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.math.Axis;
 
@@ -146,8 +147,8 @@ public abstract class SevenElementsRenderer<S> {
 			final Camera camera = context.gameRenderer().mainCamera();
 
 			matrices.pushPose();
-			matrices.mulPose(Axis.XP.rotationDegrees(camera.xRot()));
-			matrices.mulPose(Axis.YP.rotationDegrees(camera.yRot() + 180.0F));
+			matrices.rotate(Axis.XP.rotationDegrees(camera.xRot()));
+			matrices.rotate(Axis.YP.rotationDegrees(camera.yRot() + 180.0F));
 		}
 
 		this.beforeRender(context);
@@ -374,26 +375,38 @@ public abstract class SevenElementsRenderer<S> {
 
 		stagedBuffer.upload();
 
-		((StagedVertexBufferAccessor) stagedBuffer)
-			.getDraws()
-			.forEach(draw -> {
+		final Minecraft client = Minecraft.getInstance();
+		final RenderTarget renderTarget = client.gameRenderer.mainRenderTarget();
+		final GpuTextureView colorTexture = renderTarget.getColorTextureView();
+    	final GpuTextureView depthTexture = renderTarget.hasDepth()
+    	    ? renderTarget.getDepthTextureView()
+    	    : null;
+
+		try (
+			RenderPass renderPass = RenderSystem.getDevice()
+				.createCommandEncoder()
+				.createRenderPass(
+					Functions.supplier("Draw for SevenElementsRenderer instance: " + this.getClass().getSimpleName() + " with RenderPipeline: " + pipeline.getLocation()), colorTexture, Optional.empty(), depthTexture, OptionalDouble.empty()
+				)
+		) {
+			for (final StagedVertexBuffer.Draw draw : ((StagedVertexBufferAccessor) stagedBuffer).getDraws()) {
 				final StagedVertexBuffer.ExecuteInfo info = stagedBuffer.getExecuteInfo(draw);
 
 				if (drawTypeMap.containsKey(draw))
-					drawTypeMap.get(draw).prepare().drawFromBuffer(info);
+					drawTypeMap.get(draw).prepare().drawFromBuffer(info, renderPass);
 				else
-					this.drawByPipeline(info, pipeline, texture);
-			});
+					this.drawByPipeline(info, renderPass, pipeline, texture);
+			}
+		}
 
 		this.renderDraws.clear();
 
 		stagedBuffer.endFrame();
 	}
 
-	private final void drawByPipeline(StagedVertexBuffer.ExecuteInfo info, RenderPipeline pipeline, Optional<Identifier> texture) {
+	private final void drawByPipeline(StagedVertexBuffer.ExecuteInfo info, RenderPass renderPass, RenderPipeline pipeline, Optional<Identifier> texture) {
 		final Minecraft client = Minecraft.getInstance();
 
-		final RenderTarget framebuffer = client.gameRenderer.mainRenderTarget();
 		final GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms()
 			.writeTransform(
 				RenderSystem.getModelViewMatrixCopy(),
@@ -402,26 +415,20 @@ public abstract class SevenElementsRenderer<S> {
 				new Matrix4f()
 			);
 
-		try (
-			RenderPass renderPass = RenderSystem.getDevice()
-				.createCommandEncoder()
-				.createRenderPass(
-					Functions.supplier("Draw for SevenElementsRenderer instance: " + this.getClass().getSimpleName() + " with RenderPipeline: " + pipeline.getLocation()), framebuffer.getColorTextureView(), Optional.empty(), framebuffer.getDepthTextureView(), OptionalDouble.empty()
-				)
-		) {
-			renderPass.setPipeline(pipeline);
+		renderPass.pushDebugGroup(() -> "Draw for SevenElementsRenderer instance: " + this.getClass().getSimpleName() + " with RenderPipeline: " + pipeline.getLocation());
+		renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
 
-			RenderSystem.bindDefaultUniforms(renderPass);
-			renderPass.setUniform("DynamicTransforms", dynamicTransforms);
+		RenderSystem.bindDefaultUniforms(renderPass);
+		renderPass.setUniform("DynamicTransforms", dynamicTransforms);
 
-			if (texture.isPresent())
-				renderPass.bindTexture("Sampler0", client.getTextureManager().getTexture(texture.get()).getTextureView(), null);
+		if (texture.isPresent())
+			renderPass.setUniform("Sampler0", client.getTextureManager().getTexture(texture.get()).getTextureView(), null);
 
-			renderPass.setVertexBuffer(0, info.vertexBuffer().slice());
-			renderPass.setIndexBuffer(info.indexBuffer(), info.indexType());
+		renderPass.setVertexBuffer(0, info.vertexBuffer().slice());
+		renderPass.setIndexBuffer(info.indexBuffer(), info.indexType());
 
-			renderPass.drawIndexed(info.indexCount(), 1, info.firstIndex(), info.baseVertex(), 0);
-		}
+		renderPass.drawIndexed(info.indexCount(), 1, info.firstIndex(), info.baseVertex(), 0);
+		renderPass.popDebugGroup();
 	}
 
 

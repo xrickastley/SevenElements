@@ -10,12 +10,12 @@ import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistryKeys;
 import io.github.xrickastley.sevenelements.util.Predicates;
 
-import net.minecraft.advancements.predicates.ContextAwarePredicate;
-import net.minecraft.advancements.predicates.entity.EntityPredicate;
 import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.codec.RegistryCodecs;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class ReactionTriggeredCriterion extends SimpleCriterionTrigger<ReactionTriggeredCriterion.Conditions> {
 	public Codec<Conditions> codec() {
@@ -26,10 +26,10 @@ public class ReactionTriggeredCriterion extends SimpleCriterionTrigger<ReactionT
 		this.trigger(player, Predicates.with(Conditions::requirementsMet, reaction, triggeringElement));
 	}
 
-	public record Conditions(Optional<ContextAwarePredicate> player, Optional<HolderSet<ElementalReaction>> elementalReactions, Optional<Element> triggeringElement) implements SimpleCriterionTrigger.SimpleInstance {
+	public record Conditions(Optional<Holder<LootItemCondition>> player, Optional<HolderSet<ElementalReaction>> elementalReactions, Optional<Element> triggeringElement) implements SimpleCriterionTrigger.SimpleInstance {
 		public static final Codec<ReactionTriggeredCriterion.Conditions> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Conditions::player),
-			RegistryCodecs.homogeneousList(SevenElementsRegistryKeys.ELEMENTAL_REACTION).optionalFieldOf("elemental_reactions").forGetter(Conditions::elementalReactions),
+			LootItemCondition.CODEC.optionalFieldOf("player").forGetter(Conditions::player),
+			RegistryCodecs.holderSet(SevenElementsRegistryKeys.ELEMENTAL_REACTION).optionalFieldOf("elemental_reactions").forGetter(Conditions::elementalReactions),
 			Element.CODEC.optionalFieldOf("triggering_element").forGetter(Conditions::triggeringElement)
 		).apply(instance, Conditions::new));
 

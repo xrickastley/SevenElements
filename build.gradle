@@ -111,17 +111,6 @@ tasks.withType(Javadoc).configureEach {
 	options.memberLevel = JavadocMemberLevel.PRIVATE;
 }
 
-tasks.withType(JavaExec).configureEach {
-    // Only apply this to Fabric's run tasks
-    if (name.contains("runClient") || name.contains("runServer")) {
-        classpath = classpath.filter { file ->
-            // Filter out files that belong to the compileOnly configuration
-            !configurations.compileOnly.contains(file) && 
-            !configurations.modCompileOnly.contains(file)
-        }
-    }
-}
-
 java {
 	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
 	// if it is present.

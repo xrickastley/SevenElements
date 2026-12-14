@@ -1,8 +1,12 @@
 package io.github.xrickastley.sevenelements.renderer;
 
 
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
 import org.joml.Matrix4f;
 
+import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.Util;
 import io.github.xrickastley.sevenelements.util.functions.MemoizedFunction;
 
@@ -20,7 +24,7 @@ public class SevenElementsRenderLayers {
 	);
 
 	public static final TextureTransform STATIC_ENTITY_GLINT_TEXTURING = new TextureTransform(
-		"seven-elements:static_glint_texturing", () -> getStaticGlintTransformation(0.16F)
+		"seven-elements:static_glint_texturing", () -> getStaticGlintTransformation(0.5F)
 	);
 
 	private static final RenderType TRIANGLES = RenderType.create(
@@ -53,6 +57,7 @@ public class SevenElementsRenderLayers {
 				"seven-elements:elements",
 				RenderSetup
 					.builder(SevenElementsRenderPipelines.ELEMENTS)
+					.setOitPipelines(SevenElementsRenderPipelines.OIT_ELEMENTS)
 					.setOutline(OutlineProperty.NONE)
 					.withTexture("Sampler0", texture)
 					.createRenderSetup()
@@ -72,6 +77,7 @@ public class SevenElementsRenderLayers {
 		"seven-elements:sphere",
 		RenderSetup
 			.builder(SevenElementsRenderPipelines.SPHERE)
+			.setOitPipelines(SevenElementsRenderPipelines.OIT_SPHERE)
 			.setOutline(OutlineProperty.NONE)
 			.createRenderSetup()
 	);
@@ -80,6 +86,7 @@ public class SevenElementsRenderLayers {
 		"seven-elements:crystallize_shield",
 		RenderSetup
 			.builder(SevenElementsRenderPipelines.SPHERE)
+			.setOitPipelines(SevenElementsRenderPipelines.OIT_SPHERE)
 			.setOutline(OutlineProperty.NONE)
 			.createRenderSetup()
 	);
@@ -88,6 +95,7 @@ public class SevenElementsRenderLayers {
 		"seven-elements:verdant_dew/holder",
 		RenderSetup
 			.builder(SevenElementsRenderPipelines.VERDANT_DEW_HOLDER)
+			.setOitPipelines(SevenElementsRenderPipelines.OIT_VERDANT_DEW_HOLDER)
 			.setOutline(OutlineProperty.NONE)
 			.createRenderSetup()
 	);
@@ -97,21 +105,136 @@ public class SevenElementsRenderLayers {
 			"seven-elements:verdant_dew",
 			RenderSetup
 				.builder(SevenElementsRenderPipelines.VERDANT_DEW)
+				.setOitPipelines(SevenElementsRenderPipelines.OIT_VERDANT_DEW)
 				.setOutline(OutlineProperty.NONE)
 				.withTexture("Sampler0", texture)
 				.createRenderSetup()
 		)
 	);
 
-	private static final MemoizedFunction<Identifier, RenderType> ARMOR_ENTITY_ELEMENT_GLINT = Util.memoize(
-		texture -> RenderType.create(
-			"seven-elements:armor_entity_element_glint",
+	private static final BiFunction<Identifier, Identifier, RenderType> ARMOR_CUTOUT_NO_CULL_ELEMENT_GLINT = Util.memoize(
+		(texture, glintTexture) -> RenderType.create(
+			"seven-elements:armor_cutout_no_cull_entity_glint",
 			RenderSetup
-				.builder(RenderPipelines.GLINT)
-				.setOutline(OutlineProperty.NONE)
+				.builder(RenderPipelines.ARMOR_CUTOUT_NO_CULL_GLINT)
+				.withTexture("Sampler0", texture)
+				.withTexture("GlintSampler", glintTexture)
+				.setTextureTransform(TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING)
+				.useLightmap()
+				.useOverlay()
+				.setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+				.affectsCrumbling()
+				.setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+				.createRenderSetup()
+		)
+	);
+
+	private static final BiFunction<Identifier, Identifier, RenderType> ENTITY_SOLID_ELEMENT_GLINT = Util.memoize(
+		(texture, glintTexture) -> RenderType.create(
+			"seven-elements:entity_solid_element_glint", 
+			RenderSetup
+				.builder(RenderPipelines.ENTITY_SOLID_GLINT)
+				.withTexture("Sampler0", texture)
+				.withTexture("GlintSampler", glintTexture)
+				.setTextureTransform(TextureTransform.ENTITY_GLINT_TEXTURING)
+				.useLightmap()
+				.useOverlay()
+				.affectsCrumbling()
+				.setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+				.createRenderSetup()
+		)
+	);
+
+	private static final BiFunction<Identifier, Identifier, RenderType> ENTITY_SOLID_STATIC_ELEMENT_GLINT = Util.memoize(
+		(texture, glintTexture) -> RenderType.create(
+			"seven-elements:entity_solid_element_glint", 
+			RenderSetup
+				.builder(RenderPipelines.ENTITY_SOLID_GLINT)
+				.withTexture("Sampler0", texture)
+				.withTexture("GlintSampler", glintTexture)
+				.setTextureTransform(SevenElementsRenderLayers.STATIC_ENTITY_GLINT_TEXTURING)
+				.useLightmap()
+				.useOverlay()
+				.affectsCrumbling()
+				.setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+				.createRenderSetup()
+		)
+	);
+
+	private static final BiFunction<Identifier, Identifier, RenderType> ITEM_CUTOUT_ELEMENT_GLINT = Util.memoize(
+		(texture, glintTexture) -> RenderType.create(
+			"seven-elements:item_cutout_element_glint",
+			RenderSetup
+				.builder(RenderPipelines.ITEM_CUTOUT_GLINT)
+				.withTexture("Sampler0", texture)
+				.withTexture("GlintSampler", glintTexture)
+				.setTextureTransform(TextureTransform.GLINT_TEXTURING)
+				.useLightmap()
+				.useOverlay()
+				.affectsCrumbling()
+				.setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+				.createRenderSetup()
+		)
+	);
+
+	private static final BiFunction<Identifier, Identifier, RenderType> ITEM_CUTOUT_STATIC_ELEMENT_GLINT = Util.memoize(
+		(texture, glintTexture) -> RenderType.create(
+			"seven-elements:item_cutout_static_element_glint", 
+			RenderSetup
+				.builder(RenderPipelines.ITEM_CUTOUT_GLINT)
+				.withTexture("Sampler0", texture)
+				.withTexture("GlintSampler", glintTexture)
+				.setTextureTransform(SevenElementsRenderLayers.STATIC_GLINT_TEXTURING)
+				.useLightmap()
+				.useOverlay()
+				.affectsCrumbling()
+				.setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+				.createRenderSetup()
+		)
+	);
+
+	private static final BiFunction<Identifier, Identifier, RenderType> ITEM_TRANSLUCENT_ELEMENT_GLINT = Util.memoize(
+		(texture, glintTexture) -> RenderType.create(
+			"seven-elements:item_translucent_element_glint",
+			RenderSetup
+				.builder(RenderPipelines.ITEM_TRANSLUCENT_GLINT)
+				.withTexture("Sampler0", texture)
+				.withTexture("GlintSampler", glintTexture)
+				.setTextureTransform(TextureTransform.GLINT_TEXTURING)
+				.useLightmap()
+				.useOverlay()
+				.affectsCrumbling()
+				.sortOnUpload()
+				.setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+				.createRenderSetup()
+		)
+	);
+
+	private static final BiFunction<Identifier, Identifier, RenderType> ITEM_TRANSLUCENT_STATIC_ELEMENT_GLINT = Util.memoize(
+		(texture, glintTexture) -> RenderType.create(
+			"seven-elements:item_translucent_static_element_glint",
+			RenderSetup
+				.builder(RenderPipelines.ITEM_TRANSLUCENT_GLINT)
+				.withTexture("Sampler0", texture)
+				.withTexture("GlintSampler", glintTexture)
+				.setTextureTransform(SevenElementsRenderLayers.STATIC_GLINT_TEXTURING)
+				.useLightmap()
+				.useOverlay()
+				.affectsCrumbling()
+				.sortOnUpload()
+				.setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+				.createRenderSetup()
+		)
+	);
+
+	private static final Function<Identifier, RenderType> TRIMMED_ARMOR_ELEMENT_GLINT = Util.memoize(
+		texture -> RenderType.create(
+			"seven-elements:trimmed_armor_element_glint",
+			RenderSetup.builder(RenderPipelines.GLINT)
 				.withTexture("Sampler0", texture)
 				.setTextureTransform(TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING)
 				.setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+				.withForcedSolidModelPhase()
 				.createRenderSetup()
 		)
 	);
@@ -160,6 +283,7 @@ public class SevenElementsRenderLayers {
 				.setOutline(OutlineProperty.NONE)
 				.withTexture("Sampler0", texture)
 				.setTextureTransform(SevenElementsRenderLayers.STATIC_ENTITY_GLINT_TEXTURING)
+				.withForcedSolidModelPhase()
 				.createRenderSetup()
 		)
 	);
@@ -208,12 +332,64 @@ public class SevenElementsRenderLayers {
 		return SevenElementsRenderLayers.VERDANT_DEW.apply(texture);
 	}
 
-	public static MemoizedFunction<Identifier, RenderType> armorEntityElementGlint() {
-		return SevenElementsRenderLayers.ARMOR_ENTITY_ELEMENT_GLINT;
+	public static BiFunction<Identifier, Identifier, RenderType> armorCutoutNoCullElementGlint() {
+		return SevenElementsRenderLayers.ARMOR_CUTOUT_NO_CULL_ELEMENT_GLINT;
 	}
 
-	public static RenderType getArmorEntityElementGlint(Identifier texture) {
-		return SevenElementsRenderLayers.ARMOR_ENTITY_ELEMENT_GLINT.apply(texture);
+	public static Function<Identifier, RenderType> armorCutoutNoCullElementGlint(Identifier glintTexture) {
+		return Functions.with(SevenElementsRenderLayers.ARMOR_CUTOUT_NO_CULL_ELEMENT_GLINT, glintTexture);
+	}
+
+	public static BiFunction<Identifier, Identifier, RenderType> entitySolidElementGlint() {
+		return SevenElementsRenderLayers.ENTITY_SOLID_ELEMENT_GLINT;
+	}
+
+	public static Function<Identifier, RenderType> entitySolidElementGlint(Identifier glintTexture) {
+		return Functions.with(SevenElementsRenderLayers.ENTITY_SOLID_ELEMENT_GLINT, glintTexture);
+	}
+
+	public static BiFunction<Identifier, Identifier, RenderType> entitySolidStaticElementGlint() {
+		return SevenElementsRenderLayers.ENTITY_SOLID_STATIC_ELEMENT_GLINT;
+	}
+
+	public static Function<Identifier, RenderType> entitySolidStaticElementGlint(Identifier glintTexture) {
+		return Functions.with(SevenElementsRenderLayers.ENTITY_SOLID_STATIC_ELEMENT_GLINT, glintTexture);
+	}
+
+	public static BiFunction<Identifier, Identifier, RenderType> itemCutoutElementGlint() {
+		return SevenElementsRenderLayers.ITEM_CUTOUT_ELEMENT_GLINT;
+	}
+
+	public static Function<Identifier, RenderType> itemCutoutElementGlint(Identifier glintTexture) {
+		return Functions.with(SevenElementsRenderLayers.ITEM_CUTOUT_ELEMENT_GLINT, glintTexture);
+	}
+
+	public static BiFunction<Identifier, Identifier, RenderType> itemCutoutStaticElementGlint() {
+		return SevenElementsRenderLayers.ITEM_CUTOUT_STATIC_ELEMENT_GLINT;
+	}
+
+	public static Function<Identifier, RenderType> itemCutoutStaticElementGlint(Identifier glintTexture) {
+		return Functions.with(SevenElementsRenderLayers.ITEM_CUTOUT_STATIC_ELEMENT_GLINT, glintTexture);
+	}
+
+	public static BiFunction<Identifier, Identifier, RenderType> itemTranslucentElementGlint() {
+		return SevenElementsRenderLayers.ITEM_TRANSLUCENT_ELEMENT_GLINT;
+	}
+
+	public static Function<Identifier, RenderType> itemTranslucentElementGlint(Identifier glintTexture) {
+		return Functions.with(SevenElementsRenderLayers.ITEM_TRANSLUCENT_ELEMENT_GLINT, glintTexture);
+	}
+
+	public static BiFunction<Identifier, Identifier, RenderType> itemTranslucentStaticElementGlint() {
+		return SevenElementsRenderLayers.ITEM_TRANSLUCENT_STATIC_ELEMENT_GLINT;
+	}
+
+	public static Function<Identifier, RenderType> itemTranslucentStaticElementGlint(Identifier glintTexture) {
+		return Functions.with(SevenElementsRenderLayers.ITEM_TRANSLUCENT_STATIC_ELEMENT_GLINT, glintTexture);
+	}
+
+	public static RenderType trimmedArmorElementGlint(Identifier glintTexture) {
+		return SevenElementsRenderLayers.TRIMMED_ARMOR_ELEMENT_GLINT.apply(glintTexture);
 	}
 
 	public static MemoizedFunction<Identifier, RenderType> elementGlint() {

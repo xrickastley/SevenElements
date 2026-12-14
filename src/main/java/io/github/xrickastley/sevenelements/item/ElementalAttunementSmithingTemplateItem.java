@@ -28,6 +28,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -44,7 +45,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.EmptyLootItem;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 
 public class ElementalAttunementSmithingTemplateItem extends Item {
 	private static final Map<ResourceKey<LootTable>, LootPool.Builder> MODIFIED_LOOT_POOLS = new HashMap<>();
@@ -181,7 +182,7 @@ public class ElementalAttunementSmithingTemplateItem extends Item {
 				.add(
 					LootItem
 						.lootTableItem(SevenElementsItems.ELEMENTAL_ATTUNEMENT_SMITHING_TEMPLATE)
-						.apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))
+						.apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 2)))
 						.setWeight(3)
 				)
 				.add(
@@ -297,7 +298,7 @@ public class ElementalAttunementSmithingTemplateItem extends Item {
 		private void giveReward(ServerPlayer serverPlayer) {
 			SevenElementsCriteria.PERFORM_ATTUNEMENT.trigger(serverPlayer, attunement);
 
-			serverPlayer.getInventory().clearOrCountMatchingItems(Predicates.with(ItemStack::is, SevenElementsItems.ELEMENTAL_ATTUNEMENT_SMITHING_TEMPLATE), 1, serverPlayer.inventoryMenu.getCraftSlots());
+			serverPlayer.getInventory().clearOrCountMatchingItems(Predicates.with(ItemStack::is, SevenElementsItems.ELEMENTAL_ATTUNEMENT_SMITHING_TEMPLATE), false, 1, serverPlayer.inventoryMenu.getCraftSlots());
 
 			final ItemStack reward = this.reward.get();
 
@@ -307,7 +308,7 @@ public class ElementalAttunementSmithingTemplateItem extends Item {
 				return;
 			}
 
-			final ItemEntity itemEntity = serverPlayer.drop(reward, false);
+			final ItemEntity itemEntity = serverPlayer.drop(reward, false, Prediction.SERVER_ONLY);
 
 			if (itemEntity != null) {
 				itemEntity.setNoPickUpDelay();

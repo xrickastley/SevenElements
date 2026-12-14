@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "seven-elements:infusion_table"
+        "recipes": "seven-elements:infusion_table"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

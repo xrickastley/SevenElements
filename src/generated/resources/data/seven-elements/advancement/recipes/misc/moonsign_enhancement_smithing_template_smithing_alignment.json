@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "seven-elements:moonsign_enhancement_smithing_template_smithing_alignment"
+        "recipes": "seven-elements:moonsign_enhancement_smithing_template_smithing_alignment"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

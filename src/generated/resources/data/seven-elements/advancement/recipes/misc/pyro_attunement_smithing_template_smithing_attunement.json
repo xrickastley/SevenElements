@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "seven-elements:pyro_attunement_smithing_template_smithing_attunement"
+        "recipes": "seven-elements:pyro_attunement_smithing_template_smithing_attunement"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

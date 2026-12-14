@@ -13,7 +13,8 @@ import net.minecraft.resources.ResourceKey;
 
 public class SevenElementsDynamicRegistryProvider extends FabricDynamicRegistryProvider {
 	private final List<ResourceKey<? extends Registry<?>>> registryKeys = List.of(
-		Registries.DAMAGE_TYPE
+		Registries.DAMAGE_TYPE,
+		Registries.LOOT_TABLE
 	);
 
 	public SevenElementsDynamicRegistryProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {

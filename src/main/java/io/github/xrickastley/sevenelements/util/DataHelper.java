@@ -15,7 +15,7 @@ import org.slf4j.Logger;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.util.functions.TriConsumer;
-
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,7 +25,6 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps.RegistryInfo;
 import net.minecraft.resources.RegistryOps.RegistryInfoLookup;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
@@ -170,16 +169,16 @@ public final class DataHelper {
 	}
 
 	private static final class StaticRegistryInfoGetter implements RegistryOps.RegistryInfoLookup {
-		private final Map<ResourceKey<? extends Registry<?>>, Optional<? extends RegistryOps.RegistryInfo<?>>> cache = new HashMap<>();
+		private final Map<ResourceKey<? extends Registry<?>>, Optional<? extends HolderGetter<?>>> cache = new HashMap<>();
 
 		@Override
 		@SuppressWarnings("unchecked")
-		public <T> Optional<RegistryInfo<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryRef) {
-			return (Optional<RegistryInfo<T>>) cache.computeIfAbsent(
-				registryRef,
+		public <T> Optional<HolderGetter<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey) {
+			return (Optional<HolderGetter<T>>) cache.computeIfAbsent(
+				registryKey,
 				ref -> Optional
 					.ofNullable((Registry<T>) BuiltInRegistries.REGISTRY.getValue(ClassInstanceUtil.castOrNull(ref, ResourceKey.class)))
-					.map(registry -> new RegistryInfo<T>(registry, BuiltInRegistries.acquireBootstrapRegistrationLookup(registry), registry.registryLifecycle()))
+					.map(BuiltInRegistries::acquireBootstrapRegistrationLookup)
 			);
 		}
 	}

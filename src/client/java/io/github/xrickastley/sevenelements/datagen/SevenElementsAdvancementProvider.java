@@ -26,6 +26,7 @@ import net.minecraft.advancements.triggers.InventoryChangeTrigger;
 import net.minecraft.advancements.triggers.ItemUsedOnLocationTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentExactPredicate;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -39,7 +40,7 @@ public class SevenElementsAdvancementProvider extends FabricAdvancementProvider 
 
 	public void generateAdvancement(HolderLookup.Provider registryLookup, Consumer<AdvancementHolder> consumer) {
 		final AdvancementHolder root = Advancement.Builder.recipeAdvancement()
-			.display(
+			.rootDisplay(
 				Items.NETHER_STAR,
 				Component.translatable("advancements.seven-elements.root.title"),
 				Component.translatable("advancements.seven-elements.root.description"),
@@ -50,7 +51,7 @@ public class SevenElementsAdvancementProvider extends FabricAdvancementProvider 
 				false
 			)
 			.addCriterion("infusion_table", InventoryChangeTrigger.TriggerInstance.hasItems(SevenElementsItems.INFUSION_TABLE))
-			.save(consumer, SevenElements.identifier("root").toString());
+			.save(consumer, SevenElements.identifier("root"));
 
 		final AdvancementHolder elemental_awakening = Advancement.Builder.recipeAdvancement()
 			.parent(root)
@@ -58,14 +59,13 @@ public class SevenElementsAdvancementProvider extends FabricAdvancementProvider 
 				SevenElementsItems.INFUSION_TABLE,
 				Component.translatable("advancements.seven-elements.elemental_awakening.title"),
 				Component.translatable("advancements.seven-elements.elemental_awakening.description"),
-				null,
 				AdvancementType.TASK,
 				true,
 				true,
 				false
 			)
-			.addCriterion("place_infusion_table", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(SevenElementsBlocks.INFUSION_TABLE))
-			.save(consumer, SevenElements.identifier("elemental_awakening").toString());
+			.addCriterion("place_infusion_table", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(registryLookup.lookupOrThrow(Registries.BLOCK), SevenElementsBlocks.INFUSION_TABLE))
+			.save(consumer, SevenElements.identifier("elemental_awakening"));
 
 		final AdvancementHolder power_of_the_elements = Advancement.Builder.recipeAdvancement()
 			.parent(elemental_awakening)
@@ -73,14 +73,13 @@ public class SevenElementsAdvancementProvider extends FabricAdvancementProvider 
 				SevenElementsItems.INFUSION_TABLE,
 				Component.translatable("advancements.seven-elements.power_of_the_elements.title"),
 				Component.translatable("advancements.seven-elements.power_of_the_elements.description"),
-				null,
 				AdvancementType.TASK,
 				true,
 				true,
 				false
 			)
 			.addCriterion("infuse_item", ElementalInfusionCriterion.Conditions.infusion())
-			.save(consumer, SevenElements.identifier("power_of_the_elements").toString());
+			.save(consumer, SevenElements.identifier("power_of_the_elements"));
 
 		final AdvancementHolder elements_reborn = Advancement.Builder.recipeAdvancement()
 			.parent(power_of_the_elements)
@@ -88,14 +87,13 @@ public class SevenElementsAdvancementProvider extends FabricAdvancementProvider 
 				SevenElementsItems.INFUSION_TABLE,
 				Component.translatable("advancements.seven-elements.elements_reborn.title"),
 				Component.translatable("advancements.seven-elements.elements_reborn.description"),
-				null,
 				AdvancementType.TASK,
 				true,
 				true,
 				false
 			)
 			.addCriterion("infuse_item", ElementalInfusionCriterion.Conditions.infusion())
-			.save(consumer, SevenElements.identifier("elements_reborn").toString());
+			.save(consumer, SevenElements.identifier("elements_reborn"));
 
 		this.generateInfusionAdvancement(elements_reborn, SevenElementsItems.PYRO_ATTUNEMENT_SMITHING_TEMPLATE, "this_is_fine", "perform_pyro_attunement", Element.PYRO, consumer);
 		this.generateInfusionAdvancement(elements_reborn, SevenElementsItems.HYDRO_ATTUNEMENT_SMITHING_TEMPLATE, "shipwreck_sailor_experience", "perform_hydro_attunement", Element.HYDRO, consumer);
@@ -118,7 +116,6 @@ public class SevenElementsAdvancementProvider extends FabricAdvancementProvider 
 						.append(ElementalAttributes.MOONSIGN.getName()),
 					Component.translatable("advancements.seven-elements.the_eternal_trilune.description.1")
 				),
-				null,
 				AdvancementType.GOAL,
 				true,
 				true,
@@ -137,7 +134,7 @@ public class SevenElementsAdvancementProvider extends FabricAdvancementProvider 
 						)
 				)
 			)
-			.save(consumer, SevenElements.identifier("the_eternal_trilune").toString());
+			.save(consumer, SevenElements.identifier("the_eternal_trilune"));
 	}
 
 
@@ -151,13 +148,12 @@ public class SevenElementsAdvancementProvider extends FabricAdvancementProvider 
 				display,
 				Component.translatable(Util.makeDescriptionId("advancements", advId.withSuffix("/title"))),
 				Component.translatable(Util.makeDescriptionId("advancements", advId.withSuffix("/description"))),
-				null,
 				AdvancementType.GOAL,
 				true,
 				false,
 				true
 			)
 			.addCriterion(criteriaId, PerformAttunementCriterion.Conditions.attunement(attunementElement))
-			.save(consumer, advId.toString());
+			.save(consumer, advId);
 	}
 }

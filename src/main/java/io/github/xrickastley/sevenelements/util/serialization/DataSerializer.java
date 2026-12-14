@@ -16,10 +16,9 @@ import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.DataHelper;
 import io.github.xrickastley.sevenelements.util.serialization.parser.DynamicParser;
-
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.RegistryOps.RegistryInfo;
 import net.minecraft.resources.RegistryOps.RegistryInfoLookup;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
@@ -233,16 +232,16 @@ public final class DataSerializer<T> {
 	}
 
 	private static final class StaticRegistryInfoGetter implements RegistryOps.RegistryInfoLookup {
-		private final Map<ResourceKey<? extends Registry<?>>, Optional<? extends RegistryOps.RegistryInfo<?>>> cache = new HashMap<>();
+		private final Map<ResourceKey<? extends Registry<?>>, Optional<? extends HolderGetter<?>>> cache = new HashMap<>();
 
 		@Override
 		@SuppressWarnings("unchecked")
-		public <T> Optional<RegistryInfo<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryRef) {
-			return (Optional<RegistryInfo<T>>) cache.computeIfAbsent(
-				registryRef,
+		public <T> Optional<HolderGetter<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey) {
+			return (Optional<HolderGetter<T>>) cache.computeIfAbsent(
+				registryKey,
 				ref -> Optional
 					.ofNullable((Registry<T>) BuiltInRegistries.REGISTRY.getValue(ClassInstanceUtil.castOrNull(ref, ResourceKey.class)))
-					.map(registry -> new RegistryInfo<T>(registry, BuiltInRegistries.acquireBootstrapRegistrationLookup(registry), registry.registryLifecycle()))
+					.map(BuiltInRegistries::acquireBootstrapRegistrationLookup)
 			);
 		}
 	}

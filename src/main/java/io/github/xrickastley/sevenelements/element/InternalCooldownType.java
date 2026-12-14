@@ -11,12 +11,12 @@ import java.util.Objects;
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistryKeys;
 import io.github.xrickastley.sevenelements.registry.dynamic.SevenElementsRegistryLoader;
-
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.RegistryFileCodec;
+import net.minecraft.core.registries.codec.RegistryFileCodec;
 import net.minecraft.util.ExtraCodecs;
 
 /**
@@ -75,7 +75,7 @@ public final class InternalCooldownType {
 		ExtraCodecs.intRange(0, Integer.MAX_VALUE).optionalFieldOf("gauge_sequence", 3).forGetter(InternalCooldownType::getGaugeSequence)
 	).apply(instance, InternalCooldownType::new));
 
-	public static final RegistryFileCodec<InternalCooldownType> REGISTRY_CODEC = RegistryFileCodec.create(SevenElementsRegistryKeys.INTERNAL_COOLDOWN_TYPE, InternalCooldownType.CODEC);
+	public static final Codec<Holder<InternalCooldownType>> REGISTRY_CODEC = RegistryFileCodec.create(SevenElementsRegistryKeys.INTERNAL_COOLDOWN_TYPE, InternalCooldownType.CODEC, false);
 
 	private final Identifier id;
 	private final int resetInterval;

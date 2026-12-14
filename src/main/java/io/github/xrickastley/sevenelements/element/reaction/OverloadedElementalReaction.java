@@ -68,6 +68,7 @@ public class OverloadedElementalReaction extends ElementalReaction {
 		for (ServerPlayer serverPlayerEntity : world.players()) {
 			if (serverPlayerEntity.distanceToSqr(target.position()) >= 4096.0) continue;
 
+
 			serverPlayerEntity.connection.send(
 				new ClientboundExplodePacket(
 					target.position(),
@@ -76,7 +77,8 @@ public class OverloadedElementalReaction extends ElementalReaction {
 					Optional.ofNullable(explosion.getKnockbackByPlayer().get(serverPlayerEntity)),
 					explosion.isSmall() ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER,
 					SoundEvents.GENERIC_EXPLODE,
-					LevelAccessor.getExplosionBlockParticles()
+					LevelAccessor.getExplosionBlockParticles(),
+					true
 				)
 			);
 		}

@@ -9,6 +9,7 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.triggers.Criterion;
 import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
@@ -42,7 +43,7 @@ public class SmithingModificationRecipeJsonBuilder {
 		this.validate(recipeId);
 
 		final Advancement.Builder builder = exporter.advancement()
-			.addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
+			.addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(exporter.lookup(Registries.RECIPE).getOrThrow(recipeId	)))
 			.rewards(net.minecraft.advancements.AdvancementRewards.Builder.recipe(recipeId))
 			.requirements(AdvancementRequirements.Strategy.OR);
 

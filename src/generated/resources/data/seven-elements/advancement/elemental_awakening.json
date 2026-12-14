@@ -3,12 +3,10 @@
   "criteria": {
     "place_infusion_table": {
       "conditions": {
-        "location": [
-          {
-            "block": "seven-elements:infusion_table",
-            "condition": "minecraft:block_state_property"
-          }
-        ]
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "seven-elements:infusion_table"
+        }
       },
       "trigger": "minecraft:placed_block"
     }

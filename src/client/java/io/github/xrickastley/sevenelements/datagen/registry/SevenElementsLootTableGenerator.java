@@ -1,20 +1,18 @@
-package io.github.xrickastley.sevenelements.datagen;
+package io.github.xrickastley.sevenelements.datagen.registry;
 
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.BiConsumer;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.item.SevenElementsItems;
 import io.github.xrickastley.sevenelements.registry.SevenElementsLootTables;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.data.loot.LootTableSubProvider;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.storage.loot.LootPool;
-import net.minecraft.world.level.storage.loot.LootTable.Builder;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -23,35 +21,40 @@ import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemKilledByPlayerCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceWithEnchantedBonusCondition;
 
-public class SevenElementsLootTableProvider extends LootTableProvider {
-	public SevenElementsLootTableProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
+public class SevenElementsLootTableGenerator extends LootTableProvider {
+	private SevenElementsLootTableGenerator() {
 		super(
-			output,
 			SevenElementsLootTables.getAll(),
 			List.of(
 				new LootTableProvider.SubProviderEntry(BlockContextGenerator::new, LootContextParamSets.BLOCK),
 				new LootTableProvider.SubProviderEntry(EntityContextGenerator::new, LootContextParamSets.ENTITY)
-			),
-			registryLookup
+			)
 		);
 	}
 
-	static abstract class BaseLootTableGenerator implements LootTableSubProvider {
-		final HolderLookup.Provider wrapperLookup;
+	public static void bootstrap(BootstrapContext<LootTable> registry) {
+		new SevenElementsLootTableGenerator()
+			.run(registry);
+	}
 
-		BaseLootTableGenerator(HolderLookup.Provider wrapperLookup) {
-			this.wrapperLookup = wrapperLookup;
+	static abstract class BaseLootTableGenerator implements LootTableSubProvider {
+		final LootTableSubProvider.Context output;
+		final HolderGetter<Enchantment> enchantments;
+
+		BaseLootTableGenerator(final LootTableSubProvider.Context output) {
+			this.output = output;
+			this.enchantments = output.lookup(Registries.ENCHANTMENT);
 		}
 	}
 
 	static class EntityContextGenerator extends BaseLootTableGenerator {
-		EntityContextGenerator(HolderLookup.Provider wrapperLookup) {
-			super(wrapperLookup);
+		EntityContextGenerator(final LootTableSubProvider.Context output) {
+			super(output);
 		}
 
 		@Override
-		public void generate(BiConsumer<ResourceKey<LootTable>, Builder> lootTableBiConsumer) {
-			lootTableBiConsumer.accept(
+		public void run() {
+			this.output.accept(
 				SevenElementsLootTables.WILDERNESS_SPECIAL_ENTITY,
 				LootTable.lootTable()
 					.withPool(
@@ -63,7 +66,7 @@ public class SevenElementsLootTableProvider extends LootTableProvider {
 								AllOfCondition.allOf(
 									LootItemKilledByPlayerCondition.killedByPlayer(),
 									LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(
-										this.wrapperLookup,
+										this.enchantments,
 										0.025f,
 										0.01f
 									)
@@ -79,7 +82,7 @@ public class SevenElementsLootTableProvider extends LootTableProvider {
 								AllOfCondition.allOf(
 									LootItemKilledByPlayerCondition.killedByPlayer(),
 									LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(
-										this.wrapperLookup,
+										this.enchantments,
 										0.15f,
 										0.01f
 									)
@@ -92,13 +95,13 @@ public class SevenElementsLootTableProvider extends LootTableProvider {
 	}
 
 	static class BlockContextGenerator extends BaseLootTableGenerator {
-		BlockContextGenerator(HolderLookup.Provider wrapperLookup) {
-			super(wrapperLookup);
+		BlockContextGenerator(final LootTableSubProvider.Context output) {
+			super(output);
 		}
 
 		@Override
-		public void generate(BiConsumer<ResourceKey<LootTable>, Builder> lootTableBiConsumer) {
-			lootTableBiConsumer.accept(
+		public void run() {
+			this.output.accept(
 				SevenElementsLootTables.INFUSION_TABLE_BLOCK,
 				LootTable.lootTable()
 					.withPool(

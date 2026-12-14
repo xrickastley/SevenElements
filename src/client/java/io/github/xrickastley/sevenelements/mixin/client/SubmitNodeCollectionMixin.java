@@ -1,19 +1,13 @@
 package io.github.xrickastley.sevenelements.mixin.client;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
 
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.interfaces.SevenElementsOrderedSubmitNodeCollector;
@@ -24,7 +18,6 @@ import io.github.xrickastley.sevenelements.renderer.feature.ElementFeatureRender
 import io.github.xrickastley.sevenelements.renderer.feature.ElementGaugeFeatureRenderer.ElementGaugeState;
 import io.github.xrickastley.sevenelements.renderer.feature.ElementGaugeFeatureRenderer;
 import io.github.xrickastley.sevenelements.renderer.feature.VerdantDewFeatureRenderer;
-import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Ease;
 
 import net.minecraft.client.Camera;
@@ -38,48 +31,7 @@ public class SubmitNodeCollectionMixin implements SevenElementsSubmitNodeCollect
 	public @Final SimpleFeatureRenderPhase translucentCustomGeometry;
 	
 	@Shadow
-	public @Final SimpleFeatureRenderPhase alwaysOnTop;
-
-	@Unique
-	private final SimpleFeatureRenderPhase sevenelements$elements = new SimpleFeatureRenderPhase();
-	@Unique
-	private final SimpleFeatureRenderPhase sevenelements$elementGauges = new SimpleFeatureRenderPhase();
-	@Unique
-	private final SimpleFeatureRenderPhase sevenelements$crystalizeShields = new SimpleFeatureRenderPhase();
-
-	@ModifyExpressionValue(
-		method = "<init>",
-		at = @At(
-			value = "INVOKE",
-			target = "Ljava/util/List;of([Ljava/lang/Object;)Ljava/util/List;"
-		)
-	)
-	private <E> List<E> addToAllPhases(List<E> original) {
-		final List<E> allPhases = new ArrayList<>(original);
-
-		// omfg do i REALLY have to like abstract this dawg
-		allPhases.addAll(allPhases.indexOf(this.translucentCustomGeometry), ClassInstanceUtil.cast(List.of(this.sevenelements$elements, this.sevenelements$elementGauges, this.sevenelements$crystalizeShields)));
-
-		return Collections.unmodifiableList(allPhases);
-	}
-
-	@Unique
-	@Override
-	public SimpleFeatureRenderPhase sevenelements$getElements() {
-		return this.sevenelements$elements;
-	}
-
-	@Unique
-	@Override
-	public SimpleFeatureRenderPhase sevenelements$getElementGauges() {
-		return this.sevenelements$elementGauges;
-	}
-
-	@Unique
-	@Override
-	public SimpleFeatureRenderPhase sevenelements$getCrystallizeShields() {
-		return this.sevenelements$crystalizeShields;
-	}
+	public @Final SimpleFeatureRenderPhase translucentGizmos;
 
 	@Unique
 	@Override
@@ -99,7 +51,7 @@ public class SubmitNodeCollectionMixin implements SevenElementsSubmitNodeCollect
 				: Mth.lerp(((blinkProgress) - 0.25) / intervalSplit, 1, 0)
 			: 1);
 
-		this.sevenelements$elements.submit(
+		this.translucentCustomGeometry.submit(
 			new ElementFeatureRenderer.Submit(stack.last().copy().pose(), elementState.element(), xOffset, alpha)
 		);
 
@@ -137,7 +89,7 @@ public class SubmitNodeCollectionMixin implements SevenElementsSubmitNodeCollect
 	@Override
 	public void sevenelements$submitCrystallizeShield(PoseStack stack, Element shieldElement, Camera camera, float yLength) {
 		stack.pushPose();
-		stack.mulPose(Axis.YN.rotationDegrees(camera.yRot()));
+		stack.rotate(Axis.YN.rotationDegrees(camera.yRot()));
 		stack.translate(0, yLength * 0.6, 0);
 
 		this.translucentCustomGeometry.submit(
@@ -150,7 +102,7 @@ public class SubmitNodeCollectionMixin implements SevenElementsSubmitNodeCollect
 	@Unique
 	@Override
 	public void sevenelements$submitVerdantDew(PoseStack stack, double dewProgress, float glowMultiplier, float alpha) {
-		this.alwaysOnTop.submit(
+		this.translucentGizmos.submit(
 			new VerdantDewFeatureRenderer.Submit(stack.last().copy(), dewProgress, glowMultiplier, alpha)
 		);
 	}

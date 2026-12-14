@@ -18,6 +18,7 @@ public class VerdantDewFeatureRenderer extends RenderTypeFeatureRenderer<Verdant
 	
 	private static final int CIRCLE_RESOLUTION = 40;
 	private static final double CIRCLE_SCALE = 0.65;
+	
 	@Override
 	protected void buildGroup(FeatureFrameContext context, List<VerdantDewFeatureRenderer.Submit> submits) {
 		for (final VerdantDewFeatureRenderer.Submit submit : submits)

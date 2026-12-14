@@ -62,7 +62,7 @@ public abstract class SevenElementsEntityRenderer<T extends SevenElementsEntity,
 			int j = !visible ? 654311423 : CommonColors.WHITE;
 			int k = ARGB.multiply(j, this.getMixColor(renderState));
 
-			queue.submitModel(this.model, renderState, matrices, renderLayer, renderState.lightCoords, i, k, null, renderState.outlineColor, null);
+			queue.submitModel(this.model, renderState, matrices, renderLayer, renderState.lightCoords, i, k, null, renderState.outlineColor);
 		}
 
 		if (this.shouldRenderFeatures(renderState)) {
@@ -92,7 +92,7 @@ public abstract class SevenElementsEntityRenderer<T extends SevenElementsEntity,
 	protected @Nullable RenderType getRenderLayer(S state, boolean showBody, boolean translucent, boolean showOutline) {
 		Identifier identifier = this.getTexture(state);
 		if (translucent) {
-			return RenderTypes.entityTranslucentCullItemTarget(identifier);
+			return RenderTypes.entityTranslucentCull(identifier);
 		} else if (showBody) {
 			return this.model.renderType(identifier);
 		} else {

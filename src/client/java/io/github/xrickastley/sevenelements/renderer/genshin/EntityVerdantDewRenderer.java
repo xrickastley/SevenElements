@@ -47,7 +47,7 @@ public final class EntityVerdantDewRenderer {
 
 		final double verdantDew = state.verdantDew;
 
-		if (verdantDew <= 0 && state.prevVerdantDew <= verdantDew && state.animationStart == -1 && state.fadeAnimationStart == -1)
+		if (verdantDew <= 0 && state.prevVerdantDew <= verdantDew && state.animationStart == -1 && state.fadeAnimationStart == -1 && !state.hasConsumedVerdantDew)
 			return;
 
 		if (state.fadeAnimationStart > 0 && verdantDew > 0)
@@ -61,13 +61,16 @@ public final class EntityVerdantDewRenderer {
 		matrixStack.translate(-boxLength.x * 0.6, 0, 0);
 		matrixStack.scale(EntityVerdantDewRenderer.SCALE, EntityVerdantDewRenderer.SCALE, EntityVerdantDewRenderer.SCALE);
 
-		if (state.prevVerdantDew > verdantDew) {
+		if (state.hasConsumedVerdantDew) {
 			if (state.animationStart == -1) {
 				state.animationStart = state.time;
-				state.consumedVerdantDew = (int) Math.rint(state.prevVerdantDew - verdantDew);
+				state.consumedVerdantDew = state.currentConsumedVerdantDew;
 			} else {
-				state.consumedVerdantDew += (int) Math.rint(state.prevVerdantDew - verdantDew);
+				state.consumedVerdantDew += state.currentConsumedVerdantDew;
 			}
+
+			state.hasConsumedVerdantDew = false;
+			state.currentConsumedVerdantDew = 0;
 		}
 
 		if (state.animationTick > 0)
@@ -135,6 +138,8 @@ public final class EntityVerdantDewRenderer {
 	public static class State {
 		private long animationStart = -1;
 		private float animationTick = 0;
+		private boolean hasConsumedVerdantDew;
+		private int currentConsumedVerdantDew;
 		private int consumedVerdantDew;
 		private double verdantDew;
 		private double prevVerdantDew;
@@ -160,6 +165,11 @@ public final class EntityVerdantDewRenderer {
 			state.prevVerdantDew = state.verdantDew;
 			state.verdantDew = verdantDew;
 			state.time = time;
+
+			if (state.prevVerdantDew > state.verdantDew) {
+				state.hasConsumedVerdantDew = true;
+				state.currentConsumedVerdantDew = (int) Math.rint(state.prevVerdantDew - verdantDew);
+			}
 
 			return state;
 		}

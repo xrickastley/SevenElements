@@ -38,6 +38,7 @@
     "ResourceManagerRegistryLoadTaskMixin",
     "ServerBossEventMixin",
     "ServerGamePacketListenerImplMixin",
+    "SlotDisplayAccessor",
     "SmithingTemplateItemAccessor",
     "Style$SerializerMixin",
     "StyleMixin",

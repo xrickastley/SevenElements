@@ -1,9 +1,6 @@
 package io.github.xrickastley.sevenelements.mixin.client;
 
-import com.llamalad7.mixinextras.expression.Definition;
-import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import org.jetbrains.annotations.Nullable;
@@ -13,7 +10,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import io.github.xrickastley.sevenelements.interfaces.ElementGlintAccess;
@@ -35,45 +31,29 @@ public class TridentSpecialRendererMixin implements ElementGlintAccess {
 	@Final
 	private TridentModel model;
 
-	@Definition(id = "hasFoil", local = @Local(type = boolean.class))
-	@Expression("hasFoil")
 	@Inject(
-		method = "submit",
-		at = @At("MIXINEXTRAS:EXPRESSION")
+		method = "submit", 
+		at = @At("TAIL")
 	)
 	private void submitElementalGlint(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, int overlayCoords, boolean hasFoil, int outlineColor, CallbackInfo ci) {
 		if (this.sevenelements$elementGlintState != null
 			&& this.sevenelements$elementGlintState.sevenelements$hasElementalGlint()
 			&& !this.sevenelements$elementGlintState.sevenelements$hasAttunementGlint()
 		) {
-			submitNodeCollector.order(1).submitModel(this.model, Unit.INSTANCE, poseStack, ElementGlintRenderer.STATIC_ENTITY_GLINT.getLayer(this.sevenelements$elementGlintState), lightCoords, overlayCoords, outlineColor, null);
+			submitNodeCollector.order(1).submitModel(this.model, Unit.INSTANCE, poseStack, ElementGlintRenderer.STATIC_ENTITY_GLINT.getLayer(this.sevenelements$elementGlintState), lightCoords, overlayCoords, outlineColor);
 		}
-	}
-	@ModifyArg(
-		method = "submit",
-		at = @At(
-			value = "INVOKE",
-			target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;order(I)Lnet/minecraft/client/renderer/OrderedSubmitNodeCollector;",
-			ordinal = 1
-		),
-		index = 0
-	)
-	private int incrementIfElementalGlintSubmitted(int order) {
-		return this.sevenelements$elementGlintState != null && this.sevenelements$elementGlintState.sevenelements$hasElementalGlint() && !this.sevenelements$elementGlintState.sevenelements$hasAttunementGlint()
-			? order + 1
-			: order;
 	}
 
 	@ModifyExpressionValue(
 		method = "submit",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;entityGlint()Lnet/minecraft/client/renderer/rendertype/RenderType;"
+			target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;entitySolidGlint(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;"
 		)
 	)
 	private RenderType submitAttunementGlint(RenderType original) {
 		return this.sevenelements$elementGlintState != null && this.sevenelements$elementGlintState.sevenelements$hasAttunementGlint()
-			? ElementGlintRenderer.ENTITY_GLINT.getLayer(this.sevenelements$elementGlintState)
+			? ElementGlintRenderer.ENTITY_SOLID_GLINT.getLayer(TridentModel.TEXTURE, this.sevenelements$elementGlintState)
 			: original;
 	}
 

@@ -1,6 +1,6 @@
 package io.github.xrickastley.sevenelements.mixin.client;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fStack;

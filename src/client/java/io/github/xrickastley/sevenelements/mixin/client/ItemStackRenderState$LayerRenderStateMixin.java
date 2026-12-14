@@ -4,8 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 
-import java.util.List;
-
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -19,7 +18,6 @@ import io.github.xrickastley.sevenelements.interfaces.ElementGlintState;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.world.item.ItemDisplayContext;
 
 @Mixin(ItemStackRenderState.LayerRenderState.class)
@@ -52,12 +50,12 @@ public class ItemStackRenderState$LayerRenderStateMixin<T> implements ElementGli
 		method = "submit",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitItem(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;III[ILjava/util/List;Lnet/minecraft/client/renderer/item/ItemStackRenderState$FoilType;)V"
+			target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitItem(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;III[ILnet/minecraft/client/resources/model/geometry/ItemQuads;Lnet/minecraft/client/renderer/item/ItemStackRenderState$FoilType;)V"
 		)
 	)
-	private void applyGlint$2(SubmitNodeCollector instance, PoseStack poseStack, ItemDisplayContext displayContext, int lightCoords, int overlayCoords, int outlineColor, int[] tintLayers, List<BakedQuad> quads, ItemStackRenderState.FoilType foilType, Operation<Void> original) {
+	private void applyGlint$2(SubmitNodeCollector instance, PoseStack poseStack, ItemDisplayContext itemDisplayContext, int i, int j, int k, int[] ints, ItemQuads itemQuads, ItemStackRenderState.FoilType type, Operation<Void> original) {
 		this.sevenelements$applyElementGlintState(this.foilType);
-		original.call(instance, poseStack, displayContext, lightCoords, overlayCoords, outlineColor, tintLayers, quads, foilType);
+		original.call(instance, poseStack, itemDisplayContext, i, j, k, ints, itemQuads, type);
 		this.foilType.sevenelements$resetElementGlintState();
 	}
 }
