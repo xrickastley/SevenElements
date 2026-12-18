@@ -2,8 +2,7 @@ package io.github.xrickastley.sevenelements.networking;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
-import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
-
+import io.github.xrickastley.sevenelements.registry.SevenElementsRegistryKeys;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -16,8 +15,8 @@ public record ShowElementalReactionS2CPayload(Vec3 pos, ElementalReaction reacti
 	);
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, ShowElementalReactionS2CPayload> CODEC = StreamCodec.composite(
-		ByteBufCodecs.fromCodec(Vec3.CODEC), ShowElementalReactionS2CPayload::pos,
-		ByteBufCodecs.fromCodec(SevenElementsRegistries.ELEMENTAL_REACTION.byNameCodec()), ShowElementalReactionS2CPayload::reaction,
+		Vec3.STREAM_CODEC, ShowElementalReactionS2CPayload::pos,
+		ByteBufCodecs.registry(SevenElementsRegistryKeys.ELEMENTAL_REACTION), ShowElementalReactionS2CPayload::reaction,
 		ShowElementalReactionS2CPayload::new
 	);
 

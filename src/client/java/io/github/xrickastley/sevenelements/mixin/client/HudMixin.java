@@ -17,15 +17,13 @@ import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.effect.SevenElementsStatusEffects;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
-import io.github.xrickastley.sevenelements.renderer.SevenElementsRenderPipelines;
 import io.github.xrickastley.sevenelements.util.Array;
 import io.github.xrickastley.sevenelements.util.Functions;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.world.entity.player.Player;
@@ -80,8 +78,8 @@ public class HudMixin {
 			final Identifier texture = appliedElements.get(i);
 			final int x1 = xLeft + (i * 10);
 
-			graphics.sevenelements$drawCircle(SevenElementsRenderPipelines.CIRCLE, x1 + 4.5f, yLineBase + 4.5f, 4.5f, 0x7F646464);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x1, yLineBase, 0, 0, 9, 9, 9, 9);
+			graphics.sevenelements$drawCircle(GuiPipeline.TEXTURED, x1 + 4.5f, yLineBase + 4.5f, 4.5f, 0x7F646464);
+			graphics.blit(GuiPipeline.TEXTURED, texture, x1, yLineBase, 0, 0, 9, 9, 9, 9);
 		}
 	}
 
@@ -89,7 +87,7 @@ public class HudMixin {
 		method = "extractCameraOverlays",
 		at = @At("TAIL")
 	)
-	private void renderFrozenOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+	private void renderFrozenOverlay(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		if (minecraft.player != null && minecraft.player.hasEffect(SevenElementsStatusEffects.FROZEN))
 			this.extractTextureOverlay(graphics, POWDER_SNOW_OUTLINE_LOCATION, 1.0F);
 	}

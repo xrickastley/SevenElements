@@ -135,8 +135,8 @@ public abstract class LivingEntityMixin
 	@ModifyExpressionValue(
 		method = "removeAllEffects",
 		at = @At(
-			value = "INVOKE",
-			target = "Lcom/google/common/collect/Maps;newHashMap(Ljava/util/Map;)Ljava/util/HashMap;",
+			value = "NEW",
+			target = "(Ljava/util/Map;)Ljava/util/HashMap;",
 			remap = false
 		)
 	)

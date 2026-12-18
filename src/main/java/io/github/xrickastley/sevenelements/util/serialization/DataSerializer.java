@@ -4,24 +4,18 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 
 import io.github.xrickastley.sevenelements.SevenElements;
-import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.DataHelper;
 import io.github.xrickastley.sevenelements.util.serialization.parser.DynamicParser;
-import net.minecraft.core.HolderGetter;
-import net.minecraft.core.Registry;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.RegistryOps.RegistryInfoLookup;
-import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceKey;
 
 /**
  * An abstraction over reading and writing values to and from various serialization formats.
@@ -33,10 +27,10 @@ public final class DataSerializer<T> {
 	/**
 	 * A registry info getter instance for static registries.
 	 *
-	 * <p>Use this along with {@link OpsContext#REGISTRY_INFO} to apply a dynamic ops instance that can
+	 * <p>Use this along with {@link OpsContext#REGISTRY} to apply a dynamic ops instance that can
 	 * serialize and deserialize entries of static registries.
 	 */
-	public static final RegistryInfoLookup STATIC_REGISTRY_LOOKUP = new StaticRegistryInfoGetter();
+	public static final HolderLookup.Provider STATIC_REGISTRY_LOOKUP = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
 
 	private static final Logger LOGGER = SevenElements.sublogger();
 
@@ -228,21 +222,6 @@ public final class DataSerializer<T> {
 		@Override
 		public void remove(String key) {
 			this.parser.remove(this.data, this.ops.createString(key));
-		}
-	}
-
-	private static final class StaticRegistryInfoGetter implements RegistryOps.RegistryInfoLookup {
-		private final Map<ResourceKey<? extends Registry<?>>, Optional<? extends HolderGetter<?>>> cache = new HashMap<>();
-
-		@Override
-		@SuppressWarnings("unchecked")
-		public <T> Optional<HolderGetter<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey) {
-			return (Optional<HolderGetter<T>>) cache.computeIfAbsent(
-				registryKey,
-				ref -> Optional
-					.ofNullable((Registry<T>) BuiltInRegistries.REGISTRY.getValue(ClassInstanceUtil.castOrNull(ref, ResourceKey.class)))
-					.map(BuiltInRegistries::acquireBootstrapRegistrationLookup)
-			);
 		}
 	}
 }

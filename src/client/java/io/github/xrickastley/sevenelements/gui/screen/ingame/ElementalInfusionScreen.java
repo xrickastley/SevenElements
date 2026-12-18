@@ -4,16 +4,17 @@ import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.factory.SevenElementsComponents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsSoundEvents;
-import io.github.xrickastley.sevenelements.mixin.client.EnchantmentScreenAccessor;
+import io.github.xrickastley.sevenelements.mixin.client.EnchantmentOptionButtonAccessor;
 import io.github.xrickastley.sevenelements.networking.FinishElementalInfusionS2CPayload;
 import io.github.xrickastley.sevenelements.screen.ElementalInfusionScreenHandler;
 import io.github.xrickastley.sevenelements.util.ClientConfig;
 import io.github.xrickastley.sevenelements.util.MathHelper2;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
@@ -26,15 +27,15 @@ public class ElementalInfusionScreen extends AbstractContainerScreen<ElementalIn
 	private static final Identifier TEXTURE = SevenElements.identifier("textures/gui/container/infusion_table.png");
 	private static final Identifier UNINFUSE_TEXTURE = SevenElements.identifier("textures/gui/container/infusion_table_uninfuse.png");
 
-	private static final Identifier SLOT_DISABLED_TEXTURE = EnchantmentScreenAccessor.getEnchantmentSlotDisabledTexture();
-	private static final Identifier SLOT_HIGHLIGHTED_TEXTURE = EnchantmentScreenAccessor.getEnchantmentSlotHighlightedTexture();
-	private static final Identifier SLOT_TEXTURE = EnchantmentScreenAccessor.getEnchantmentSlotTexture();
+	private static final Identifier SLOT_DISABLED_TEXTURE = EnchantmentOptionButtonAccessor.getEnchantmentSlotDisabledTexture();
+	private static final Identifier SLOT_HIGHLIGHTED_TEXTURE = EnchantmentOptionButtonAccessor.getEnchantmentSlotHighlightedTexture();
+	private static final Identifier SLOT_TEXTURE = EnchantmentOptionButtonAccessor.getEnchantmentSlotTexture();
 
 	private static final Identifier INFUSE_LEVEL_ENABLED_TEXTURE = SevenElements.identifier("container/infusion_table/level_enabled");
 	private static final Identifier INFUSE_LEVEL_DISABLED_TEXTURE = SevenElements.identifier("container/infusion_table/level_disabled");
 
-	private static final Identifier UNINFUSE_LEVEL_ENABLED_TEXTURE = EnchantmentScreenAccessor.getLevelTextures()[1];
-	private static final Identifier UNINFUSE_LEVEL_DISABLED_TEXTURE = EnchantmentScreenAccessor.getLevelDisabledTextures()[1];
+	private static final Identifier UNINFUSE_LEVEL_ENABLED_TEXTURE = EnchantmentOptionButtonAccessor.getLevelTextures()[1];
+	private static final Identifier UNINFUSE_LEVEL_DISABLED_TEXTURE = EnchantmentOptionButtonAccessor.getLevelDisabledTextures()[1];
 
 	private static final int LOCK_TICKS = 10;
 	private final Player player;
@@ -51,8 +52,8 @@ public class ElementalInfusionScreen extends AbstractContainerScreen<ElementalIn
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 
 		final Identifier texture = menu.canPerformUninfuse()
 			? UNINFUSE_TEXTURE
@@ -61,15 +62,15 @@ public class ElementalInfusionScreen extends AbstractContainerScreen<ElementalIn
 		final int x = (width - imageWidth) / 2;
 		final int y = (height - imageHeight) / 2;
 
-		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, texture, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
 
 		this.drawElements(graphics, x, y);
-		this.drawButtons(graphics, x, y, mouseX, mouseY);
+		this.drawButtons(graphics, x, y);
 
 		final Slot slot = this.menu.getResultSlot();
 
 		if (this.displayTooltip() && slot.hasItem())
-			graphics.setComponentTooltipForNextFrame(this.font, this.getTooltipFromContainerItem(slot.getItem()), x + slot.x + 16, y + slot.y + 12);
+			graphics.setComponentTooltipForNextFrame(this.font, Screen.getTooltipFromItem(this.minecraft, slot.getItem()), x + slot.x + 16, y + slot.y + 12);
 	}
 
 	private void drawElements(GuiGraphicsExtractor graphics, final int x, final int y) {
@@ -90,17 +91,17 @@ public class ElementalInfusionScreen extends AbstractContainerScreen<ElementalIn
 
 		final int color = cantInfuseElement ? 0x7f7f7f7f : 0xffffffff;
 
-		graphics.blit(RenderPipelines.GUI_TEXTURED, element.getTexture(), x, y, 0, 0, 24, 24, 24, 24, color);
+		graphics.blit(GuiPipeline.TEXTURED, element.getTexture(), x, y, 0, 0, 24, 24, 24, 24, color);
 	}
 
-	private void drawButtons(GuiGraphicsExtractor graphics, final int x, final int y, final int mouseX, final int mouseY) {
+	private void drawButtons(GuiGraphicsExtractor graphics, final int x, final int y) {
 		if (!menu.getResultSlot().hasItem()) return;
 
-		this.drawInfuseButton(graphics, x, y, mouseX, mouseY);
-		this.drawUninfuseButton(graphics, x, y, mouseX, mouseY);
+		this.drawInfuseButton(graphics, x, y);
+		this.drawUninfuseButton(graphics, x, y);
 	}
 
-	private void drawInfuseButton(GuiGraphicsExtractor graphics, final int x, final int y, final int mouseX, final int mouseY) {
+	private void drawInfuseButton(GuiGraphicsExtractor graphics, final int x, final int y) {
 		if (!menu.getResultSlot().hasItem()) return;
 
 		final int xStart = menu.canPerformUninfuse() ? 16 : 43;
@@ -114,7 +115,7 @@ public class ElementalInfusionScreen extends AbstractContainerScreen<ElementalIn
 		final int y2 = y1 + height;
 
 		final boolean canInfuse = this.canPerformInfuse();
-		final boolean isButtonHovered = this.isInRectangle(mouseX, mouseY, xStart, yStart, width, height);
+		final boolean isButtonHovered = this.isInRectangle(graphics, xStart, yStart, width, height);
 
 		final Identifier texture = !canInfuse
 			? SLOT_DISABLED_TEXTURE
@@ -130,12 +131,12 @@ public class ElementalInfusionScreen extends AbstractContainerScreen<ElementalIn
 			? CommonColors.YELLOW
 			: 0xFF685E4A;
 
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, x1, y1, width, height);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, expTexture, x2 - 24, y2 - 16, 24, 16);
+		graphics.blitSprite(GuiPipeline.TEXTURED, texture, x1, y1, width, height);
+		graphics.blitSprite(GuiPipeline.TEXTURED, expTexture, x2 - 24, y2 - 16, 24, 16);
 		graphics.text(this.font, Component.translatable("container.seven-elements.infusion_table.infuse"), x1 + 6, y1 + 6, color, false);
 	}
 
-	private void drawUninfuseButton(GuiGraphicsExtractor graphics, final int x, final int y, final int mouseX, final int mouseY) {
+	private void drawUninfuseButton(GuiGraphicsExtractor graphics, final int x, final int y) {
 		if (!menu.canPerformUninfuse()) return;
 
 		final int xStart = 94;
@@ -149,7 +150,7 @@ public class ElementalInfusionScreen extends AbstractContainerScreen<ElementalIn
 		final int y2 = y1 + height;
 
 		final boolean canUninfuse = this.canPerformUninfuse();
-		final boolean isButtonHovered = this.isInRectangle(mouseX, mouseY, xStart, yStart, width, height);
+		final boolean isButtonHovered = this.isInRectangle(graphics, xStart, yStart, width, height);
 
 		final Identifier texture = !canUninfuse
 			? SLOT_DISABLED_TEXTURE
@@ -165,8 +166,8 @@ public class ElementalInfusionScreen extends AbstractContainerScreen<ElementalIn
 			? CommonColors.RED
 			: 0xFF685E4A;
 
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, x1, y1, width, height);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, expTexture, x2 - 18, y2 - 16, 16, 16);
+		graphics.blitSprite(GuiPipeline.TEXTURED, texture, x1, y1, width, height);
+		graphics.blitSprite(GuiPipeline.TEXTURED, expTexture, x2 - 18, y2 - 16, 16, 16);
 		graphics.text(this.font, Component.translatable("container.seven-elements.infusion_table.uninfuse"), x1 + 6, y1 + 6, color, false);
 	}
 
@@ -208,6 +209,10 @@ public class ElementalInfusionScreen extends AbstractContainerScreen<ElementalIn
 
 	private boolean isInRectangle(MouseButtonEvent click, double x, double y, double dx, double dy) {
 		return this.isInRectangle(click.x(), click.y(), x, y, dx, dy);
+	}
+
+	private boolean isInRectangle(GuiGraphicsExtractor graphics, double x, double y, double dx, double dy) {
+		return this.isInRectangle(graphics.mouseX(), graphics.mouseY(), x, y, dx, dy);
 	}
 
 	private boolean isInRectangle(double mouseX, double mouseY, double x, double y, double dx, double dy) {
@@ -270,6 +275,6 @@ public class ElementalInfusionScreen extends AbstractContainerScreen<ElementalIn
 
 		return config.rendering.text.displayTooltipAfterInfusion
 			&& this.tooltipDisplayedAt + config.rendering.text.tooltipDisplayTicks >= this.player.level().getGameTime()
-			&& (this.hoveredSlot == null || !this.hoveredSlot.hasItem());
+			&& (this.getHoveredSlot() == null || !this.getHoveredSlot().slot().hasItem());
 	}
 }

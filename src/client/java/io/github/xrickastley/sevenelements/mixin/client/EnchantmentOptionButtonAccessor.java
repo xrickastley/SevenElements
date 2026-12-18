@@ -3,11 +3,11 @@ package io.github.xrickastley.sevenelements.mixin.client;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
+import net.minecraft.client.gui.components.inventory.EnchantmentOptionButton;
 import net.minecraft.resources.Identifier;
 
-@Mixin(EnchantmentScreen.class)
-public interface EnchantmentScreenAccessor {
+@Mixin(EnchantmentOptionButton.class)
+public interface EnchantmentOptionButtonAccessor {
 	@Accessor("ENABLED_LEVEL_SPRITES")
 	public static Identifier[] getLevelTextures() { throw new AssertionError(); }
 

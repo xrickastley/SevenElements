@@ -28,6 +28,7 @@ import io.github.xrickastley.sevenelements.registry.dynamic.SevenElementsRegistr
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.resources.FileToIdConverter;
@@ -65,7 +66,7 @@ public abstract class ResourceManagerRegistryLoadTaskMixin<T> extends RegistryLo
 		cancellable = true
 	)
 	private void doSevenElementsLoadFromResource(
-		RegistryOps.RegistryInfoLookup context, Executor executor, CallbackInfoReturnable<CompletableFuture<?>> cir
+		HolderGetter.Provider context, Executor executor, CallbackInfoReturnable<CompletableFuture<?>> cir
 	) {
 		if (!SevenElementsRegistryLoader.isDynamicRegistry(this.registryKey())) return;
 
@@ -73,7 +74,7 @@ public abstract class ResourceManagerRegistryLoadTaskMixin<T> extends RegistryLo
 	}
 
 	@Unique
-	private CompletableFuture<?> sevenelements$loadFromResource(RegistryOps.RegistryInfoLookup context, Executor executor) {
+	private CompletableFuture<?> sevenelements$loadFromResource(HolderGetter.Provider context, Executor executor) {
 		final @Nullable RegistryEntry<? extends T, ?> dynRegEntry = SevenElementsRegistryLoader.getDynamicRegistry(this.registryKey());
 
 		@SuppressWarnings("unchecked")

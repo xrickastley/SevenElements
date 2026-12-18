@@ -25,7 +25,6 @@ import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.networking.PayloadHandler;
 import io.github.xrickastley.sevenelements.networking.ShowElectroChargeS2CPayload;
-import io.github.xrickastley.sevenelements.renderer.SevenElementsRenderPipelines;
 import io.github.xrickastley.sevenelements.renderer.SevenElementsRenderer;
 import io.github.xrickastley.sevenelements.renderer.state.ChargeEffectState;
 import io.github.xrickastley.sevenelements.util.BoxUtil;
@@ -41,11 +40,12 @@ import io.github.xrickastley.sevenelements.util.Predicates;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.Context;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.StagedVertexBuffer;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.LineRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.Mth;
@@ -71,7 +71,7 @@ public final class ChargeEffectRenderer
 	public ChargeEffectRenderer() {
 		super(SevenElementsRenderer.CLEAR_RENDER_STATES);
 
-		this.registerRenderStage(SevenElementsRenderPipelines.CHARGE_LINE, 0, RenderType.SMALL_BUFFER_SIZE, this::render);
+		this.registerRenderStage(RenderPipelines.lines(new RenderPipelines.LinesParameters(LineRenderPipelineVariant.SOLID, null)), 0, RenderType.SMALL_BUFFER_SIZE, this::render);
 	}
 
 	@Override
@@ -352,7 +352,7 @@ public final class ChargeEffectRenderer
 
 		@Override
 		void extract(Entity entity, float tickDelta) {
-			final double gradientStep = Mth.clamp(Mth.inverseLerp(this.age + tickDelta, 0, MAX_ELECTRO_CHARGE_TICKS), 0, 1);
+			final double gradientStep = Math.clamp(Mth.inverseLerp(this.age + tickDelta, 0, MAX_ELECTRO_CHARGE_TICKS), 0, 1);
 			final Color outerColor = Color.gradientStep(Colors.ELECTRO, Colors.HYDRO, gradientStep, Ease.IN_QUART);
 			final Color innerColor = Colors.PHYSICAL;
 

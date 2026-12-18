@@ -9,7 +9,6 @@ public record WorldTextState(
 	double z,
 	int color,
 	float size,
-	boolean center,
 	float offset,
 	boolean visibleThroughObjects
 ) {}

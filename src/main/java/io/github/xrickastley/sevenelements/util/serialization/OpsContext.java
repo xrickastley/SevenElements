@@ -14,7 +14,6 @@ import net.minecraft.world.level.Level;
 
 public final class OpsContext<C> {
 	public static final OpsContext<HolderLookup.Provider> REGISTRY = OpsContext.of(RegistryOps::create);
-	public static final OpsContext<RegistryOps.RegistryInfoLookup> REGISTRY_INFO = OpsContext.of(RegistryOps::create);
 	public static final OpsContext<Level> WORLD = OpsContext.of(WorldOps::of);
 
 	private final OpsCreator<C> creator;

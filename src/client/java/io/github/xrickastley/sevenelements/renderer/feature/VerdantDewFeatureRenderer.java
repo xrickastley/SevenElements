@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.FeatureRendererType;
 import net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
-import net.minecraft.util.Mth;
 
 public class VerdantDewFeatureRenderer extends RenderTypeFeatureRenderer<VerdantDewFeatureRenderer.Submit> {
 	public static final FeatureRendererType<VerdantDewFeatureRenderer.Submit> TYPE = FeatureRendererType.create("Seven Elements - Verdant Dew");
@@ -36,7 +35,7 @@ public class VerdantDewFeatureRenderer extends RenderTypeFeatureRenderer<Verdant
 
 	private void drawVerdantDewHolder(PoseStack.Pose pose, float alpha) {
 		final VertexConsumer consumer = this.getVertexBuilder(SevenElementsRenderLayers.getVerdantDewHolder());
-		final int holderColor = Mth.clamp((int) (((0x30000000 >>> 24) & 0xFF) * alpha), 0, 255) << 24;
+		final int holderColor = Math.clamp((int) (((0x30000000 >>> 24) & 0xFF) * alpha), 0, 255) << 24;
 
 		// i love reusing vertex consumers very fun
 		for (int j = 1; j <= VerdantDewFeatureRenderer.CIRCLE_RESOLUTION; j++) {
@@ -63,7 +62,7 @@ public class VerdantDewFeatureRenderer extends RenderTypeFeatureRenderer<Verdant
 		consumer.addVertex(pose, 1, 1, 0).setUv(1f, 0f).setColor(1f, 1f, 1f, alpha);
 		consumer.addVertex(pose, 0, 1, 0).setUv(0f, 0f).setColor(1f, 1f, 1f, alpha);
 
-		final float progress = (float) Mth.clamp(dewProgress, 0, 1);
+		final float progress = (float) Math.clamp(dewProgress, 0, 1);
 		final float textureAlpha = progress < 1
 			? alpha * 0.6f
 			: alpha;

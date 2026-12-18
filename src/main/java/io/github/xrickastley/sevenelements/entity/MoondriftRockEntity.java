@@ -174,7 +174,7 @@ public final class MoondriftRockEntity extends Projectile {
 			newVelocity = v.scale(MoondriftRockEntity.VELOCITY_MAGNITUDE);
 		} else {
 			final Vec3 u = this.getDeltaMovement().normalize();
-			final double theta = Math.acos(Mth.clamp(u.dot(v), -1.0, 1.0));
+			final double theta = Math.acos(Math.clamp(u.dot(v), -1.0, 1.0));
 			final double alpha = MoondriftRockEntity.STEER_RESPONSIVENESS * (MoondriftRockEntity.REFERENCE_DISTANCE / (d.length() + MoondriftRockEntity.REFERENCE_DISTANCE)) * theta;
 
 			final Vec3 n = u.cross(v).normalize();

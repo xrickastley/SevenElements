@@ -19,16 +19,18 @@ import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.StagedVertexBuffer;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.TextRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -38,7 +40,7 @@ public final class WorldTextRenderer extends SevenElementsRenderer<WorldTextStat
 	public WorldTextRenderer() {
 		super(SevenElementsRenderer.CLEAR_RENDER_STATES);
 
-		this.registerRenderStage(SevenElementsRenderPipelines.WORLD_TEXT, 0, RenderType.BIG_BUFFER_SIZE, this::render);
+		this.registerRenderStage(RenderPipelines.text(new RenderPipelines.TextParameters(TextRenderPipelineVariant.GUI_GRAYSCALE, null)), 0, RenderType.BIG_BUFFER_SIZE, this::render);
 	}
 
 	@Override
@@ -70,10 +72,7 @@ public final class WorldTextRenderer extends SevenElementsRenderer<WorldTextStat
 		matrices.mulPose(new Matrix4f().rotation(camera.rotation()));
 		matrices.scale(scale, -scale, scale);
 
-		float g = state.center() ? (-textRenderer.width(state.text()) / 2.0f) : 0.0f;
-		g -= state.offset() / state.size();
-
-		final Font.PreparedText text = textRenderer.prepareText(state.text(), g, 0.0f, state.color(), false, true, 0);
+		final Font.PreparedText text = textRenderer.prepareText(state.text(), state.offset(), 0.0f, state.color(), false, true, 0);
 
 		final Matrix4f pose = matrices.last().pose();
 
@@ -171,6 +170,9 @@ public final class WorldTextRenderer extends SevenElementsRenderer<WorldTextStat
 		}
 
 		protected WorldTextState extract(LevelExtractionContext context) {
+			final Minecraft client = Minecraft.getInstance();
+			final Font textRenderer = client.font;
+
 			final float deltaTime = age + context.deltaTracker().getGameTimeDeltaPartialTick(false);
 
 			final double alpha = this.getAlpha(deltaTime);
@@ -185,7 +187,11 @@ public final class WorldTextRenderer extends SevenElementsRenderer<WorldTextStat
 				.multiply(1, 1, 1, alpha)
 				.asARGB();
 
-			return new WorldTextState(this.text.getVisualOrderText(), x, y, z, color, (float) scale, true, 0f, true);
+			final FormattedCharSequence text = this.text.getVisualOrderText();
+
+			final float offset = -textRenderer.width(text) * (float) scale;
+
+			return new WorldTextState(text, x, y, z, color, (float) scale, offset, true);
 		}
 
 		protected void tick() {

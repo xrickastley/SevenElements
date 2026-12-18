@@ -27,7 +27,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -39,6 +38,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.world.level.material.FluidIds;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -129,12 +129,12 @@ public class ElementalAttunementSmithingTemplateItem extends Item {
 		this.tickAttunementMethod(
 			entity,
 			ElementalAttunementSmithingTemplateItem.PYRO_ATTUNEMENT_PITY,
-			player -> player.level().dimensionTypeRegistration().is(BuiltinDimensionTypes.NETHER) && player.sevenelements$isFullySubmergedIn(FluidTags.LAVA)
+			player -> player.level().dimensionTypeRegistration().is(BuiltinDimensionTypes.NETHER) && player.sevenelements$isFullySubmergedIn(FluidIds.LAVA)
 		);
 		this.tickAttunementMethod(
 			entity,
 			ElementalAttunementSmithingTemplateItem.HYDRO_ATTUNEMENT_PITY,
-			player -> player.getAirSupply() <= 0 && player.sevenelements$isFullySubmergedIn(FluidTags.WATER)
+			player -> player.getAirSupply() <= 0 && player.sevenelements$isFullySubmergedIn(FluidIds.WATER)
 		);
 		this.tickAttunementMethod(
 			entity,

@@ -16,11 +16,11 @@ import net.minecraft.world.phys.Vec3;
 
 public final class MathHelper2 {
 	public static float clampedLerpProgress(float value, float start, float end) {
-		return Mth.clamp(Mth.inverseLerp(value, start, end), 0, 1);
+		return Math.clamp(Mth.inverseLerp(value, start, end), 0, 1);
 	}
 
 	public static double clampedLerpProgress(double value, double start, double end) {
-		return Mth.clamp(Mth.inverseLerp(value, start, end), 0, 1);
+		return Math.clamp(Mth.inverseLerp(value, start, end), 0, 1);
 	}
 
 	public static double endOffset(double value, double offset, double start, double end) {

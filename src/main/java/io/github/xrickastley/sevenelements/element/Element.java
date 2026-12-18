@@ -178,7 +178,7 @@ public enum Element {
 	);
 
 	public static final Codec<Element> CODEC = EnumCodec.byLenientConstant(Element.class);
-	public static final StreamCodec<ByteBuf, Element> PACKET_CODEC = ByteBufCodecs.fromCodec(Element.CODEC);
+	public static final StreamCodec<ByteBuf, Element> PACKET_CODEC = ByteBufCodecs.enumCodec(Element.class, Element::ordinal);
 
 	private final Identifier id;
 	private final ElementSettings settings;

@@ -6,11 +6,18 @@ import java.util.function.Function;
 
 import org.joml.Matrix4f;
 
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+
 import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.Util;
 import io.github.xrickastley.sevenelements.util.functions.MemoizedFunction;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
+import net.minecraft.client.renderer.pipeline.variant.ItemRenderPipelineVariant;
+import net.minecraft.client.renderer.pipeline.variant.LineRenderPipelineVariant;
+import net.minecraft.client.renderer.pipeline.variant.TextRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup.OutlineProperty;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -30,7 +37,9 @@ public class SevenElementsRenderLayers {
 	private static final RenderType TRIANGLES = RenderType.create(
 		"seven-elements:triangles",
 		RenderSetup
-			.builder(SevenElementsRenderPipelines.TRIANGLES)
+			.nonOitBuilder(
+				RenderPipelines.debugPrimitive(new RenderPipelines.DebugPrimitiveParameters(new DebugPrimitiveRenderPipelineVariant("triangles", PrimitiveTopology.TRIANGLES), null))
+			)
 			.setOutline(OutlineProperty.NONE)
 			.createRenderSetup()
 	);
@@ -38,7 +47,9 @@ public class SevenElementsRenderLayers {
 	private static final RenderType GAUGE_DISPLAY = RenderType.create(
 		"seven-elements:gauge_display",
 		RenderSetup
-			.builder(SevenElementsRenderPipelines.QUADS)
+			.nonOitBuilder(
+				RenderPipelines.debugPrimitive(new RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.QUADS, null))
+			)
 			.setOutline(OutlineProperty.NONE)
 			.createRenderSetup()
 	);
@@ -46,7 +57,9 @@ public class SevenElementsRenderLayers {
 	private static final RenderType RULER_LINES = RenderType.create(
 		"seven-elements:ruler_lines",
 		RenderSetup
-			.builder(SevenElementsRenderPipelines.LINES)
+			.nonOitBuilder(
+				RenderPipelines.lines(new RenderPipelines.LinesParameters(LineRenderPipelineVariant.SOLID, null))
+			)
 			.setOutline(OutlineProperty.NONE)
 			.createRenderSetup()
 	);
@@ -56,8 +69,7 @@ public class SevenElementsRenderLayers {
 			return RenderType.create(
 				"seven-elements:elements",
 				RenderSetup
-					.builder(SevenElementsRenderPipelines.ELEMENTS)
-					.setOitPipelines(SevenElementsRenderPipelines.OIT_ELEMENTS)
+					.builder(SevenElementsRenderPipelines::elements)
 					.setOutline(OutlineProperty.NONE)
 					.withTexture("Sampler0", texture)
 					.createRenderSetup()
@@ -68,7 +80,9 @@ public class SevenElementsRenderLayers {
 	private static final RenderType WORLD_TEXT = RenderType.create(
 		"seven-elements:world/text",
 		RenderSetup
-			.builder(SevenElementsRenderPipelines.WORLD_TEXT)
+			.builder(
+				stage -> RenderPipelines.text(new RenderPipelines.TextParameters(TextRenderPipelineVariant.GUI_GRAYSCALE, null))
+			)
 			.setOutline(OutlineProperty.NONE)
 			.createRenderSetup()
 	);
@@ -76,8 +90,7 @@ public class SevenElementsRenderLayers {
 	private static final RenderType SPHERE = RenderType.create(
 		"seven-elements:sphere",
 		RenderSetup
-			.builder(SevenElementsRenderPipelines.SPHERE)
-			.setOitPipelines(SevenElementsRenderPipelines.OIT_SPHERE)
+			.builder(SevenElementsRenderPipelines::sphere)
 			.setOutline(OutlineProperty.NONE)
 			.createRenderSetup()
 	);
@@ -85,8 +98,7 @@ public class SevenElementsRenderLayers {
 	private static final RenderType CRYSTALLIZE_SHIELD = RenderType.create(
 		"seven-elements:crystallize_shield",
 		RenderSetup
-			.builder(SevenElementsRenderPipelines.SPHERE)
-			.setOitPipelines(SevenElementsRenderPipelines.OIT_SPHERE)
+			.builder(SevenElementsRenderPipelines::sphere)
 			.setOutline(OutlineProperty.NONE)
 			.createRenderSetup()
 	);
@@ -94,8 +106,7 @@ public class SevenElementsRenderLayers {
 	private static final RenderType VERDANT_DEW_HOLDER = RenderType.create(
 		"seven-elements:verdant_dew/holder",
 		RenderSetup
-			.builder(SevenElementsRenderPipelines.VERDANT_DEW_HOLDER)
-			.setOitPipelines(SevenElementsRenderPipelines.OIT_VERDANT_DEW_HOLDER)
+			.builder(SevenElementsRenderPipelines::verdantDewHolder)
 			.setOutline(OutlineProperty.NONE)
 			.createRenderSetup()
 	);
@@ -104,8 +115,7 @@ public class SevenElementsRenderLayers {
 		texture -> RenderType.create(
 			"seven-elements:verdant_dew",
 			RenderSetup
-				.builder(SevenElementsRenderPipelines.VERDANT_DEW)
-				.setOitPipelines(SevenElementsRenderPipelines.OIT_VERDANT_DEW)
+				.builder(SevenElementsRenderPipelines::verdantDew)
 				.setOutline(OutlineProperty.NONE)
 				.withTexture("Sampler0", texture)
 				.createRenderSetup()
@@ -116,7 +126,9 @@ public class SevenElementsRenderLayers {
 		(texture, glintTexture) -> RenderType.create(
 			"seven-elements:armor_cutout_no_cull_entity_glint",
 			RenderSetup
-				.builder(RenderPipelines.ARMOR_CUTOUT_NO_CULL_GLINT)
+				.nonOitBuilder(
+					RenderPipelines.entity(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.ARMOR_CUTOUT_NO_CULL_GLINT, null))
+				)
 				.withTexture("Sampler0", texture)
 				.withTexture("GlintSampler", glintTexture)
 				.setTextureTransform(TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING)
@@ -133,7 +145,9 @@ public class SevenElementsRenderLayers {
 		(texture, glintTexture) -> RenderType.create(
 			"seven-elements:entity_solid_element_glint", 
 			RenderSetup
-				.builder(RenderPipelines.ENTITY_SOLID_GLINT)
+				.nonOitBuilder(
+					RenderPipelines.entity(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.SOLID_GLINT, null))
+				)
 				.withTexture("Sampler0", texture)
 				.withTexture("GlintSampler", glintTexture)
 				.setTextureTransform(TextureTransform.ENTITY_GLINT_TEXTURING)
@@ -149,7 +163,9 @@ public class SevenElementsRenderLayers {
 		(texture, glintTexture) -> RenderType.create(
 			"seven-elements:entity_solid_element_glint", 
 			RenderSetup
-				.builder(RenderPipelines.ENTITY_SOLID_GLINT)
+				.nonOitBuilder(
+					RenderPipelines.entity(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.SOLID_GLINT, null))
+				)
 				.withTexture("Sampler0", texture)
 				.withTexture("GlintSampler", glintTexture)
 				.setTextureTransform(SevenElementsRenderLayers.STATIC_ENTITY_GLINT_TEXTURING)
@@ -165,7 +181,9 @@ public class SevenElementsRenderLayers {
 		(texture, glintTexture) -> RenderType.create(
 			"seven-elements:item_cutout_element_glint",
 			RenderSetup
-				.builder(RenderPipelines.ITEM_CUTOUT_GLINT)
+				.nonOitBuilder(
+					RenderPipelines.item(new RenderPipelines.ItemParameters(ItemRenderPipelineVariant.CUTOUT_GLINT, null))
+				)
 				.withTexture("Sampler0", texture)
 				.withTexture("GlintSampler", glintTexture)
 				.setTextureTransform(TextureTransform.GLINT_TEXTURING)
@@ -181,7 +199,9 @@ public class SevenElementsRenderLayers {
 		(texture, glintTexture) -> RenderType.create(
 			"seven-elements:item_cutout_static_element_glint", 
 			RenderSetup
-				.builder(RenderPipelines.ITEM_CUTOUT_GLINT)
+				.nonOitBuilder(
+					RenderPipelines.item(new RenderPipelines.ItemParameters(ItemRenderPipelineVariant.CUTOUT_GLINT, null))
+				)
 				.withTexture("Sampler0", texture)
 				.withTexture("GlintSampler", glintTexture)
 				.setTextureTransform(SevenElementsRenderLayers.STATIC_GLINT_TEXTURING)
@@ -197,7 +217,9 @@ public class SevenElementsRenderLayers {
 		(texture, glintTexture) -> RenderType.create(
 			"seven-elements:item_translucent_element_glint",
 			RenderSetup
-				.builder(RenderPipelines.ITEM_TRANSLUCENT_GLINT)
+				.builder(
+					stage -> RenderPipelines.item(new RenderPipelines.ItemParameters(ItemRenderPipelineVariant.TRANSLUCENT_GLINT, stage))
+				)
 				.withTexture("Sampler0", texture)
 				.withTexture("GlintSampler", glintTexture)
 				.setTextureTransform(TextureTransform.GLINT_TEXTURING)
@@ -214,7 +236,9 @@ public class SevenElementsRenderLayers {
 		(texture, glintTexture) -> RenderType.create(
 			"seven-elements:item_translucent_static_element_glint",
 			RenderSetup
-				.builder(RenderPipelines.ITEM_TRANSLUCENT_GLINT)
+				.builder(
+					stage -> RenderPipelines.item(new RenderPipelines.ItemParameters(ItemRenderPipelineVariant.TRANSLUCENT_GLINT, stage))
+				)
 				.withTexture("Sampler0", texture)
 				.withTexture("GlintSampler", glintTexture)
 				.setTextureTransform(SevenElementsRenderLayers.STATIC_GLINT_TEXTURING)
@@ -230,7 +254,8 @@ public class SevenElementsRenderLayers {
 	private static final Function<Identifier, RenderType> TRIMMED_ARMOR_ELEMENT_GLINT = Util.memoize(
 		texture -> RenderType.create(
 			"seven-elements:trimmed_armor_element_glint",
-			RenderSetup.builder(RenderPipelines.GLINT)
+			RenderSetup
+				.nonOitBuilder(RenderPipelines.GLINT)
 				.withTexture("Sampler0", texture)
 				.setTextureTransform(TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING)
 				.setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
@@ -243,7 +268,7 @@ public class SevenElementsRenderLayers {
 		texture -> RenderType.create(
 			"seven-elements:element_glint",
 			RenderSetup
-				.builder(RenderPipelines.GLINT)
+				.nonOitBuilder(RenderPipelines.GLINT)
 				.setOutline(OutlineProperty.NONE)
 				.withTexture("Sampler0", texture)
 				.setTextureTransform(TextureTransform.GLINT_TEXTURING)
@@ -255,7 +280,7 @@ public class SevenElementsRenderLayers {
 		texture -> RenderType.create(
 			"seven-elements:static_element_glint",
 			RenderSetup
-				.builder(RenderPipelines.GLINT)
+				.nonOitBuilder(RenderPipelines.GLINT)
 				.setOutline(OutlineProperty.NONE)
 				.withTexture("Sampler0", texture)
 				.setTextureTransform(SevenElementsRenderLayers.STATIC_GLINT_TEXTURING)
@@ -267,7 +292,7 @@ public class SevenElementsRenderLayers {
 		texture -> RenderType.create(
 			"seven-elements:entity_element_glint_direct",
 			RenderSetup
-				.builder(RenderPipelines.GLINT)
+				.nonOitBuilder(RenderPipelines.GLINT)
 				.setOutline(OutlineProperty.NONE)
 				.withTexture("Sampler0", texture)
 				.setTextureTransform(TextureTransform.ENTITY_GLINT_TEXTURING)
@@ -279,7 +304,7 @@ public class SevenElementsRenderLayers {
 		texture -> RenderType.create(
 			"seven-elements:entity_element_glint_direct",
 			RenderSetup
-				.builder(RenderPipelines.GLINT)
+				.nonOitBuilder(RenderPipelines.GLINT)
 				.setOutline(OutlineProperty.NONE)
 				.withTexture("Sampler0", texture)
 				.setTextureTransform(SevenElementsRenderLayers.STATIC_ENTITY_GLINT_TEXTURING)

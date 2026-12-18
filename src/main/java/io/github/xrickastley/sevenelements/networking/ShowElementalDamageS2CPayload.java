@@ -15,10 +15,10 @@ public record ShowElementalDamageS2CPayload(Vec3 pos, float amount, boolean crit
 	);
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, ShowElementalDamageS2CPayload> CODEC = StreamCodec.composite(
-		ByteBufCodecs.fromCodec(Vec3.CODEC), ShowElementalDamageS2CPayload::pos,
+		Vec3.STREAM_CODEC, ShowElementalDamageS2CPayload::pos,
 		ByteBufCodecs.FLOAT, ShowElementalDamageS2CPayload::amount,
 		ByteBufCodecs.BOOL, ShowElementalDamageS2CPayload::crit,
-		ByteBufCodecs.fromCodec(Style.Serializer.CODEC), ShowElementalDamageS2CPayload::style,
+		Style.Serializer.TRUSTED_STREAM_CODEC, ShowElementalDamageS2CPayload::style,
 		ShowElementalDamageS2CPayload::new
 	);
 

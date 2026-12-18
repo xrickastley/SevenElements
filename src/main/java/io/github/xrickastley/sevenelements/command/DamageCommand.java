@@ -1,8 +1,6 @@
 package io.github.xrickastley.sevenelements.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -19,7 +17,9 @@ import io.github.xrickastley.sevenelements.registry.SevenElementsRegistryKeys;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -40,22 +40,22 @@ public class DamageCommand {
 				.then(
 					argument("element", ElementArgumentType.element())
 					.then(
-						argument("gaugeUnits", DoubleArgumentType.doubleArg(0))
+						argument("gaugeUnits", DoubleArgument.doubleArg(0))
 						.then(
 							argument("tag", InternalCooldownTagType.tag())
 							.then(
-								argument("type", ResourceArgument.resource(registryAccess, SevenElementsRegistryKeys.INTERNAL_COOLDOWN_TYPE))
-								.executes(context -> execute(context, EntityArgument.getEntity(context, "target"), FloatArgumentType.getFloat(context, "amount"), context.getSource().getLevel().damageSources().generic()))
+								argument("type", ResourceArgument.resource(SevenElementsRegistryKeys.INTERNAL_COOLDOWN_TYPE))
+								.executes(context -> execute(context, EntityArgument.getEntity(context, "target"), FloatArgument.getFloat(context, "amount"), context.getSource().getLevel().damageSources().generic()))
 								.then(
 									literal("by")
 									.then(
 										argument("entity", EntityArgument.entity())
-										.executes(context -> execute(context, EntityArgument.getEntity(context, "target"), FloatArgumentType.getFloat(context, "amount"), new DamageSource(ResourceArgument.getResource(context, "damageType", Registries.DAMAGE_TYPE), EntityArgument.getEntity(context, "entity"))))
+										.executes(context -> execute(context, EntityArgument.getEntity(context, "target"), FloatArgument.getFloat(context, "amount"), new DamageSource(ResourceArgument.getResource(context, "damageType", Registries.DAMAGE_TYPE), EntityArgument.getEntity(context, "entity"))))
 										.then(
 											literal("from")
 											.then(
 												argument("cause", EntityArgument.entity())
-												.executes(context -> execute(context, EntityArgument.getEntity(context, "target"), FloatArgumentType.getFloat(context, "amount"), new DamageSource(ResourceArgument.getResource(context, "damageType", Registries.DAMAGE_TYPE), EntityArgument.getEntity(context, "entity"), EntityArgument.getEntity(context, "cause"))))
+												.executes(context -> execute(context, EntityArgument.getEntity(context, "target"), FloatArgument.getFloat(context, "amount"), new DamageSource(ResourceArgument.getResource(context, "damageType", Registries.DAMAGE_TYPE), EntityArgument.getEntity(context, "entity"), EntityArgument.getEntity(context, "cause"))))
 											)
 										)
 									)
@@ -77,7 +77,7 @@ public class DamageCommand {
 
 	private static int execute(CommandContext<CommandSourceStack> context, Entity target, float amount, DamageSource damageSource) throws CommandSyntaxException {
 		final Element element = ElementArgumentType.getElement(context, "element");
-		final double gaugeUnits = DoubleArgumentType.getDouble(context, "gaugeUnits");
+		final double gaugeUnits = DoubleArgument.getDouble(context, "gaugeUnits");
 		final InternalCooldownTag tag = InternalCooldownTagType.getTag(context, "tag");
 		final InternalCooldownType type = ResourceArgument.getResource(context, "type", SevenElementsRegistryKeys.INTERNAL_COOLDOWN_TYPE).value();
 

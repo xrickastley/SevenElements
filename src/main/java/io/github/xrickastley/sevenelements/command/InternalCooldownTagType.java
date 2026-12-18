@@ -12,10 +12,16 @@ import java.util.concurrent.CompletableFuture;
 import io.github.xrickastley.sevenelements.element.InternalCooldownTag;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 import io.github.xrickastley.sevenelements.util.Holder;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
-public class InternalCooldownTagType implements ArgumentType<Holder<String>> {
-	public static InternalCooldownTagType tag() {
-		return new InternalCooldownTagType();
+public class InternalCooldownTagType implements SerializableArgument.ContextFree<Holder<String>> {
+	private static final InternalCooldownTagType INSTANCE = new InternalCooldownTagType();
+	
+	public static final SerializableArgument.Type<InternalCooldownTagType> TYPE = SerializableArgument.singletonType(InternalCooldownTagType.INSTANCE);
+
+	public static ArgumentType<Holder<String>> tag() {
+		return InternalCooldownTagType.INSTANCE.toBrigadier();
 	}
 
 	public static InternalCooldownTag getTag(final CommandContext<?> context, final String name) {
@@ -30,6 +36,11 @@ public class InternalCooldownTagType implements ArgumentType<Holder<String>> {
 		} catch (IllegalArgumentException e) {
 			return fallback;
 		}
+	}
+
+	@Override
+	public Type<? extends SerializableArgument.ContextFree<Holder<String>>> type() {
+		return InternalCooldownTagType.TYPE;
 	}
 
 	@Override
@@ -52,7 +63,7 @@ public class InternalCooldownTagType implements ArgumentType<Holder<String>> {
 	}
 
 	@Override
-	public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+	public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) throws CommandSyntaxException {
 		InternalCooldownTag.applySuggestions(builder);
 
 		return builder.buildFuture();

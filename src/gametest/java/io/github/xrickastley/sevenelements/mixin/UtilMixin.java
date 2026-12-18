@@ -2,6 +2,7 @@ package io.github.xrickastley.sevenelements.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -13,7 +14,8 @@ public class UtilMixin {
 		method = "doFetchChoiceType",
 		at = @At(
 			value = "FIELD",
-			target = "Lnet/minecraft/SharedConstants;IS_RUNNING_IN_IDE:Z"
+			target = "Lnet/minecraft/util/DevUtil;IS_RUNNING_IN_IDE:Z",
+			opcode = Opcodes.GETSTATIC
 		)
 	)
 	private static boolean denyThrowingDataFixError(boolean original) {

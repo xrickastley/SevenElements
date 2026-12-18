@@ -1,8 +1,6 @@
 package io.github.xrickastley.sevenelements.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
@@ -30,8 +28,11 @@ import io.github.xrickastley.sevenelements.util.Functions;
 import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.core.Holder.Reference;
@@ -50,7 +51,7 @@ public class ElementCommand {
 		dispatcher.register(
 			Commands
 				.literal("element")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(
 					literal("apply")
 					.then(
@@ -58,10 +59,10 @@ public class ElementCommand {
 						.then(
 							argument("element", ElementArgumentType.element())
 							.then(
-								argument("gaugeUnits", DoubleArgumentType.doubleArg(0))
+								argument("gaugeUnits", DoubleArgument.doubleArg(0))
 								.executes(ElementCommand::apply)
 								.then(
-									argument("isFromAttack", BoolArgumentType.bool())
+									argument("isFromAttack", BooleanArgument.bool())
 									.executes(ElementCommand::apply)
 								)
 							)
@@ -86,7 +87,7 @@ public class ElementCommand {
 						.then(
 							argument("element", ElementArgumentType.element())
 							.then(
-								argument("gaugeUnits", DoubleArgumentType.doubleArg(0))
+								argument("gaugeUnits", DoubleArgument.doubleArg(0))
 								.executes(ElementCommand::reduceElement)
 							)
 						)
@@ -112,13 +113,13 @@ public class ElementCommand {
 							.then(
 								argument("element", ElementArgumentType.element())
 								.then(
-									argument("gaugeUnits", DoubleArgumentType.doubleArg(0))
+									argument("gaugeUnits", DoubleArgument.doubleArg(0))
 									.executes(ElementCommand::infuse)
 									.then(
 										argument("tag", InternalCooldownTagType.tag())
 										.executes(ElementCommand::infuse)
 										.then(
-											argument("type", ResourceArgument.resource(registryAccess, SevenElementsRegistryKeys.INTERNAL_COOLDOWN_TYPE))
+											argument("type", ResourceArgument.resource(SevenElementsRegistryKeys.INTERNAL_COOLDOWN_TYPE))
 											.executes(ElementCommand::infuse)
 										)
 									)
@@ -164,7 +165,7 @@ public class ElementCommand {
 	private static int apply(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		final Entity entity = EntityArgument.getEntity(context, "target");
 		final Element element = ElementArgumentType.getElement(context, "element");
-		final double gaugeUnits = DoubleArgumentType.getDouble(context, "gaugeUnits");
+		final double gaugeUnits = DoubleArgument.getDouble(context, "gaugeUnits");
 		final boolean fromAttack = CommandUtils.getOrDefault(context, "isFromAttack", Boolean.class, true);
 
 		if (!(entity instanceof final LivingEntity target))
@@ -223,7 +224,7 @@ public class ElementCommand {
 	private static int reduceElement(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		final Entity entity = EntityArgument.getEntity(context, "target");
 		final Element element = ElementArgumentType.getElement(context, "element");
-		final double gaugeUnits = DoubleArgumentType.getDouble(context, "gaugeUnits");
+		final double gaugeUnits = DoubleArgument.getDouble(context, "gaugeUnits");
 
 		if (!(entity instanceof final LivingEntity target))
 			return CommandUtils.sendError(context, Component.translatable("commands.element.failed.entity", entity.getDisplayName()));
@@ -276,7 +277,7 @@ public class ElementCommand {
 
 	private static int infuse(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		final Element element = ElementArgumentType.getElement(context, "element");
-		final double gaugeUnits = DoubleArgumentType.getDouble(context, "gaugeUnits");
+		final double gaugeUnits = DoubleArgument.getDouble(context, "gaugeUnits");
 		final InternalCooldownTag tag = InternalCooldownTagType.getTagOrDefault(context, "tag", InternalCooldownTag.NONE);
 
 		final @Nullable Reference<InternalCooldownType> typeRef = ClassInstanceUtil.cast(CommandUtils.getOrDefault(context, "type", Reference.class, null));

@@ -17,8 +17,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -42,8 +42,9 @@ public class VerdantDewHudElement implements HudElement, StartLevelTick {
 	private double prevVerdantDew;
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		final Minecraft client = Minecraft.getInstance();
+		final DeltaTracker deltaTracker = graphics.deltaTracker();
 
 		final double verdantDew = ElementComponent.KEY.get(client.player)
 			.getVerdantDew()
@@ -58,7 +59,7 @@ public class VerdantDewHudElement implements HudElement, StartLevelTick {
 		RESCALER.applyTranslate(matrices, 1685, 602);
 		RESCALER.applyScale(matrices, 1f);
 
-		graphics.blit(RenderPipelines.GUI_TEXTURED, SevenElements.identifier("textures/gui/sprites/hud/background.png"), 0, 0, 0, 0, 54, 18, 108, 36, 108, 36);
+		graphics.blit(GuiPipeline.TEXTURED, SevenElements.identifier("textures/gui/sprites/hud/background.png"), 0, 0, 0, 0, 54, 18, 108, 36, 108, 36);
 
 		matrices.pushMatrix();
 		matrices.translate(VerdantDewHudElement.ELEMENT_X_SHIFT, VerdantDewHudElement.ELEMENT_Y_SHIFT);
@@ -113,7 +114,7 @@ public class VerdantDewHudElement implements HudElement, StartLevelTick {
 			.getAmountProgress(tickCounter.getGameTimeDeltaPartialTick(false));
 
 		for (int i = 0; i < VerdantDew.MAX_VERDANT_DEW; i++)
-			this.renderVerdantDew(drawContext, VerdantDewHudElement.SHIFT * i, (float) Mth.clamp(verdantDew - i, 0, 1));
+			this.renderVerdantDew(drawContext, VerdantDewHudElement.SHIFT * i, (float) Math.clamp(verdantDew - i, 0, 1));
 	}
 
 	private void renderConsumed(GuiGraphicsExtractor drawContext, DeltaTracker tickCounter) {
@@ -154,14 +155,14 @@ public class VerdantDewHudElement implements HudElement, StartLevelTick {
 
 				final int color = ARGB.colorFromFloat(1f, 1f, 1f, alpha);
 
-				drawContext.blit(RenderPipelines.GUI_TEXTURED, VerdantDewHudElement.DEW_TEXTURE, x, 0, 0, 0, VerdantDewHudElement.SIZE, VerdantDewHudElement.SIZE, 32, 32, 32, 32, color);
+				drawContext.blit(GuiPipeline.TEXTURED, VerdantDewHudElement.DEW_TEXTURE, x, 0, 0, 0, VerdantDewHudElement.SIZE, VerdantDewHudElement.SIZE, 32, 32, 32, 32, color);
 			}
 		} else {
 			x += VerdantDewHudElement.SHIFT * this.consumedVerdantDew;
 		}
 
 		for (int i = 0; i < VerdantDew.MAX_VERDANT_DEW; i++, x += VerdantDewHudElement.SHIFT)
-			this.renderVerdantDew(drawContext, x, (float) Mth.clamp(verdantDew - i, 0, 1));
+			this.renderVerdantDew(drawContext, x, (float) Math.clamp(verdantDew - i, 0, 1));
 
 		if (progress > VerdantDewHudElement.GLOW_ANIMATION_DURATION)
 			matrices.popMatrix();
@@ -170,13 +171,13 @@ public class VerdantDewHudElement implements HudElement, StartLevelTick {
 	}
 
 	private void renderVerdantDew(GuiGraphicsExtractor drawContext, int x, float progress) {
-		drawContext.blit(RenderPipelines.GUI_TEXTURED, VerdantDewHudElement.EMPTY_TEXTURE, x, 0, 0, 0, VerdantDewHudElement.SIZE, VerdantDewHudElement.SIZE, 32, 32, 32, 32);
+		drawContext.blit(GuiPipeline.TEXTURED, VerdantDewHudElement.EMPTY_TEXTURE, x, 0, 0, 0, VerdantDewHudElement.SIZE, VerdantDewHudElement.SIZE, 32, 32, 32, 32);
 
 		final int dy2 = (int) (VerdantDewHudElement.SIZE * progress);
 		final int color = progress < 1
 			? 0x99ffffff
 			: 0xffffffff;
 
-		drawContext.blit(RenderPipelines.GUI_TEXTURED, VerdantDewHudElement.DEW_TEXTURE, x, VerdantDewHudElement.SIZE - dy2, 0, 32 * (1 - progress), VerdantDewHudElement.SIZE, dy2, 32, (int) (32 * progress), 32, 32, color);
+		drawContext.blit(GuiPipeline.TEXTURED, VerdantDewHudElement.DEW_TEXTURE, x, VerdantDewHudElement.SIZE - dy2, 0, 32 * (1 - progress), VerdantDewHudElement.SIZE, dy2, 32, (int) (32 * progress), 32, 32, color);
 	}
 }

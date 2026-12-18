@@ -7,7 +7,6 @@ import java.util.function.Function;
 
 import org.joml.Matrix4f;
 
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 public final class SphereRenderer {
@@ -96,9 +95,9 @@ public final class SphereRenderer {
 		final Vec3 relPos = pos.scale(1 / radius);
 
 		return new Vec3(
-			Mth.clamp(relPos.x, -1, 1),
-			Mth.clamp(relPos.y, -1, 1),
-			Mth.clamp(relPos.z, -1, 1)
+			Math.clamp(relPos.x, -1, 1),
+			Math.clamp(relPos.y, -1, 1),
+			Math.clamp(relPos.z, -1, 1)
 		);
 	}
 }

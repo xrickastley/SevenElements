@@ -8,9 +8,7 @@ import org.slf4j.LoggerFactory;
 
 import io.github.xrickastley.sevenelements.command.BossBarCommand;
 import io.github.xrickastley.sevenelements.command.DamageCommand;
-import io.github.xrickastley.sevenelements.command.ElementArgumentType;
 import io.github.xrickastley.sevenelements.command.ElementCommand;
-import io.github.xrickastley.sevenelements.command.InternalCooldownTagType;
 import io.github.xrickastley.sevenelements.element.InternalCooldownType;
 import io.github.xrickastley.sevenelements.events.TickEvents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsFactories;
@@ -21,13 +19,11 @@ import io.github.xrickastley.sevenelements.registry.dynamic.DynamicRegistryLoadE
 import io.github.xrickastley.sevenelements.registry.dynamic.DynamicRegistryLoadEvents;
 
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -57,18 +53,6 @@ public class SevenElements implements ModInitializer {
 		DynamicRegistries.addUnmodifiableEntries(
 			SevenElementsRegistryKeys.INTERNAL_COOLDOWN_TYPE,
 			InternalCooldownType.getPreloadedInstances()
-		);
-
-		ArgumentTypeRegistry.registerArgumentType(
-			SevenElements.identifier("element"),
-			ElementArgumentType.class,
-			SingletonArgumentInfo.contextFree(ElementArgumentType::new)
-		);
-
-		ArgumentTypeRegistry.registerArgumentType(
-			SevenElements.identifier("internal_cooldown_tag"),
-			InternalCooldownTagType.class,
-			SingletonArgumentInfo.contextFree(InternalCooldownTagType::new)
 		);
 
 		ServerTickEvents.START_LEVEL_TICK.register(TickEvents.START_WORLD_TICK.invoker()::onStartTick);

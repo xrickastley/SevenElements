@@ -13,11 +13,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.util.Unit;
 
 public class SevenElementsSidedImpl {
 	static BiFunction<Component, Integer, List<Component>> WRAP_LINES = (text, width) -> {
-		final LineBreakingVisistor<Object> visitor = new LineBreakingVisistor<>(width / 3);
-		text.visit(visitor, Style.EMPTY);
+		final LineBreakingVisistor<Unit> visitor = new LineBreakingVisistor<>(width / 3);
+		text.visitWithoutResult(visitor, Style.EMPTY);
 		return visitor.getTexts();
 	};
 

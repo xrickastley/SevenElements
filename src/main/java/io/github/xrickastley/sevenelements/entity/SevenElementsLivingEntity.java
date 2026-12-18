@@ -1,5 +1,7 @@
 package io.github.xrickastley.sevenelements.entity;
 
+import org.jspecify.annotations.Nullable;
+
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 
 import net.minecraft.server.level.ServerLevel;
@@ -56,9 +58,7 @@ public sealed abstract class SevenElementsLivingEntity
 	}
 
 	@Override
-	public boolean canBeAffected(MobEffectInstance effect) {
-		return false;
-	}
+	public void forceAddEffect(MobEffectInstance newEffect, @Nullable Entity source) {}
 
 	@Override
 	public boolean addEffect(MobEffectInstance effect, Entity source) {

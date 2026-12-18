@@ -44,7 +44,7 @@ public interface Ease {
 
 	default double getLerpProgress(double value, double start, double end) {
 		return this.apply(
-			Mth.clamp(Mth.inverseLerp(value, start, end), 0, 1)
+			Math.clamp(Mth.inverseLerp(value, start, end), 0, 1)
 		);
 	}
 
@@ -59,7 +59,7 @@ public interface Ease {
 	}
 
 	default double clampedLerp(double delta, double start, double end) {
-		return Mth.lerp(this.apply(Mth.clamp(delta, 0, 1)), start, end);
+		return Mth.lerp(this.apply(Math.clamp(delta, 0, 1)), start, end);
 	}
 
 
@@ -74,7 +74,7 @@ public interface Ease {
 
 	default double clampedLerpProgress(double value, double start, double end) {
 		return this.apply(
-			Mth.clamp(Mth.inverseLerp(value, start, end), 0, 1)
+			Math.clamp(Mth.inverseLerp(value, start, end), 0, 1)
 		);
 	}
 }

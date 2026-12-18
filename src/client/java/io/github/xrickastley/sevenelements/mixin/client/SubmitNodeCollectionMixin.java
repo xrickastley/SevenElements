@@ -31,7 +31,7 @@ public class SubmitNodeCollectionMixin implements SevenElementsSubmitNodeCollect
 	public @Final SimpleFeatureRenderPhase translucentCustomGeometry;
 	
 	@Shadow
-	public @Final SimpleFeatureRenderPhase translucentGizmos;
+	public @Final SimpleFeatureRenderPhase alwaysOnTopGizmos;
 
 	@Unique
 	@Override
@@ -102,7 +102,7 @@ public class SubmitNodeCollectionMixin implements SevenElementsSubmitNodeCollect
 	@Unique
 	@Override
 	public void sevenelements$submitVerdantDew(PoseStack stack, double dewProgress, float glowMultiplier, float alpha) {
-		this.translucentGizmos.submit(
+		this.alwaysOnTopGizmos.submit(
 			new VerdantDewFeatureRenderer.Submit(stack.last().copy(), dewProgress, glowMultiplier, alpha)
 		);
 	}

@@ -74,11 +74,9 @@ public class OverloadedElementalReaction extends ElementalReaction {
 					target.position(),
 					explosion.radius(),
 					0,
-					Optional.ofNullable(explosion.getKnockbackByPlayer().get(serverPlayerEntity)),
-					explosion.isSmall() ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER,
-					SoundEvents.GENERIC_EXPLODE,
-					LevelAccessor.getExplosionBlockParticles(),
-					true
+					Optional.of(explosion.isSmall() ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER),
+					Optional.of(SoundEvents.GENERIC_EXPLODE),
+					LevelAccessor.getExplosionBlockParticles()
 				)
 			);
 		}

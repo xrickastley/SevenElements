@@ -8,8 +8,8 @@ import net.minecraft.world.item.ItemStack;
 public final class LockableSlot extends Slot {
 	private boolean isLocked = false;
 
-	public LockableSlot(Container inventory, int index, int x, int y) {
-		super(inventory, index, x, y);
+	public LockableSlot(final Container inventory, final int index, final int x, final int y, final Slot.Section section) {
+		super(inventory, index, x, y, section);
 	}
 
 	public boolean lock() {

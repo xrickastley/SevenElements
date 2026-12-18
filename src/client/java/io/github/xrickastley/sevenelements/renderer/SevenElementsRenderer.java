@@ -3,9 +3,9 @@ package io.github.xrickastley.sevenelements.renderer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -35,12 +35,18 @@ import io.github.xrickastley.sevenelements.mixin.client.StagedVertexBufferAccess
 import io.github.xrickastley.sevenelements.util.Functions;
 
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelTerrainRenderContext;
+import net.fabricmc.fabric.impl.client.rendering.level.LevelRenderContextImpl;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.StagedVertexBuffer;
+import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.resources.Identifier;
 
 public abstract class SevenElementsRenderer<S> {
@@ -382,11 +388,12 @@ public abstract class SevenElementsRenderer<S> {
     	    ? renderTarget.getDepthTextureView()
     	    : null;
 
+		// TODO: ????
 		try (
 			RenderPass renderPass = RenderSystem.getDevice()
 				.createCommandEncoder()
 				.createRenderPass(
-					Functions.supplier("Draw for SevenElementsRenderer instance: " + this.getClass().getSimpleName() + " with RenderPipeline: " + pipeline.getLocation()), colorTexture, Optional.empty(), depthTexture, OptionalDouble.empty()
+					Functions.supplier("Draw for SevenElementsRenderer instance: " + this.getClass().getSimpleName() + " with RenderPipeline: " + pipeline.getLocation()), RenderPassLayouts.COLOR_DEPTH, colorTexture, Optional.empty(), depthTexture, OptionalDouble.empty()
 				)
 		) {
 			for (final StagedVertexBuffer.Draw draw : ((StagedVertexBufferAccessor) stagedBuffer).getDraws()) {
@@ -416,13 +423,13 @@ public abstract class SevenElementsRenderer<S> {
 			);
 
 		renderPass.pushDebugGroup(() -> "Draw for SevenElementsRenderer instance: " + this.getClass().getSimpleName() + " with RenderPipeline: " + pipeline.getLocation());
-		renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+		renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()));
 
 		RenderSystem.bindDefaultUniforms(renderPass);
 		renderPass.setUniform("DynamicTransforms", dynamicTransforms);
 
 		if (texture.isPresent())
-			renderPass.setUniform("Sampler0", client.getTextureManager().getTexture(texture.get()).getTextureView(), null);
+			renderPass.setUniform("Sampler0", client.getTextureManager().getTexture(texture.get()).textureView(), null);
 
 		renderPass.setVertexBuffer(0, info.vertexBuffer().slice());
 		renderPass.setIndexBuffer(info.indexBuffer(), info.indexType());
@@ -502,10 +509,13 @@ public abstract class SevenElementsRenderer<S> {
 			.forEach(renderer -> renderer.extract(context));
 	}
 
-	public static void renderAll(final LevelRenderContext context) {
+	public static void renderAll(final LevelTerrainRenderContext context) {
+		// if (context instanceof final LevelRenderContextImpl impl)
+		// 	SevenElements.sublogger().info("poseStack length: {}", impl.poseStack());
+
 		SevenElementsRenderer.SINGLETON_MAP
 			.values()
-			.forEach(renderer -> renderer.render(context));
+			.forEach(renderer -> renderer.render(new LevelRenderContext(context)));
 	}
 
 	public static void tickAll(final ClientLevel world) {
@@ -529,4 +539,10 @@ public abstract class SevenElementsRenderer<S> {
 	}
 
 	private static record RenderDraw(StagedVertexBuffer.Draw draw, RenderType type) {}
+
+	protected static record LevelRenderContext(@Nullable ChunkSectionsToRender sectionsToRender, GameRenderer gameRenderer, LevelRenderer levelRenderer, LevelRenderState levelState, PoseStack poseStack) implements LevelTerrainRenderContext {
+		LevelRenderContext(LevelTerrainRenderContext context) {
+			this(context.sectionsToRender(), context.gameRenderer(), context.levelRenderer(), context.levelState(), context instanceof final LevelRenderContextImpl impl ? impl.poseStack() : new PoseStack());
+		}
+	}
 }

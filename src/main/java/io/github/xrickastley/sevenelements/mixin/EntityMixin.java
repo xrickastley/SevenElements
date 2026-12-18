@@ -26,8 +26,8 @@ import io.github.xrickastley.sevenelements.item.ElementalAttunementSmithingTempl
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LightningBolt;
@@ -87,7 +87,7 @@ public abstract class EntityMixin implements IEntity {
 
 	@Unique
 	@Override
-	public boolean sevenelements$isFullySubmergedIn(TagKey<Fluid> fluidTag) {
+	public boolean sevenelements$isFullySubmergedIn(ResourceKey<Fluid> fluidId) {
 		final Level world = this.level();
 		final Vec3 pos = this.position();
 		final double start = pos.y();
@@ -99,7 +99,7 @@ public abstract class EntityMixin implements IEntity {
 				final FluidState fluidState = world.getFluidState(blockPos);
 
 				return fluidState.getHeight(world, blockPos) >= Math.min(1, end - y)
-					&& fluidState.is(fluidTag);
+					&& fluidState.is(fluidId);
 			});
 	}
 

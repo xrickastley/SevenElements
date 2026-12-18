@@ -418,7 +418,7 @@ public final class DendroCoreEntity extends SevenElementsLivingEntity {
 		NORMAL, HYPERBLOOM, BURGEON;
 
 		private static final Codec<Type> CODEC = EnumCodec.byConstant(Type.class);
-		private static final StreamCodec<ByteBuf, Type> PACKET_CODEC = ByteBufCodecs.fromCodec(Type.CODEC);
+		private static final StreamCodec<ByteBuf, Type> PACKET_CODEC = ByteBufCodecs.enumCodec(Type.class, Type::ordinal);
 		private static final EntityDataSerializer<Type> DATA_HANDLER = EntityDataSerializer.forValueType(Type.PACKET_CODEC);
 	}
 }

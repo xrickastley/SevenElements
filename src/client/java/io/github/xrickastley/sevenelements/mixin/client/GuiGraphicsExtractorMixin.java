@@ -1,7 +1,5 @@
 package io.github.xrickastley.sevenelements.mixin.client;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fStack;
 import org.spongepowered.asm.mixin.Final;
@@ -14,6 +12,7 @@ import io.github.xrickastley.sevenelements.interfaces.ExtendedGuiGraphicsExtract
 
 import net.minecraft.client.gui.GuiGraphicsExtractor.ScissorStack;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 
 @Mixin(GuiGraphicsExtractor.class)
@@ -32,7 +31,7 @@ public class GuiGraphicsExtractorMixin implements ExtendedGuiGraphicsExtractor {
 
 	@Override
 	@Unique
-	public void sevenelements$drawCircle(RenderPipeline pipeline, float x, float y, float radius, int color) {
+	public void sevenelements$drawCircle(GuiPipeline pipeline, float x, float y, float radius, int color) {
 		this.guiRenderState.addGuiElement(
 			new CircleGuiElementRenderState(pipeline, new Matrix3x2f(this.pose), x, y, radius, color, this.scissorStack.peek())
 		);

@@ -1,168 +1,137 @@
 package io.github.xrickastley.sevenelements.renderer;
 
-import com.mojang.renderpearl.api.pipeline.BlendFactor;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 
-import java.util.Optional;
+import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitStage;
 
 public class SevenElementsRenderPipelines {
-	private static final RenderPipeline.Snippet OIT_TRIANGLES_SNIPPET = RenderPipeline.builder(RenderPipelines.OIT_DEBUG_FILLED_SNIPPET)
-		.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-		.withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
-		.buildSnippet();
-
-	private static final RenderPipeline.Snippet TRIANGLES_SNIPPET = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
-		.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-		.withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
-		.buildSnippet();
-
-	private static final RenderPipeline.Snippet GUI_TEXTURED_NO_BLEND_SNIPPET = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
-		.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-		.withVertexShader("core/position_tex_color")
-		.withFragmentShader(SevenElements.identifier("core/position_tex_color"))
-		.withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-		.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
-		.withPrimitiveTopology(PrimitiveTopology.QUADS)
-		.buildSnippet();
-
-	public static final RenderPipeline TRIANGLES = RenderPipelines.register(
-		RenderPipeline.builder(SevenElementsRenderPipelines.TRIANGLES_SNIPPET)
-			.withLocation(SevenElements.identifier("pipeline/triangles"))
-			.build()
-	);
-
-	public static final RenderPipeline QUADS = RenderPipelines.register(
-		RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
-			.withLocation(SevenElements.identifier("pipeline/quads"))
-			.withPrimitiveTopology(PrimitiveTopology.QUADS)
-			.withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
-			.withDepthStencilState(DepthStencilState.DEFAULT)
-			.build()
-	);
-
-	public static final RenderPipeline LINES = RenderPipelines.register(
-		RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
-			.withLocation(SevenElements.identifier("pipeline/lines"))
-			.withColorTargetState(ColorTargetState.DEFAULT)
-			.withCull(false)
-			.build()
-	);
-
-	public static final RenderPipeline CIRCLE = RenderPipelines.register(
-		RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
+	public static final RenderPipeline CIRCLE = RenderPipelines.precompiled(
+		RenderPipeline
+			.builder(RenderPipelines.GLOBALS_SNIPPET)
 			.withLocation(SevenElements.identifier("pipeline/circle"))
-			.withPrimitiveTopology(PrimitiveTopology.TRIANGLE_FAN)
-			.build()
-	);
-
-	public static final RenderPipeline.Snippet OIT_ELEMENTS_SNIPPET = RenderPipeline.builder(SevenElementsRenderPipelines.GUI_TEXTURED_NO_BLEND_SNIPPET)
-		.withCull(false)
-		.buildSnippet();
-
-	public static final RenderPipeline ELEMENTS = RenderPipelines.register(
-		RenderPipeline.builder(SevenElementsRenderPipelines.OIT_ELEMENTS_SNIPPET)
 			.withBindGroupLayout(BindGroupLayouts.PROJECTION)
-			.withLocation(SevenElements.identifier("pipeline/elements"))
+			.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
 			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-			.build()
-	);
-
-	public static final OitPipelineSet OIT_ELEMENTS = RenderPipelines.register(
-		OitPipelineSet.builder(
-				"elements",
-				RenderPipeline.builder(SevenElementsRenderPipelines.OIT_ELEMENTS_SNIPPET)
-			)
-			.build()
-	);
-
-	public static final RenderPipeline WORLD_TEXT = RenderPipelines.register(
-		RenderPipeline.builder(RenderPipelines.TEXT_SNIPPET)
-			.withLocation("pipeline/world_text")
-			.withVertexShader("core/text")
-			.withFragmentShader("core/text")
-			.withShaderDefine("IS_GRAYSCALE")
-			.withShaderDefine("IS_SEE_THROUGH")
-			.withDepthStencilState(Optional.empty())
-			.withCull(false)
-			.build()
-	);
-
-	public static final RenderPipeline CHARGE_LINE = RenderPipelines.register(
-		RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
-			.withLocation(SevenElements.identifier("pipeline/charge_line"))
-			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-			.withCull(false)
-			.build()
-	);
-
-	private static final RenderPipeline.Snippet OIT_SPHERE_SNIPPET = RenderPipeline.builder(SevenElementsRenderPipelines.OIT_TRIANGLES_SNIPPET)
-		.withCull(false)
-		.withDepthStencilState(Optional.empty())
-		.buildSnippet();
-
-	public static final RenderPipeline SPHERE = RenderPipelines.register(
-		RenderPipeline.builder(SevenElementsRenderPipelines.OIT_SPHERE_SNIPPET)
-			.withBindGroupLayout(BindGroupLayouts.PROJECTION)
-			.withLocation(SevenElements.identifier("pipeline/sphere"))
-			.withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE_MINUS_SRC_ALPHA, BlendFactor.ONE, BlendFactor.ZERO)))
-			.build()
-	);
-
-	public static final OitPipelineSet OIT_SPHERE = RenderPipelines.register(
-		OitPipelineSet.builder(
-				"sphere",
-				RenderPipeline.builder(SevenElementsRenderPipelines.OIT_SPHERE_SNIPPET)
-			)
-			.build()
-	);
-
-	public static final RenderPipeline VERDANT_DEW_HOLDER = RenderPipelines.register(
-		RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
-			.withLocation(SevenElements.identifier("pipeline/verdant_dew/holder"))
 			.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-			.withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
-			.withDepthStencilState(Optional.empty())
-			.build()
+			.withVertexShader("core/position_tex_color")
+			.withFragmentShader("core/position_tex_color")
+			.withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+			.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+			.build(),
+		RenderPassLayouts.COLOR_ONLY
 	);
 
-	public static final OitPipelineSet OIT_VERDANT_DEW_HOLDER = RenderPipelines.register(
-		OitPipelineSet.builder(
-				"verdant_dew",
-				RenderPipeline.builder(RenderPipelines.OIT_DEBUG_FILLED_SNIPPET)
-					.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+	public static final RenderPipeline elements(@Nullable OitStage oitStage) {
+		return RenderPipelines.dynamicPipeline(
+			oitStage,
+			SevenElements.identifier("pipeline/elements").toString(),
+			stage -> RenderPipelines.finishDynamicPipeline(
+				RenderPipeline
+					.builder(RenderPipelines.GLOBALS_SNIPPET)
+					.withBindGroupLayout(BindGroupLayouts.PROJECTION)
+					.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+					.withFragmentShader(SevenElements.identifier("core/position_tex_color"))
+					.withVertexShader("core/position_tex_color")
+					.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+					.withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+					.withPrimitiveTopology(PrimitiveTopology.QUADS)
+					.withDepthStencilState(DepthStencilState.DEFAULT)
+					.withCull(false),
+				"elements",
+				true,
+				oitStage,
+				nonOitBuilder -> nonOitBuilder
+					.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+			)
+		);
+	}
+
+	public static final RenderPipeline sphere(@Nullable OitStage oitStage) {
+		return RenderPipelines.dynamicPipeline(
+			oitStage,
+			SevenElements.identifier("pipeline/sphere").toString(),
+			stage -> RenderPipelines.finishDynamicPipeline(
+				RenderPipeline
+					.builder(RenderPipelines.GLOBALS_SNIPPET)
+					.withBindGroupLayout(BindGroupLayouts.PROJECTION)
+					.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+					.withFragmentShader("core/position_color")
+					.withVertexShader("core/position_color")
 					.withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
-					.withDepthStencilState(Optional.empty())
+					.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+					.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+					.withCull(false),
+				"sphere",
+				true,
+				stage,
+				nonOitBuilder -> nonOitBuilder
+					.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
 			)
-			.build()
-	);
+		);
+	}
 
-	public static final RenderPipeline.Snippet OIT_VERDANT_DEW_SNIPPET = RenderPipeline.builder(SevenElementsRenderPipelines.GUI_TEXTURED_NO_BLEND_SNIPPET)
-		.withCull(false)
-		.buildSnippet();
+	public static final RenderPipeline verdantDewHolder(@Nullable OitStage oitStage) {
+		return RenderPipelines.dynamicPipeline(
+			oitStage,
+			SevenElements.identifier("pipeline/verdant_dew/holder").toString(),
+			stage -> RenderPipelines.finishDynamicPipeline(
+				RenderPipeline
+					.builder(RenderPipelines.GLOBALS_SNIPPET)
+					.withBindGroupLayout(BindGroupLayouts.PROJECTION)
+					.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+					.withFragmentShader("core/position_color")
+					.withVertexShader("core/position_color")
+					.withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+					.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+					.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+					.withCull(false),
+				"verdant_dew/holder",
+				true,
+				stage,
+				nonOitBuilder -> nonOitBuilder
+					.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+					.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+			)
+		);
+	}
 
-	public static final RenderPipeline VERDANT_DEW = RenderPipelines.register(
-		RenderPipeline.builder(SevenElementsRenderPipelines.OIT_VERDANT_DEW_SNIPPET)
-			.withBindGroupLayout(BindGroupLayouts.PROJECTION)
-			.withLocation(SevenElements.identifier("pipeline/verdant_dew"))
-			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-			.build()
-	);
-
-	public static final OitPipelineSet OIT_VERDANT_DEW = RenderPipelines.register(
-		OitPipelineSet.builder(
+	public static final RenderPipeline verdantDew(@Nullable OitStage oitStage) {
+		return RenderPipelines.dynamicPipeline(
+			oitStage,
+			SevenElements.identifier("pipeline/verdant_dew").toString(),
+			stage -> RenderPipelines.finishDynamicPipeline(
+				RenderPipeline
+					.builder(RenderPipelines.GLOBALS_SNIPPET)
+					.withBindGroupLayout(BindGroupLayouts.PROJECTION)
+					.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+					.withFragmentShader(SevenElements.identifier("core/position_tex_color"))
+					.withVertexShader("core/position_tex_color")
+					.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+					.withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+					.withPrimitiveTopology(PrimitiveTopology.QUADS)
+					.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+					.withCull(false),
 				"verdant_dew",
-				RenderPipeline.builder(SevenElementsRenderPipelines.OIT_VERDANT_DEW_SNIPPET)
+				true,
+				stage,
+				nonOitBuilder -> nonOitBuilder
+					.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+					.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
 			)
-			.build()
-	);
+		);
+	}
+
+	public static void register() {};
 }

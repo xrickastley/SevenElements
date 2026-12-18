@@ -17,15 +17,25 @@ import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.util.Functions;
 
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
-public class ElementArgumentType implements ArgumentType<Element> {
-	public static ElementArgumentType element() {
-		return new ElementArgumentType();
+public class ElementArgumentType implements SerializableArgument.ContextFree<Element> {
+	private static final ElementArgumentType INSTANCE = new ElementArgumentType();
+	
+	public static final SerializableArgument.Type<ElementArgumentType> TYPE = SerializableArgument.singletonType(ElementArgumentType.INSTANCE);
+
+	public static ArgumentType<Element> element() {
+		return ElementArgumentType.INSTANCE.toBrigadier();
 	}
 
 	public static Element getElement(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
 		return context.getArgument(name, Element.class);
+	}
+
+	@Override
+	public Type<? extends SerializableArgument.ContextFree<Element>> type() {
+		return ElementArgumentType.TYPE;
 	}
 
 	@Override
@@ -41,8 +51,9 @@ public class ElementArgumentType implements ArgumentType<Element> {
 		}
 	}
 
-	public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
-		return SharedSuggestionProvider.suggest(
+	@Override
+	public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) throws CommandSyntaxException {
+		return SuggestionContext.suggest(
 			ElementArgumentType.map(Element.values(), Functions.map(Element::toString, String::toLowerCase)),
 			builder
 		);

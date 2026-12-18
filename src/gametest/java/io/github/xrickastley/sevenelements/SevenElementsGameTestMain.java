@@ -8,16 +8,17 @@ import io.github.xrickastley.sevenelements.networking.PerformEntityBreakpointS2C
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.minecraft.SharedConstants;
+
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.util.DevUtil;
 
 public class SevenElementsGameTestMain implements ModInitializer {
 	@Override
 	public void onInitialize() {
-		if (SharedConstants.IS_RUNNING_IN_IDE)
+		if (DevUtil.IS_RUNNING_IN_IDE)
 			CommandRegistrationCallback.EVENT.register(SevenElementsGameTestMain::onCommandRegistration);
 
 		this.registerS2CPayloads();

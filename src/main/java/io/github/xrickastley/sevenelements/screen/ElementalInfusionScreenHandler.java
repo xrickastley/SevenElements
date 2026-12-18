@@ -34,17 +34,8 @@ public final class ElementalInfusionScreenHandler extends AbstractContainerMenu 
 
 		this.context = context;
 
-		this.addSlot(new LockableSlot(output, 0, 80, 60));
-
-		int i;
-		int j;
-
-		for (i = 0; i < 3; ++i)
-			for (j = 0; j < 9; ++j)
-				this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 164 + i * 18));
-
-		for (i = 0; i < 9; ++i)
-			this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 222));
+		this.addSlot(new LockableSlot(output, 0, 80, 60, Slot.Section.INPUT));
+		this.addStandardInventorySlots(playerInventory, 8, 164);
 	}
 
 	@Override
