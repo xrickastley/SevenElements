@@ -11,6 +11,8 @@ import java.util.stream.Collectors;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.xrickastley.sevenelements.command.argument.ElementArgumentType;
+import io.github.xrickastley.sevenelements.command.argument.InternalCooldownTagType;
 import io.github.xrickastley.sevenelements.component.ElementalAttunementComponent;
 import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
