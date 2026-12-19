@@ -36,6 +36,7 @@ public class SevenElementsRenderLayer extends RenderLayer {
 		RenderLayer.SOLID_BUFFER_SIZE,
 		RenderLayer.MultiPhaseParameters.builder()
 			.program(RenderPhase.COLOR_PROGRAM)
+			.cull(RenderPhase.DISABLE_CULLING)
 			.transparency(RenderPhase.NO_TRANSPARENCY)
 			.depthTest(RenderPhase.LEQUAL_DEPTH_TEST)
 			.build(false)
@@ -48,6 +49,7 @@ public class SevenElementsRenderLayer extends RenderLayer {
 		RenderLayer.SOLID_BUFFER_SIZE,
 		RenderLayer.MultiPhaseParameters.builder()
 			.program(RenderPhase.LINES_PROGRAM)
+			.cull(RenderPhase.DISABLE_CULLING)
 			.transparency(RenderPhase.NO_TRANSPARENCY)
 			.depthTest(RenderPhase.LEQUAL_DEPTH_TEST)
 			.lineWidth(new LineWidth(OptionalDouble.of(5)))
@@ -61,6 +63,7 @@ public class SevenElementsRenderLayer extends RenderLayer {
 		RenderLayer.SOLID_BUFFER_SIZE,
 		RenderLayer.MultiPhaseParameters.builder()
 			.program(RenderPhase.LINES_PROGRAM)
+			.cull(RenderPhase.DISABLE_CULLING)
 			.transparency(RenderPhase.NO_TRANSPARENCY)
 			.depthTest(RenderPhase.LEQUAL_DEPTH_TEST)
 			.lineWidth(new LineWidth(OptionalDouble.of(10)))
