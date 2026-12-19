@@ -171,7 +171,7 @@ public class ElementCommand {
 			return CommandUtils.sendError(context, Text.translatable("commands.element.failed.entity", entity.getDisplayName()));
 
 		final ElementComponent component = ElementComponent.KEY.get(target);
-		final ElementalApplication application = ElementalApplication.create(target, element, gaugeUnits, fromAttack).asAuraElement();
+		final ElementalApplication application = ElementalApplication.create(target, element, gaugeUnits, fromAttack);
 		final List<ElementalReaction> reactions = component.addElementalApplication(application.copy(), InternalCooldownContext.ofNone());
 
 		return reactions.isEmpty()
