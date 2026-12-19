@@ -40,7 +40,7 @@ public final class SevenElementsGameTest implements FabricGameTest {
 	private static final BlockPos BASE_SPAWN_BLOCK_POS = new BlockPos(2, 2, 2);
 	private static final Vec3d BASE_SPAWN_POS = SevenElementsGameTest.BASE_SPAWN_BLOCK_POS.toBottomCenterPos();
 	private static final String BASE_TEST_STRUCTURE = "seven-elements:base";
-	
+
 	private static final BlockPos LARGE_SPAWN_BLOCK_POS = new BlockPos(4, 2, 4);
 	private static final Vec3d LARGE_SPAWN_POS = SevenElementsGameTest.LARGE_SPAWN_BLOCK_POS.toBottomCenterPos();
 	private static final String LARGE_TEST_STRUCTURE = "seven-elements:large";
@@ -436,7 +436,7 @@ public final class SevenElementsGameTest implements FabricGameTest {
 
 		context.expectReactions(expected);
 		context.expectEntityAround(SevenElementsEntityType.CRYSTALLIZE_SHARD, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1);
-		
+
 		final CrystallizeShardEntity crystallizeShard = context
 			.getEntitiesAround(SevenElementsEntityType.CRYSTALLIZE_SHARD, SevenElementsGameTest.BASE_SPAWN_BLOCK_POS, 1)
 			.get(0);

@@ -286,7 +286,7 @@ public abstract class LivingEntityMixin
 			&& !(entity instanceof final LivingEntity livingEntity && ElementComponent.KEY.get(livingEntity).reducedCrystallizeShield());
 	}
 
-	@Unique 
+	@Unique
 	@Override
 	public CritMultiplierContext sevenelements$generateCritMultiplierContext() {
 		final boolean isCrit = this.getRandom().nextDouble() < (this.getAttributeValue(SevenElementsAttributes.CRITICAL_RATE) / 100);
@@ -295,7 +295,7 @@ public abstract class LivingEntityMixin
 		return new CritMultiplierContext(1 + multiplier, isCrit);
 	}
 
-	@Unique 
+	@Unique
 	@Override
 	public double sevenelements$getCritMultiplier() {
 		return this.getAttributeValue(SevenElementsAttributes.CRITICAL_DAMAGE) / 100.0;
