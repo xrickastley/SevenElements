@@ -2,12 +2,16 @@ package io.github.xrickastley.sevenelements.renderer;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 
+import java.util.OptionalDouble;
 import java.util.function.Function;
 
 import org.joml.Matrix4f;
 
+import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.RenderLayer.MultiPhaseParameters;
+import net.minecraft.client.render.RenderLayer.OutlineMode;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderPhase.LineWidth;
 import net.minecraft.client.render.RenderPhase;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
@@ -21,6 +25,106 @@ public class SevenElementsRenderLayer {
 
 	public static final RenderPhase.Texturing STATIC_ENTITY_GLINT_TEXTURING = new RenderPhase.Texturing(
 		"seven-elements:static_glint_texturing", () -> setupStaticGlintTexturing(0.16F), () -> RenderSystem.resetTextureMatrix()
+	);
+
+	private static final RenderLayer GAUGE_DISPLAY = RenderLayer.of(
+		"seven-elements:gauge_display",
+		VertexFormats.POSITION_COLOR,
+		VertexFormat.DrawMode.QUADS,
+		RenderLayer.SOLID_BUFFER_SIZE,
+		RenderLayer.MultiPhaseParameters.builder()
+			.program(RenderPhase.COLOR_PROGRAM)
+			.transparency(RenderPhase.NO_TRANSPARENCY)
+			.depthTest(RenderPhase.LEQUAL_DEPTH_TEST)
+			.build(OutlineMode.NONE)
+	);
+
+	private static final RenderLayer THIN_LINES = RenderLayer.of(
+		"seven-elements:thin_lines",
+		VertexFormats.LINES,
+		VertexFormat.DrawMode.LINES,
+		RenderLayer.SOLID_BUFFER_SIZE,
+		RenderLayer.MultiPhaseParameters.builder()
+			.program(RenderPhase.LINES_PROGRAM)
+			.transparency(RenderPhase.NO_TRANSPARENCY)
+			.depthTest(RenderPhase.LEQUAL_DEPTH_TEST)
+			.lineWidth(new LineWidth(OptionalDouble.of(5)))
+			.build(OutlineMode.NONE)
+	);
+
+	private static final RenderLayer THICK_LINES = RenderLayer.of(
+		"seven-elements:thick_lines",
+		VertexFormats.LINES,
+		VertexFormat.DrawMode.LINES,
+		RenderLayer.SOLID_BUFFER_SIZE,
+		RenderLayer.MultiPhaseParameters.builder()
+			.program(RenderPhase.LINES_PROGRAM)
+			.transparency(RenderPhase.NO_TRANSPARENCY)
+			.depthTest(RenderPhase.LEQUAL_DEPTH_TEST)
+			.lineWidth(new LineWidth(OptionalDouble.of(10)))
+			.build(OutlineMode.NONE)
+	);
+
+	private static final Function<Identifier, RenderLayer> ELEMENTS = Util.memoize(
+		texture -> RenderLayer.of(
+			"seven-elements:elements",
+			VertexFormats.POSITION_TEXTURE_COLOR,
+			VertexFormat.DrawMode.QUADS,
+			RenderLayer.SOLID_BUFFER_SIZE,
+			RenderLayer.MultiPhaseParameters.builder()
+				.program(new RenderPhase.ShaderProgram(GameRenderer::getPositionTexColorProgram))
+				.writeMaskState(RenderPhase.ALL_MASK)
+				.cull(RenderPhase.DISABLE_CULLING)
+				.transparency(RenderPhase.TRANSLUCENT_TRANSPARENCY)
+				.depthTest(RenderPhase.LEQUAL_DEPTH_TEST)
+				.texture(new RenderPhase.Texture(texture, false, false))
+				.build(OutlineMode.NONE)
+		)
+	);
+
+	private static final RenderLayer CRYSTALLIZE_SHIELD = RenderLayer.of(
+		"seven-elements:crystallize_shield",
+		VertexFormats.POSITION_COLOR,
+		VertexFormat.DrawMode.TRIANGLES,
+		RenderLayer.SOLID_BUFFER_SIZE,
+		MultiPhaseParameters.builder()
+			.program(RenderPhase.COLOR_PROGRAM)
+			.writeMaskState(RenderPhase.ALL_MASK)
+			.cull(RenderPhase.DISABLE_CULLING)
+			.transparency(RenderPhase.TRANSLUCENT_TRANSPARENCY)
+			.depthTest(RenderPhase.LEQUAL_DEPTH_TEST)
+			.build(false)
+	);
+
+	private static final RenderLayer VERDANT_DEW_HOLDER = RenderLayer.of(
+		"seven-elements:verdant_dew/holder",
+		VertexFormats.POSITION_COLOR,
+		VertexFormat.DrawMode.TRIANGLES,
+		RenderLayer.SOLID_BUFFER_SIZE,
+		MultiPhaseParameters.builder()
+			.program(RenderPhase.COLOR_PROGRAM)
+			.writeMaskState(RenderPhase.COLOR_MASK)
+			.cull(RenderPhase.DISABLE_CULLING)
+			.transparency(RenderPhase.TRANSLUCENT_TRANSPARENCY)
+			.depthTest(RenderPhase.ALWAYS_DEPTH_TEST)
+			.build(false)
+	);
+
+	private static final Function<Identifier, RenderLayer> VERDANT_DEW = Util.memoize(
+		texture -> RenderLayer.of(
+			"seven-elements:verdant_dew",
+			VertexFormats.POSITION_TEXTURE_COLOR,
+			VertexFormat.DrawMode.QUADS,
+			RenderLayer.SOLID_BUFFER_SIZE,
+			MultiPhaseParameters.builder()
+				.program(new RenderPhase.ShaderProgram(GameRenderer::getPositionTexColorProgram))
+				.texture(new RenderPhase.Texture(texture, false, false))
+				.writeMaskState(RenderPhase.COLOR_MASK)
+				.cull(RenderPhase.DISABLE_CULLING)
+				.transparency(RenderPhase.TRANSLUCENT_TRANSPARENCY)
+				.depthTest(RenderPhase.ALWAYS_DEPTH_TEST)
+				.build(false)
+		)
 	);
 
 	private static final Function<Identifier, RenderLayer> ARMOR_ENTITY_ELEMENT_GLINT = Util.memoize(
@@ -151,6 +255,42 @@ public class SevenElementsRenderLayer {
 				.build(false)
 		)
 	);
+
+	public static RenderLayer getGaugeDisplay() {
+		return SevenElementsRenderLayer.GAUGE_DISPLAY;
+	}
+
+	public static RenderLayer getThinLines() {
+		return SevenElementsRenderLayer.THIN_LINES;
+	}
+
+	public static RenderLayer getThickLines() {
+		return SevenElementsRenderLayer.THICK_LINES;
+	}
+
+	public static Function<Identifier, RenderLayer> getElements() {
+		return SevenElementsRenderLayer.ELEMENTS;
+	}
+
+	public static RenderLayer getElements(Identifier texture) {
+		return SevenElementsRenderLayer.ELEMENTS.apply(texture);
+	}
+
+	public static RenderLayer getCrystallizeShield() {
+		return SevenElementsRenderLayer.CRYSTALLIZE_SHIELD;
+	}
+
+	public static RenderLayer getVerdantDewHolder() {
+		return SevenElementsRenderLayer.VERDANT_DEW_HOLDER;
+	}
+
+	public static Function<Identifier, RenderLayer> getVerdantDew() {
+		return SevenElementsRenderLayer.VERDANT_DEW;
+	}
+
+	public static RenderLayer getVerdantDew(Identifier texture) {
+		return SevenElementsRenderLayer.VERDANT_DEW.apply(texture);
+	}
 
 	public static Function<Identifier, RenderLayer> getArmorEntityElementGlint() {
 		return SevenElementsRenderLayer.ARMOR_ENTITY_ELEMENT_GLINT;
