@@ -208,8 +208,8 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 				? SevenElementsRenderLayer.getThickLines()
 				: SevenElementsRenderLayer.getThinLines();
 
-			final Vec3d start = new Vec3d(xOffset + i, 0 - yOffset, 3 * 0.001f);
-			final Vec3d end = new Vec3d(xOffset + i, addedY - yOffset, 3 * 0.001f);
+			final Vec3d start = new Vec3d(xOffset + i, 0 - yOffset, 0.0001f);
+			final Vec3d end = new Vec3d(xOffset + i, addedY - yOffset, 0.0001f);
 			final Vec3d normal = end.normalize();
 
 			consumer = provider.getBuffer(layer);
