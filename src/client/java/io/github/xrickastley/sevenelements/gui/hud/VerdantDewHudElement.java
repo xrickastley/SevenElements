@@ -34,6 +34,11 @@ public class VerdantDewHudElement implements HudRenderCallback, StartWorldTick {
 	private static final int ELEMENT_Y_SHIFT = 3;
 	private static final int SIZE = 12;
 	private static final int SHIFT = 14;
+	private static final float DEW_ALPHA_FILLED = 0.8f;
+	private static final float DEW_ALPHA_UNFILLED = VerdantDewHudElement.DEW_ALPHA_FILLED / 2f;
+	private static final float MAX_ALPHA = 1f;
+	private static final float FILLED_MAX_ALPHA_DIFF = VerdantDewHudElement.MAX_ALPHA - VerdantDewHudElement.DEW_ALPHA_FILLED;
+	private static final int GLOW_ANIMATION_STARTUP = 2;
 	private static final int GLOW_ANIMATION_DURATION = 5;
 	private static final int CONSUME_ANIMATION_DURATION = 10;
 
@@ -49,7 +54,7 @@ public class VerdantDewHudElement implements HudRenderCallback, StartWorldTick {
 			.getVerdantDew()
 			.getAmountProgress(tickDelta);
 
-		if (!this.shouldRender(verdantDew, client))
+		if (consumedVerdantDew <= 0 && !this.shouldRender(verdantDew, client))
 			return;
 
 		final MatrixStack matrices = drawContext.getMatrices();
@@ -152,8 +157,8 @@ public class VerdantDewHudElement implements HudRenderCallback, StartWorldTick {
 		if (progress < VerdantDewHudElement.GLOW_ANIMATION_DURATION) {
 			for (int i = 0; i < this.consumedVerdantDew; i++, x += VerdantDewHudElement.SHIFT) {
 				final float alpha = progress < 2
-					? 1.0f + Ease.IN_QUART.clampedLerpProgress(progress, 0f, 2f)
-					: 2.0f * (1.0f - Ease.OUT_QUAD.clampedLerpProgress(progress, 2f, VerdantDewHudElement.GLOW_ANIMATION_DURATION));
+					? VerdantDewHudElement.DEW_ALPHA_FILLED + (VerdantDewHudElement.FILLED_MAX_ALPHA_DIFF * Ease.IN_QUART.clampedLerpProgress(progress, 0f, VerdantDewHudElement.GLOW_ANIMATION_STARTUP))
+					: 1.0f - Ease.OUT_QUAD.clampedLerpProgress(progress, VerdantDewHudElement.GLOW_ANIMATION_STARTUP, VerdantDewHudElement.GLOW_ANIMATION_DURATION);
 
 				RenderSystem.setShaderColor(1f, 1f, 1f, alpha);
 
@@ -180,7 +185,9 @@ public class VerdantDewHudElement implements HudRenderCallback, StartWorldTick {
 		final int dy2 = (int) (VerdantDewHudElement.SIZE * progress);
 
 		if (progress < 1)
-			RenderSystem.setShaderColor(1f, 1f, 1f, 0.6f);
+			RenderSystem.setShaderColor(1f, 1f, 1f, VerdantDewHudElement.DEW_ALPHA_UNFILLED);
+		else
+			RenderSystem.setShaderColor(1f, 1f, 1f, VerdantDewHudElement.DEW_ALPHA_FILLED);
 
 		drawContext.drawTexture(VerdantDewHudElement.DEW_TEXTURE, x, VerdantDewHudElement.SIZE - dy2, VerdantDewHudElement.SIZE, dy2, 0, 32 * (1 - progress), 32, (int) (32 * progress), 32, 32);
 

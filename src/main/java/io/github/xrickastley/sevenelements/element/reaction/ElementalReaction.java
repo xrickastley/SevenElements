@@ -1,7 +1,6 @@
 package io.github.xrickastley.sevenelements.element.reaction;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -9,10 +8,12 @@ import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -38,9 +39,9 @@ import io.github.xrickastley.sevenelements.networking.ShowElementalReactionS2CPa
 import io.github.xrickastley.sevenelements.registry.SevenElementsEntityTypeTags;
 import io.github.xrickastley.sevenelements.registry.SevenElementsRegistries;
 import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
+import io.github.xrickastley.sevenelements.util.Consumers;
 import io.github.xrickastley.sevenelements.util.CritMultiplierContext;
 import io.github.xrickastley.sevenelements.util.Functions;
-import io.github.xrickastley.sevenelements.util.JavaScriptUtil;
 import io.github.xrickastley.sevenelements.util.Predicates;
 import io.github.xrickastley.sevenelements.util.TextHelper;
 
@@ -87,35 +88,28 @@ public abstract class ElementalReaction {
 	protected final ReactionPredicate condition;
 
 	protected ElementalReaction(Settings settings) {
-		if (settings.triggeringElement == null || settings.triggeringElement.element == null)
+		if (settings.triggeringElement.isEmpty() || settings.triggeringElement.get().element() == null)
 			throw new IllegalArgumentException("A triggering element must be specified for an elemental reaction!");
 
 		this.id = settings.id;
 		this.text = settings.text;
 
-		this.type = settings.type;
-		this.reactionConsumption = settings.reactionConsumption;
-		this.reactionCoefficient = settings.reactionCoefficient;
-		this.auraElement = settings.auraElement;
-		this.triggeringElement = settings.triggeringElement;
-		this.reactionBonusAttributes = Set.copyOf(settings.reactionBonusAttributes);
-		this.reactionKey = JavaScriptUtil.nullishCoalesing(settings.reactionKey, this);
-		this.priority = settings.priority;
-		this.reversible = settings.reversible;
-		this.applyResultAsAura = settings.applyResultAsAura;
-		this.endsReactionTrigger = settings.endsReactionTrigger;
-		this.preventsPriorityUpgrade = settings.preventsPriorityUpgrade;
-		this.preventsReactionsAfter = settings.preventsReactionsAfter;
-		this.allowsDoubleAura = settings.allowDoubleAura;
-		this.condition = settings.condition;
-
-		final Stream<Element> reactionDisplayOrder = settings.reactionDisplayOrder.isEmpty()
-			? Stream.of(ClassInstanceUtil.mapOrNull(settings.auraElement, ReactionElement::element), ClassInstanceUtil.mapOrNull(settings.triggeringElement, ReactionElement::element))
-			: settings.reactionDisplayOrder.stream();
-
-		this.reactionDisplayOrder = reactionDisplayOrder
-			.filter(Objects::nonNull)
-			.collect(Collectors.toList());
+		this.type = settings.type.orElse(Type.TRANSFORMATIVE);
+		this.reactionConsumption = settings.reactionConsumption.orElse(1.0);
+		this.reactionCoefficient = settings.reactionCoefficient.orElse(new ReactionCoefficientProvider(1.0));
+		this.auraElement = settings.auraElement.orElse(null);
+		this.triggeringElement = settings.triggeringElement.get();
+		this.reactionBonusAttributes = settings.reactionBonusAttributes.orElseGet(Set::of);
+		this.reactionKey = settings.reactionKey.orElse(this);
+		this.priority = settings.priority.orElse(0);
+		this.reversible = settings.reversible.orElse(false);
+		this.applyResultAsAura = settings.applyResultAsAura.orElse(false);
+		this.endsReactionTrigger = settings.endsReactionTrigger.orElse(false);
+		this.preventsPriorityUpgrade = settings.preventsPriorityUpgrade.orElse(false);
+		this.allowsDoubleAura = settings.allowDoubleAura.orElse(false);
+		this.preventsReactionsAfter = settings.preventsReactionsAfter.orElseGet(Set::of);
+		this.reactionDisplayOrder = settings.reactionDisplayOrder.orElseGet(this::generateReactionDisplayOrder);
+		this.condition = settings.condition.orElse((a, b) -> true);
 	}
 
 	public static float getLevelMultiplier(Entity entity) {
@@ -208,6 +202,15 @@ public abstract class ElementalReaction {
 	private static void onRegistryEntryAdd(int rawId, Identifier id, ElementalReaction reaction) {
 		if (!reaction.getId().equals(id))
 			throw new IllegalArgumentException("The elemental reaction '" + id + "' must have its registry id and set id equal! Registry ID: '" + id + "', Set ID: '" + reaction.getId() + "'");
+	}
+
+	private List<Element> generateReactionDisplayOrder() {
+		final List<Element> displayOrder = new ArrayList<>();
+
+		ClassInstanceUtil.ifPresentMapped(this.auraElement, ReactionElement::element, displayOrder::add);
+		ClassInstanceUtil.ifPresentMapped(this.triggeringElement, ReactionElement::element, displayOrder::add);
+
+		return List.copyOf(displayOrder);
 	}
 
 	public boolean hasElement(Element element) {
@@ -516,23 +519,22 @@ public abstract class ElementalReaction {
 	public static final class Settings {
 		private final Identifier id;
 		private final @Nullable Text text;
-		private Type type = Type.TRANSFORMATIVE;
-		private double reactionConsumption = 1.0;
-		private ReactionCoefficientProvider reactionCoefficient = new ReactionCoefficientProvider(1.0);
-		private ReactionElement auraElement;
-		private ReactionElement triggeringElement;
-		private Set<EntityAttribute> reactionBonusAttributes = new HashSet<>();
-		private boolean finalReactionBonusAttributes = false;
-		private int priority = 0;
-		private boolean reversible = false;
-		private boolean applyResultAsAura = false;
-		private boolean endsReactionTrigger = false;
-		private boolean preventsPriorityUpgrade = false;
-		private boolean allowDoubleAura = false;
-		private ElementalReaction reactionKey;
-		private Set<Identifier> preventsReactionsAfter = new HashSet<>();
-		private List<Element> reactionDisplayOrder = new ArrayList<>();
-		private ReactionPredicate condition = (a, b) -> true;
+		private Optional<Type> type = Optional.empty();
+		private Optional<Double> reactionConsumption = Optional.empty();
+		private Optional<ReactionCoefficientProvider> reactionCoefficient = Optional.empty();
+		private Optional<ReactionElement> auraElement = Optional.empty();
+		private Optional<ReactionElement> triggeringElement = Optional.empty();
+		private Optional<Set<EntityAttribute>> reactionBonusAttributes = Optional.empty();
+		private Optional<Integer> priority = Optional.empty();
+		private Optional<Boolean> reversible = Optional.empty();
+		private Optional<Boolean> applyResultAsAura = Optional.empty();
+		private Optional<Boolean> endsReactionTrigger = Optional.empty();
+		private Optional<Boolean> preventsPriorityUpgrade = Optional.empty();
+		private Optional<Boolean> allowDoubleAura = Optional.empty();
+		private Optional<ElementalReaction> reactionKey = Optional.empty();
+		private Optional<Set<Identifier>> preventsReactionsAfter = Optional.empty();
+		private Optional<List<Element>> reactionDisplayOrder = Optional.empty();
+		private Optional<ReactionPredicate> condition = Optional.empty();
 
 		/**
 		 * @deprecated `name` has been removed. Use the new constructor.
@@ -556,7 +558,8 @@ public abstract class ElementalReaction {
 		 * @param type The type of the Elemental Reaction.
 		 */
 		public Settings type(ElementalReaction.Type type) {
-			this.type = type;
+			if (this.type.isEmpty())
+				this.type = Optional.of(type);
 
 			return this;
 		}
@@ -570,7 +573,8 @@ public abstract class ElementalReaction {
 		 * @param reactionConsumption The gauge consumption of the Elemental Reaction.
 		 */
 		public Settings reactionConsumption(double reactionConsumption) {
-			this.reactionConsumption = reactionConsumption;
+			if (this.reactionConsumption.isEmpty())
+				this.reactionConsumption = Optional.of(reactionConsumption);
 
 			return this;
 		}
@@ -594,7 +598,8 @@ public abstract class ElementalReaction {
 		 * @param coefficientProvider The reaction coefficient of the Elemental Reaction.
 		 */
 		public Settings reactionCoefficient(ReactionCoefficientProvider coefficientProvider) {
-			this.reactionCoefficient = coefficientProvider;
+			if (this.reactionCoefficient.isEmpty())
+				this.reactionCoefficient = Optional.of(coefficientProvider);
 
 			return this;
 		}
@@ -632,7 +637,8 @@ public abstract class ElementalReaction {
 		}
 
 		private Settings auraElement(Element element, OptionalInt priority) {
-			this.auraElement = new ReactionElement(element, priority);
+			if (this.auraElement.isEmpty())
+				this.auraElement = Optional.of(new ReactionElement(element, priority));
 
 			return this;
 		}
@@ -662,7 +668,8 @@ public abstract class ElementalReaction {
 		}
 
 		private Settings triggeringElement(Element element, OptionalInt priority) {
-			this.triggeringElement = new ReactionElement(element, priority);
+			if (this.triggeringElement.isEmpty())
+				this.triggeringElement = Optional.of(new ReactionElement(element, priority));
 
 			return this;
 		}
@@ -679,26 +686,8 @@ public abstract class ElementalReaction {
 		 */
 		@SafeVarargs
 		public final Settings reactionBonusAttributes(EntityAttribute... attributes) {
-			if (!this.finalReactionBonusAttributes)
-				this.reactionBonusAttributes = Set.copyOf(Arrays.asList(attributes));
-
-			return this;
-		}
-
-		/**
-		 * Sets the entity attributes that serve as the DMG Bonus% multipliers of the Elemental
-		 * Reaction, ignoring future calls.
-		 *
-		 * <p>Note that the attributes <b>must</b> be represented in percent rather than decimal,
-		 * i.e. 100% = x1.00, 120% = x1.20.
-		 *
-		 * @param attributes The entity attributes that serve as the DMG Bonus% multipliers of the
-		 * elemental reaction.
-		 */
-		@SafeVarargs
-		public final Settings reactionBonusAttributesFinal(EntityAttribute... attributes) {
-			this.reactionBonusAttributes(attributes);
-			this.finalReactionBonusAttributes = true;
+			if (this.reactionBonusAttributes.isEmpty())
+				this.reactionBonusAttributes = Optional.of(Set.of(attributes));
 
 			return this;
 		}
@@ -714,7 +703,8 @@ public abstract class ElementalReaction {
 		 * @param key The key for this elemental reaction.
 		 */
 		public Settings reactionKey(ElementalReaction key) {
-			this.reactionKey = key;
+			if (this.reactionKey.isEmpty())
+				this.reactionKey = Optional.of(key);
 
 			return this;
 		}
@@ -733,7 +723,8 @@ public abstract class ElementalReaction {
 		 * same elemental priority.
 		 */
 		public Settings reactionPriority(int priority) {
-			this.priority = priority;
+			if (this.priority.isEmpty())
+				this.priority = Optional.of(priority);
 
 			return this;
 		}
@@ -748,17 +739,27 @@ public abstract class ElementalReaction {
 		 * @param displayOrder The order of the elements when this reaction is displayed.
 		 */
 		public Settings reactionDisplayOrder(Element... displayOrder) {
-			this.reactionDisplayOrder = List.of(displayOrder);
+			if (this.reactionDisplayOrder.isPresent())
+				return this;
 
-			final Set<Element> onlyElements = Set.of(this.auraElement.element, this.triggeringElement.element);
-			final String invalidElements = this.reactionDisplayOrder
-				.stream()
+			final Set<Element> onlyElements = new HashSet<>();
+			final Consumer<ReactionElement> add = Consumers.map(ReactionElement::element, onlyElements::add);
+
+			this.auraElement.ifPresent(add);
+			this.triggeringElement.ifPresent(add);
+
+			if (onlyElements.isEmpty())
+				throw new IllegalStateException("No aura or triggering element can be displayed!");
+
+			final String invalidElements = Stream.of(displayOrder)
 				.filter(Predicate.not(onlyElements::contains))
 				.map(Element::toString)
 				.collect(Collectors.joining(", "));
 
 			if (!invalidElements.isBlank())
 				throw new IllegalArgumentException("The elements: " + invalidElements + " are not permitted as part of the reaction display order!");
+
+			this.reactionDisplayOrder = Optional.of(List.of(displayOrder));
 
 			return this;
 		}
@@ -782,7 +783,8 @@ public abstract class ElementalReaction {
 		 * @param reversible Whether the Elemental Reaction is reversible.
 		 */
 		public Settings reversible(boolean reversible) {
-			this.reversible = reversible;
+			if (this.reversible.isEmpty())
+				this.reversible = Optional.of(reversible);
 
 			return this;
 		}
@@ -825,7 +827,8 @@ public abstract class ElementalReaction {
 		 * element are applied as an Elemental Aura.
 		 */
 		public Settings applyResultAsAura(boolean applyResultAsAura) {
-			this.applyResultAsAura = applyResultAsAura;
+			if (this.applyResultAsAura.isEmpty())
+				this.applyResultAsAura = Optional.of(applyResultAsAura);
 
 			return this;
 		}
@@ -851,7 +854,8 @@ public abstract class ElementalReaction {
 		 * @param endsReactionTrigger Whether reactions can be triggered after this reaction.
 		 */
 		public Settings endsReactionTrigger(boolean endsReactionTrigger) {
-			this.endsReactionTrigger = endsReactionTrigger;
+			if (this.endsReactionTrigger.isEmpty())
+				this.endsReactionTrigger = Optional.of(endsReactionTrigger);
 
 			return this;
 		}
@@ -886,7 +890,8 @@ public abstract class ElementalReaction {
 		 * this reaction.
 		 */
 		public Settings preventsPriorityUpgrade(boolean preventsPriorityUpgrade) {
-			this.preventsPriorityUpgrade = preventsPriorityUpgrade;
+			if (this.preventsPriorityUpgrade.isEmpty())
+				this.preventsPriorityUpgrade = Optional.of(preventsPriorityUpgrade);
 
 			return this;
 		}
@@ -912,7 +917,8 @@ public abstract class ElementalReaction {
 		 * @param allowDoubleAura Whether the reaction can be triggered by two aura elements.
 		 */
 		public Settings allowDoubleAura(boolean allowDoubleAura) {
-			this.allowDoubleAura = allowDoubleAura;
+			if (this.allowDoubleAura.isEmpty())
+				this.allowDoubleAura = Optional.of(allowDoubleAura);
 
 			return this;
 		}
@@ -926,7 +932,8 @@ public abstract class ElementalReaction {
 		 * @param reactions The reactions to prevent from triggering <b>directly after</b> this reaction.
 		 */
 		public Settings preventsReactionsAfter(Identifier ...reactions) {
-			this.preventsReactionsAfter = Set.of(reactions);
+			if (this.preventsReactionsAfter.isEmpty())
+				this.preventsReactionsAfter = Optional.of(Set.of(reactions));
 
 			return this;
 		}
@@ -937,17 +944,18 @@ public abstract class ElementalReaction {
 		 * @param condition The extra condition for this elemental reaction.
 		 */
 		public Settings condition(ReactionPredicate condition) {
-			this.condition = condition;
+			if (this.condition.isEmpty())
+				this.condition = Optional.of(condition);
 
 			return this;
 		}
 
 		public Element getAuraElement() {
-			return auraElement.element;
+			return this.auraElement.get().element();
 		}
 
 		public Element getTriggeringElement() {
-			return triggeringElement.element;
+			return this.triggeringElement.get().element();
 		}
 	}
 
@@ -1072,8 +1080,8 @@ public abstract class ElementalReaction {
 	protected static record ApplicationContext(@Nullable ElementalApplication auraElement, @NotNull ElementalApplication triggeringElement) {
 		public static ApplicationContext fromElements(ElementComponent component, @Nullable ReactionElement auraElement, @NotNull ReactionElement triggeringElement) {
 			return ApplicationContext.fromElements(
-				component, 
-				ClassInstanceUtil.mapOrNull(auraElement, ReactionElement::element), 
+				component,
+				ClassInstanceUtil.mapOrNull(auraElement, ReactionElement::element),
 				triggeringElement.element
 			);
 		}
@@ -1084,7 +1092,7 @@ public abstract class ElementalReaction {
 				component.getElementalApplication(triggeringElement)
 			);
 		}
-		
+
 		public static ApplicationContext withDefaulted(ElementComponent component, @Nullable ReactionElement auraElement, @NotNull ReactionElement triggeringElement) {
 			return ApplicationContext.withDefaulted(
 				component,
@@ -1097,7 +1105,7 @@ public abstract class ElementalReaction {
 			return new ApplicationContext(
 				ClassInstanceUtil.mapOrNull(auraElement, component::getElementalApplication),
 				ClassInstanceUtil.computeIfAbsent(
-					component.getElementalApplication(triggeringElement), 
+					component.getElementalApplication(triggeringElement),
 					() -> ElementalApplication.create(component.getOwner(), triggeringElement, 0.0)
 				)
 			);
