@@ -30,8 +30,8 @@ public abstract sealed class SevenElementsEntity
 	}
 
 	/**
-	 * When {@code true}, <b>all</b> changes to velocity must be done via 
-	 * {@link #setVelocityInternal}, as all changes to velocity made through 
+	 * When {@code true}, <b>all</b> changes to velocity must be done via
+	 * {@link #setVelocityInternal}, as all changes to velocity made through
 	 * {@link Entity#setVelocity} are ignored.
 	 */
 	protected boolean affectedByExternalVelocity = true;
@@ -40,7 +40,7 @@ public abstract sealed class SevenElementsEntity
 	@Override
 	public void tick() {
 		super.tick();
-		
+
 		this.applyGravity();
 
 		final BlockPos blockPos = this.getVelocityAffectingPos();
@@ -68,7 +68,7 @@ public abstract sealed class SevenElementsEntity
 		if (gravity != 0.0)
 			this.setVelocity(this.getVelocity().add(0.0, -gravity, 0.0));
 	}
-	
+
 	protected void killOldEntities(int maxRadius, int maxForRadius) {
 		if (!(this.getWorld() instanceof ServerWorld)) return;
 
@@ -94,10 +94,10 @@ public abstract sealed class SevenElementsEntity
 	/**
 	 * A protected version of {@link Entity#setVelocity(double, double, double)}, to be mainly used
 	 * by instances of the class.
-	 * 
+	 *
 	 * <p>This bypasses {@code setVelocity}, preventing external modifications to the velocity done
 	 * by events such as explosions and knockback while permitting internal velocity modification.
-	 * 
+	 *
 	 * @param x The x-component of the velocity.
 	 * @param y The y-component of the velocity.
 	 * @param z The z-component of the velocity.
@@ -109,10 +109,10 @@ public abstract sealed class SevenElementsEntity
 	/**
 	 * A protected version of {@link Entity#setVelocity(Vec3d)}, to be mainly used by instances of
 	 * the class.
-	 * 
+	 *
 	 * <p>This bypasses {@code setVelocity}, preventing external modifications to the velocity done
 	 * by events such as explosions and knockback while permitting internal velocity modification.
-	 * 
+	 *
 	 * @param velocity The velocity as a {@link Vec3d} instance.
 	 */
 	protected void setVelocityInternal(Vec3d velocity) {

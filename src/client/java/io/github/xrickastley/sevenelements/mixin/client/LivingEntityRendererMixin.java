@@ -16,6 +16,7 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -29,6 +30,7 @@ import io.github.xrickastley.sevenelements.component.states.StateTypes;
 import io.github.xrickastley.sevenelements.component.states.instances.FrozenState;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
 import io.github.xrickastley.sevenelements.element.reaction.ElementalReaction;
+import io.github.xrickastley.sevenelements.renderer.SevenElementsRenderLayer;
 import io.github.xrickastley.sevenelements.renderer.genshin.ElementEntry;
 import io.github.xrickastley.sevenelements.renderer.genshin.EntityVerdantDewRenderer;
 import io.github.xrickastley.sevenelements.renderer.genshin.SpecialEffectsRenderer;
@@ -39,12 +41,9 @@ import io.github.xrickastley.sevenelements.util.SphereRenderer;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
@@ -68,16 +67,16 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		method = "render(Lnet/minecraft/entity/LivingEntity;FFLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
 		at = @At("TAIL")
 	)
-	private void addRenderers(final T entity, final float yaw, final float tickDelta, final MatrixStack matrixStack, final VertexConsumerProvider vertexConsumers, final int light, CallbackInfo ci) {
-		this.sevenelements$renderElementsIfPresent(entity, matrixStack, tickDelta);
-		this.sevenelements$renderElementalGauges(entity, matrixStack, tickDelta);
-		this.sevenelements$renderCrystallizeShield(entity, matrixStack);
+	private void addRenderers(final T entity, final float yaw, final float tickDelta, final MatrixStack matrixStack, final VertexConsumerProvider provider, final int light, CallbackInfo ci) {
+		this.sevenelements$renderElementsIfPresent(entity, matrixStack, provider, tickDelta);
+		this.sevenelements$renderElementalGauges(entity, matrixStack, provider, tickDelta);
+		this.sevenelements$renderCrystallizeShield(entity, matrixStack, provider);
 
-		EntityVerdantDewRenderer.INSTANCE.render(entity, matrixStack, dispatcher.camera, tickDelta);
+		EntityVerdantDewRenderer.INSTANCE.render(entity, matrixStack, provider, dispatcher.camera, tickDelta);
 	}
 
 	@Unique
-	private void sevenelements$renderElementsIfPresent(final LivingEntity entity, final MatrixStack matrixStack, final float tickDelta) {
+	private void sevenelements$renderElementsIfPresent(final LivingEntity entity, final MatrixStack matrixStack, final VertexConsumerProvider provider, final float tickDelta) {
 		if (entity.isDead()) return;
 
 		final ElementComponent component = ElementComponent.KEY.get(entity);
@@ -120,7 +119,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		final Set<Identifier> elementTexs = new HashSet<>();
 
 		elementArray.removeIf(entry -> !elementTexs.add(entry.getElement().getTexture()));
-		elementArray.forEach(entry -> entry.render(entity, matrixStack, dispatcher.camera, (float) coords.next().getZ()));
+		elementArray.forEach(entry -> entry.render(entity, matrixStack, provider, dispatcher.camera, (float) coords.next().getZ()));
 	}
 
 	@Unique
@@ -140,12 +139,10 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 	}
 
 	@Unique
-	private void sevenelements$renderElementalGauges(final LivingEntity entity, final MatrixStack matrixStack, final float tickDelta) {
+	private void sevenelements$renderElementalGauges(final LivingEntity entity, final MatrixStack matrixStack, final VertexConsumerProvider provider, final float tickDelta) {
 		final ClientConfig config = ClientConfig.get();
 
-		if (!config.developer.displayElementalGauges) return;
-
-		if (!entity.isAlive()) return;
+		if (!config.developer.displayElementalGauges || !entity.isAlive()) return;
 
 		final ElementComponent component = ElementComponent.KEY.get(entity);
 		final List<ElementalApplication> appliedElements = new ArrayList<>(component.getAppliedElements());
@@ -158,19 +155,17 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		Stream
 			.iterate(0.0f, n -> (n / 1.25f) < elementCount, n -> n + 1.25f)
 			.forEachOrdered(yOffset ->
-				sevenelements$renderElementalGauge(entity, aeIterator.next(), yOffset - 0.5f, matrixStack, tickDelta)
+				sevenelements$renderElementalGauge(entity, aeIterator.next(), yOffset - 0.5f, matrixStack, provider, tickDelta)
 			);
 	}
 
 	@Unique
-	private void sevenelements$renderElementalGauge(final LivingEntity entity, final ElementalApplication application, final float yOffset, final MatrixStack matrixStack, final float tickDelta) {
+	private void sevenelements$renderElementalGauge(final LivingEntity entity, final ElementalApplication application, final float yOffset, final MatrixStack matrixStack, final VertexConsumerProvider provider, final float tickDelta) {
 		if (application.isEmpty()) return;
 
 		final float GAUGE_SCALE = 0.35f;
 		final float SCALE_PER_GU = 2.5f;
 
-		final Tessellator tessellator = Tessellator.getInstance();
-		final BufferBuilder buffer = tessellator.getBuffer();
 		final ClientConfig config = ClientConfig.get();
 
 		matrixStack.push();
@@ -181,31 +176,24 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		final float xOffset = (float) (entity.getBoundingBox().getXLength() * 1.5f) / GAUGE_SCALE;
 		final float gaugeWidth = (float) Math.min(SCALE_PER_GU * application.getGaugeUnits(), SCALE_PER_GU * 4);
 
-		final Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
+		final MatrixStack.Entry matrices = matrixStack.peek();
+		final Matrix4f positionMatrix = matrices.getPositionMatrix();
+		final Matrix3f normalMatrix = matrices.getNormalMatrix();
 
-		buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-		buffer.vertex(positionMatrix, 0 + xOffset, 0 - yOffset, 0).color(0xffffffff).next();
-		buffer.vertex(positionMatrix, gaugeWidth + xOffset, 0 - yOffset, 0).color(0xffffffff).next();
-		buffer.vertex(positionMatrix, gaugeWidth + xOffset, 1 - yOffset, 0).color(0xffffffff).next();
-		buffer.vertex(positionMatrix, 0 + xOffset, 1 - yOffset, 0).color(0xffffffff).next();
-
-		RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-		tessellator.draw();
+		VertexConsumer consumer = provider.getBuffer(SevenElementsRenderLayer.getGaugeDisplay());
+		consumer.vertex(positionMatrix, 0 + xOffset, 0 - yOffset, 0).color(0xffffffff).next();;
+		consumer.vertex(positionMatrix, gaugeWidth + xOffset, 0 - yOffset, 0).color(0xffffffff).next();;
+		consumer.vertex(positionMatrix, gaugeWidth + xOffset, 1 - yOffset, 0).color(0xffffffff).next();;
+		consumer.vertex(positionMatrix, 0 + xOffset, 1 - yOffset, 0).color(0xffffffff).next();;
 
 		final float progress = this.sevenelements$getProgress(application, tickDelta);
 		final Color elementColor = application.getElement().getColor();
 		final int color = elementColor.asARGB();
 
-		buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-		buffer.vertex(positionMatrix, xOffset, 0 - yOffset, -0.0001f).color(color).next();
-		buffer.vertex(positionMatrix, (gaugeWidth * progress) + xOffset, 0 - yOffset, -0.0001f).color(color).next();
-		buffer.vertex(positionMatrix, (gaugeWidth * progress) + xOffset, 1 - yOffset, -0.0001f).color(color).next();
-		buffer.vertex(positionMatrix, xOffset, 1 - yOffset, -0.0001f).color(color).next();
-
-		tessellator.draw();
-
-		RenderSystem.setShader(GameRenderer::getRenderTypeLinesProgram);
-		RenderSystem.disableCull();
+		consumer.vertex(positionMatrix, xOffset, 0 - yOffset, -0.0001f).color(color).next();
+		consumer.vertex(positionMatrix, (gaugeWidth * progress) + xOffset, 0 - yOffset, -0.0001f).color(color).next();
+		consumer.vertex(positionMatrix, (gaugeWidth * progress) + xOffset, 1 - yOffset, -0.0001f).color(color).next();
+		consumer.vertex(positionMatrix, xOffset, 1 - yOffset, -0.0001f).color(color).next();
 
 		final float scaledGauge = (float) (0.1 * gaugeWidth / application.getGaugeUnits());
 		final int splits = (int) Math.floor(gaugeWidth / (0.1 * gaugeWidth / application.getGaugeUnits()));
@@ -219,27 +207,25 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 					? 0.5f
 					: 0.25f;
 
-			final float lineWidth = c % 10 == 0
-				? 5f
-				: 2.5f;
+			final RenderLayer layer = c % 10 == 0
+				? SevenElementsRenderLayer.getThickLines()
+				: SevenElementsRenderLayer.getThinLines();
 
-			buffer.begin(VertexFormat.DrawMode.LINES, VertexFormats.LINES);
-			buffer
-				.vertex(positionMatrix, xOffset + i, 0 - yOffset, -0.0005f)
+			final Vec3d start = new Vec3d(xOffset + i, 0 - yOffset, 3 * -0.0001f);
+			final Vec3d end = new Vec3d(xOffset + i, addedY - yOffset, 3 * -0.0001f);
+			final Vec3d normal = end.normalize();
+
+			consumer = provider.getBuffer(layer);
+			consumer
+				.vertex(positionMatrix, (float) start.x, (float) start.y, (float) start.z)
 				.color(0xff000000)
-				.normal(0, lineWidth, 0)
+				.normal(normalMatrix, (float) normal.x, (float) normal.y, (float) normal.z)
 				.next();
-			buffer
-				.vertex(positionMatrix, xOffset + i, addedY - yOffset, -0.0005f)
+			consumer
+				.vertex(positionMatrix, (float) end.x, (float) end.y, (float) end.z)
 				.color(0xff000000)
-				.normal(xOffset + i, lineWidth, 0)
+				.normal(normalMatrix, (float) normal.x, (float) normal.y, (float) normal.z)
 				.next();
-
-			float prev = RenderSystem.getShaderLineWidth();
-
-			RenderSystem.lineWidth(lineWidth);
-			tessellator.draw();
-			RenderSystem.lineWidth(prev);
 		}
 
 		RenderSystem.enableCull();
@@ -253,7 +239,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 	}
 
 	@Unique
-	private void sevenelements$renderCrystallizeShield(final LivingEntity entity, final MatrixStack matrixStack) {
+	private void sevenelements$renderCrystallizeShield(final LivingEntity entity, final MatrixStack matrixStack, final VertexConsumerProvider provider) {
 		final ClientConfig config = ClientConfig.get();
 
 		if (!SpecialEffectsRenderer.shouldRender(entity)) return;
@@ -269,13 +255,8 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 		matrixStack.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(dispatcher.camera.getYaw()));
 		matrixStack.translate(0, lengthY * 0.6, 0);
 
-		RenderSystem.disableCull();
-		RenderSystem.enableBlend();
-		RenderSystem.defaultBlendFunc();
-		RenderSystem.enableDepthTest();
-		RenderSystem.depthMask(false);
-
 		SphereRenderer.render(
+			provider.getBuffer(SevenElementsRenderLayer.getCrystallizeShield()),
 			matrixStack,
 			new Vec3d(0, 0, 0),
 			(float) (lengthY / 2 * 1.25),

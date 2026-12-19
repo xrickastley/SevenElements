@@ -1,5 +1,6 @@
 package io.github.xrickastley.sevenelements.mixin.client;
 
+import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -15,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.renderer.SevenElementsRenderLayer;
+import io.github.xrickastley.sevenelements.renderer.genshin.EntityVerdantDewRenderer;
 
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferBuilderStorage;
@@ -28,6 +30,29 @@ public class BufferBuilderStorageMixin {
 	@Shadow
 	private static void assignBufferBuilder(Object2ObjectLinkedOpenHashMap<RenderLayer, BufferBuilder> builderStorage, RenderLayer layer) {
 		throw new AssertionError();
+	}
+
+	@Inject(
+		method = "method_22999",
+		at = @At("TAIL")
+	)
+	private void addSevenElementsRenderLayers(Object2ObjectLinkedOpenHashMap<RenderLayer, BufferBuilder> map, CallbackInfo ci) {
+		assignBufferBuilder(map, SevenElementsRenderLayer.getCrystallizeShield());
+
+		Stream.of(Element.values())
+			.map(Element::getTexture)
+			.distinct()
+			.filter(Objects::nonNull)
+			.map(SevenElementsRenderLayer.getElements())
+			.forEach(layer -> assignBufferBuilder(map, layer));
+
+		assignBufferBuilder(map, SevenElementsRenderLayer.getGaugeDisplay());
+		assignBufferBuilder(map, SevenElementsRenderLayer.getThinLines());
+		assignBufferBuilder(map, SevenElementsRenderLayer.getThickLines());
+
+		assignBufferBuilder(map, SevenElementsRenderLayer.getVerdantDewHolder());
+		assignBufferBuilder(map, SevenElementsRenderLayer.getVerdantDew(EntityVerdantDewRenderer.EMPTY_TEXTURE));
+		assignBufferBuilder(map, SevenElementsRenderLayer.getVerdantDew(EntityVerdantDewRenderer.DEW_TEXTURE));
 	}
 
 	@Inject(
