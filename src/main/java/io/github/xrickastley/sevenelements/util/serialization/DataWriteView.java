@@ -50,7 +50,9 @@ public interface DataWriteView {
 	 * @param value The value serialize and associate with {@code key}.
 	 * @param codec The codec to use in serializing {@code value}
 	 */
-	public <A> void putOptional(String key, Optional<A> value, Codec<A> codec);
+	default <A> void putOptional(String key, Optional<A> value, Codec<A> codec) {
+		value.ifPresent(v -> this.put(key, v, codec));
+	}
 
 	default void putByte(String key, byte value) {
 		this.put(key, value, Codec.BYTE);
