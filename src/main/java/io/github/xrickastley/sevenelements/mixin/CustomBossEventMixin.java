@@ -58,7 +58,7 @@ public class CustomBossEventMixin extends ServerBossEvent {
 	// world is not provided, evaluate the entity uuid when we get an instance that has access to world
 	private void updateEntityWithEntityUuid(ServerPlayer player, CallbackInfo ci) {
 		ClassInstanceUtil.ifInstanceOf(
-			player.level().getEntity(this.sevenelements$entityUuid),
+			ClassInstanceUtil.mapOrNull(this.sevenelements$entityUuid, player.level()::getEntity),
 			LivingEntity.class,
 			this::sevenelements$setEntity
 		);

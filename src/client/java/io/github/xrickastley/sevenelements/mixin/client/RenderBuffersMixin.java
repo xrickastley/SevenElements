@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import io.github.xrickastley.sevenelements.SevenElements;
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.renderer.SevenElementsRenderLayers;
+import io.github.xrickastley.sevenelements.renderer.genshin.EntityVerdantDewRenderer;
 
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -49,6 +50,10 @@ public class RenderBuffersMixin {
 
 		put(map, SevenElementsRenderLayers.getGaugeDisplay());
 		put(map, SevenElementsRenderLayers.getLines());
+
+		put(map, SevenElementsRenderLayers.getVerdantDewHolder());
+		put(map, SevenElementsRenderLayers.getVerdantDew(EntityVerdantDewRenderer.EMPTY_TEXTURE));
+		put(map, SevenElementsRenderLayers.getVerdantDew(EntityVerdantDewRenderer.DEW_TEXTURE));
 	}
 
 	@Inject(

@@ -26,12 +26,12 @@ import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.item.crafting.display.SmithingRecipeDisplay;
 
 public class SmithingModificationRecipe implements SmithingRecipe {
-	final Optional<Ingredient> template;
+	final Ingredient template;
 	final Ingredient base;
 	final Optional<Ingredient> addition;
 	private @Nullable PlacementInfo ingredientPlacement;
 
-	public SmithingModificationRecipe(Optional<Ingredient> template, Ingredient base, Optional<Ingredient> addition) {
+	public SmithingModificationRecipe(Ingredient template, Ingredient base, Optional<Ingredient> addition) {
 		this.template = template;
 		this.base = base;
 		this.addition = addition;
@@ -57,7 +57,7 @@ public class SmithingModificationRecipe implements SmithingRecipe {
 
 	@Override
 	public Optional<Ingredient> templateIngredient() {
-		return this.template;
+		return Optional.of(this.template);
 	}
 
 	@Override
@@ -78,7 +78,7 @@ public class SmithingModificationRecipe implements SmithingRecipe {
 	@Override
 	public PlacementInfo placementInfo() {
 		if (this.ingredientPlacement == null) {
-			this.ingredientPlacement = PlacementInfo.createFromOptionals(List.of(this.template, Optional.of(this.base), this.addition));
+			this.ingredientPlacement = PlacementInfo.createFromOptionals(List.of(Optional.of(this.template), Optional.of(this.base), this.addition));
 		}
 
 		return this.ingredientPlacement;
@@ -86,15 +86,15 @@ public class SmithingModificationRecipe implements SmithingRecipe {
 
 	@Override
 	public List<RecipeDisplay> display() {
-		SlotDisplay slotDisplay = Ingredient.optionalIngredientToDisplay(Optional.of(this.base));
+		SlotDisplay slotDisplay = this.base.display();
 		SlotDisplay slotDisplay2 = Ingredient.optionalIngredientToDisplay(this.addition);
-		SlotDisplay slotDisplay3 = Ingredient.optionalIngredientToDisplay(this.template);
+		SlotDisplay slotDisplay3 = this.template.display();
 		return List.of(
 			new SmithingRecipeDisplay(
 				slotDisplay3,
 				slotDisplay,
 				slotDisplay2,
-				new SevenElementsSlotDisplay.SmithingAttunementSlotDisplay(slotDisplay, slotDisplay3),
+				new SevenElementsSlotDisplay.SmithingModificationSlotDisplay(slotDisplay, slotDisplay3),
 				new SlotDisplay.ItemSlotDisplay(Items.SMITHING_TABLE)
 			)
 		);
@@ -103,7 +103,7 @@ public class SmithingModificationRecipe implements SmithingRecipe {
 	public static class Serializer implements RecipeSerializer<SmithingModificationRecipe> {
 		private static final MapCodec<SmithingModificationRecipe> CODEC = RecordCodecBuilder.mapCodec(
 			instance -> instance.group(
-					Ingredient.CODEC.optionalFieldOf("template").forGetter(recipe -> recipe.template),
+					Ingredient.CODEC.fieldOf("template").forGetter(recipe -> recipe.template),
 					Ingredient.CODEC.fieldOf("base").forGetter(recipe -> recipe.base),
 					Ingredient.CODEC.optionalFieldOf("addition").forGetter(recipe -> recipe.addition)
 				)
@@ -111,7 +111,7 @@ public class SmithingModificationRecipe implements SmithingRecipe {
 		);
 
 		public static final StreamCodec<RegistryFriendlyByteBuf, SmithingModificationRecipe> PACKET_CODEC = StreamCodec.composite(
-			Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC, recipe -> recipe.template,
+			Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.template,
 			Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.base,
 			Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC, recipe -> recipe.addition,
 			SmithingModificationRecipe::new
