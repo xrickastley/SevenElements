@@ -94,7 +94,7 @@ public class SmithingModificationRecipe implements SmithingRecipe {
 				slotDisplay3,
 				slotDisplay,
 				slotDisplay2,
-				new SevenElementsSlotDisplay.SmithingAttunementSlotDisplay(slotDisplay, slotDisplay3),
+				new SevenElementsSlotDisplay.SmithingModificationSlotDisplay(slotDisplay, slotDisplay3),
 				new SlotDisplay.ItemSlotDisplay(Items.SMITHING_TABLE)
 			)
 		);
