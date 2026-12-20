@@ -109,14 +109,14 @@ public final class SevenElementsRecipeGenerator extends RecipeProvider {
 
 	private Consumer<SmithingTemplate> generateSmithingRelatedRecipes(final RecipeOutput exporter) {
 		return template -> {
-			offerSmithingAttunementRecipe(exporter, template.template, template.ingredient, template.id);
+			offerSmithingModificationRecipe(exporter, template.template, template.ingredient, template.id);
 			offerSpecialSmithingTemplateCopyingRecipe(exporter, template.template, template.ingredient);
 		};
 	}
 
 
 
-	public void offerSmithingAttunementRecipe(RecipeOutput exporter, Item template, Item ingredient, Identifier recipeId) {
+	public void offerSmithingModificationRecipe(RecipeOutput exporter, Item template, Item ingredient, Identifier recipeId) {
 		SmithingModificationRecipeJsonBuilder
 			.create(
 				RecipeCategory.MISC,

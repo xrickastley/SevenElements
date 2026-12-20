@@ -71,7 +71,7 @@ public class SevenElementsSlotDisplay {
 	}
 
 	public static void register() {
-		register("smithing_attunement", SevenElementsSlotDisplay.SmithingModificationSlotDisplay.SERIALIZER);
+		register("smithing_modification", SevenElementsSlotDisplay.SmithingModificationSlotDisplay.SERIALIZER);
 	}
 
 	private static void register(String id, SlotDisplay.Type<?> slotDisplay) {
