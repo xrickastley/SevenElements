@@ -107,7 +107,7 @@ public final class EntityVerdantDewRenderer {
 				? (float) MathHelper2.clampedLerpProgress(animationTick, EntityVerdantDewRenderer.TICKS_PER_DEW * (0.25 + (add - 1)), EntityVerdantDewRenderer.TICKS_PER_DEW * add)
 				: 1f;
 
-			this.renderVerdantDew(i, verdantDew - (i - state.consumedVerdantDew), 1f, alpha, angleShift, queue, matrixStack);
+			this.renderVerdantDew(i, verdantDew - (i - state.consumedVerdantDew), EntityVerdantDewRenderer.DEW_ALPHA_FILLED, alpha, angleShift, queue, matrixStack);
 		}
 
 		if (progress >= 1) {
