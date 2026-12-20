@@ -34,7 +34,7 @@ public abstract class SubmitNodeStorageMixin implements SubmitNodeCollector {
 	}
 
 	@Override
-	public void sevenelements$submitVerdantDew(PoseStack stack, double dewProgress, float glowMultiplier, float alpha) {
-		this.order(0).sevenelements$submitVerdantDew(stack, dewProgress, glowMultiplier, alpha);
+	public void sevenelements$submitVerdantDew(PoseStack stack, double dewProgress, float dewAlpha, float alphaMultiplier) {
+		this.order(0).sevenelements$submitVerdantDew(stack, dewProgress, dewAlpha, alphaMultiplier);
 	}
 }

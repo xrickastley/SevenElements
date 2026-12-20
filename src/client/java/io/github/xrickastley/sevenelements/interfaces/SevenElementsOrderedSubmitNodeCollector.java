@@ -15,5 +15,5 @@ public interface SevenElementsOrderedSubmitNodeCollector {
 
 	default void sevenelements$submitCrystallizeShield(PoseStack stack, Element shieldElement, Camera camera, float yLength) {}
 
-	default void sevenelements$submitVerdantDew(PoseStack stack, double dewProgress, float glowMultiplier, float alpha) {}
+	default void sevenelements$submitVerdantDew(PoseStack stack, double dewProgress, float dewAlpha, float alphaMultiplier) {}
 }

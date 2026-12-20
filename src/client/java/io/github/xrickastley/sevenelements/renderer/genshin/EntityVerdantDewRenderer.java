@@ -13,6 +13,7 @@ import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
 import io.github.xrickastley.sevenelements.util.Ease;
 import io.github.xrickastley.sevenelements.util.MathHelper2;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -35,6 +36,10 @@ public final class EntityVerdantDewRenderer {
 	private static final int MIN_CONSUME_TICKS = 7; // 0.35s
 	private static final int FADE_TICKS = 20;
 	private static final int FADE_START_TICKS = 5;
+	private static final float DEW_ALPHA_FILLED = 0.8f;
+	private static final float MAX_ALPHA = 1f;
+	private static final float FILLED_MAX_ALPHA_DIFF = EntityVerdantDewRenderer.MAX_ALPHA - EntityVerdantDewRenderer.DEW_ALPHA_FILLED;
+	private static final int GLOW_ANIMATION_STARTUP = 2;
 	private static final Map<LivingEntity, State> STATE_MAP = new WeakHashMap<>();
 
 	private EntityVerdantDewRenderer() {}
@@ -90,11 +95,12 @@ public final class EntityVerdantDewRenderer {
 		final int add = (int) Math.ceil(Mth.lerp(progress, 0.0, state.consumedVerdantDew));
 		final double angleShift = Mth.lerp(progress, 0f, EntityVerdantDewRenderer.ANGLE_PER_DEW * state.consumedVerdantDew);
 
+		final float dewAlpha = EntityVerdantDewRenderer.DEW_ALPHA_FILLED + EntityVerdantDewRenderer.FILLED_MAX_ALPHA_DIFF * MathHelper2.clampedLerpProgress(animationTick, 0, EntityVerdantDewRenderer.GLOW_ANIMATION_STARTUP);
 		final float consumeAlpha = MathHelper2.clampedLerpProgress(animationTick, EntityVerdantDewRenderer.MIN_CONSUME_TICKS, 0);
 
 		int i = 0;
 		for (; i < state.consumedVerdantDew; i += 1)
-			this.renderVerdantDew(i, 1f, 5f, consumeAlpha, angleShift, queue, matrixStack);
+			this.renderVerdantDew(i, 1f, dewAlpha, consumeAlpha, angleShift, queue, matrixStack);
 
 		for (; i < 3 + add; i += 1) {
 			final float alpha = i == 2 + add
@@ -113,24 +119,24 @@ public final class EntityVerdantDewRenderer {
 	}
 
 	private void renderStandard(final State state, final double verdantDew, final SubmitNodeCollector queue, final PoseStack matrixStack) {
-		final float alpha = state.fadeAnimationTick > 0
+		final float alphaMultiplier = state.fadeAnimationTick > 0
 			? (float) Ease.IN_QUAD.clampedLerpProgress(Math.max(state.fadeAnimationTick, 0), EntityVerdantDewRenderer.FADE_TICKS, EntityVerdantDewRenderer.FADE_START_TICKS)
 			: 1f;
 
 		for (int i = 0; i < 3; i += 1)
-			this.renderVerdantDew(i, verdantDew - i, 1f, alpha, 0f, queue, matrixStack);
+			this.renderVerdantDew(i, verdantDew - i, EntityVerdantDewRenderer.DEW_ALPHA_FILLED, alphaMultiplier, 0f, queue, matrixStack);
 
-		if (alpha <= 0)
+		if (alphaMultiplier <= 0)
 			state.fadeAnimationStart = -1;
 	}
 
-	private void renderVerdantDew(final int index, final double dewProgress, final float glowMultiplier, final float alpha, final double angleShift, final SubmitNodeCollector queue, final PoseStack matrixStack) {
+	private void renderVerdantDew(final int index, final double dewProgress, final float dewAlpha, final float alphaMultiplier, final double angleShift, final SubmitNodeCollector queue, final PoseStack matrixStack) {
 		final double angle = angleShift + (EntityVerdantDewRenderer.ANGLE - (index * EntityVerdantDewRenderer.ANGLE_PER_DEW));
 
 		matrixStack.pushPose();
 		matrixStack.translate(EntityVerdantDewRenderer.RADIUS * Math.cos(angle), EntityVerdantDewRenderer.RADIUS * Math.sin(angle), 0);
 
-		queue.sevenelements$submitVerdantDew(matrixStack, dewProgress, glowMultiplier, alpha);
+		queue.sevenelements$submitVerdantDew(matrixStack, dewProgress, dewAlpha, alphaMultiplier);
 
 		matrixStack.popPose();
 	}
@@ -147,7 +153,10 @@ public final class EntityVerdantDewRenderer {
 		private float fadeAnimationTick = 0;
 		private long time;
 
-		public static State createOrUpdate(final LivingEntity entity, final float tickDelta) {
+		public static @Nullable State createOrUpdate(final LivingEntity entity, final float tickDelta) {
+			if (!Minecraft.getInstance().player.hasLineOfSight(entity))
+				return null;
+
 			final State state = EntityVerdantDewRenderer.STATE_MAP.computeIfAbsent(entity, e -> new State());
 			final ElementComponent component = ElementComponent.KEY.get(entity);
 			final double verdantDew = component.getVerdantDew().getAmountProgress(tickDelta);

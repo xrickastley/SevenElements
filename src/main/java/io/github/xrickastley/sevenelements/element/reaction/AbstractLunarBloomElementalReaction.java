@@ -20,7 +20,7 @@ public abstract sealed class AbstractLunarBloomElementalReaction
 				.reactionCoefficient(1.0)
 				.reactionPriority(1)
 				.condition(ReactionPredicates.hasAttribute(ElementalAttributes.MOONSIGN))
-				.reactionBonusAttributesFinal(SevenElementsAttributes.LUNAR_REACTION_DMG_BONUS, SevenElementsAttributes.LUNAR_BLOOM_DMG_BONUS)
+				.reactionBonusAttributes(SevenElementsAttributes.LUNAR_REACTION_DMG_BONUS, SevenElementsAttributes.LUNAR_BLOOM_DMG_BONUS)
 		);
 	}
 

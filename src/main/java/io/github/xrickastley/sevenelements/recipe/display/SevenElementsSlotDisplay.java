@@ -21,25 +21,25 @@ import net.minecraft.world.item.crafting.display.DisplayContentsFactory;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 
 public class SevenElementsSlotDisplay {
-	public record SmithingAttunementDemoSlotDisplay(SlotDisplay base, SlotDisplay element) implements SlotDisplay {
-		public static final MapCodec<SmithingAttunementDemoSlotDisplay> CODEC = RecordCodecBuilder.mapCodec(
+	public record SmithingModificationDemoSlotDisplay(SlotDisplay base, SlotDisplay element) implements SlotDisplay {
+		public static final MapCodec<SmithingModificationDemoSlotDisplay> CODEC = RecordCodecBuilder.mapCodec(
 			instance -> instance.group(
-					SlotDisplay.CODEC.fieldOf("base").forGetter(SmithingAttunementDemoSlotDisplay::base),
-					SlotDisplay.CODEC.fieldOf("element").forGetter(SmithingAttunementDemoSlotDisplay::element)
+					SlotDisplay.CODEC.fieldOf("base").forGetter(SmithingModificationDemoSlotDisplay::base),
+					SlotDisplay.CODEC.fieldOf("element").forGetter(SmithingModificationDemoSlotDisplay::element)
 				)
-				.apply(instance, SmithingAttunementDemoSlotDisplay::new)
+				.apply(instance, SmithingModificationDemoSlotDisplay::new)
 		);
 
-		public static final StreamCodec<RegistryFriendlyByteBuf, SmithingAttunementDemoSlotDisplay> PACKET_CODEC = StreamCodec.composite(
-			SlotDisplay.STREAM_CODEC, SmithingAttunementDemoSlotDisplay::base,
-			SlotDisplay.STREAM_CODEC, SmithingAttunementDemoSlotDisplay::element,
-			SmithingAttunementDemoSlotDisplay::new
+		public static final StreamCodec<RegistryFriendlyByteBuf, SmithingModificationDemoSlotDisplay> PACKET_CODEC = StreamCodec.composite(
+			SlotDisplay.STREAM_CODEC, SmithingModificationDemoSlotDisplay::base,
+			SlotDisplay.STREAM_CODEC, SmithingModificationDemoSlotDisplay::element,
+			SmithingModificationDemoSlotDisplay::new
 		);
 
-		public static final SlotDisplay.Type<SmithingAttunementDemoSlotDisplay> SERIALIZER = new SlotDisplay.Type<>(CODEC, PACKET_CODEC);
+		public static final SlotDisplay.Type<SmithingModificationDemoSlotDisplay> SERIALIZER = new SlotDisplay.Type<>(CODEC, PACKET_CODEC);
 
 		@Override
-		public SlotDisplay.Type<SmithingAttunementDemoSlotDisplay> type() {
+		public SlotDisplay.Type<SmithingModificationDemoSlotDisplay> type() {
 			return SERIALIZER;
 		}
 
@@ -52,7 +52,7 @@ public class SevenElementsSlotDisplay {
 	}
 
 	public static void register() {
-		register("smithing_attunement", SevenElementsSlotDisplay.SmithingAttunementDemoSlotDisplay.SERIALIZER);
+		register("smithing_attunement", SevenElementsSlotDisplay.SmithingModificationDemoSlotDisplay.SERIALIZER);
 	}
 
 	private static void register(String id, SlotDisplay.Type<?> slotDisplay) {
