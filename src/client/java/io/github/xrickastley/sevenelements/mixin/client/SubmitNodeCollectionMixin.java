@@ -18,7 +18,7 @@ import io.github.xrickastley.sevenelements.renderer.feature.ElementFeatureRender
 import io.github.xrickastley.sevenelements.renderer.feature.ElementGaugeFeatureRenderer.ElementGaugeState;
 import io.github.xrickastley.sevenelements.renderer.feature.ElementGaugeFeatureRenderer;
 import io.github.xrickastley.sevenelements.renderer.feature.VerdantDewFeatureRenderer;
-import io.github.xrickastley.sevenelements.util.Ease;
+import io.github.xrickastley.sevenelements.util.MathHelper2;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.SubmitNodeCollection;
@@ -56,7 +56,7 @@ public class SubmitNodeCollectionMixin implements SevenElementsSubmitNodeCollect
 		);
 
 		if (elementState.appliedForTicks() <= 5) {
-			final double animationProgress = Ease.LINEAR.clampedLerpProgress(elementState.appliedForTicks(), 1, 6);
+			final float animationProgress = MathHelper2.clampedLerpProgress(elementState.appliedForTicks(), 1, 6);
 			final float scale2 = (float) (animationProgress * 2);
 			final float alpha2 = (float) (1 - (animationProgress * 0.5));
 
