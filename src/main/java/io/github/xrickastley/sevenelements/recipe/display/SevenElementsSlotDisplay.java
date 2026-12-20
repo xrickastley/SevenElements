@@ -23,25 +23,25 @@ import net.minecraft.util.context.ContextParameterMap;
 import net.minecraft.util.math.random.Random;
 
 public class SevenElementsSlotDisplay {
-	public record SmithingAttunementSlotDisplay(SlotDisplay base, SlotDisplay element) implements SlotDisplay {
-		public static final MapCodec<SmithingAttunementSlotDisplay> CODEC = RecordCodecBuilder.mapCodec(
+	public record SmithingModificationSlotDisplay(SlotDisplay base, SlotDisplay element) implements SlotDisplay {
+		public static final MapCodec<SmithingModificationSlotDisplay> CODEC = RecordCodecBuilder.mapCodec(
 			instance -> instance.group(
-					SlotDisplay.CODEC.fieldOf("base").forGetter(SmithingAttunementSlotDisplay::base),
-					SlotDisplay.CODEC.fieldOf("element").forGetter(SmithingAttunementSlotDisplay::element)
+					SlotDisplay.CODEC.fieldOf("base").forGetter(SmithingModificationSlotDisplay::base),
+					SlotDisplay.CODEC.fieldOf("element").forGetter(SmithingModificationSlotDisplay::element)
 				)
-				.apply(instance, SmithingAttunementSlotDisplay::new)
+				.apply(instance, SmithingModificationSlotDisplay::new)
 		);
 
-		public static final PacketCodec<RegistryByteBuf, SmithingAttunementSlotDisplay> PACKET_CODEC = PacketCodec.tuple(
-			SlotDisplay.PACKET_CODEC, SmithingAttunementSlotDisplay::base,
-			SlotDisplay.PACKET_CODEC, SmithingAttunementSlotDisplay::element,
-			SmithingAttunementSlotDisplay::new
+		public static final PacketCodec<RegistryByteBuf, SmithingModificationSlotDisplay> PACKET_CODEC = PacketCodec.tuple(
+			SlotDisplay.PACKET_CODEC, SmithingModificationSlotDisplay::base,
+			SlotDisplay.PACKET_CODEC, SmithingModificationSlotDisplay::element,
+			SmithingModificationSlotDisplay::new
 		);
 
-		public static final SlotDisplay.Serializer<SmithingAttunementSlotDisplay> SERIALIZER = new SlotDisplay.Serializer<>(CODEC, PACKET_CODEC);
+		public static final SlotDisplay.Serializer<SmithingModificationSlotDisplay> SERIALIZER = new SlotDisplay.Serializer<>(CODEC, PACKET_CODEC);
 
 		@Override
-		public SlotDisplay.Serializer<SmithingAttunementSlotDisplay> serializer() {
+		public SlotDisplay.Serializer<SmithingModificationSlotDisplay> serializer() {
 			return SERIALIZER;
 		}
 
@@ -71,7 +71,7 @@ public class SevenElementsSlotDisplay {
 	}
 
 	public static void register() {
-		register("smithing_attunement", SevenElementsSlotDisplay.SmithingAttunementSlotDisplay.SERIALIZER);
+		register("smithing_attunement", SevenElementsSlotDisplay.SmithingModificationSlotDisplay.SERIALIZER);
 	}
 
 	private static void register(String id, SlotDisplay.Serializer<?> slotDisplay) {
