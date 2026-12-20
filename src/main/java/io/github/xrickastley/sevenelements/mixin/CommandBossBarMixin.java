@@ -58,7 +58,7 @@ public class CommandBossBarMixin extends ServerBossBar {
 	// world is not provided, evaluate the entity uuid when we get an instance that has access to world
 	private void updateEntityWithEntityUuid(ServerPlayerEntity player, CallbackInfo ci) {
 		ClassInstanceUtil.ifInstanceOf(
-			player.getEntityWorld().getEntity(this.sevenelements$entityUuid),
+			ClassInstanceUtil.mapOrNull(this.sevenelements$entityUuid, player.getEntityWorld()::getEntity),
 			LivingEntity.class,
 			this::sevenelements$setEntity
 		);

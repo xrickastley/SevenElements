@@ -4,6 +4,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import org.jetbrains.annotations.Nullable;
+
 import io.github.xrickastley.sevenelements.recipe.SmithingModificationRecipe;
 
 import net.minecraft.advancement.Advancement;
@@ -21,17 +23,17 @@ public class SmithingModificationRecipeJsonBuilder {
 	private final RecipeCategory category;
 	private final Ingredient template;
 	private final Ingredient base;
-	private final Ingredient addition;
+	private final @Nullable Ingredient addition;
 	private final Map<String, AdvancementCriterion<?>> criteria = new LinkedHashMap<>();
 
-	public SmithingModificationRecipeJsonBuilder(RecipeCategory category, Ingredient template, Ingredient base, Ingredient addition) {
+	public SmithingModificationRecipeJsonBuilder(RecipeCategory category, Ingredient template, Ingredient base, @Nullable Ingredient addition) {
 		this.category = category;
 		this.template = template;
 		this.base = base;
 		this.addition = addition;
 	}
 
-	public static SmithingModificationRecipeJsonBuilder create(RecipeCategory category, Ingredient template, Ingredient base, Ingredient addition) {
+	public static SmithingModificationRecipeJsonBuilder create(RecipeCategory category, Ingredient template, Ingredient base, @Nullable Ingredient addition) {
 		return new SmithingModificationRecipeJsonBuilder(category, template, base, addition);
 	}
 
@@ -50,9 +52,9 @@ public class SmithingModificationRecipeJsonBuilder {
 
 		this.criteria.forEach(builder::criterion);
 
-		final SmithingModificationRecipe smithingTransformRecipe = new SmithingModificationRecipe(Optional.of(this.template), this.base, Optional.of(this.addition));
+		final SmithingModificationRecipe smithingModificationRecipe = new SmithingModificationRecipe(this.template, this.base, Optional.ofNullable(this.addition));
 
-		exporter.accept(recipeId, smithingTransformRecipe, builder.build(recipeId.getValue().withPrefixedPath("recipes/" + this.category.getName() + "/")));
+		exporter.accept(recipeId, smithingModificationRecipe, builder.build(recipeId.getValue().withPrefixedPath("recipes/" + this.category.getName() + "/")));
 	}
 
 	private void validate(RegistryKey<Recipe<?>> recipeKey) {
