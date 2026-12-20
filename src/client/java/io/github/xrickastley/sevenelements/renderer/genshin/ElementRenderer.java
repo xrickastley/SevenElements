@@ -11,7 +11,7 @@ import io.github.xrickastley.sevenelements.interfaces.SevenElementsLivingEntityR
 import io.github.xrickastley.sevenelements.renderer.SevenElementsRenderLayers;
 import io.github.xrickastley.sevenelements.util.ClientConfig;
 import io.github.xrickastley.sevenelements.util.Color;
-import io.github.xrickastley.sevenelements.util.Ease;
+import io.github.xrickastley.sevenelements.util.MathHelper2;
 
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.RenderLayer;
@@ -64,9 +64,9 @@ public final class ElementRenderer {
 		submitElement(elementState.element, queue, matrixStack, offset, alpha);
 
 		if (elementState.appliedForTicks <= 5) {
-			final double animationProgress = Ease.LINEAR.getLerpProgress(elementState.appliedForTicks, 1, 6);
-			final float scale2 = (float) (animationProgress * 2);
-			final float alpha2 = (float) (1 - (animationProgress * 0.5));
+			final float animationProgress = MathHelper2.clampedLerpProgress(elementState.appliedForTicks, 1, 6);
+			final float scale2 = animationProgress * 2f;
+			final float alpha2 = 1f - (animationProgress * 0.5f);
 
 			matrixStack.scale(scale2, scale2, scale2);
 
