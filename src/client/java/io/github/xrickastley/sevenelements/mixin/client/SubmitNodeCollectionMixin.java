@@ -36,7 +36,7 @@ import net.minecraft.util.Mth;
 public class SubmitNodeCollectionMixin implements SevenElementsSubmitNodeCollection, SevenElementsOrderedSubmitNodeCollector {
 	@Shadow
 	public @Final SimpleFeatureRenderPhase translucentCustomGeometry;
-	
+
 	@Shadow
 	public @Final SimpleFeatureRenderPhase alwaysOnTop;
 

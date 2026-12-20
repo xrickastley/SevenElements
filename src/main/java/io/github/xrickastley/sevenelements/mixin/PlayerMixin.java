@@ -22,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import io.github.xrickastley.sevenelements.attribute.SevenElementsAttributes;
 import io.github.xrickastley.sevenelements.interfaces.DamageSourceWrapper;
 import io.github.xrickastley.sevenelements.interfaces.IPlayerEntity;
+import io.github.xrickastley.sevenelements.util.ClassInstanceUtil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.damagesource.DamageSource;
@@ -166,7 +167,10 @@ public abstract class PlayerMixin
 	@Override
 	public float sevenelements$getCritDMGFor(DamageSource source) {
 		return this.sevenelements$critDamageSources != null
-			? this.sevenelements$critDamageSources.getOrDefault(source, 0f)
+			? DamageSourceWrapper.getDamageSources(source)
+				.<Float>mapMulti((s, consumer) -> ClassInstanceUtil.ifPresentMapped(s, this.sevenelements$critDamageSources::get, consumer))
+				.findFirst()
+				.orElse(0f)
 			: 0f;
 	}
 }
