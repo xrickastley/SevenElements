@@ -101,14 +101,14 @@ public class SevenElementsRecipeProvider extends FabricRecipeProvider {
 
 	private static Consumer<SmithingTemplate> generateSmithingRelatedRecipes(final Consumer<RecipeJsonProvider> exporter) {
 		return template -> {
-			offerSmithingAttunementRecipe(exporter, template.template, template.ingredient, template.id);
+			offerSmithingModificationRecipe(exporter, template.template, template.ingredient, template.id);
 			offerSpecialSmithingTemplateCopyingRecipe(exporter, template.template, template.ingredient);
 		};
 	}
 
 
 
-	public static void offerSmithingAttunementRecipe(Consumer<RecipeJsonProvider> exporter, Item template, Item ingredient, Identifier recipeId) {
+	public static void offerSmithingModificationRecipe(Consumer<RecipeJsonProvider> exporter, Item template, Item ingredient, Identifier recipeId) {
 		SmithingModificationRecipeJsonBuilder
 			.create(
 				RecipeCategory.MISC,
