@@ -63,7 +63,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#template" tabindex="0">template</a></li>
 <li><a href="#base" tabindex="0">base</a></li>
 <li><a href="#addition" tabindex="0">addition</a></li>
-<li><a href="#criteria" tabindex="0">criteria</a></li>
+<li><a href="#advancementBuilder" tabindex="0">advancementBuilder</a></li>
 </ol>
 </li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
@@ -76,7 +76,6 @@ loadScripts(document, 'script');</script>
 <li><a href="#smithingModification(net.minecraft.world.item.crafting.Ingredient,net.minecraft.world.item.crafting.Ingredient,net.minecraft.world.item.crafting.Ingredient,net.minecraft.data.recipes.RecipeCategory)" tabindex="0">smithingModification(Ingredient, Ingredient, Ingredient, RecipeCategory)</a></li>
 <li><a href="#unlocks(java.lang.String,net.minecraft.advancements.Criterion)" tabindex="0">unlocks(String, Criterion)</a></li>
 <li><a href="#save(net.minecraft.data.recipes.RecipeOutput,net.minecraft.resources.ResourceKey)" tabindex="0">save(RecipeOutput, ResourceKey)</a></li>
-<li><a href="#validate(net.minecraft.resources.ResourceKey)" tabindex="0">validate(ResourceKey)</a></li>
 </ol>
 </li>
 </ol>
@@ -110,14 +109,14 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>private final @Nullable net.minecraft.world.item.crafting.Ingredient</code></div>
 <div class="col-second even-row-color"><code><a href="#addition" class="member-name-link">addition</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>private final net.minecraft.world.item.crafting.Ingredient</code></div>
-<div class="col-second odd-row-color"><code><a href="#base" class="member-name-link">base</a></code></div>
+<div class="col-first odd-row-color"><code>private final net.minecraft.data.recipes.RecipeUnlockAdvancementBuilder</code></div>
+<div class="col-second odd-row-color"><code><a href="#advancementBuilder" class="member-name-link">advancementBuilder</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
-<div class="col-first even-row-color"><code>private final net.minecraft.data.recipes.RecipeCategory</code></div>
-<div class="col-second even-row-color"><code><a href="#category" class="member-name-link">category</a></code></div>
+<div class="col-first even-row-color"><code>private final net.minecraft.world.item.crafting.Ingredient</code></div>
+<div class="col-second even-row-color"><code><a href="#base" class="member-name-link">base</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>private final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>, net.minecraft.advancements.Criterion&lt;?&gt;&gt;</code></div>
-<div class="col-second odd-row-color"><code><a href="#criteria" class="member-name-link">criteria</a></code></div>
+<div class="col-first odd-row-color"><code>private final net.minecraft.data.recipes.RecipeCategory</code></div>
+<div class="col-second odd-row-color"><code><a href="#category" class="member-name-link">category</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
 <div class="col-first even-row-color"><code>private final net.minecraft.world.item.crafting.Ingredient</code></div>
 <div class="col-second even-row-color"><code><a href="#template" class="member-name-link">template</a></code></div>
@@ -166,9 +165,6 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#unlocks(java.lang.String,net.minecraft.advancements.Criterion)" class="member-name-link">unlocks</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  net.minecraft.advancements.Criterion&lt;?&gt;&nbsp;criterion)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>private void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#validate(net.minecraft.resources.ResourceKey)" class="member-name-link">validate</a><wbr>(net.minecraft.resources.ResourceKey&lt;net.minecraft.world.item.crafting.Recipe&lt;?&gt;&gt;&nbsp;recipeKey)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -220,10 +216,10 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="criteria">
-<h3>criteria</h3>
+<section class="detail" id="advancementBuilder">
+<h3>advancementBuilder</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">private final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>, net.minecraft.advancements.Criterion&lt;?&gt;&gt;</span>&nbsp;<span class="element-name">criteria</span></div>
+<div class="member-signature"><span class="modifiers">private final</span>&nbsp;<span class="return-type">net.minecraft.data.recipes.RecipeUnlockAdvancementBuilder</span>&nbsp;<span class="element-name">advancementBuilder</span></div>
 </div>
 </section>
 </li>
@@ -282,14 +278,6 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">save</span><wbr><span class="parameters">(net.minecraft.data.recipes.RecipeOutput&nbsp;exporter,
  net.minecraft.resources.ResourceKey&lt;net.minecraft.world.item.crafting.Recipe&lt;?&gt;&gt;&nbsp;recipeId)</span></div>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="validate(net.minecraft.resources.ResourceKey)">
-<h3>validate</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">private</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">validate</span><wbr><span class="parameters">(net.minecraft.resources.ResourceKey&lt;net.minecraft.world.item.crafting.Recipe&lt;?&gt;&gt;&nbsp;recipeKey)</span></div>
 </div>
 </section>
 </li>
