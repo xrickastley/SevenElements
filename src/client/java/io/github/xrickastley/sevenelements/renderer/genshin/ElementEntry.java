@@ -1,20 +1,15 @@
 package io.github.xrickastley.sevenelements.renderer.genshin;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-
 import org.joml.Matrix4f;
 
 import io.github.xrickastley.sevenelements.element.Element;
 import io.github.xrickastley.sevenelements.element.ElementalApplication;
+import io.github.xrickastley.sevenelements.renderer.SevenElementsRenderLayer;
 import io.github.xrickastley.sevenelements.util.MathHelper2;
 
-import net.minecraft.client.gl.ShaderProgramKeys;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -48,7 +43,7 @@ public final class ElementEntry {
 		return entity.getWorld().getTime() - this.appliedAt;
 	}
 
-	public void render(final LivingEntity entity, final MatrixStack matrixStack, final Camera camera, final float offset) {
+	public void render(final LivingEntity entity, final MatrixStack matrixStack, final VertexConsumerProvider provider, final Camera camera, final float offset) {
 		final float blinkInterval = ElementEntry.BLINK_SECONDS / ElementEntry.BLINK_COUNT;
 		final float intervalSplit = blinkInterval / 2f;
 
@@ -63,16 +58,7 @@ public final class ElementEntry {
 				: MathHelper.lerp(((this.secondsLeft % blinkInterval) - 0.25) / intervalSplit, 1, 0)
 			: 1);
 
-		RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX);
-		RenderSystem.setShaderTexture(0, this.element.getTexture());
-		RenderSystem.setShaderColor(1f, 1f, 1f, alpha);
-
-		RenderSystem.enableBlend();
-		RenderSystem.defaultBlendFunc();
-		RenderSystem.disableCull();
-		RenderSystem.enableDepthTest();
-
-		this.draw(matrixStack, camera, offset);
+		this.draw(alpha, matrixStack, provider, camera, offset);
 
 		if (this.getAppliedTicks(entity) <= 5) {
 			final float animationProgress = MathHelper2.clampedLerpProgress(this.getAppliedTicks(entity) + tickDelta, 1, 6);
@@ -81,29 +67,21 @@ public final class ElementEntry {
 
 			matrixStack.scale(scale2, scale2, scale2);
 
-			RenderSystem.setShaderColor(1f, 1f, 1f, alpha2);
-
-			this.draw(matrixStack, camera, offset);
+			this.draw(alpha2, matrixStack, provider, camera, offset);
 		}
 
 		matrixStack.pop();
-
-		RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
 	}
 
-	private void draw(final MatrixStack matrixStack, final Camera camera, final float offset) {
-		final Tessellator tessellator = Tessellator.getInstance();
-		final BufferBuilder buffer = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-
+	private void draw(final float alpha, final MatrixStack matrixStack, final VertexConsumerProvider provider, final Camera camera, final float offset) {
+		final VertexConsumer consumer = provider.getBuffer(SevenElementsRenderLayer.getElements(this.element.getTexture()));
 		final float finalXOffset = -0.5f + offset;
 
 		final Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
 
-		buffer.vertex(positionMatrix, 0 + finalXOffset, 0, 0).texture(0f, 1f);
-		buffer.vertex(positionMatrix, 1 + finalXOffset, 0, 0).texture(1f, 1f);
-		buffer.vertex(positionMatrix, 1 + finalXOffset, 1, 0).texture(1f, 0f);
-		buffer.vertex(positionMatrix, 0 + finalXOffset, 1, 0).texture(0f, 0f);
-
-		BufferRenderer.drawWithGlobalProgram(buffer.end());
+		consumer.vertex(positionMatrix, 0 + finalXOffset, 0, 0).texture(0f, 1f).color(1f, 1f, 1f, alpha);
+		consumer.vertex(positionMatrix, 1 + finalXOffset, 0, 0).texture(1f, 1f).color(1f, 1f, 1f, alpha);
+		consumer.vertex(positionMatrix, 1 + finalXOffset, 1, 0).texture(1f, 0f).color(1f, 1f, 1f, alpha);
+		consumer.vertex(positionMatrix, 0 + finalXOffset, 1, 0).texture(0f, 0f).color(1f, 1f, 1f, alpha);
 	}
 }
