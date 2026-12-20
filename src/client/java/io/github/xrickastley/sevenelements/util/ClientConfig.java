@@ -25,10 +25,10 @@ public class ClientConfig implements ConfigData {
 
 		public static class Text {
 			@ConfigEntry.Gui.Tooltip
-			public double globalTextScale = 1.0;
+			public double globalTextScale = 0.5;
 			public boolean showDamageText = true;
-			public double normalDMGScale = 0.65;
-			public double critDMGScale = 1.0;
+			public double normalDMGScale = 1.0;
+			public double critDMGScale = 2.0;
 			@ConfigEntry.Gui.Tooltip
 			public boolean displayTooltipAfterInfusion = true;
 			@ConfigEntry.Gui.Tooltip

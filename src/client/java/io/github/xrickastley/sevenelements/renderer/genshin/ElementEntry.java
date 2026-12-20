@@ -1,7 +1,5 @@
 package io.github.xrickastley.sevenelements.renderer.genshin;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-
 import org.joml.Matrix4f;
 
 import io.github.xrickastley.sevenelements.element.Element;
@@ -68,8 +66,6 @@ public final class ElementEntry {
 			final float alpha2 = 1f - (animationProgress * 0.5f);
 
 			matrixStack.scale(scale2, scale2, scale2);
-
-			RenderSystem.setShaderColor(1f, 1f, 1f, alpha2);
 
 			this.draw(alpha2, matrixStack, provider, camera, offset);
 		}
