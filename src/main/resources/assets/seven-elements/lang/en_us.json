@@ -108,7 +108,7 @@
 	
 	"formats.seven-elements.icd_type": "%ss/%s hits",
 	"formats.seven-elements.icd_context": "%s/%s",
-	"formats.seven-elements.elemental_application": "%sU %s",
+	"formats.seven-elements.elemental_application": "%sU%s %s",
 
 	"symbols.seven-elements.elemental_infusion.elemental_attunment": "✨",
 	"symbols.seven-elements.elemental_attribute.seven-elements.moonsign": "☽",
