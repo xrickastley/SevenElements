@@ -66,6 +66,7 @@ public class SevenElementsRenderPipelines {
 	);
 
 	public static final RenderPipeline.Snippet OIT_ELEMENTS_SNIPPET = RenderPipeline.builder(SevenElementsRenderPipelines.GUI_TEXTURED_NO_BLEND_SNIPPET)
+		.withDepthStencilState(DepthStencilState.DEFAULT)
 		.withCull(false)
 		.buildSnippet();
 
@@ -106,8 +107,8 @@ public class SevenElementsRenderPipelines {
 	);
 
 	private static final RenderPipeline.Snippet OIT_SPHERE_SNIPPET = RenderPipeline.builder(SevenElementsRenderPipelines.OIT_TRIANGLES_SNIPPET)
-		.withCull(false)
 		.withDepthStencilState(Optional.empty())
+		.withCull(false)
 		.buildSnippet();
 
 	public static final RenderPipeline SPHERE = RenderPipelines.register(
@@ -131,7 +132,6 @@ public class SevenElementsRenderPipelines {
 			.withLocation(SevenElements.identifier("pipeline/verdant_dew/holder"))
 			.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
 			.withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
-			.withDepthStencilState(Optional.empty())
 			.build()
 	);
 
@@ -141,8 +141,8 @@ public class SevenElementsRenderPipelines {
 				RenderPipeline.builder(RenderPipelines.OIT_DEBUG_FILLED_SNIPPET)
 					.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
 					.withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
-					.withDepthStencilState(Optional.empty())
 			)
+			.withoutDepthTest()
 			.build()
 	);
 
@@ -163,6 +163,7 @@ public class SevenElementsRenderPipelines {
 				"verdant_dew",
 				RenderPipeline.builder(SevenElementsRenderPipelines.OIT_VERDANT_DEW_SNIPPET)
 			)
+			.withoutDepthTest()
 			.build()
 	);
 }
