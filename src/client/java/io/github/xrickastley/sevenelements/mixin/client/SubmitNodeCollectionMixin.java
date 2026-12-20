@@ -57,8 +57,8 @@ public class SubmitNodeCollectionMixin implements SevenElementsSubmitNodeCollect
 
 		if (elementState.appliedForTicks() <= 5) {
 			final float animationProgress = MathHelper2.clampedLerpProgress(elementState.appliedForTicks(), 1, 6);
-			final float scale2 = (float) (animationProgress * 2);
-			final float alpha2 = (float) (1 - (animationProgress * 0.5));
+			final float scale2 = animationProgress * 2f;
+			final float alpha2 = 1f - (animationProgress * 0.5f);
 
 			stack.scale(scale2, scale2, scale2);
 
