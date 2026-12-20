@@ -195,11 +195,6 @@ public final class DataSerializer<T> {
 		}
 
 		@Override
-		public <A> void putOptional(String key, Optional<A> value, Codec<A> codec) {
-			value.ifPresent(v -> this.put(key, v, codec));
-		}
-
-		@Override
 		public ListView createList(String key) {
 			final T list = this.ops.emptyList();
 

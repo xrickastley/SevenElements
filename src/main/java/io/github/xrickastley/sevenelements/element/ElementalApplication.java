@@ -165,6 +165,22 @@ public final class ElementalApplication {
 		return application;
 	}
 
+	private static Text getText(final Element element, final double gaugeUnits, final Set<ElementalAttribute> attributes, @Nullable DecimalFormat gaugeFormat) {
+		gaugeFormat = JavaScriptUtil.nullishCoalesing(gaugeFormat, ElementalApplication.GAUGE_UNIT_FORMAT);
+
+		final Text symbols = attributes.isEmpty()
+			? attributes
+				.stream()
+				.map(ElementalAttribute::getSymbol)
+				.collect(TextHelper.joiningCollector(Text.literal(" "), Text.literal(" "), Text.empty()))
+			: Text.empty();
+
+		return TextHelper.color(
+			Text.translatable("formats.seven-elements.elemental_application", gaugeFormat.format(gaugeUnits), symbols, element.getString()),
+			element.getColor()
+		);
+	}
+
 	/**
 	 * Creates a new elemental application builder.
 	 *
@@ -312,12 +328,7 @@ public final class ElementalApplication {
 	}
 
 	public final Text getText(@Nullable DecimalFormat gaugeFormat) {
-		gaugeFormat = JavaScriptUtil.nullishCoalesing(gaugeFormat, GAUGE_UNIT_FORMAT);
-
-		return TextHelper.color(
-			Text.translatable("formats.seven-elements.elemental_application", gaugeFormat.format(this.currentGauge), this.element.getString()),
-			this.element.getColor()
-		);
+		return ElementalApplication.getText(this.element, this.gaugeUnits, this.getAttributeSet(), gaugeFormat);
 	}
 
 	/**
@@ -594,19 +605,7 @@ public final class ElementalApplication {
 		}
 
 		public static Text getText(Builder builder, @Nullable DecimalFormat gaugeFormat) {
-			gaugeFormat = JavaScriptUtil.nullishCoalesing(gaugeFormat, GAUGE_UNIT_FORMAT);
-
-			final Text symbols = !builder.attributes.isEmpty()
-				? builder.attributes
-					.stream()
-					.map(ElementalAttribute::getSymbol)
-					.collect(TextHelper.joiningCollector(Text.literal(" "), Text.literal(" "), Text.empty()))
-				: Text.empty();
-
-			return TextHelper.color(
-				Text.translatable("formats.seven-elements.elemental_application", gaugeFormat.format(builder.gaugeUnits), symbols, builder.element.getString()),
-				builder.element.getColor()
-			);
+			return ElementalApplication.getText(builder.element, builder.gaugeUnits, builder.attributes, gaugeFormat);
 		}
 
 		public @Nullable Element getElement() {
