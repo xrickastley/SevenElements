@@ -1,4 +1,4 @@
-package io.github.xrickastley.sevenelements.command;
+package io.github.xrickastley.sevenelements.command.argument;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;

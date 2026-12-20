@@ -1,4 +1,4 @@
-package io.github.xrickastley.sevenelements.command;
+package io.github.xrickastley.sevenelements.command.argument;
 
 import io.github.xrickastley.sevenelements.SevenElements;
 

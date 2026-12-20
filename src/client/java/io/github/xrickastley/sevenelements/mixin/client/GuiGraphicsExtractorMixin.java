@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
 import io.github.xrickastley.sevenelements.gui.render.state.CircleGuiElementRenderState;
-import io.github.xrickastley.sevenelements.interfaces.ExtendedGuiGraphicsExtractor;
+import io.github.xrickastley.sevenelements.interfaces.ExtendedDrawContext;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor.ScissorStack;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -16,7 +16,7 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 
 @Mixin(GuiGraphicsExtractor.class)
-public class GuiGraphicsExtractorMixin implements ExtendedGuiGraphicsExtractor {
+public class GuiGraphicsExtractorMixin implements ExtendedDrawContext {
 	@Shadow
 	@Final
 	public ScissorStack scissorStack;

@@ -9,6 +9,8 @@ import java.util.stream.Collectors;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.xrickastley.sevenelements.command.argument.ElementArgumentType;
+import io.github.xrickastley.sevenelements.command.argument.InternalCooldownTagType;
 import io.github.xrickastley.sevenelements.component.ElementalAttunementComponent;
 import io.github.xrickastley.sevenelements.component.ElementalInfusionComponent;
 import io.github.xrickastley.sevenelements.component.cca.ElementComponent;
@@ -172,7 +174,7 @@ public class ElementCommand {
 			return CommandUtils.sendError(context, Component.translatable("commands.element.failed.entity", entity.getDisplayName()));
 
 		final ElementComponent component = ElementComponent.KEY.get(target);
-		final ElementalApplication application = ElementalApplication.create(target, element, gaugeUnits, fromAttack).asAuraElement();
+		final ElementalApplication application = ElementalApplication.create(target, element, gaugeUnits, fromAttack);
 		final List<ElementalReaction> reactions = component.addElementalApplication(application.copy(), InternalCooldownContext.ofNone());
 
 		return reactions.isEmpty()

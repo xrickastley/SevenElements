@@ -388,7 +388,6 @@ public abstract class SevenElementsRenderer<S> {
     	    ? renderTarget.getDepthTextureView()
     	    : null;
 
-		// TODO: ????
 		try (
 			RenderPass renderPass = RenderSystem.getDevice()
 				.createCommandEncoder()
