@@ -165,6 +165,22 @@ public final class ElementalApplication {
 		return application;
 	}
 
+	private static Component getText(final Element element, final double gaugeUnits, final Set<ElementalAttribute> attributes, @Nullable DecimalFormat gaugeFormat) {
+		gaugeFormat = JavaScriptUtil.nullishCoalesing(gaugeFormat, ElementalApplication.GAUGE_UNIT_FORMAT);
+
+		final Component symbols = attributes.isEmpty()
+			? attributes
+				.stream()
+				.map(ElementalAttribute::getSymbol)
+				.collect(TextHelper.joiningCollector(Component.literal(" "), Component.literal(" "), Component.empty()))
+			: Component.empty();
+
+		return TextHelper.color(
+			Component.translatable("formats.seven-elements.elemental_application", gaugeFormat.format(gaugeUnits), symbols, element.getString()),
+			element.getColor()
+		);
+	}
+
 	/**
 	 * Creates a new elemental application builder.
 	 *
@@ -312,12 +328,7 @@ public final class ElementalApplication {
 	}
 
 	public final Component getText(@Nullable DecimalFormat gaugeFormat) {
-		gaugeFormat = JavaScriptUtil.nullishCoalesing(gaugeFormat, GAUGE_UNIT_FORMAT);
-
-		return TextHelper.color(
-			Component.translatable("formats.seven-elements.elemental_application", gaugeFormat.format(this.currentGauge), this.element.getString()),
-			this.element.getColor()
-		);
+		return ElementalApplication.getText(this.element, this.gaugeUnits, this.getAttributeSet(), gaugeFormat);
 	}
 
 	/**

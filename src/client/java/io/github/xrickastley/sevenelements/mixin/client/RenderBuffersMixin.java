@@ -52,9 +52,8 @@ public class RenderBuffersMixin {
 		put(map, SevenElementsRenderLayers.getLines());
 
 		put(map, SevenElementsRenderLayers.getVerdantDewHolder());
-		Stream.of(EntityVerdantDewRenderer.EMPTY_TEXTURE, EntityVerdantDewRenderer.DEW_TEXTURE)
-			.map(SevenElementsRenderLayers.getVerdantDew())
-			.forEach(layer -> put(map, layer));
+		put(map, SevenElementsRenderLayers.getVerdantDew(EntityVerdantDewRenderer.EMPTY_TEXTURE));
+		put(map, SevenElementsRenderLayers.getVerdantDew(EntityVerdantDewRenderer.DEW_TEXTURE));
 	}
 
 	@Inject(

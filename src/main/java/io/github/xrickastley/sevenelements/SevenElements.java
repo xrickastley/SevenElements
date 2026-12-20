@@ -8,9 +8,9 @@ import org.slf4j.LoggerFactory;
 
 import io.github.xrickastley.sevenelements.command.BossBarCommand;
 import io.github.xrickastley.sevenelements.command.DamageCommand;
-import io.github.xrickastley.sevenelements.command.ElementArgumentType;
 import io.github.xrickastley.sevenelements.command.ElementCommand;
-import io.github.xrickastley.sevenelements.command.InternalCooldownTagType;
+import io.github.xrickastley.sevenelements.command.argument.ElementArgumentType;
+import io.github.xrickastley.sevenelements.command.argument.InternalCooldownTagType;
 import io.github.xrickastley.sevenelements.element.InternalCooldownType;
 import io.github.xrickastley.sevenelements.events.TickEvents;
 import io.github.xrickastley.sevenelements.factory.SevenElementsFactories;

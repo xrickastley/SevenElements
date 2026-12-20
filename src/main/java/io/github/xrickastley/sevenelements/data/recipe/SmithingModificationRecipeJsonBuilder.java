@@ -2,6 +2,9 @@ package io.github.xrickastley.sevenelements.data.recipe;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
+
+import org.jetbrains.annotations.Nullable;
 
 import io.github.xrickastley.sevenelements.recipe.SmithingModificationRecipe;
 
@@ -19,17 +22,17 @@ public class SmithingModificationRecipeJsonBuilder {
 	private final RecipeCategory category;
 	private final Ingredient template;
 	private final Ingredient base;
-	private final Ingredient addition;
+	private final @Nullable Ingredient addition;
 	private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
 
-	public SmithingModificationRecipeJsonBuilder(RecipeCategory category, Ingredient template, Ingredient base, Ingredient addition) {
+	public SmithingModificationRecipeJsonBuilder(RecipeCategory category, Ingredient template, Ingredient base, @Nullable Ingredient addition) {
 		this.category = category;
 		this.template = template;
 		this.base = base;
 		this.addition = addition;
 	}
 
-	public static SmithingModificationRecipeJsonBuilder smithingModification(Ingredient template, Ingredient base, Ingredient addition, RecipeCategory category) {
+	public static SmithingModificationRecipeJsonBuilder smithingModification(Ingredient template, Ingredient base, @Nullable Ingredient addition, RecipeCategory category) {
 		return new SmithingModificationRecipeJsonBuilder(category, template, base, addition);
 	}
 
@@ -48,9 +51,9 @@ public class SmithingModificationRecipeJsonBuilder {
 
 		this.criteria.forEach(builder::addCriterion);
 
-		final SmithingModificationRecipe smithingTransformRecipe = new SmithingModificationRecipe(new Recipe.CommonInfo(true), this.template, this.base, this.addition);
+		final SmithingModificationRecipe smithingModificationRecipe = new SmithingModificationRecipe(new Recipe.CommonInfo(true), this.template, this.base, Optional.ofNullable(this.addition));
 
-		exporter.accept(recipeId, smithingTransformRecipe, builder.build(recipeId.identifier().withPrefix("recipes/" + this.category.getFolderName() + "/")));
+		exporter.accept(recipeId, smithingModificationRecipe, builder.build(recipeId.identifier().withPrefix("recipes/" + this.category.getFolderName() + "/")));
 	}
 
 	private void validate(ResourceKey<Recipe<?>> recipeKey) {

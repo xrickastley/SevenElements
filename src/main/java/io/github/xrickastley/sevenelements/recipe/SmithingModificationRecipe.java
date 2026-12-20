@@ -31,7 +31,7 @@ public class SmithingModificationRecipe extends SimpleSmithingRecipe {
 				Recipe.CommonInfo.MAP_CODEC.forGetter(o -> o.commonInfo),
 				Ingredient.CODEC.fieldOf("template").forGetter(recipe -> recipe.template),
 				Ingredient.CODEC.fieldOf("base").forGetter(recipe -> recipe.base),
-				Ingredient.CODEC.fieldOf("addition").forGetter(recipe -> recipe.addition)
+				Ingredient.CODEC.optionalFieldOf("addition").forGetter(recipe -> recipe.addition)
 			)
 			.apply(instance, SmithingModificationRecipe::new)
 	);
@@ -40,17 +40,17 @@ public class SmithingModificationRecipe extends SimpleSmithingRecipe {
 		Recipe.CommonInfo.STREAM_CODEC, recipe -> recipe.commonInfo,
 		Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.template,
 		Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.base,
-		Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.addition,
+		Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC, recipe -> recipe.addition,
 		SmithingModificationRecipe::new
 	);
 
 	public static final RecipeSerializer<SmithingModificationRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, PACKET_CODEC);
 	private final Ingredient template;
 	private final Ingredient base;
-	private final Ingredient addition;
+	private final Optional<Ingredient> addition;
 	private @Nullable PlacementInfo ingredientPlacement;
 
-	public SmithingModificationRecipe(final Recipe.CommonInfo commonInfo, Ingredient template, Ingredient base, Ingredient addition) {
+	public SmithingModificationRecipe(final Recipe.CommonInfo commonInfo, Ingredient template, Ingredient base, Optional<Ingredient> addition) {
 		super(commonInfo);
 
 		this.template = template;
@@ -89,7 +89,7 @@ public class SmithingModificationRecipe extends SimpleSmithingRecipe {
 
 	@Override
 	public Optional<Ingredient> additionIngredient() {
-		return Optional.of(this.addition);
+		return this.addition;
 	}
 
 	@Override
@@ -99,20 +99,20 @@ public class SmithingModificationRecipe extends SimpleSmithingRecipe {
 
 	@Override
 	protected PlacementInfo createPlacementInfo() {
-		return PlacementInfo.create(List.of(this.template, this.base, this.addition));
+		return PlacementInfo.createFromOptionals(List.of(Optional.of(this.template), Optional.of(this.base), this.addition));
 	}
 
 	@Override
 	public List<RecipeDisplay> display() {
 		SlotDisplay slotDisplay = this.base.display();
-		SlotDisplay slotDisplay2 = this.addition.display();
+		SlotDisplay slotDisplay2 = Ingredient.optionalIngredientToDisplay(this.addition);
 		SlotDisplay slotDisplay3 = this.template.display();
 		return List.of(
 			new SmithingRecipeDisplay(
 				slotDisplay3,
 				slotDisplay,
 				slotDisplay2,
-				new SevenElementsSlotDisplay.SmithingAttunementDemoSlotDisplay(slotDisplay, slotDisplay3),
+				new SevenElementsSlotDisplay.SmithingModificationDemoSlotDisplay(slotDisplay, slotDisplay3),
 				new SlotDisplay.ItemSlotDisplay(Items.SMITHING_TABLE)
 			)
 		);
