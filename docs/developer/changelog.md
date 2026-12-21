@@ -61,6 +61,11 @@ For a more in-depth developer changelog to this version of Seven Elements, refer
 - Fixed boss bars not retaining their entities.
 - Fixed targetting radius for the Superconduct Elemental Reaction.
 - Fixed desynced state for client-sided Dendro Cores.
+- Fixed infused Crossbows not applying infusions to shot Firework Rockets.
+- [**≤1.20.1**] Fixed elemental infusion screen background being translucent.
+- [**≤1.21.4**] Fixed element rendering.
+- [**≥1.21.2**] Fixed Frozen removing the underlying Freeze effect when using a Totem of Undying.
+- [**≥1.21.4**] Fixed abnormal texturing of elemental glints.
 
 #### Changes
 - Renamed various registry tags
@@ -114,6 +119,8 @@ For a more in-depth developer changelog to this version of Seven Elements, refer
 - Updated command syntax for `/element`.
 - Updated format translation keys.
 - Changed textures for Element-specific enchantment glints.
+- Changed default config values for text-related settings.
+- Removed LTS system.
 :::
 
 ## Version 1.1: Attunement Update

@@ -2,7 +2,7 @@
 
 This page serves as the changelog for Seven Elements v2.0 from v1.1, to be mainly used by addon developers or for reference.
 
-Unlike the standard [changelog](../changelog.md), this page contains a more in-depth view of major code changes and migration suggestions.
+Unlike the standard [changelog](../changelog.md), this page contains a more in-depth view of major code changes to the intended Seven Elements public API and provides migration suggestions.
 
 ## Builder method changes
 
@@ -59,3 +59,53 @@ The previous constructor for `ElementalReaction.Settings` has been **deprecated*
 Prior to this version, ticked elemental reactions such as [Electro-Charged](../../wiki/elemental_reactions/Electro-Charged.md) and [Burning](../../wiki/elemental_reactions/Burning.md) were *forcefully injected* to be ticked properly.
 
 This has been removed in favor for `TickingElementalReaction`, which handles the ticking instead. As such, any similar reactions should migrate to `TickingElementalReaction` over the previous hardcoded method.
+
+### Finalization of `trigger` method
+
+In previous versions of Seven Elements, elemental reactions had freedom to edit their `trigger` functions, allowing for more complex handling such as the case of the Bloom-derivative reactions and Electro-Charged.
+
+However, it feels counterintuitive to have to call the displaying functions on the trigger method. As such, the `trigger` method is instead `final`, with most of its logic being abstracted over other functions to support complex reactions.
+
+- To modify the retrieved `ElementalApplication` instances, override the `getElementalApplications` method.
+	- Note that there **must** be a triggering element, otherwise a `NullPointerException` will be thrown!
+- To modify the gauge reduction for the elemental applications, override the `reduceElementalGauges` method.
+
+### `AoEContext` and related deprecations
+
+`ElementalReactions#getEntitiesInAoE` has been deprecated in favor for `AoEContext` due to the fact that the method would reach multiple overloads to support the new AoE system.
+
+The new `AoEContext` class is a "builder", which supports calling with an entity origin or a position, considering teammates, ignoring specific entities and comparators to prioritize specific entities.
+
+`AoEContext` is also an `Iterable`, which allows you to use syntax like:
+```java
+for (
+	final LivingEntity target : ElementalReaction
+		.createAoEContext(LivingEntity.class)
+		.of(mainTarget, 6)
+		.ignored(origin)
+) {
+	// ...
+}
+```
+
+## Write-once Settings
+
+The setter `Settings` constructor for `ElementalReaction` are now write-once, meaning that changes made initially cannot be overriden in the future, notably for `AbstractBloomElementalReaction` and `AbstractLunarBloomElementalReaction`, where the `2.0` reaction coefficient for Bloom does not overwrite the `1.0` reaction coefficient for Lunar-Bloom.
+
+As such, any similar structures should be refactored, especially implementations relying on the overwrite *mechanic*.
+
+## Refactoring out of `Pair`
+
+`Pair`, or `Tuple` in Mojang mappings, which has been removed in `26.2`, has been factored out of Seven Elements regardless.
+
+Structures using `Pair` also proved to be somewhat unnecessarily complex, as they were used in retreving and storing persistent data.
+
+The main structures would be the crystallize shield, which was publicly retrievable as a `Pair` of `Element` and `double`, and the last reaction, a `Pair` of `ElementalReaction` and `long`.
+
+To better communicate what the values meant, record-like classes replaced the previous `Pair` implementations: `CrystallizeShield.View` for the crystallize shield and `LastReaction` for the last reaction.
+
+## Infusion Method Ordering
+
+Infusion Method Ordering has been changed from a numerical priority system to Fabric Event API.
+
+Usages of `ElementComponent.addInfusionMethod` normally expose their `Identifier`s, allowing you to call `Event#addPhaseOrdering` to order your infusion method relative to the others, fully offloading the ordering logic to the Fabric Event API.x
