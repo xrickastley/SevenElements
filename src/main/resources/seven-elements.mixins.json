@@ -28,6 +28,8 @@
     "MobMixin",
     "TagValueInputMixin",
     "TagValueOutputMixin",
+    "ValueInputMixin",
+    "ValueOutputMixin",
     "AbstractArrowMixin",
     "PlayerMixin",
     "ProjectileMixin",
