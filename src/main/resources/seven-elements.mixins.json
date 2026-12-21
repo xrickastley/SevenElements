@@ -44,6 +44,8 @@
     "StyleMixin",
     "TagValueInputMixin",
     "TagValueOutputMixin",
+    "ValueInputMixin",
+    "ValueOutputMixin",
     "WindChargeItemMixin",
     "WitherBossMixin",
     "priority.EntityMixin",
