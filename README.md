@@ -57,4 +57,4 @@ This also does **not** guarantee Yarn mappings purely on the lower versions, the
 ### Special thanks to:
 - YaBoiYin (yin_n_yang @ Discord) - Entity Models
 - [LW-Arqiu1shz](https://github.com/LW-Arqiu1shz) - ZH-CN localization
-- [rainfall1717](https://github.com/rainfall1717) - Item Textures
+- [rainfall1717](https://github.com/rainfall1717) - Item Textures and Entity Models
