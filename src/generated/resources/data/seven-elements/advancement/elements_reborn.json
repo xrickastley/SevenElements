@@ -1,8 +1,15 @@
 {
   "parent": "seven-elements:power_of_the_elements",
   "criteria": {
-    "infuse_item": {
-      "trigger": "seven-elements:elemental_infusion"
+    "obtain_template": {
+      "conditions": {
+        "items": [
+          {
+            "items": "seven-elements:elemental_attunement_smithing_template"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "display": {
@@ -19,7 +26,7 @@
   },
   "requirements": [
     [
-      "infuse_item"
+      "obtain_template"
     ]
   ]
 }
