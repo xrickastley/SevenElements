@@ -16,6 +16,18 @@ Multiple deprecations and breaking changes to Elemental Reactions and the genera
 For a more in-depth developer changelog to this version of Seven Elements, refer to [this page](./changelog/Version%202.0.md).
 :::
 
+### Version 2.0.1
+
+::: shift
+#### Fixes
+- Fixed Elements Reborn advancement triggering abnormally.
+
+#### Changes
+- [**≥26.4**] Frostbites can now be Wilderness mobs
+- [**≥26.4**] Frostbites now do Cryo DMG.
+- [**≥26.4**] Ice Balls now have innate Cryo infusion.
+:::
+
 ### Version 2.0.0
 
 ::: shift
