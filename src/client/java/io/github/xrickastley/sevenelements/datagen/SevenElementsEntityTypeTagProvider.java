@@ -21,6 +21,7 @@ public class SevenElementsEntityTypeTagProvider extends FabricTagsProvider.Entit
 			.add(EntityTypeIds.ZOMBIE)
 			.add(EntityTypeIds.HUSK)
 			.add(EntityTypeIds.DROWNED)
+			.add(EntityTypeIds.FROSTBITE)
 			.add(EntityTypeIds.SKELETON)
 			.add(EntityTypeIds.STRAY)
 			.add(EntityTypeIds.BOGGED);
@@ -43,6 +44,7 @@ public class SevenElementsEntityTypeTagProvider extends FabricTagsProvider.Entit
 			.add(EntityTypeIds.BREEZE);
 
 		builder(SevenElementsEntityTypeTags.DEALS_CRYO_DAMAGE)
+			.add(EntityTypeIds.FROSTBITE)
 			.add(EntityTypeIds.SNOW_GOLEM)
 			.add(EntityTypeIds.STRAY);
 	}
