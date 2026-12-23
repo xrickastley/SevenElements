@@ -32,5 +32,8 @@ public class SevenElementsItemTagProvider extends FabricTagsProvider.ItemTagsPro
 		builder(SevenElementsItemTags.WEAPON_SMITHABLE)
 			.forceAddTag(ItemTags.WEAPON_ENCHANTABLE)
 			.add(ItemIds.TRIDENT);
+
+		builder(SevenElementsItemTags.CRYO_INNATE_INFUSION)
+			.add(ItemIds.ICE_BALL);
 	}
 }
