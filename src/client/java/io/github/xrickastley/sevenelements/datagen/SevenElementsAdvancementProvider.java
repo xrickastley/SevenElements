@@ -20,7 +20,10 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricAdvancementProvider;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.criterion.DataComponentMatchers;
 import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.ItemUsedOnLocationTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.network.chat.Component;
@@ -61,7 +64,7 @@ public class SevenElementsAdvancementProvider extends FabricAdvancementProvider 
 				true,
 				false
 			)
-			.addCriterion("place_infusion_table", net.minecraft.advancements.criterion.ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(SevenElementsBlocks.INFUSION_TABLE))
+			.addCriterion("place_infusion_table", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(SevenElementsBlocks.INFUSION_TABLE))
 			.save(consumer, SevenElements.identifier("elemental_awakening").toString());
 
 		final AdvancementHolder power_of_the_elements = Advancement.Builder.recipeAdvancement()
@@ -91,7 +94,7 @@ public class SevenElementsAdvancementProvider extends FabricAdvancementProvider 
 				true,
 				false
 			)
-			.addCriterion("infuse_item", ElementalInfusionCriterion.Conditions.infusion())
+			.addCriterion("obtain_template", InventoryChangeTrigger.TriggerInstance.hasItems(SevenElementsItems.ELEMENTAL_ATTUNEMENT_SMITHING_TEMPLATE))
 			.save(consumer, SevenElements.identifier("elements_reborn").toString());
 
 		this.generateInfusionAdvancement(elements_reborn, SevenElementsItems.PYRO_ATTUNEMENT_SMITHING_TEMPLATE, "this_is_fine", "perform_pyro_attunement", Element.PYRO, consumer);
@@ -124,9 +127,9 @@ public class SevenElementsAdvancementProvider extends FabricAdvancementProvider 
 			.addCriterion(
 				"has_moonsign_aligned_weapon",
 				InventoryChangeTrigger.TriggerInstance.hasItems(
-					net.minecraft.advancements.criterion.ItemPredicate.Builder.item()
+					ItemPredicate.Builder.item()
 						.withComponents(
-							net.minecraft.advancements.criterion.DataComponentMatchers.Builder.components()
+							DataComponentMatchers.Builder.components()
 								.exact(
 									DataComponentExactPredicate.expect(SevenElementsComponents.ELEMENTAL_ATTRIBUTE_COMPONENT, new ElementalAttributeComponent(ElementalAttributes.MOONSIGN))
 								)
