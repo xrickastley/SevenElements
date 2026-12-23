@@ -92,7 +92,7 @@ public class SevenElementsAdvancementProvider extends FabricAdvancementProvider 
 				true,
 				false
 			)
-			.addCriterion("infuse_item", ElementalInfusionCriterion.Conditions.infusion())
+			.addCriterion("obtain_template", InventoryChangeTrigger.TriggerInstance.hasItems(SevenElementsItems.ELEMENTAL_ATTUNEMENT_SMITHING_TEMPLATE))
 			.save(consumer, SevenElements.identifier("elements_reborn"));
 
 		this.generateInfusionAdvancement(elements_reborn, SevenElementsItems.PYRO_ATTUNEMENT_SMITHING_TEMPLATE, "this_is_fine", "perform_pyro_attunement", Element.PYRO, consumer);
